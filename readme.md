@@ -28,6 +28,8 @@
 - 🕵️ **All 10 players in Solo/Duo — even with Streamer Mode on**: ranked champ select hides your teammates' names, and Streamer Mode hides them from you as well. Seraphine still shows who they are, with rank, win rate and recent games, the moment champ select starts, and adds the five opponents as soon as the game loads.
 - 📊 **Auto-scout every lobby**: the same player cards in normal queues, Flex, ARAM and custom games, plus on-demand lookups for any same-server summoner.
 - 🧠 **One-click OP.GG runes &amp; builds**: auto-show tier lists, builds and skill order, apply runes in one click; ARAM champion buffs shown automatically.
+- ⏱️ **In-game panels**: an item value overlay that compares the two players of each lane, and a cooldown ledger where a click on an enemy's ability, summoner spell (Hexflash too) or item starts its timer. Both are off by default.
+- 📈 **OP.GG-style Career page**: a 0–10 score and the average rank of every game, play style and per-champion statistics for the season, and a list of saved players.
 - 🍏 **Native macOS / Apple Silicon**: drag the `.dmg` and go, in-app **Update and Restart**, no Windows environment required.
 
 <p align='center'>
@@ -92,6 +94,7 @@ Delete the program folder, then remove the config directory for your platform:
 - Other assistance
   - Auto B/P
     - Auto-accept a match once found ✅
+    - Minimize the client again when a found match brings it to the front ✅ (Windows)
     - Auto-pick your champion in champ select ✅
     - Auto-ban in the ban phase (including auto empty-ban) ✅
     - Auto-accept champion-swap / position-swap requests from teammates ✅
@@ -139,6 +142,8 @@ Delete the program folder, then remove the config directory for your platform:
 - **Both teams in custom lobbies**: in a custom game lobby the game info page already loads both teams — your team under **Ally**, the other team under **Enemy** (a spectator sees Team 1 / Team 2). Bots and spectators are skipped, players who join or switch teams update the page, and only newly joined players are looked up.
 - **Saved players**: click the star next to a player's name on the Career or Search page to save them; the **Saved players** page in the sidebar lists them (up to 100) with their last-seen rank and a short note of your own, and a click opens that player's Career page without typing their Riot ID. Drag rows to reorder, filter by name or note. The list is stored on this computer only (`saved_players.json` next to `config.json`) and stays readable with the client closed; opening a player needs the client, and a player the current client cannot load (another server, or a deleted account) keeps their last known name.
 - **Average rank per game**: each row of the Career match list shows the game's average rank (emblem, tier and division) under its stats, as OP.GG does. It is the rank at the time of the game, from OP.GG; where OP.GG has none (e.g. CN servers), Seraphine uses the ranks it recorded when the game started, or an estimate from the players' current ranks, marked with "≈". Flex games use flex ranks, all other queues Solo/Duo ranks; unranked players are left out.
+- **Launch at startup**: a switch in *Settings → General*, off by default. When on, Seraphine starts when you log in to the computer (Windows: a per-user entry under the registry's `Run` key, no admin rights; macOS: a per-user LaunchAgent). It works in the packaged app only; from source the switch shows "Not available". Turn on *Silently start* as well to have it start in the tray.
+- **Quiet ready check** (Windows, off by default): the League client brings its own window to the front when a match is found, and no outside program can stop that. With the switch on the *Auto accept* card (*Auxiliary Functions → Ban / Pick*) turned on, Seraphine minimizes the client right after, so the window you were using gets the focus back; you still see the client for a moment. The client comes back when champion select starts, or if the match could not be accepted automatically, and a client you were already looking at is left alone.
 - **Redesigned tooltips**: hover tips (items, runes, scores, charts) use a themed card that follows light / dark mode instead of the plain native tooltip.
 - **Faster start-up and browsing**: cached icons skip the request queue, the connector initialises in parallel, and match details are fetched once and reused.
 - **Complete Chinese interface**: everything this fork adds (Career views, match detail, OP.GG build page, item value, cooldown ledger, update prompts) is translated to Simplified Chinese, and rank tiers, relative times, game length and multi-kill / placement tags follow the interface language instead of staying English.
