@@ -1203,7 +1203,8 @@ class MainWindow(FluentWindow):
 
         asyncio.create_task(self.auxiliaryFuncInterface.initChampionList())
 
-        self.auxiliaryFuncInterface.lockConfigCard.loadNowMode()
+        # the connected client's own folder: cfg.lolFolder[0] may be another install
+        self.auxiliaryFuncInterface.lockConfigCard.loadNowMode(folder)
 
         # 加载大乱斗buff -- By Hpero4
         aramInitT = asyncio.create_task(AramBuff.checkAndUpdate())

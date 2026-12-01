@@ -371,13 +371,15 @@ class LedgerSettingsTest(unittest.TestCase):
         page = self.buildPage()
         panelCards = {page.goldOverlayCard, page.goldOverlayOpacityCard, page.goldOverlayLockCard,
                       page.cooldownLedgerCard, page.cooldownLedgerScaleCard}
+        # game settings backups work from the configured client path
+        alwaysOn = panelCards | {page.gameSettingsBackupCard.card}
         cards = [w for w in page.findChildren(QWidget) if hasattr(w, 'titleLabel') and hasattr(w, 'iconLabel')]
         self.assertTrue(panelCards <= set(cards))
         for connected in (False, True, False):
             page.setClientConnected(connected)
             for card in cards:
                 with self.subTest(connected=connected, card=card.titleLabel.text()):
-                    self.assertEqual(card.isEnabled(), connected or card in panelCards)
+                    self.assertEqual(card.isEnabled(), connected or card in alwaysOn)
 
     def test_main_window_locks_through_set_client_connected(self):
         fake = types.SimpleNamespace(searchInterface=mock.Mock(), auxiliaryFuncInterface=mock.Mock(),

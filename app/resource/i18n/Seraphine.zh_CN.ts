@@ -421,6 +421,16 @@ If champions set by lane are not available, default settings will be used.</sour
 <context>
     <name>AuxiliaryInterface</name>
     <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Game settings backups</source>
+        <translation>游戏设置备份</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Save the game's settings (key bindings, smart cast, graphics, sound) and put them back later, e.g. after switching accounts</source>
+        <translation>保存游戏内设置（按键、智能施法、画面、声音），之后可以导入回来，例如切换账号后</translation>
+    </message>
+    <message>
         <location filename="../../view/auxiliary_interface.py" line="40"/>
         <source>Auxiliary Functions</source>
         <translation>其他功能</translation>
@@ -2520,6 +2530,145 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <location filename="../../view/opgg_tier_interface.py" line="155"/>
         <source>Counters</source>
         <translation>劣势对抗</translation>
+    </message>
+</context>
+<context>
+    <name>BackupNameMessageBox</name>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Back up game settings</source>
+        <translation>备份游戏设置</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Backup name</source>
+        <translation>备份名称</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
+<context>
+    <name>GameSettingsBackupCard</name>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Back up now</source>
+        <translation>立即备份</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>No backups yet. Imports only work while the game is not running; the settings you had before an import are kept as "Before last import".</source>
+        <translation>还没有备份。只能在游戏没有运行时导入；导入前的设置会保存为“上次导入前”。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Before last import</source>
+        <translation>上次导入前</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>The game's settings file was not found. Set the client path in Settings, or start the client once.</source>
+        <translation>找不到游戏设置文件。请在设置中设置客户端路径，或先启动一次客户端。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>This is not a game settings file.</source>
+        <translation>这不是游戏设置文件。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Close the game first: it saves its own settings when it ends.</source>
+        <translation>请先关闭游戏：游戏结束时会写回它自己的设置。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>The file could not be read or written.</source>
+        <translation>无法读取或写入文件。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Backup failed</source>
+        <translation>备份失败</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Replace backup?</source>
+        <translation>替换备份？</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>A backup named "{0}" already exists. Replace it?</source>
+        <translation>已经有名为“{0}”的备份，要替换它吗？</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Game settings saved as "{0}"</source>
+        <translation>游戏设置已保存为“{0}”</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Import failed</source>
+        <translation>导入失败</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Import game settings?</source>
+        <translation>导入游戏设置？</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>The game's current settings will be replaced by "{0}". They are kept as "{1}", so this can be undone.</source>
+        <translation>游戏当前的设置将被“{0}”替换。当前设置会保存为“{1}”，可以撤销。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Game settings imported</source>
+        <translation>游戏设置已导入</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>The file stays locked.</source>
+        <translation>设置文件仍保持锁定。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Turn on "Lock config" to keep them when you switch accounts.</source>
+        <translation>打开“锁定游戏内设置”，切换账号时就不会被改掉。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Delete backup?</source>
+        <translation>删除备份？</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>"{0}" will be deleted.</source>
+        <translation>将删除“{0}”。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Delete failed</source>
+        <translation>删除失败</translation>
+    </message>
+</context>
+<context>
+    <name>GameSettingsBackupRow</name>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Import</source>
+        <translation>导入</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <source>Delete</source>
+        <translation>删除</translation>
     </message>
 </context>
 <context>

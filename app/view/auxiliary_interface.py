@@ -1,13 +1,14 @@
 import asyncio
 import os
 import stat
+import time
 
 from PySide6.QtCore import Qt, Signal, QEvent, QSize
 from PySide6.QtWidgets import (QWidget, QLabel, QVBoxLayout, QHBoxLayout, QGridLayout,
                              QFrame, QSpacerItem, QSizePolicy)
 from qasync import asyncSlot
 
-from app.common import platform
+from app.common import game_settings, platform
 from app.common.config import cfg
 from app.common.icons import Icon
 from app.common.logger import logger
@@ -17,7 +18,7 @@ from app.common.qfluentwidgets import (SettingCardGroup, SwitchSettingCard, Expa
                                        qconfig, IndicatorPosition, InfoBar, InfoBarPosition,
                                        SpinBox, ExpandGroupSettingCard, TransparentToolButton,
                                        FluentIcon, Flyout, FlyoutAnimationType, MessageBox, ToolTipFilter,
-                                       ToolTipPosition)
+                                       ToolTipPosition, MessageBoxBase, SubtitleLabel, BodyLabel)
 from app.common.style_sheet import StyleSheet
 from app.components.champion_icon_widget import RoundIcon
 from app.components.message_box import MultiChampionSelectMsgBox
@@ -75,6 +76,11 @@ class AuxiliaryInterface(SeraphineInterface):
             self.tr("Lock config"),
             self.tr("Make your game config unchangeable"),
             self.gameGroup)
+        self.gameSettingsBackupCard = GameSettingsBackupCard(
+            self.tr("Game settings backups"),
+            self.tr("Save the game's settings (key bindings, smart cast, graphics, sound) and "
+                    "put them back later, e.g. after switching accounts"),
+            self.lockConfigCard.settingsPath, self.gameGroup)
 
         self.goldOverlayCard = SwitchSettingCard(
             Icon.DESKTOPRIGHT, self.tr("Item value overlay"),
@@ -209,6 +215,7 @@ class AuxiliaryInterface(SeraphineInterface):
         self.gameGroup.addSettingCard(self.createPracticeLobbyCard)
         self.gameGroup.addSettingCard(self.spectateCard)
         self.gameGroup.addSettingCard(self.lockConfigCard)
+        self.gameGroup.addSettingCard(self.gameSettingsBackupCard)
         self.gameGroup.addSettingCard(self.goldOverlayCard)
         self.gameGroup.addSettingCard(self.goldOverlayOpacityCard)
         self.gameGroup.addSettingCard(self.goldOverlayLockCard)
@@ -230,7 +237,8 @@ class AuxiliaryInterface(SeraphineInterface):
         """Every card here needs the League client except the in-game panels' cards (item value
         overlay, cooldown ledger and its size): those panels read the game's Live Client Data
         API, and the overlay's lock card is the only way to make a locked, click-through
-        overlay clickable again, so they stay usable while no client is connected"""
+        overlay clickable again, so they stay usable while no client is connected; so does the
+        game settings backups card, which works from the configured client path"""
         for widget in (self.profileGroup, self.bpGroup, self.clientGroup, self.autoReconnectCard,
                        self.createPracticeLobbyCard, self.spectateCard, self.lockConfigCard):
             widget.setEnabled(connected)
@@ -1175,22 +1183,47 @@ class LockConfigCard(SettingCard):
 
         self.switchButton.checkedChanged.connect(self.__onCheckedChanged)
 
-    def loadNowMode(self):
-        path = f"{cfg.get(cfg.lolFolder)[0]}/../Game/Config/PersistedSettings.json"
+        # install folder of the connected client, set by loadNowMode
+        self.lolFolder = None
 
-        if not os.path.exists(path):
-            self.switchButton.setChecked(False)
+    def settingsPath(self):
+        """The game's PersistedSettings.json (CN, Riot or macOS layout), or ""."""
+        folder = self.lolFolder
+        if not folder:
+            folders = cfg.get(cfg.lolFolder)
+            folder = folders[0] if folders else None
+
+        return platform.game_settings_path(folder)
+
+    def __setCheckedSilently(self, checked: bool):
+        self.switchButton.checkedChanged.disconnect(self.__onCheckedChanged)
+        self.switchButton.setChecked(checked)
+        self.switchButton.checkedChanged.connect(self.__onCheckedChanged)
+
+    def loadNowMode(self, lolFolder=None):
+        """Show the file's current state; called each time a client connects.
+
+        `lolFolder` is the connected client's install folder (default: the
+        first configured one).
+        """
+        self.lolFolder = lolFolder or None
+        path = self.settingsPath()
+
+        if not path:
+            self.__setCheckedSilently(False)
             self.switchButton.setEnabled(False)
 
             return
 
         try:
             currentMode = stat.S_IMODE(os.lstat(path).st_mode)
-            if currentMode == 0o444:
-                self.switchButton.setChecked(True)
-        except:
+        except OSError:
+            self.__setCheckedSilently(False)
             self.switchButton.setEnabled(False)
-            pass
+            return
+
+        self.__setCheckedSilently(currentMode == 0o444)
+        self.switchButton.setEnabled(True)
 
     def __onCheckedChanged(self, isChecked: bool):
         if not self.setConfigFileReadOnlyEnabled(isChecked):
@@ -1204,14 +1237,12 @@ class LockConfigCard(SettingCard):
                 parent=self.window(),
             )
 
-            self.switchButton.checkedChanged.disconnect()
-            self.switchButton.setChecked(not isChecked)
-            self.switchButton.checkedChanged.connect(self.__onCheckedChanged)
+            self.__setCheckedSilently(not isChecked)
 
     def setConfigFileReadOnlyEnabled(self, enable):
-        path = f"{cfg.get(cfg.lolFolder)[0]}/../Game/Config/PersistedSettings.json"
+        path = self.settingsPath()
 
-        if not os.path.exists(path):
+        if not path:
             return False
 
         mode = 0o444 if enable else 0o666
@@ -1226,6 +1257,214 @@ class LockConfigCard(SettingCard):
             return False
 
         return True
+
+
+class BackupNameMessageBox(MessageBoxBase):
+    """Asks for the name of a new game settings backup."""
+
+    def __init__(self, name, parent=None):
+        super().__init__(parent)
+        self.titleLabel = SubtitleLabel(self.tr("Back up game settings"), self)
+        self.lineEdit = LineEdit(self)
+        self.lineEdit.setText(name)
+        self.lineEdit.setPlaceholderText(self.tr("Backup name"))
+        self.lineEdit.setClearButtonEnabled(True)
+        self.lineEdit.setMinimumWidth(320)
+
+        self.viewLayout.addWidget(self.titleLabel)
+        self.viewLayout.addWidget(self.lineEdit)
+        self.yesButton.setText(self.tr("Save"))
+        self.cancelButton.setText(self.tr("Cancel"))
+
+        self.lineEdit.textChanged.connect(
+            lambda text: self.yesButton.setEnabled(bool(text.strip())))
+
+    def name(self):
+        return self.lineEdit.text().strip()
+
+
+class GameSettingsBackupRow(QWidget):
+    importClicked = Signal(str)
+    deleteClicked = Signal(str)
+
+    def __init__(self, backup, label, parent=None):
+        super().__init__(parent)
+        self.name = backup['name']
+
+        self.hBoxLayout = QHBoxLayout(self)
+        self.nameLabel = QLabel(label)
+        self.timeLabel = BodyLabel(time.strftime("%Y-%m-%d %H:%M", time.localtime(backup['time'])))
+        self.importButton = PushButton(self.tr("Import"))
+        self.deleteButton = TransparentToolButton(FluentIcon.DELETE)
+        self.deleteButton.setToolTip(self.tr("Delete"))
+        self.deleteButton.installEventFilter(
+            ToolTipFilter(self.deleteButton, 500, ToolTipPosition.TOP))
+
+        self.hBoxLayout.setContentsMargins(48, 10, 44, 10)
+        self.hBoxLayout.addWidget(self.nameLabel)
+        self.hBoxLayout.addStretch(1)
+        self.hBoxLayout.addWidget(self.timeLabel)
+        self.hBoxLayout.addSpacing(16)
+        self.hBoxLayout.addWidget(self.importButton)
+        self.hBoxLayout.addWidget(self.deleteButton)
+
+        self.importButton.clicked.connect(lambda: self.importClicked.emit(self.name))
+        self.deleteButton.clicked.connect(lambda: self.deleteClicked.emit(self.name))
+
+
+class GameSettingsBackupCard(ExpandGroupSettingCard):
+    """Backups of the game's PersistedSettings.json (``app/common/game_settings.py``).
+
+    ``settingsPath`` returns the file's path ("" when it is not found): the lock card's
+    lookup, so both cards act on the same file."""
+
+    def __init__(self, title, content, settingsPath, parent=None, root=None):
+        super().__init__(Icon.COPY, title, content, parent)
+        self.settingsPath = settingsPath
+        self.root = root  # backups folder's parent; None = the config dir
+
+        self.backupButton = PushButton(self.tr("Back up now"))
+        self.backupButton.setMinimumWidth(100)
+        self.addWidget(self.backupButton)
+
+        self.emptyWidget = QWidget(self.view)
+        emptyLayout = QHBoxLayout(self.emptyWidget)
+        emptyLayout.setContentsMargins(48, 14, 44, 14)
+        self.emptyLabel = BodyLabel(self.tr(
+            "No backups yet. Imports only work while the game is not running; the "
+            "settings you had before an import are kept as \"Before last import\"."))
+        self.emptyLabel.setWordWrap(True)
+        emptyLayout.addWidget(self.emptyLabel)
+
+        self.rows = []
+        self.backupButton.clicked.connect(self.__onBackupClicked)
+        self.refresh()
+
+    def autoLabel(self):
+        return self.tr("Before last import")
+
+    def refresh(self):
+        for row in self.rows:
+            self.removeGroupWidget(row)
+            row.deleteLater()
+        self.rows = []
+        if self.emptyWidget in self.widgets:
+            self.removeGroupWidget(self.emptyWidget)
+
+        backups = game_settings.listBackups(self.root)
+        if not backups:
+            self.emptyWidget.show()
+            self.addGroupWidget(self.emptyWidget)
+            return
+
+        self.emptyWidget.hide()
+        for backup in backups:
+            label = self.autoLabel() if backup['auto'] else backup['name']
+            row = GameSettingsBackupRow(backup, label)
+            row.importClicked.connect(self.__onImportClicked)
+            row.deleteClicked.connect(self.__onDeleteClicked)
+            self.rows.append(row)
+            self.addGroupWidget(row)
+
+    # dialogs, replaced in the tests
+    def askName(self, default):
+        box = BackupNameMessageBox(default, self.window())
+        return box.name() if box.exec() else None
+
+    def confirm(self, title, content):
+        box = MessageBox(title, content, self.window())
+        return bool(box.exec())
+
+    def showError(self, title, content):
+        InfoBar.error(title=title, content=content, orient=Qt.Vertical, isClosable=True,
+                      position=InfoBarPosition.BOTTOM_RIGHT, duration=5000,
+                      parent=self.window())
+
+    def showSuccess(self, title, content=""):
+        InfoBar.success(title=title, content=content, orient=Qt.Vertical, isClosable=True,
+                        position=InfoBarPosition.BOTTOM_RIGHT, duration=3000,
+                        parent=self.window())
+
+    def errorText(self, reason):
+        return {
+            'missing': self.tr("The game's settings file was not found. Set the client "
+                               "path in Settings, or start the client once."),
+            'invalid': self.tr("This is not a game settings file."),
+            'game-running': self.tr("Close the game first: it saves its own settings "
+                                    "when it ends."),
+            'io': self.tr("The file could not be read or written."),
+        }.get(reason, reason)
+
+    def __label(self, name):
+        return self.autoLabel() if name == game_settings.AUTO_NAME else name
+
+    def __onBackupClicked(self):
+        path = self.settingsPath()
+        if not path:
+            self.showError(self.tr("Backup failed"), self.errorText('missing'))
+            return
+
+        name = self.askName(game_settings.defaultName())
+        if not name:
+            return
+
+        try:
+            try:
+                name = game_settings.saveBackup(path, name, self.root)
+            except game_settings.GameSettingsError as e:
+                if e.reason != 'exists':
+                    raise
+                if not self.confirm(
+                        self.tr("Replace backup?"),
+                        self.tr("A backup named \"{0}\" already exists. Replace it?").format(
+                            game_settings.cleanName(name))):
+                    return
+                name = game_settings.saveBackup(path, name, self.root, overwrite=True)
+        except game_settings.GameSettingsError as e:
+            self.showError(self.tr("Backup failed"), self.errorText(e.reason))
+            return
+
+        logger.info("game settings backed up", TAG)
+        self.refresh()
+        self.setExpand(True)
+        self.showSuccess(self.tr("Game settings saved as \"{0}\"").format(name))
+
+    def __onImportClicked(self, name):
+        path = self.settingsPath()
+        if not path:
+            self.showError(self.tr("Import failed"), self.errorText('missing'))
+            return
+
+        if not self.confirm(
+                self.tr("Import game settings?"),
+                self.tr("The game's current settings will be replaced by \"{0}\". They "
+                        "are kept as \"{1}\", so this can be undone.").format(
+                    self.__label(name), self.autoLabel())):
+            return
+
+        try:
+            locked = game_settings.importBackup(name, path, self.root)
+        except game_settings.GameSettingsError as e:
+            self.showError(self.tr("Import failed"), self.errorText(e.reason))
+            return
+
+        logger.info(f"game settings imported, locked: {locked}", TAG)
+        self.refresh()
+        self.showSuccess(
+            self.tr("Game settings imported"),
+            self.tr("The file stays locked.") if locked else self.tr(
+                "Turn on \"Lock config\" to keep them when you switch accounts."))
+
+    def __onDeleteClicked(self, name):
+        if not self.confirm(self.tr("Delete backup?"),
+                            self.tr("\"{0}\" will be deleted.").format(self.__label(name))):
+            return
+
+        try:
+            game_settings.deleteBackup(name, self.root)
+        except game_settings.GameSettingsError as e:
+            self.showError(self.tr("Delete failed"), self.errorText(e.reason))
+        self.refresh()
 
 
 class FriendRequestCard(ExpandGroupSettingCard):

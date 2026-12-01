@@ -426,3 +426,48 @@ def mac_game_dir_from_folder(lol_folder):
         return os.path.join(folder, "Game")
 
     return os.path.join(folder, "Game")
+
+
+def game_settings_candidates(lol_folder):
+    """Ordered candidate paths of the game's ``PersistedSettings.json``.
+
+    ``lol_folder`` is a configured ``cfg.lolFolder`` entry. The layouts differ:
+
+    - Tencent (CN): the entry is ``<root>/TCLS`` (or ``<root>/LeagueClient``)
+      and the file is ``<root>/Game/Config/PersistedSettings.json``;
+    - Riot (every other server): the entry is the install root
+      ``.../Riot Games/League of Legends`` and the file is
+      ``<root>/Config/PersistedSettings.json``;
+    - macOS: ``<bundle>/Contents/LoL/Config/PersistedSettings.json``.
+
+    Empty input yields an empty list.
+    """
+    if not lol_folder:
+        return []
+
+    import os
+
+    name = "PersistedSettings.json"
+    folder = os.path.expanduser(str(lol_folder).replace("\\", "/"))
+    candidates = []
+
+    if IS_MACOS:
+        lolDir = os.path.dirname(mac_game_dir_from_folder(folder))
+        candidates.append(os.path.join(lolDir, "Config", name))
+
+    candidates.append(os.path.join(folder, "..", "Game", "Config", name))
+    candidates.append(os.path.join(folder, "Config", name))
+    candidates.append(os.path.join(folder, "Game", "Config", name))
+
+    return [os.path.normpath(path) for path in candidates]
+
+
+def game_settings_path(lol_folder):
+    """The first existing ``PersistedSettings.json`` for ``lol_folder``, or ""."""
+    import os
+
+    for path in game_settings_candidates(lol_folder):
+        if os.path.isfile(path):
+            return path
+
+    return ""
