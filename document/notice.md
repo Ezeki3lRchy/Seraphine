@@ -6,6 +6,10 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.19
+- Lock config (Auxiliary Functions -> Game) now works on Riot installs (servers other than CN), where the switch was greyed out. It makes the game's settings file read-only, so logging in to another account no longer replaces your key bindings, smart cast and other in-game settings.
+- New **Game settings backups** card next to it: save the current in-game settings under a name and import them again later. Imports work only while the game is not running; the settings you had before an import are kept as "Before last import", so an import can be undone.
+
 ### v1.4.18
 - Search: searching for a player now opens their Career page. The match list on the Search page still opens from the match history button on the Career page.
 
