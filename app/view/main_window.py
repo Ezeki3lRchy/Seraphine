@@ -48,6 +48,7 @@ from app.common.update_stage import (BackgroundUpdater, GAME_PHASES, stagedUpdat
                                      stagedFor, applyStagedUpdate, markerApplicable,
                                      isNewer, hasDigest, installWritable, releaseVersion)
 from app.common.update_progress import Throttle, progressPayload, progressText
+from app.common import update_schedule
 from app.lol.exceptions import (SummonerGamesNotFound, RetryMaximumAttempts,
                                 SummonerNotFound, SummonerNotInGame, SummonerRankInfoNotFound)
 from app.lol.listener import (LolProcessExistenceListener, StoppableThread)
@@ -92,6 +93,7 @@ liveClientPoller.fullPrice = itemFullPrice
 class MainWindow(FluentWindow):
     mainWindowHide = Signal(bool)
     showUpdateMessageBox = Signal(dict)
+    periodicUpdateFound = Signal(dict)
     showNoticeMessageBox = Signal(str)
     checkUpdateFailed = Signal()
     showUpToDateInfo = Signal()
@@ -139,6 +141,11 @@ class MainWindow(FluentWindow):
         self.manualCheckBusy = False
         self.updateBoxOpen = False
         self.checkUpdateLock = threading.Lock()
+        # hourly check while the app runs (app/common/update_schedule.py)
+        self.periodicCheckThread = None
+        self.updateCheckTimer = QTimer(self)
+        self.updateCheckTimer.setInterval(update_schedule.INTERVAL_MS)
+        self.updateCheckTimer.timeout.connect(self.__onUpdateCheckTimer)
         # Background download + "ready, restart now" prompt (UI thread only)
         self.backgroundUpdater = BackgroundUpdater(
             self.__onUpdateReady, onStarting=self.__onUpdateStaging,
@@ -432,6 +439,7 @@ class MainWindow(FluentWindow):
 
         # From main_window
         self.showUpdateMessageBox.connect(self.__onUpdateAvailable)
+        self.periodicUpdateFound.connect(self.__onPeriodicUpdateFound)
         self.showNoticeMessageBox.connect(self.__onShowNoticeMessageBox)
         self.checkUpdateFailed.connect(self.__onCheckUpdateFailed)
         self.showUpToDateInfo.connect(self.__onShowUpToDateInfo)
@@ -580,6 +588,43 @@ class MainWindow(FluentWindow):
             lambda t=thread: self.__onManualThreadFinished(t))
         self.manualCheckThread = thread
         thread.start()
+
+    def __onUpdateCheckTimer(self):
+        periodicBusy = self.periodicCheckThread is not None
+        if not update_schedule.shouldCheck(
+                cfg.get(cfg.enableCheckUpdate), cfg.get(cfg.autoDownloadUpdate), isPackaged(),
+                self.backgroundUpdater.gaming,
+                periodicBusy or self.manualCheckBusy or self.updateBoxOpen
+                or self.backgroundUpdater.isBusy()):
+            return
+
+        thread = StoppableThread(target=self.periodicCheckUpdate, parent=self)
+        thread.finished.connect(thread.deleteLater)
+        thread.finished.connect(lambda t=thread: self.__onPeriodicThreadFinished(t))
+        self.periodicCheckThread = thread
+        thread.start()
+
+    def __onPeriodicThreadFinished(self, thread):
+        if self.periodicCheckThread is thread:
+            self.periodicCheckThread = None
+
+    def periodicCheckUpdate(self):
+        # worker thread; a failure is only logged (the next check is an hour later)
+        try:
+            status, info = checkUpdateOutcome(lock=self.checkUpdateLock, lockTimeout=15)
+            if status == "update":
+                self.periodicUpdateFound.emit(info)
+        except Exception as e:
+            logger.exception("periodic update check crashed", e, TAG)
+
+    def __onPeriodicUpdateFound(self, info):
+        if not update_schedule.shouldOffer(self.__backgroundUpdateEligible(info),
+                                           stagedFor(info) is not None,
+                                           self.backgroundUpdater.isBusy()):
+            return
+
+        logger.info(f"periodic update check: {releaseVersion(info)} available", TAG)
+        self.__onUpdateAvailable(info)
 
     def __onManualThreadFinished(self, thread):
         if self.manualCheckThread is thread:
@@ -1093,6 +1138,7 @@ class MainWindow(FluentWindow):
     def __initListener(self):
         self.processListener.start()
         self.checkUpdateThread.start()
+        self.updateCheckTimer.start()
         self.checkNoticeThread.start()
         # self.minimizeThread.start()  # 该功能不再支持 -- By Hpero4
 
@@ -1457,9 +1503,12 @@ class MainWindow(FluentWindow):
         self.themeListener.terminate()
         self.processListener.terminate()
         self.checkUpdateThread.terminate()
-        if self.manualCheckThread is not None:
+        self.updateCheckTimer.stop()
+        for thread in (self.manualCheckThread, self.periodicCheckThread):
+            if thread is None:
+                continue
             try:
-                self.manualCheckThread.terminate()
+                thread.terminate()
             except RuntimeError:  # already deleted after finishing
                 pass
         self.checkNoticeThread.terminate()
