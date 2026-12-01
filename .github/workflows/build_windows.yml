@@ -77,12 +77,12 @@ jobs:
       # Full history with tags: the archive check reads requirements.txt of every
       # self-updating release tag (git show v<x>:requirements.txt). Nothing pushes,
       # so the token is not left in .git/config.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -243,7 +243,7 @@ jobs:
             Write-Host ("Seraphine.filemanifest.txt: {0} lines" -f @(Get-Content dist\Seraphine.filemanifest.txt).Count)
           }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Seraphine-win-${{ inputs.version }}
           path: |
