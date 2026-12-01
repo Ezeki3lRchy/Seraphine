@@ -1505,7 +1505,7 @@ class MainWindow(FluentWindow):
         self.searchInterface.searchLineEdit.setText(name)
         self.checkAndSwitchTo(self.searchInterface)
 
-        await self.searchInterface.onSearchButtonClicked()
+        await self.searchInterface.showMatchHistory()
 
     @asyncSlot(str)
     async def __switchToCareerInterface(self, puuid):

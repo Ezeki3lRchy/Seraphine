@@ -1407,16 +1407,8 @@ class SearchInterface(SeraphineInterface):
     @asyncLockDecorator('loadFirstPageLock')
     async def searchAndShowFirstPage(self, puuid=None):
         name = self.searchLineEdit.text()
-        if name == "":
-            return False
-
-        if re.match(r"\S+-\S+-\S+-\S+-\S+", name):
-            summoner = await connector.getSummonerByPuuid(name)
-        else:
-            summoner = await connector.getSummonerByName(name)
-
-        if 'errorCode' in summoner:
-            self.__showSummonerNotFoundMsg()
+        summoner = await self.__findSummoner(name)
+        if summoner is None:
             return False
 
         self.gamesView.setLoadingPageEnable(True)
@@ -1506,8 +1498,38 @@ class SearchInterface(SeraphineInterface):
         if not tabs.currentTabSelected:
             tabs.waitingForSelect = gameId
 
+    async def __findSummoner(self, name):
+        """The summoner for a Riot ID or puuid typed in the search box; None (after the
+        "Summoner not found" bar) when there is none."""
+        if name == "":
+            return None
+
+        if re.match(r"\S+-\S+-\S+-\S+-\S+", name):
+            summoner = await connector.getSummonerByPuuid(name)
+        else:
+            summoner = await connector.getSummonerByName(name)
+
+        if 'errorCode' in summoner:
+            self.__showSummonerNotFoundMsg()
+            return None
+
+        return summoner
+
     @asyncSlot()
     async def onSearchButtonClicked(self):
+        """A search (Enter, the search icon or a history entry) opens the player's Career
+        page; the match list here is for the Career page's history button."""
+        name = self.searchLineEdit.text()
+        summoner = await self.__findSummoner(name)
+        if summoner is None:
+            return
+
+        self.__addSearchHistroy(name)
+        signalBus.toCareerInterface.emit(summoner['puuid'])
+
+    async def showMatchHistory(self):
+        """Show the match list of the player in the search box and open its first game
+        (the Career page's history button)."""
         if not await self.searchAndShowFirstPage():
             return
 
