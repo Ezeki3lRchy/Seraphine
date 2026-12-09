@@ -148,14 +148,16 @@ class CandidateTest(unittest.TestCase):
 
 
 class _StateMixin:
-    """fresh module state: rank cache, snapshot store in a temp dir, OP.GG cache"""
+    """fresh module state: rank cache, snapshot and average rank stores in a temp dir, OP.GG cache"""
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         for name, value in (('_ranks', {}), ('_pending', {}), ('_semaphore', None),
                             ('_store', None),
-                            ('storePath', os.path.join(folder.name, 'game_ranks.json'))):
+                            ('storePath', os.path.join(folder.name, 'game_ranks.json')),
+                            ('_rankStore', None),
+                            ('rankStorePath', os.path.join(folder.name, 'game_avg_ranks.json'))):
             patcher = mock.patch.object(avg_rank, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -203,7 +205,7 @@ class EstimateTest(_StateMixin, unittest.TestCase):
         fake = self.connect({'a': stats(('SILVER', 'I')), 'b': stats(('SILVER', 'I'))})
         asyncio.run(avg_rank.attachAverageRanks([game(['a', 'b'])]))
         with mock.patch.object(avg_rank, 'RANK_TTL', -1):
-            asyncio.run(avg_rank.attachAverageRanks([game(['a', 'b'])]))
+            asyncio.run(avg_rank.attachAverageRanks([game(['a', 'b'], gameId=2)]))
         self.assertEqual(len(fake.calls), 4)
 
     def test_failed_lookups_are_left_out_and_not_cached(self):
@@ -462,10 +464,11 @@ class SourceTest(_StateMixin, unittest.TestCase):
 
     def test_no_opgg_request_without_region_or_riot_id(self):
         calls = self.opgg([])
-        for server, riotId in (('HN1', ("Me", "1234")), (None, ("Me", "1234")),
-                               ('NA1', None), ('NA1', ("Me", "")), ('NA1', ("", "NA1"))):
+        for gameId, (server, riotId) in enumerate((
+                ('HN1', ("Me", "1234")), (None, ("Me", "1234")),
+                ('NA1', None), ('NA1', ("Me", "")), ('NA1', ("", "NA1")))):
             self.connect({'a': stats(('GOLD', 'I')), 'b': stats()}, server)
-            g = game(['a', 'b'])
+            g = game(['a', 'b'], gameId=gameId)
             asyncio.run(avg_rank.attachAverageRanks([g], None, riotId))
             self.assertEqual(g['avgRank']['source'], 'estimate')
         self.assertEqual(calls, [])
@@ -556,6 +559,357 @@ class SourceTest(_StateMixin, unittest.TestCase):
         text = " ".join(str(call.args[0]) for call in warning.call_args_list)
         self.assertIn("RuntimeError", text)
         self.assertNotIn("secret", text)
+
+
+def puuids(prefix, count=10):
+    """player ids that cannot appear in a stored rank by accident"""
+    return [f"puuid-{prefix}-{i:02d}-7f3a9c" for i in range(count)]
+
+
+class StorePathTest(unittest.TestCase):
+
+    def test_next_to_the_snapshot_store(self):
+        self.assertEqual(os.path.dirname(avg_rank.rankStorePath),
+                         os.path.dirname(avg_rank.storePath))
+        self.assertEqual(os.path.basename(avg_rank.rankStorePath), 'game_avg_ranks.json')
+        self.assertNotEqual(avg_rank.rankStorePath, avg_rank.storePath)
+
+
+class StoreTest(_StateMixin, unittest.TestCase):
+    """average ranks kept on disk: a Career page seen before is painted without asking anyone"""
+
+    CREATED = SourceTest.CREATED
+    SILVER = {'tier': 'SILVER', 'division': 'II', 'players': 10, 'total': 10,
+              'source': 'estimate'}
+
+    def restart(self):
+        """as after closing and opening Seraphine: memory caches empty, files kept"""
+        avg_rank._ranks.clear()
+        avg_rank._semaphore = None   # an asyncio.Semaphore belongs to the loop that first waited on it
+        avg_rank._store = None
+        avg_rank._rankStore = None
+        opgg_history._cache.clear()
+
+    def stored(self):
+        path = pathlib.Path(avg_rank.rankStorePath)
+        if not path.exists():
+            return {}
+        return json.loads(path.read_text(encoding="utf-8"))['games']
+
+    def write(self, content):
+        pathlib.Path(avg_rank.rankStorePath).write_text(content, encoding="utf-8")
+
+    def opgg(self, answers, shown):
+        """OP.GG answers one list of entries per request; each request records how many
+        rows had been painted when it was made"""
+        asked = []
+
+        async def fetch(name, tagLine, region):
+            asked.append(len(shown))
+            return answers.pop(0)
+
+        patcher = mock.patch.object(opgg_history, 'fetchAverageTiers', fetch)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        return asked
+
+    def test_a_second_view_after_a_restart_asks_the_client_nothing(self):
+        gold, diamond, unranked = puuids('g'), puuids('d'), puuids('u')
+        table = {p: stats(('GOLD', 'II')) for p in gold}
+        table.update({p: stats(('DIAMOND', 'IV'), ('DIAMOND', 'IV')) for p in diamond})
+        table.update({p: stats() for p in unranked})
+        fake = self.connect(table, 'HN1')
+
+        def page():
+            return [game(gold, gameId=1), game(diamond, 440, gameId=2),
+                    game(unranked, gameId=3), game(gold, 0, gameId=4)]
+
+        first = page()
+        asyncio.run(avg_rank.attachAverageRanks(first, None, ("Me", "1234")))
+        self.assertEqual(len(fake.calls), 30)
+        self.assertEqual(sorted(self.stored()), ['1', '2', '3'])   # a custom game is not kept
+
+        self.restart()
+        second, seen = page(), []
+        asyncio.run(avg_rank.attachAverageRanks(second, seen.append, ("Me", "1234")))
+        self.assertEqual(len(fake.calls), 30)
+        self.assertEqual([g['gameId'] for g in seen], [1, 2])
+        self.assertEqual(second[0]['avgRank'], {'tier': 'GOLD', 'division': 'II', 'players': 10,
+                                                'total': 10, 'source': 'estimate'})
+        for old, new in zip(first, second):
+            self.assertEqual(new.get('avgRank'), old.get('avgRank'), new['gameId'])
+            self.assertTrue(new['avgRankChecked'], new['gameId'])
+        self.assertNotIn('avgRank', second[2])   # nobody ranked: known, nothing to paint
+
+    def test_a_game_with_failed_lookups_is_shown_but_not_kept(self):
+        players = puuids('p')
+        table = {p: stats(('SILVER', 'II')) for p in players}
+        table[players[3]] = table[players[7]] = None   # the client did not answer for two
+        fake = self.connect(table, 'HN1')
+        g, seen = game(players, gameId=5), []
+        asyncio.run(avg_rank.attachAverageRanks([g], seen.append))
+        self.assertEqual(g['avgRank'], {**self.SILVER, 'players': 8})
+        self.assertEqual(seen, [g])
+        self.assertEqual(self.stored(), {})
+
+        # next view: only the two are asked again; now they answer, so the game is kept
+        table[players[3]] = table[players[7]] = stats(('SILVER', 'II'))
+        again = game(players, gameId=5)
+        asyncio.run(avg_rank.attachAverageRanks([again]))
+        self.assertEqual(again['avgRank'], self.SILVER)
+        self.assertEqual([fake.calls.count(p) for p in players],
+                         [1, 1, 1, 2, 1, 1, 1, 2, 1, 1])
+        self.assertEqual(self.stored()['5']['players'], 10)
+
+        self.restart()
+        calls = len(fake.calls)
+        asyncio.run(avg_rank.attachAverageRanks([game(players, gameId=5)]))
+        self.assertEqual(len(fake.calls), calls)
+
+    def test_opgg_replaces_a_stored_estimate_outside_china(self):
+        hit, miss = puuids('h'), puuids('m')
+        fake = self.connect({p: stats(('IRON', 'IV')) for p in hit + miss}, 'NA1')
+        shown = []
+
+        def onGame(g):
+            shown.append((g['gameId'], g['avgRank']))
+
+        asked = self.opgg([[], opgg_history.entriesFromText(opggText())] * 2, shown)
+        created = stamp(self.CREATED)
+
+        def page():
+            return [game(hit, gameId=9, timeStamp=created, championId=7),
+                    game(miss, gameId=10, timeStamp=created - 86_400_000, championId=7)]
+
+        asyncio.run(avg_rank.attachAverageRanks(page(), onGame, ("Me", "NA1")))
+        self.assertEqual({key: entry['source'] for key, entry in self.stored().items()},
+                         {'9': 'estimate', '10': 'estimate'})
+
+        self.restart()
+        shown.clear()
+        calls = len(fake.calls)
+        second = page()
+        asyncio.run(avg_rank.attachAverageRanks(second, onGame, ("Me", "NA1")))
+        # both stored estimates were painted before OP.GG was asked, then OP.GG's value
+        # replaced the one it has
+        self.assertEqual(asked, [0, 2])
+        self.assertEqual([(gameId, rank['source']) for gameId, rank in shown],
+                         [(9, 'estimate'), (10, 'estimate'), (9, 'opgg')])
+        self.assertEqual(second[0]['avgRank'],
+                         {'tier': 'GRANDMASTER', 'division': '', 'source': 'opgg'})
+        self.assertEqual(second[1]['avgRank']['source'], 'estimate')
+        self.assertTrue(all(g['avgRankChecked'] for g in second))
+        self.assertEqual(len(fake.calls), calls)
+        stored = self.stored()
+        self.assertEqual(stored['9'], {'tier': 'GRANDMASTER', 'division': '', 'source': 'opgg',
+                                       't': stored['9']['t']})
+        self.assertEqual(stored['10']['source'], 'estimate')
+
+        # OP.GG's value is final: a view of that game alone asks neither OP.GG nor the client
+        self.restart()
+        g = page()[0]
+        asyncio.run(avg_rank.attachAverageRanks([g], onGame, ("Me", "NA1")))
+        self.assertEqual(g['avgRank']['source'], 'opgg')
+        self.assertEqual(len(asked), 2)
+        self.assertEqual(len(fake.calls), calls)
+
+    def test_on_a_china_server_the_stored_estimate_stays(self):
+        players = puuids('p')
+        fake = self.connect({p: stats(('GOLD', 'I')) for p in players}, 'HN1')
+        shown = []
+        asked = self.opgg([], shown)
+        asyncio.run(avg_rank.attachAverageRanks([game(players, gameId=4)], None, ("Me", "1234")))
+        self.restart()
+        calls = len(fake.calls)
+        g = game(players, gameId=4)
+        asyncio.run(avg_rank.attachAverageRanks([g], shown.append, ("Me", "1234")))
+        self.assertEqual(asked, [])
+        self.assertEqual(len(fake.calls), calls)
+        self.assertEqual(shown, [g])
+        self.assertEqual(g['avgRank']['source'], 'estimate')
+        self.assertTrue(g['avgRankChecked'])
+        self.assertEqual(self.stored()['4']['source'], 'estimate')
+
+    def test_the_store_keeps_the_newest_500_games(self):
+        self.assertEqual(avg_rank.MAX_STORED_RANKS, 500)
+        self.write(json.dumps({'version': 1, 'games': {
+            str(i): {**self.SILVER, 't': 1000 + i} for i in range(500)}}))
+        avg_rank.saveRanks({'new': self.SILVER}, now=5000)
+        stored = self.stored()
+        self.assertEqual(len(stored), 500)
+        self.assertNotIn('0', stored)
+        self.assertEqual(stored['1'], {**self.SILVER, 't': 1001})
+        self.assertEqual(stored['new'], {**self.SILVER, 't': 5000})
+        # writing an old game again makes it new: the next new game drops the one after it
+        avg_rank.saveRanks({'1': self.SILVER}, now=6000)
+        avg_rank.saveRanks({'newer': self.SILVER}, now=7000)
+        stored = self.stored()
+        self.assertEqual(len(stored), 500)
+        self.assertNotIn('2', stored)
+        self.assertEqual(stored['1']['t'], 6000)
+        self.assertIn('newer', stored)
+
+    def test_a_bad_file_is_ignored_and_rewritten(self):
+        players, others = puuids('p'), puuids('o')
+        fake = self.connect({p: stats(('GOLD', 'I')) for p in players + others}, 'HN1')
+        badEntries = [5, None, [], 'GOLD',
+                      {**self.SILVER, 'source': 'snapshot', 't': 1},
+                      {**self.SILVER, 'tier': 'WOOD', 't': 1},
+                      {**self.SILVER, 'tier': [], 't': 1},
+                      {**self.SILVER, 'tier': {}, 't': 1},
+                      {**self.SILVER, 'division': [], 't': 1},
+                      {**self.SILVER, 'division': 'V', 't': 1},
+                      {**self.SILVER, 'tier': 'MASTER', 'division': 'I', 't': 1},
+                      {'source': 'opgg', 'tier': None, 't': 1},
+                      dict(self.SILVER),
+                      {**self.SILVER, 't': 'yesterday'}]
+        contents = ["not json", "", "[]", '{"games": 3}', '{"games": []}'] + \
+            [json.dumps({'version': 1, 'games': {'1': entry}}) for entry in badEntries]
+        for content in contents:
+            self.write(content)
+            self.restart()
+            calls = len(fake.calls)
+            g = game(players, gameId=1)
+            asyncio.run(avg_rank.attachAverageRanks([g]))
+            self.assertEqual(len(fake.calls), calls + 10, content)
+            self.assertEqual(g['avgRank']['tier'], 'GOLD', content)
+            self.assertEqual(self.stored()['1']['tier'], 'GOLD', content)
+
+        # a usable game next to a broken one is still painted from the file and kept
+        self.write(json.dumps({'version': 1, 'games': {'1': 5, '2': {**self.SILVER, 't': 1}}}))
+        self.restart()
+        calls = len(fake.calls)
+        broken, good = game(players, gameId=1), game(others, gameId=2)
+        asyncio.run(avg_rank.attachAverageRanks([broken, good]))
+        self.assertEqual(sorted(fake.calls[calls:]), sorted(players))
+        self.assertEqual(good['avgRank'], self.SILVER)
+        self.assertEqual(self.stored(), {'1': {**self.SILVER, 'tier': 'GOLD', 'division': 'I',
+                                               't': self.stored()['1']['t']},
+                                         '2': {**self.SILVER, 't': 1}})
+
+    def test_the_key_includes_the_platform_when_the_game_has_one(self):
+        self.assertEqual(avg_rank.rankKey({'gameId': 5, 'platformId': 'HN1'}), 'HN1_5')
+        self.assertEqual(avg_rank.rankKey({'gameId': 5}), '5')
+        self.assertEqual(avg_rank.rankKey({'gameId': 5, 'platformId': None}), '5')
+        self.assertIsNone(avg_rank.rankKey({'platformId': 'HN1'}))
+
+        players = puuids('p')
+        fake = self.connect({p: stats(('GOLD', 'I')) for p in players}, 'HN1')
+        asyncio.run(avg_rank.attachAverageRanks([game(players, gameId=5, platformId='HN1')]))
+        self.assertEqual(list(self.stored()), ['HN1_5'])
+        self.restart()
+        calls = len(fake.calls)
+        asyncio.run(avg_rank.attachAverageRanks([game(players, gameId=5, platformId='HN1')]))
+        self.assertEqual(len(fake.calls), calls)
+        # the same game id on another server is another game
+        other = game(players, gameId=5, platformId='HN10')
+        asyncio.run(avg_rank.attachAverageRanks([other]))
+        self.assertEqual(len(fake.calls), calls + 10)
+        self.assertEqual(sorted(self.stored()), ['HN10_5', 'HN1_5'])
+        # without a game id the row is still painted, nothing is kept
+        self.restart()
+        nameless = game(players, gameId=None)
+        asyncio.run(avg_rank.attachAverageRanks([nameless]))
+        self.assertEqual(nameless['avgRank']['tier'], 'GOLD')
+        self.assertEqual(sorted(self.stored()), ['HN10_5', 'HN1_5'])
+
+    def test_a_cancelled_page_keeps_the_games_it_finished(self):
+        fast, slow = puuids('f'), puuids('s')
+
+        async def run():
+            gate = asyncio.Event()
+
+            async def lookup(puuid):
+                if puuid == slow[0]:
+                    await gate.wait()
+                return stats(('GOLD', 'I'))
+
+            client = mock.Mock(getRankedStatsByPuuidQuietly=lookup, server='HN1')
+            with mock.patch.object(avg_rank, 'connector', client):
+                finished, waiting = game(fast, gameId=1), game(slow, gameId=2)
+                task = asyncio.ensure_future(
+                    avg_rank.attachAverageRanks([finished, waiting]))
+                for _ in range(100):
+                    await asyncio.sleep(0)
+                self.assertEqual(finished['avgRank']['tier'], 'GOLD')
+                self.assertNotIn('avgRank', waiting)
+                # nine of the ten players of the second game have answered
+                self.assertEqual(sum(p in avg_rank._ranks for p in slow), 9)
+                task.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await task
+                stored = self.stored()
+                gate.set()
+                for _ in range(10):
+                    await asyncio.sleep(0)
+            return stored
+
+        self.assertEqual(sorted(asyncio.run(run())), ['1'])
+
+        self.restart()
+        fake = self.connect({p: stats(('GOLD', 'I')) for p in fast + slow}, 'HN1')
+        asyncio.run(avg_rank.attachAverageRanks([game(fast, gameId=1), game(slow, gameId=2)]))
+        self.assertEqual(sorted(fake.calls), sorted(slow))
+        self.assertEqual(sorted(self.stored()), ['1', '2'])
+
+    def test_a_page_cancelled_while_opgg_answers_writes_nothing(self):
+        players = puuids('p')
+        self.connect({p: stats(('GOLD', 'I')) for p in players}, 'KR')
+        self.opgg([[]], [])
+        asyncio.run(avg_rank.attachAverageRanks([game(players, gameId=3)], None, ("Me", "KR1")))
+        before = pathlib.Path(avg_rank.rankStorePath).read_bytes()
+        self.restart()
+
+        async def run():
+            gate = asyncio.Event()
+
+            async def fetch(name, tagLine, region):
+                await gate.wait()
+                return []
+
+            g = game(players, gameId=3)
+            with mock.patch.object(opgg_history, 'fetchAverageTiers', fetch):
+                task = asyncio.ensure_future(
+                    avg_rank.attachAverageRanks([g], None, ("Me", "KR1")))
+                for _ in range(10):
+                    await asyncio.sleep(0)
+                task.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await task
+            return g
+
+        g = asyncio.run(run())
+        self.assertEqual(g['avgRank']['source'], 'estimate')   # painted before the wait
+        self.assertFalse(g.get('avgRankChecked'))               # OP.GG still to be asked
+        self.assertEqual(pathlib.Path(avg_rank.rankStorePath).read_bytes(), before)
+
+    def test_the_file_holds_no_player_ids_or_names(self):
+        hit, ranked, unranked = puuids('h'), puuids('r'), puuids('u')
+        table = {p: stats(('GOLD', 'I')) for p in hit + ranked}
+        table.update({p: stats() for p in unranked})
+        self.connect(table, 'NA1')
+        self.opgg([opgg_history.entriesFromText(opggText())], [])
+        created = stamp(self.CREATED)
+        games = [game(hit, gameId=1, timeStamp=created, championId=7),
+                 game(ranked, gameId=2, timeStamp=created - 86_400_000, championId=7),
+                 game(unranked, gameId=3, timeStamp=created - 86_400_000, championId=7)]
+        for g in games:
+            for i, player in enumerate(g['participants']):
+                player.update(gameName=f"Someone{i}", tagLine="TAG9", summonerName=f"Someone{i}",
+                              summonerId=987654321 + i)
+        asyncio.run(avg_rank.attachAverageRanks(games, None, ("Me", "NA1")))
+
+        text = pathlib.Path(avg_rank.rankStorePath).read_text(encoding="utf-8")
+        for p in hit + ranked + unranked:
+            self.assertNotIn(p, text)
+        for word in ("puuid", "Someone", "TAG9", "98765432"):
+            self.assertNotIn(word, text)
+        stored = self.stored()
+        self.assertEqual({key: (entry['source'], entry['tier']) for key, entry in stored.items()},
+                         {'1': ('opgg', 'GRANDMASTER'), '2': ('estimate', 'GOLD'),
+                          '3': ('estimate', None)})
+        for entry in stored.values():
+            self.assertLessEqual(set(entry), set(avg_rank.RANK_FIELDS) | {'t'})
 
 
 class RowTest(unittest.TestCase):

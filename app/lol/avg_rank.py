@@ -16,8 +16,15 @@
     不算: 重开, 自定义 / 训练模式 / 人机 / 新手教程, 只有一方的对局, 以及带机器人的对局.
     (OP.GG 给了数值的局照 OP.GG 显示, 它连重开的局也给.)
 
+算出的结果存在 <config_dir()>/game_avg_ranks.json (最多 MAX_STORED_RANKS 局, 按写入时间丢最旧的;
+只存段位和人数, 不存玩家): 1 的值, 以及每名玩家都查到了的 3 (没人有段位的局记一个无段位标记).
+有玩家没查到的估算照样显示但不存, 下次打开再查. 2 已在 game_ranks.json 里, 不重复存.
+打开生涯页时存下的局先画出来, 不等 OP.GG: 'opgg' 是定论; 'estimate' 在有 OP.GG 的服务器上照样问
+OP.GG, OP.GG 有这局时换成 OP.GG 的值 (界面和存的都换).
+
 请求量: 每名玩家每个会话只查一次 (_ranks 缓存 RANK_TTL 秒, 同时进行的重复查询合并);
-一页 18 局 x 10 人全走估算时约 160 次本机 LCU 请求, 自带并发上限, 不占满 connector 的信号量.
+一页 18 局 x 10 人第一次全走估算时约 160 次本机 LCU 请求, 自带并发上限, 不占满 connector 的
+信号量; 存下的局之后 (重开 Seraphine 也一样) 不再查.
 """
 import asyncio
 import json
@@ -57,6 +64,15 @@ storePath = os.path.join(config_dir(), 'game_ranks.json')
 MAX_SNAPSHOTS = 500
 _store = None
 _storeLoadedFrom = None
+
+# 算出过的对局平均段位 (OP.GG / 完整的估算), 键见 rankKey; 可在测试里改成别的路径
+rankStorePath = os.path.join(config_dir(), 'game_avg_ranks.json')
+MAX_STORED_RANKS = 500
+STORED_SOURCES = ('opgg', 'estimate')
+# 存下的字段 = 战绩行画的字段 (另加写入时间 't')
+RANK_FIELDS = ('tier', 'division', 'players', 'total', 'source')
+_rankStore = None
+_rankStoreLoadedFrom = None
 
 
 def rankValue(tier, division):
@@ -165,23 +181,36 @@ async def _playerRanks(puuid):
     return await asyncio.shield(task)
 
 
+# ---------------- 存盘 (两个文件同一格式: {'version': 1, 'games': {键: 一局}}) ----------------
+
+def _readGames(path):
+    """文件里的 games; 文件不存在 / 不是这个格式时返回 {}"""
+    try:
+        with open(path, encoding='utf-8') as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    if isinstance(data, dict) and isinstance(data.get('games'), dict):
+        return data['games']
+    return {}
+
+
+def _writeGames(path, games):
+    """先写 <path>.tmp 再替换, 中途失败不会留下写了一半的文件; 失败抛 OSError"""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump({'version': 1, 'games': games}, f, separators=(',', ':'))
+    os.replace(tmp, path)
+
+
 # ---------------- 对局开始时的段位记录 ----------------
 
 def _loadStore():
     global _store, _storeLoadedFrom
-    if _store is not None and _storeLoadedFrom == storePath:
-        return _store
-
-    games = {}
-    try:
-        with open(storePath, encoding='utf-8') as f:
-            data = json.load(f)
-        if isinstance(data, dict) and isinstance(data.get('games'), dict):
-            games = data['games']
-    except (OSError, ValueError):
-        pass
-    _store, _storeLoadedFrom = games, storePath
-    return games
+    if _store is None or _storeLoadedFrom != storePath:
+        _store, _storeLoadedFrom = _readGames(storePath), storePath
+    return _store
 
 
 def saveSnapshot(gameId, ranks, now=None):
@@ -196,11 +225,7 @@ def saveSnapshot(gameId, ranks, now=None):
         del games[old]
 
     try:
-        os.makedirs(os.path.dirname(storePath), exist_ok=True)
-        tmp = storePath + '.tmp'
-        with open(tmp, 'w', encoding='utf-8') as f:
-            json.dump({'version': 1, 'games': games}, f, separators=(',', ':'))
-        os.replace(tmp, storePath)
+        _writeGames(storePath, games)
     except OSError as e:
         logger.warning(f"game rank snapshot not saved: {type(e).__name__}", TAG)
 
@@ -243,23 +268,97 @@ async def snapshotGame(session):
         logger.warning(f"game rank snapshot failed: {type(e).__name__}", TAG)
 
 
+# ---------------- 算出过的平均段位 ----------------
+
+def rankKey(game):
+    """存平均段位用的键: 有 platformId 时 '<platformId>_<gameId>', 否则 gameId; 没有 gameId 返回 None"""
+    gameId = game.get('gameId')
+    if gameId is None:
+        return None
+    platformId = game.get('platformId')
+    return f"{platformId}_{gameId}" if platformId else str(gameId)
+
+
+def _validRank(entry):
+    """存下的一局能不能用: 认识的段位, 或估算后没人有段位的标记 (tier 为 None)"""
+    if not isinstance(entry, dict) or entry.get('source') not in STORED_SOURCES:
+        return False
+    if not isinstance(entry.get('t'), (int, float)):
+        return False
+    tier, division = entry.get('tier'), entry.get('division')
+    if tier is None:
+        return entry['source'] == 'estimate'
+    if not isinstance(tier, str):
+        return False
+    if tier in APEX:
+        return division == ''
+    return tier in TIERS and division in DIVISIONS
+
+
+def _loadRankStore():
+    """存下的平均段位; 用不了的条目读的时候就丢掉, 下次写盘时不再写回"""
+    global _rankStore, _rankStoreLoadedFrom
+    if _rankStore is None or _rankStoreLoadedFrom != rankStorePath:
+        games = _readGames(rankStorePath)
+        _rankStore = {key: entry for key, entry in games.items() if _validRank(entry)}
+        _rankStoreLoadedFrom = rankStorePath
+    return _rankStore
+
+
+def _shownRank(entry):
+    """存下的一局 -> game['avgRank'] (每次一个新 dict); 无段位标记返回 None"""
+    if entry['tier'] is None:
+        return None
+    return {key: entry[key] for key in RANK_FIELDS if key in entry}
+
+
+def saveRanks(ranks, now=None):
+    """
+    ranks: {rankKey: game['avgRank'] 或 None (估算后没人有段位)}, 并入已存的; 只保留写入时间
+    最新的 MAX_STORED_RANKS 局. 写盘失败只是这次没存下
+    """
+    if not ranks:
+        return
+    t = int(now if now is not None else time.time())
+    games = _loadRankStore()
+    for key, rank in ranks.items():
+        if rank:
+            games[key] = {**{k: rank[k] for k in RANK_FIELDS if k in rank}, 't': t}
+        else:
+            games[key] = {'source': 'estimate', 'tier': None, 't': t}
+    for old in sorted(games, key=lambda key: games[key]['t'])[:-MAX_STORED_RANKS]:
+        del games[old]
+
+    try:
+        _writeGames(rankStorePath, games)
+    except OSError as e:
+        logger.warning(f"average ranks not saved: {type(e).__name__}", TAG)
+
+
 # ---------------- 战绩行 ----------------
+
+async def _estimate(game):
+    """estimateRank 的结果再加一项: 是否每名玩家都查到了 (不适用的对局为 False, 没什么可存)"""
+    puuids = gamePuuids(game)
+    if not puuids:
+        return None, True, False
+
+    ranks = await asyncio.gather(*[_playerRanks(p) for p in puuids])
+    if all(r is None for r in ranks):
+        return None, False, False
+
+    key = queueRankKey(game.get('queueId'))
+    rank = averageRank([r.get(key) if r else None for r in ranks])
+    return rank, True, all(r is not None for r in ranks)
+
 
 async def estimateRank(game):
     """
     按玩家当前段位估算的平均段位 (见 averageRank). 返回 (结果或 None, 是否已有定论):
     不适用的对局 / 查到了但没人有段位 -> (None, True); 所有查询都失败 -> (None, False), 下次再试
     """
-    puuids = gamePuuids(game)
-    if not puuids:
-        return None, True
-
-    ranks = await asyncio.gather(*[_playerRanks(p) for p in puuids])
-    if all(r is None for r in ranks):
-        return None, False
-
-    key = queueRankKey(game.get('queueId'))
-    return averageRank([r.get(key) if r else None for r in ranks]), True
+    rank, settled, _ = await _estimate(game)
+    return rank, settled
 
 
 async def _opggEntries(riotId):
@@ -278,36 +377,60 @@ async def _opggEntries(riotId):
 async def attachAverageRanks(games, onGame=None, riotId=None):
     """
     生涯页第二阶段: 战绩行显示后再逐局补上 game['avgRank'] (来源顺序见模块说明), 每补上一局
-    调一次 onGame(game). 已有定论的局跳过; 任何失败都只是不显示.
+    (或换成 OP.GG 的值) 调一次 onGame(game). 已有定论的局跳过; 任何失败都只是不显示.
+    存下的局在第一次 await 之前就画出来; 这次新得到的 OP.GG 值和完整的估算在结束时存一次,
+    页面被取消 (换人) 时也存已经算完的局.
     riotId: 被查看玩家的 (gameName, tagLine), 给了才问 OP.GG
     """
     games = [game for game in games if game and not game.get('avgRankChecked')]
     if not games:
         return
 
+    def show(game, rank):
+        # rank 每次是新 dict: 战绩行按相等比较决定要不要重画
+        game['avgRank'] = rank
+        if onGame is not None:
+            onGame(game)
+
     def done(game, rank, source):
         game['avgRankChecked'] = True
         if rank:
-            game['avgRank'] = {**rank, 'source': source}
-            if onGame is not None:
-                onGame(game)
+            show(game, {**rank, 'source': source})
 
-    entries = await _opggEntries(riotId)
+    stored = _loadRankStore()
+    estimated = []   # 存着估算 (或无段位标记) 的局: 先画, OP.GG 有这局时换掉
     rest = []
     for game in games:
-        entry = opgg_history.matchEntry(entries, game)
-        if entry:
-            done(game, {'tier': entry['tier'], 'division': entry['division']}, 'opgg')
-            continue
-        rank = snapshotRank(game)
-        if rank:
-            done(game, rank, 'snapshot')
-        else:
+        key = rankKey(game)
+        entry = stored.get(key) if key is not None else None
+        if entry is None:
             rest.append(game)
+            continue
+        rank = _shownRank(entry)
+        if entry['source'] == 'opgg':
+            done(game, rank, 'opgg')
+            continue
+        if rank:
+            show(game, rank)
+        estimated.append(game)
+    if not estimated and not rest:
+        return
+
+    found = {}   # 这次新得到的, 结束时存: rankKey -> game['avgRank'] 或 None (没人有段位)
+
+    def opgg(game, entries):
+        entry = opgg_history.matchEntry(entries, game)
+        if not entry:
+            return False
+        done(game, {'tier': entry['tier'], 'division': entry['division']}, 'opgg')
+        key = rankKey(game)
+        if key is not None:
+            found[key] = game['avgRank']
+        return True
 
     async def one(game):
         try:
-            rank, settled = await estimateRank(game)
+            rank, settled, complete = await _estimate(game)
         except Exception as e:
             logger.warning(
                 f"average rank {game.get('gameId')} failed: {type(e).__name__}", TAG)
@@ -316,5 +439,26 @@ async def attachAverageRanks(games, onGame=None, riotId=None):
             done(game, rank, 'estimate')
         else:
             game['avgRankChecked'] = False
+        key = rankKey(game)
+        if complete and key is not None:
+            found[key] = {**rank, 'source': 'estimate'} if rank else None
 
-    await asyncio.gather(*[one(game) for game in rest])
+    try:
+        entries = await _opggEntries(riotId)
+        for game in estimated:
+            opgg(game, entries)
+            game['avgRankChecked'] = True
+
+        pending = []
+        for game in rest:
+            if opgg(game, entries):
+                continue
+            rank = snapshotRank(game)
+            if rank:
+                done(game, rank, 'snapshot')
+            else:
+                pending.append(game)
+
+        await asyncio.gather(*[one(game) for game in pending])
+    finally:
+        saveRanks(found)
