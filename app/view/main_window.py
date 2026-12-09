@@ -40,6 +40,7 @@ from app.common.config import cfg, VERSION, BETA, GITHUB_URL
 from app.common.logger import logger
 from app.common.signals import signalBus
 from app.common import error_policy
+from app.common import perf_log
 from app.common.error_policy import ErrorPolicy
 from app.components.message_box import (UpdateMessageBox, NoticeMessageBox,
                                         WaitingForLolMessageBox, ExceptionMessageBox,
@@ -178,6 +179,7 @@ class MainWindow(FluentWindow):
         self.__initNavigation()
         self.__initListener()
         self.__conncetSignalToSlot()
+        perf_log.start(self)
         self.__autoStartLolClient()
 
         self.splashScreen.finish()
@@ -1577,6 +1579,7 @@ class MainWindow(FluentWindow):
         # After an await only the newest event may commit state (see current()).
         self._gameStatusSeq += 1
         seq = self._gameStatusSeq
+        perf_log.phase(status)
 
         def current():
             return seq == self._gameStatusSeq
@@ -1781,6 +1784,8 @@ class MainWindow(FluentWindow):
             return
 
         self.gameInfoInterface.updateAllySummoners(info)
+        perf_log.shown(type(self.gameInfoInterface).__name__, 'lobby-members',
+                       len(info['summoners']))
         self.checkAndSwitchTo(self.gameInfoInterface)
 
     def __dropLobbyEnemies(self):
@@ -1829,6 +1834,8 @@ class MainWindow(FluentWindow):
         else:
             # only clear lobby-loaded cards, never a previous game's reserved enemies
             self.__dropLobbyEnemies()
+        perf_log.shown(type(self.gameInfoInterface).__name__, 'lobby-members',
+                       len(allyInfo['summoners']) + len(enemyInfo['summoners']))
 
         self.checkAndSwitchTo(self.gameInfoInterface)
 
@@ -1881,6 +1888,7 @@ class MainWindow(FluentWindow):
         self._champSelectReady = True
 
         self.checkAndSwitchTo(self.gameInfoInterface)
+        perf_log.probeAllies(connector, info, self.currentSummoner)
 
     async def __champSelectQueueId(self, session):
         """这次选人的队列: 选人 session 里有就用, 没有再问 gameflow; 都拿不到返回 None (不过滤)"""

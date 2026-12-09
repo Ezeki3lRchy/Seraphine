@@ -34,7 +34,8 @@ def profileIconPath(iconId):
     if iconId is None:
         return None
     path = f"app/resource/game/profile icons/{iconId}.jpg"
-    # the connector creates the file before writing it: an empty one is still loading
+    # the connector renames a complete download onto the path; an empty file is one an
+    # older version left behind
     return path if os.path.exists(path) and os.path.getsize(path) > 0 else None
 
 

@@ -32,6 +32,7 @@ from app.common.icons import Icon
 from app.common.signals import signalBus
 from app.common.config import cfg
 from app.common.logger import logger
+from app.common import perf_log
 from app.lol.connector import connector
 from app.lol.tools import (parseGames, parseSummonerData, attachCareerDetails,
                            getRecentTeammates, parseDetailRankInfo)
@@ -507,6 +508,7 @@ class CareerInterface(SeraphineInterface):
 
         # 不能同时为空
         assert summoner or puuid
+        perf_log.look('load', type(self).__name__)
 
         # Loads can overlap (e.g. A is slow, then B is opened): only the newest paints
         self._loadSeq += 1
@@ -672,6 +674,7 @@ class CareerInterface(SeraphineInterface):
             self.championsCard.updateChampions(info['champions'])
 
         self.setLoadingPageEnabled(False)
+        perf_log.shown(type(self).__name__, 'match-list', len((games or {}).get('games') or []))
 
         # 换人 / 刷新: 上一位召唤师的后台任务 (完整对局 / 近期队友 / 对线得分 / 赛季样本) 不再需要
         for task in (self.detailsTask, self.teammatesTask, self.laningTask, self.avgRankTask,
@@ -723,6 +726,7 @@ class CareerInterface(SeraphineInterface):
             details = None
         if puuid != self.puuid:
             return
+        perf_log.shown(type(self).__name__, 'rows-complete', len(games))
 
         self.summaryCard.updateGames(self.summaryCard.games)  # kill participation
         recent = season_stats.aggregate(games)
@@ -759,6 +763,7 @@ class CareerInterface(SeraphineInterface):
             self.performancePanel.setSeason(season_stats.rankedSeasonFallback(rankInfo), 'ranked')
             self.playStyleView.setEmpty()
             self.championsView.setEmpty()
+            perf_log.shown(type(self).__name__, 'season', 0)
             return
 
         self.performancePanel.setSeason(season, source, capped)
@@ -768,6 +773,7 @@ class CareerInterface(SeraphineInterface):
                                      getattr(manager, 'champRoles', None) or {}, recentGames,
                                      getattr(manager, 'champs', None))
         self.championsView.setSample(games, source, capped, getattr(manager, 'champs', None))
+        perf_log.shown(type(self).__name__, 'season', len(games))
         # icons in their own task so they never delay the kill participation fill below
         self.playStyleIconTask = asyncio.create_task(self.__loadPlayStyleIcons(puuid, games))
         self.__loadChampionIconIds(champion_stats.championIds(self.championsView.profiles))
@@ -859,6 +865,9 @@ class CareerInterface(SeraphineInterface):
             await attachAverageRanks(games, onGame, riotId)
         except Exception as e:
             logger.warning(f"average ranks failed: {type(e).__name__}", TAG)
+        else:
+            if puuid == self.puuid:
+                perf_log.shown(type(self).__name__, 'avg-ranks', len(games))
 
     def __updateGameInfo(self):
         while self.gameInfoLayout.count():

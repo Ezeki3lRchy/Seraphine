@@ -22,6 +22,7 @@ from app.common.style_sheet import StyleSheet, ColorChangeable
 from app.common.icons import Icon
 from app.common.config import cfg
 from app.common.signals import signalBus
+from app.common import perf_log
 from app.components.champion_icon_widget import RoundIcon, RoundedLabel
 from app.components.match_widgets import ItemIcon
 from app.components.match_detail_widgets import DetailTeamTable, TeamCompareBar, teamMaxima
@@ -1620,6 +1621,7 @@ class SearchInterface(SeraphineInterface):
 
         tabs.currentTabSelected = tab
         self.loadingGameId = tab.gameId
+        perf_log.look('click', type(self).__name__)
         await self.updateGameDetailView(tab.gameId, self.puuid)
 
     async def updateGameDetailView(self, gameId, puuid):
@@ -1639,6 +1641,7 @@ class SearchInterface(SeraphineInterface):
                 parseGameDetailData(puuid, game))
             game = await self.detailViewLoadTask
             self.gamesView.gameDetailView.updateGame(game)
+            perf_log.shown(type(self).__name__, 'match-detail')
         except CancelledError:
             raise
         except BaseException:

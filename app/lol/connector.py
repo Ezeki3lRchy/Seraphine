@@ -19,6 +19,7 @@ from app.common.config import cfg, isChineseText
 from app.common.logger import logger
 from app.common.signals import signalBus
 from app.common import platform
+from app.common import perf_log
 from app.common.util import (getPortTokenServerByPid, getPortTokenServer, getTasklistPath, getLolClientPid,
                              getRiotClientPortToken)
 from app.lol.exceptions import (SummonerNotFound, SummonerGamesNotFound, SummonerRankInfoNotFound,
@@ -95,12 +96,31 @@ GAME_DETAIL_CACHE_SIZE = 200
 # LCU events whose payload is a credential: never logged
 SECRET_URIS = ('/entitlements/v1/token',)
 
+# @retry lane -> the connector attribute holding the semaphore its calls wait on
+LANE_SEMAPHORES = {'history': 'semaphore', 'state': 'stateSemaphore', 'icon': 'iconSemaphore'}
 
-def retry(count=5, retry_sep=0, secret=False):
+
+def laneSemaphore(lane):
+    """
+    The semaphore a @retry call of `lane` waits on: the connector attribute LANE_SEMAPHORES
+    names. None while the connector is closed or not started
+    """
+    return getattr(connector, LANE_SEMAPHORES[lane])
+
+
+def retry(count=5, retry_sep=0, secret=False, lane='history'):
     """
     secret: the result is a credential (e.g. getSGPtoken); it is neither kept in callStack
     (the crash report dumps it) nor written to the debug log
+    lane: the request slot the call waits on (laneSemaphore): 'history' (connector.semaphore,
+    shared by match history and every call without a lane), 'state' (stateSemaphore:
+    champ-select actions and client-state reads) or 'icon' (iconSemaphore: icon downloads).
+    start() makes the state and icon slots their own one-slot semaphores while
+    cfg.separateSlots is on, else the same object as semaphore
     """
+    if lane not in LANE_SEMAPHORES:
+        raise ValueError(f"unknown retry lane {lane!r}")
+
     def decorator(func):
         # 获取函数的参数信息 (装饰时计算一次, 而非每次调用)
         all_param_names = list(inspect.signature(func).parameters.keys())
@@ -139,7 +159,7 @@ def retry(count=5, retry_sep=0, secret=False):
                     # qasync loop+UI thread, so a blocking sleep freezes the GUI.
                     # Only between attempts: not after the last one, nor before a raise
                     await asyncio.sleep(retry_sep)
-                semaphore = connector.semaphore
+                semaphore = laneSemaphore(lane)
                 if semaphore is None:
                     # closed by close() (also between two attempts) or not started yet:
                     # the client is gone, so the quiet not-ready ReferenceError (see
@@ -169,7 +189,7 @@ def retry(count=5, retry_sep=0, secret=False):
                             req_obj.response = e
                         raise e
 
-                    if connector.semaphore is None:
+                    if laneSemaphore(lane) is None:
                         # close() ran while this request was in flight: same as above
                         exce = ReferenceError()
                         closed = True
@@ -241,8 +261,8 @@ def iconFastPath(pathOf):
                 except Exception:
                     # 参数异常交给原路径处理 (retry + 异常信号), 行为不变
                     path = None
-                # getsize > 0: 下载中的文件在 open() 后、写入前 (await res.read())
-                # 是 0 字节; 此时交给原路径, 等持有 semaphore 的下载完成
+                # getsize > 0: an empty file is not taken as a cached icon (a download
+                # renames the complete file onto the path, see __downloadIcon)
                 try:
                     if path is not None and os.path.getsize(path) > 0:
                         return path
@@ -336,6 +356,7 @@ class LcuWebSocket():
                     data.get('uri') == s['uri'] and data.get('eventType') in s['type']):
                 logger.info(s['uri'], TAG)
                 logger.debug(REDACTED if data.get('uri') in SECRET_URIS else data, TAG)
+                perf_log.ws(s['uri'], data.get('eventType'))
                 # 保存 task 引用并捕获回调异常: 否则单个回调报错会被静默丢弃,
                 # 且无引用的 task 可能被 GC 提前回收
                 task = asyncio.create_task(self.__runCallback(s['callable'], data))
@@ -419,6 +440,9 @@ class LolClientConnector(QObject):
         self.maxRefCnt = cfg.get(cfg.apiConcurrencyNumber)
 
         self.semaphore = None
+        # the request slots of retry's 'state' and 'icon' lanes, set by start()
+        self.stateSemaphore = None
+        self.iconSemaphore = None
         self.lcuSess = None
         self.sgpSess = None
         # getGameDetailByGameIdQuietly: finished games never change, so a detail is fetched
@@ -472,7 +496,14 @@ class LolClientConnector(QObject):
             signalBus.getCmdlineError.emit()
             return
 
-        self.semaphore = asyncio.Semaphore(self.maxRefCnt)
+        self.semaphore = perf_log.semaphore(self.maxRefCnt)
+        if cfg.get(cfg.separateSlots):
+            # one slot each: champ-select actions and icon downloads never queue behind
+            # the match history requests waiting on semaphore
+            self.stateSemaphore = perf_log.semaphore(1)
+            self.iconSemaphore = perf_log.semaphore(1)
+        else:
+            self.stateSemaphore = self.iconSemaphore = self.semaphore
 
         await self.__initSessions()
         self.__initPlatformInfo()
@@ -482,6 +513,7 @@ class LolClientConnector(QObject):
         await self.__initRuneStyle()
 
         logger.critical(f"connector started, server: {self.server}", TAG)
+        perf_log.connected(self.server, self.inTencent)
 
     async def __runListener(self):
         self.listener = LcuWebSocket(self.port, self.token)
@@ -525,6 +557,7 @@ class LolClientConnector(QObject):
         await self.listener.start()
 
     async def close(self):
+        perf_log.disconnected()
         # 即使某个资源关闭失败, 也必须保证 __reset() 执行, 否则连接器会卡在
         # 半初始化状态, 导致下一次 start() 异常.
         try:
@@ -572,6 +605,7 @@ class LolClientConnector(QObject):
             # Windows. Per-request ssl=False still overrides the connector's TLS.
             connector=aiohttp.TCPConnector(limit=8),
             timeout=CLIENT_REQUEST_TIMEOUT,
+            trace_configs=perf_log.traceConfigs('lcu'),
         )
 
         # Riot Client (RiotClientServices) 本地接口: 第二个会话, 只用于读取选人
@@ -586,6 +620,7 @@ class LolClientConnector(QObject):
                 auth=aiohttp.BasicAuth('riot', self.rcToken),
                 connector=aiohttp.TCPConnector(limit=2),
                 timeout=CLIENT_REQUEST_TIMEOUT,
+                trace_configs=perf_log.traceConfigs('rc'),
             )
         else:
             logger.error(
@@ -600,7 +635,8 @@ class LolClientConnector(QObject):
             url = f'https://{self.server.lower()}-sgp.lol.qq.com:21019'
 
         self.sgpSess = aiohttp.ClientSession(
-            base_url=url, timeout=CLIENT_REQUEST_TIMEOUT
+            base_url=url, timeout=CLIENT_REQUEST_TIMEOUT,
+            trace_configs=perf_log.traceConfigs('sgp'),
         )
 
         self.sgpToken = await self.getSGPtoken()
@@ -725,8 +761,38 @@ class LolClientConnector(QObject):
         # 最大重试次数, 抛异常
         raise RetryMaximumAttempts("Exceeded maximum retry attempts.")
 
+    async def __downloadIcon(self, url, path):
+        """
+        Downloads one image of the client to `path`, for the icon getters (under their
+        @retry). A non-200 answer or an empty body writes nothing and logs one warning line
+        (the status only): the getter still returns its path, the widget shows a blank icon
+        and the next call downloads again. A transport error or a body cut short raises (the
+        getter's @retry tries again). Otherwise the whole body is read, written to
+        <path>.part and renamed onto `path`, so `path` is never a partial or empty file, and
+        a failed write removes the .part file
+        """
+        res = await self.__get(url)
+        if res.status != 200:
+            res.release()
+            logger.warning(f"icon download answered {res.status}, nothing written", TAG)
+            return
+        data = await res.read()
+        if not data:
+            logger.warning("icon download answered 200 with an empty body, nothing written", TAG)
+            return
+
+        part = path + '.part'
+        try:
+            with open(part, "wb") as f:
+                f.write(data)
+            os.replace(part, path)
+        except BaseException:
+            if os.path.exists(part):
+                os.remove(part)
+            raise
+
     @iconFastPath(_runeIconPath)
-    @retry()
+    @retry(lane='icon')
     async def getRuneIcon(self, runeId):
         if runeId == 0:
             return "app/resource/images/rune-0.png"
@@ -734,10 +800,7 @@ class LolClientConnector(QObject):
         icon = f"app/resource/game/rune icons/{runeId}.png"
         if not os.path.exists(icon):
             path = self.manager.getRuneIconPath(runeId)
-            res = await self.__get(path)
-
-            with open(icon, "wb") as f:
-                f.write(await res.read())
+            await self.__downloadIcon(path, icon)
 
         return icon
 
@@ -757,21 +820,18 @@ class LolClientConnector(QObject):
         return await res.json()
 
     @iconFastPath(_profileIconPath)
-    @retry()
+    @retry(lane='icon')
     async def getProfileIcon(self, iconId):
         icon = f"./app/resource/game/profile icons/{iconId}.jpg"
 
         if not os.path.exists(icon):
             path = self.manager.getSummonerProfileIconPath(iconId)
-            res = await self.__get(path)
-
-            with open(icon, "wb") as f:
-                f.write(await res.read())
+            await self.__downloadIcon(path, icon)
 
         return icon
 
     @iconFastPath(_itemIconPath)
-    @retry()
+    @retry(lane='icon')
     async def getItemIcon(self, iconId):
         if iconId == 0:
             return "app/resource/images/item-0.png"
@@ -780,29 +840,23 @@ class LolClientConnector(QObject):
 
         if not os.path.exists(icon):
             path = self.manager.getItemIconPath(iconId)
-            res = await self.__get(path)
-
-            with open(icon, "wb") as f:
-                f.write(await res.read())
+            await self.__downloadIcon(path, icon)
 
         return icon
 
     @iconFastPath(_augmentIconPath)
-    @retry()
+    @retry(lane='icon')
     async def getAugmentIcon(self, augmentId):
         icon = f"app/resource/game/augment icons/{augmentId}.png"
 
         if not os.path.exists(icon):
             path = self.manager.getAugmentsIconPath(augmentId)
-            res = await self.__get(path)
-
-            with open(icon, "wb") as f:
-                f.write(await res.read())
+            await self.__downloadIcon(path, icon)
 
         return icon
 
     @iconFastPath(_championSplashesPath)
-    @retry()
+    @retry(lane='icon')
     async def getChampionSplashes(self, skinInfo, isCentered: bool):
         """
         :param skinInfo:
@@ -828,29 +882,23 @@ class LolClientConnector(QObject):
             url = skinInfo["uncenteredSplashPath"]
 
         if not os.path.exists(image):
-            res = await self.__get(url)
-
-            with open(image, "wb") as f:
-                f.write(await res.read())
+            await self.__downloadIcon(url, image)
 
         return image
 
     @iconFastPath(_summonerSpellIconPath)
-    @retry()
+    @retry(lane='icon')
     async def getSummonerSpellIcon(self, spellId):
         icon = f"app/resource/game/summoner spell icons/{spellId}.png"
 
         if not os.path.exists(icon):
             path = self.manager.getSummonerSpellIconPath(spellId)
-            res = await self.__get(path)
-
-            with open(icon, "wb") as f:
-                f.write(await res.read())
+            await self.__downloadIcon(path, icon)
 
         return icon
 
     @iconFastPath(_championIconPath)
-    @retry()
+    @retry(lane='icon')
     async def getChampionIcon(self, championId) -> str:
         """
         @param championId:
@@ -865,10 +913,7 @@ class LolClientConnector(QObject):
 
         if not os.path.exists(icon):
             path = self.manager.getChampionIconPath(championId)
-            res = await self.__get(path)
-
-            with open(icon, "wb") as f:
-                f.write(await res.read())
+            await self.__downloadIcon(path, icon)
 
         return icon
 
@@ -1104,7 +1149,8 @@ class LolClientConnector(QObject):
                 return None
             if self.matchSgpSess is None:
                 self.matchSgpSess = aiohttp.ClientSession(
-                    base_url=host, timeout=aiohttp.ClientTimeout(total=15))
+                    base_url=host, timeout=aiohttp.ClientTimeout(total=15),
+                    trace_configs=perf_log.traceConfigs('match'))
             res = await self.matchSgpSess.get(
                 path, headers={"Authorization": f"Bearer {token}"}, **kwargs)
             if res.status != 401 or fresh:
@@ -1196,6 +1242,58 @@ class LolClientConnector(QObject):
 
         games = data.get('games') if isinstance(data, dict) else None
         return games if isinstance(games, list) else None
+
+    async def probeReady(self):
+        """
+        Non-CN servers, for the performance log's probe: looks up the match server and the
+        client's token (both cached afterwards), so the probe's requests that follow wait for
+        neither. True when both are there; never raises except CancelledError
+        """
+        if self.inTencent:
+            return False
+        host, _ = await self.__matchSgpTarget()
+        return bool(host) and bool(await self.getSGPtokenQuietly())
+
+    async def probeMatchHistoryViaSgp(self, puuid, count):
+        """
+        Non-CN servers, for the performance log's probe (perf_log.probeAllies) only: asks Riot's
+        match server for one player's latest `count` games, the request
+        getMatchHistoryViaSgpQuietly makes, and returns how it answered:
+        perf_log.ProbeAnswer(status, size of the body in bytes, seconds from the request to the
+        end of the body, perf_log.fieldNames of a 200 answer or None, exception type name or
+        None). The match server and token are looked up before the clock starts. None when
+        there is nothing to ask (CN, no match server, no token); raises only CancelledError
+        """
+        if self.inTencent:
+            return None
+        host, _ = await self.__matchSgpTarget()
+        if not host or not await self.getSGPtokenQuietly():
+            return None
+
+        begin = time.perf_counter()
+        status, size = None, 0
+        try:
+            res = await self.__matchSgpGet(
+                host, f"/match-history-query/v1/products/lol/player/{puuid}/SUMMARY",
+                params={'startIndex': 0, 'count': count},
+                timeout=aiohttp.ClientTimeout(total=30))
+            if res is None:
+                return None
+            status = res.status
+            body = await res.read()
+            size = len(body)
+        except Exception as e:
+            return perf_log.ProbeAnswer(status, size, time.perf_counter() - begin, None,
+                                        type(e).__name__)
+        seconds = time.perf_counter() - begin
+
+        if status != 200:
+            return perf_log.ProbeAnswer(status, size, seconds, None, None)
+        try:
+            data = await asyncio.to_thread(json.loads, body)
+        except ValueError as e:
+            return perf_log.ProbeAnswer(status, size, seconds, None, type(e).__name__)
+        return perf_log.ProbeAnswer(status, size, seconds, perf_log.fieldNames(data), None)
 
     async def getGameTimelineQuietly(self, gameId):
         '''
@@ -1382,25 +1480,25 @@ class LolClientConnector(QObject):
         res = await self.__post("/lol-lobby/v2/lobby", data=data)
         return await res.json()
 
-    @retry()
+    @retry(lane='state')
     async def setOnlineAvailability(self, availability):
         data = {"availability": availability}
 
         res = await self.__put("/lol-chat/v1/me", data=data)
         return res
 
-    @retry()
+    @retry(lane='state')
     async def acceptMatchMaking(self):
         res = await self.__post("/lol-matchmaking/v1/ready-check/accept")
         return res
 
-    @retry()
+    @retry(lane='state')
     async def showClientUx(self):
         """Show the client's window and bring it to the front (also from minimized)"""
         res = await self.__post("/riotclient/ux-show")
         return res
 
-    @retry()
+    @retry(lane='state')
     async def getGameflowSession(self):
         # FIXME
         # 若刚进行完一场对局, 随后开启一盘自定义, 玩家在红色方且蓝色方没人时,
@@ -1408,7 +1506,7 @@ class LolClientConnector(QObject):
         res = await self.__get("/lol-gameflow/v1/session")
         return await res.json()
 
-    @retry()
+    @retry(lane='state')
     async def getChampSelectSession(self):
         res = await self.__get("/lol-champ-select/v1/session")
         return await res.json()
@@ -1459,13 +1557,13 @@ class LolClientConnector(QObject):
         return participants if isinstance(participants, list) else []
 
     # 同意交换英雄
-    @retry()
+    @retry(lane='state')
     async def acceptTrade(self, id):
         await self.__post(f"/lol-champ-select/v1/session/trades/{id}/accept")
         await self.__post(f"/lol-champ-select/v1/ongoing-trade/{id}/clear")
 
     # 同意交换楼层
-    @retry()
+    @retry(lane='state')
     async def acceptSwap(self, id):
         await self.__post(f"/lol-champ-select/v1/session/swaps/{id}/accept")
         await self.__post(f"/lol-champ-select/v1/ongoing-swap/{id}/clear")
@@ -1476,20 +1574,20 @@ class LolClientConnector(QObject):
         return await res.json()
 
     # 获取当前选择英雄
-    @retry()
+    @retry(lane='state')
     async def getCurrentChampion(self):
         res = await self.__get("/lol-champ-select/v1/current-champion")
         return await res.json()
 
     # 摇骰子
     # one attempt: a replay rerolls again (spends another reroll, loses the new champion)
-    @retry(1)
+    @retry(1, lane='state')
     async def reroll(self):
         res = await self.__post("/lol-champ-select/v1/session/my-selection/reroll")
         return await res.json()
 
     # 选择英雄
-    @retry()
+    @retry(lane='state')
     async def selectChampion(self, actionsId, championId, completed=None):
         data = {
             "championId": championId,
@@ -1505,7 +1603,7 @@ class LolClientConnector(QObject):
         return await res.read()
 
     # 禁用英雄
-    @retry()
+    @retry(lane='state')
     async def banChampion(self, actionsId, championId, completed=None):
         data = {
             "championId": championId,
@@ -1522,7 +1620,7 @@ class LolClientConnector(QObject):
 
     # 空ban：选 "None"(championId=-1) 完成 ban action
     # 已验证：该 PATCH 返回 204，等价于客户端里选 "None" 后锁定，即不 ban 任何英雄
-    @retry()
+    @retry(lane='state')
     async def emptyBan(self, actionsId):
         data = {
             "championId": -1,
@@ -1580,14 +1678,14 @@ class LolClientConnector(QObject):
 
         return res[1:-1]
 
-    @retry()
+    @retry(lane='state')
     async def getMapSide(self):
         res = await self.__get("/lol-champ-select/v1/pin-drop-notification")
         res = await res.json()
 
         return res.get("mapSide", "")
 
-    @retry()
+    @retry(lane='state')
     async def getReadyCheckStatus(self):
         res = await self.__get("/lol-matchmaking/v1/ready-check")
 
@@ -1617,7 +1715,7 @@ class LolClientConnector(QObject):
                 f"deleteCurrentRunePage error {errorSummary(e)}, {stack = }", TAG)
 
     # one attempt: a replay after the client already created the page makes a duplicate
-    @retry(1)
+    @retry(1, lane='state')
     async def createRunePage(self, name, primaryId, secondaryId, perks):
         body = {
             "name": name,

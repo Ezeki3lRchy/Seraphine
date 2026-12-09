@@ -24,6 +24,7 @@ from app.components.scoreboard import drawTag, tagWidth, fitPills
 from app.lol.tools import (parseSummonerOrder, summarizeGames, translatePositionKey,
                            needsScores, attachSummonerScores, playerInsights)
 from app.common.logger import logger
+from app.common import perf_log
 from app.lol.connector import connector
 from app.lol.aram import AramBuff
 from app.components.seraphine_interface import SeraphineInterface
@@ -169,6 +170,7 @@ class GameInfoInterface(SeraphineInterface):
         self.allyOrder = info['order']
 
         self.allyView.updateSummoners(info['summoners'], self.isAram)
+        perf_log.shown(type(self).__name__, 'ally-columns', len(self.allyView.items))
         self.__fillScoresLater(self.allyView, info['summoners'])
 
         self.allyButton.setVisible(True)
@@ -181,6 +183,7 @@ class GameInfoInterface(SeraphineInterface):
 
         self.enemyChampions = dict(info.get('champions') or {})
         self.enemyView.updateSummoners(info['summoners'])
+        perf_log.shown(type(self).__name__, 'enemy-columns', len(self.enemyView.items))
         self.__fillScoresLater(self.enemyView, info['summoners'])
 
         self.allyButton.setVisible(True)
@@ -268,6 +271,9 @@ class GameInfoInterface(SeraphineInterface):
             finally:
                 self._scoring -= puuids
             view.refreshScores()
+            perf_log.shown(type(self).__name__,
+                           'ally-scores' if view is self.allyView else 'enemy-scores',
+                           len(pending))
 
         asyncio.ensure_future(fill())
 
