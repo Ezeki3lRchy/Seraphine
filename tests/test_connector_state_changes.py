@@ -73,7 +73,7 @@ class _LcuTestCase(unittest.TestCase):
         """Runs make_coro() with an LCU session pointed at the fake server; returns
         (result, exception) so the exception never leaves the event loop."""
         async def go():
-            connector.semaphore = asyncio.Semaphore(4)
+            connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = asyncio.Semaphore(4)
             connector.lcuSess = aiohttp.ClientSession(base_url=f"http://127.0.0.1:{self.port}")
             try:
                 return await make_coro(), None
@@ -82,7 +82,7 @@ class _LcuTestCase(unittest.TestCase):
             finally:
                 await connector.lcuSess.close()
                 connector.lcuSess = None
-                connector.semaphore = None
+                connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = None
 
         return asyncio.run(go())
 

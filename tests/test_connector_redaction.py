@@ -74,13 +74,13 @@ class RedactionTest(unittest.TestCase):
 
     def test_delete_rune_page_failure_is_logged_without_the_repr(self):
         async def go():
-            connector.semaphore = asyncio.Semaphore(4)
+            connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = asyncio.Semaphore(4)
             try:
                 with mock.patch.object(connector, 'getCurrentRunePage',
                                        mock.AsyncMock(side_effect=LeakyError())):
                     await connector.deleteCurrentRunePage()
             finally:
-                connector.semaphore = None
+                connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = None
 
         asyncio.run(go())
         self.assertTrue(any('deleteCurrentRunePage error LeakyError' in r for r in LOG_RECORDS))
@@ -135,11 +135,11 @@ class ReportedMarkTest(unittest.TestCase):
                 return e
 
         async def go():
-            connector.semaphore = asyncio.Semaphore(4)
+            connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = asyncio.Semaphore(4)
             try:
                 return await asyncio.gather(*(one(i) for i in range(12)))
             finally:
-                connector.semaphore = None
+                connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = None
 
         with mock.patch.object(connector_module.signalBus, 'lcuApiExceptionRaised') as signal:
             errors = asyncio.run(go())

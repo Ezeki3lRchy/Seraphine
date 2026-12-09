@@ -220,6 +220,12 @@ class Config(QConfig):
     windowSize = ConfigItem("Personalization", "WindowSize", QSize(
         1134, 826), None, QSizeSerializer())
 
+    # Performance log (app/common/perf_log.py): only in config.json, no settings card
+    perfLog = ConfigItem("Debug", "PerfLog", False, BoolValidator(), restart=True)
+    # Separate request slots for champ-select actions and icon downloads
+    # (app/lol/connector.py, retry's lane): only in config.json, no settings card
+    separateSlots = ConfigItem("Debug", "SeparateSlots", False, BoolValidator(), restart=True)
+
 
 YEAR = 2023
 AUTHOR = "Ezeki3lRchy"

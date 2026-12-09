@@ -286,15 +286,15 @@ class GameDetailCacheTest(unittest.TestCase):
                 gameId = int(path.rsplit('/', 1)[1])
                 return test.answers.get(gameId) or Response(200, fullGame(gameId))
 
-        for name, value in (('lcuSess', Session()), ('semaphore', None),
-                            ('gameDetails', OrderedDict())):
+        for name, value in (('lcuSess', Session()), ('semaphore', None), ('stateSemaphore', None),
+                            ('iconSemaphore', None), ('gameDetails', OrderedDict())):
             p = mock.patch.object(connector, name, value)
             p.start()
             self.addCleanup(p.stop)
 
     def fetch(self, *gameIds):
         async def main():
-            connector.semaphore = asyncio.Semaphore(1)
+            connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = asyncio.Semaphore(1)
             return [await connector.getGameDetailByGameIdQuietly(g) for g in gameIds]
         return asyncio.run(main())
 

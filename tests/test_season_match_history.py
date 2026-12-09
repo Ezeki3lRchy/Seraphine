@@ -112,7 +112,7 @@ class TokenQuietlyTest(unittest.TestCase):
 
     def connector(self, body=None, fail=False):
         c = LolClientConnector()
-        c.semaphore = asyncio.Semaphore(1)
+        c.semaphore = c.stateSemaphore = c.iconSemaphore = asyncio.Semaphore(1)
 
         class Res:
             async def json(self, content_type=None):

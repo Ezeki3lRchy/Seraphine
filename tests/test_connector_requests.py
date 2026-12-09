@@ -196,14 +196,15 @@ class _ConnectorCase(unittest.TestCase):
         are BaseException subclasses). A call that hangs fails the test after `watchdog`s."""
         async def go():
             if session:
-                connector.semaphore = asyncio.Semaphore(concurrency)
+                connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = \
+                    asyncio.Semaphore(concurrency)
                 kw = {}
                 if lcu_timeout:
                     kw["timeout"] = aiohttp.ClientTimeout(total=lcu_timeout)
                 connector.lcuSess = aiohttp.ClientSession(
                     base_url=self.fake.url, auth=aiohttp.BasicAuth("riot", LCU_TOKEN), **kw)
             else:
-                connector.semaphore = None
+                connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = None
                 connector.lcuSess = None
             task = asyncio.ensure_future(make_coro())
             try:
@@ -220,7 +221,7 @@ class _ConnectorCase(unittest.TestCase):
                 if connector.lcuSess is not None:
                     await connector.lcuSess.close()
                 connector.lcuSess = None
-                connector.semaphore = None
+                connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = None
 
         return asyncio.run(go())
 
@@ -250,7 +251,7 @@ class SessionTest(_ConnectorCase):
         connector.port, connector.token, connector.server = 12345, LCU_TOKEN, server
         connector.inTencent = bool(server) and server.lower() in (
             "hn1", "hn10", "bgp2", "tj100")
-        connector.semaphore = asyncio.Semaphore(4)
+        connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = asyncio.Semaphore(4)
 
         patches = [mock.patch.object(aiohttp, "ClientSession", factory),
                    mock.patch.object(real, "_request", spy),
@@ -454,7 +455,7 @@ class SessionTest(_ConnectorCase):
             self.assertIsNone(connector.lcuSess)
             # the same steps start() takes after discovery
             connector.port, connector.token, connector.server = 12345, LCU_TOKEN, "hn1"
-            connector.semaphore = asyncio.Semaphore(4)
+            connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = asyncio.Semaphore(4)
             await connector._LolClientConnector__initSessions()
             return first, await connector.getCurrentSummoner(), connector.sgpToken
 
@@ -548,6 +549,29 @@ class RetryEndToEndTest(_ConnectorCase):
         self.assertEqual(len(exits), 1)
         self.assertTrue(exits[0].startswith("WARNING"), exits[0])
         self.assertNotIn("\n", exits[0].rstrip())
+
+    def test_a_lane_without_its_own_slot_is_not_ready_even_with_the_history_slot(self):
+        # every lane waits only on its own slot (laneSemaphore): a state or icon call never
+        # takes the history slot when its own is None
+        async def scenario():
+            connector.stateSemaphore = connector.iconSemaphore = None
+            outcomes = []
+            for call in (connector.getGameflowSession, lambda: connector.getChampionIcon(987654)):
+                try:
+                    await call()
+                    outcomes.append(None)
+                except BaseException as e:  # incl. the app's own BaseException subclasses
+                    outcomes.append(e)
+            return outcomes
+
+        outcomes, exc = self.run_async(scenario)
+
+        self.assertIsNone(exc)
+        self.assertEqual([type(e) for e in outcomes], [ReferenceError, ReferenceError])
+        self.assertTrue(all(isReported(e) for e in outcomes))
+        self.assertEqual(self.errors, [])
+        self.assertEqual(self.fake.seen, [])
+        self.assertEqual(self.delays, [])  # not retried
 
     def test_close_during_a_request_ends_it_quietly_without_retry(self):
         self.fake.plan["/lol-summoner/v1/current-summoner"] = [("hold", 200, SUMMONER)]
