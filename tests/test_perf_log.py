@@ -195,6 +195,9 @@ class HeaderTest(PerfMixin, unittest.TestCase):
         perfDir = os.path.join(platform.config_dir(), 'perf')
         self.assertFalse(os.path.exists(perfDir))
         self.addCleanup(shutil.rmtree, perfDir, ignore_errors=True)
+        # cleanups run last-in first-out: the file is closed before its folder is removed
+        # (Windows cannot remove a folder holding an open file)
+        self.addCleanup(perf_log.close)
 
         path = perf_log.start()
         self.assertEqual(os.path.dirname(path), perfDir)
