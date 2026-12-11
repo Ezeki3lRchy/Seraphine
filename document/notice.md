@@ -6,6 +6,10 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.21
+- Career: each game's average rank is now kept on disk, so the match list shows it at once after a restart instead of looking it up again (about 9 client requests per game before).
+- Icons: a failed icon download is no longer saved as a broken image; the icon is asked for again the next time it is shown.
+
 ### v1.4.20
 - Updates: while Seraphine keeps running, it now checks for a new version once an hour (not during a game), downloads it in the background and asks you to restart. Before, it only checked when it started. This needs "Download updates automatically" on in Settings (it is on by default).
 
