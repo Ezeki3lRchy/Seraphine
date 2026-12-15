@@ -54,7 +54,11 @@ class AutomationController(QObject):
         self.returnLock = asyncio.Lock()
         self.playKey = None
         self.playTask = None
+        self.returning = None
         self.status = None
+        self.partyId = None
+        self.retrySearch = False
+        self.searchAttempt = None
         self.searchTask = None
         self.penalty = 0
         self.stopped = False
@@ -165,7 +169,7 @@ class AutomationController(QObject):
         if uri == ME and uri not in self.active:
             # A user can turn replies off and back on within one away period.
             if not data or data.get('availability') != 'away':
-                self.awayRooms.clear()
+                self.awayRooms = set()
         elif uri == PHASE and uri not in self.active:
             self._refreshMissing()
         elif uri == SEQUENCE:
@@ -183,7 +187,7 @@ class AutomationController(QObject):
             self._update(uri, data)
             if uri in (PHASE, LOBBY):
                 self._refreshMissing()
-            self._evaluate(searchChanged=uri == SEARCH)
+            self._evaluate(searchChanged=uri == SEARCH, lobbyChanged=uri == LOBBY)
         elif cfg.autoReply.value and (match := MESSAGE.fullmatch(uri)):
             key = tuple(map(unquote, match.groups()))
             room = key[0]
@@ -192,16 +196,22 @@ class AutomationController(QObject):
                 if reply:
                     self._once(('reply', room), lambda: self._sendReply(key, reply),
                                lambda: self._reply(data) == reply)
-        elif CHAT in self.active and (match := ROOM.fullmatch(uri)):
-            if data:
-                self._room(data)
-            else:
-                if CHAT in self.snapshots:
-                    self.deletedRooms.add(unquote(match[1]))
-                for kind, room in list(self.rooms.items()):
-                    if room == unquote(match[1]):
-                        del self.rooms[kind]
-            self._evaluate()
+        elif (CHAT in self.active or cfg.autoReply.value) and (match := ROOM.fullmatch(uri)):
+            roomId = unquote(match[1])
+            if event['eventType'] == 'Delete':
+                replyTask = self.pending.get(('reply', roomId))
+                if replyTask:
+                    replyTask.cancel()
+            if CHAT in self.active:
+                if data:
+                    self._room(data)
+                else:
+                    if CHAT in self.snapshots:
+                        self.deletedRooms.add(roomId)
+                    for kind, room in list(self.rooms.items()):
+                        if room == roomId:
+                            del self.rooms[kind]
+                self._evaluate()
 
     async def _completeMission(self):
         await self.client.completeMissions()
@@ -210,10 +220,18 @@ class AutomationController(QObject):
     async def _sendReply(self, key, text):
         def submitted():
             # A change of text after dispatch cannot retract the old reply.
+            period = self.awayRooms
             self.replied.append(key)
-            self.awayRooms.add(key[0])
+            period.add(key[0])
             self.pending.pop(('reply', key[0]))
             self.tasks[asyncio.current_task()] = None
+
+            def refused():
+                period.discard(key[0])
+                if key in self.replied:
+                    self.replied.remove(key)
+
+            return refused
 
         await self.client.sendChat(key[0], text, onSubmit=submitted)
 
@@ -230,8 +248,8 @@ class AutomationController(QObject):
         if uri == SEARCH and data and not self.state.get(SEARCH):
             self.penalty = data['lowPriorityData']['penaltyTime']
         if uri == ME and (not data or data.get('availability') != 'away'):
-            self.awayRooms.clear()
-        if uri == PHASE and self.state.get(PHASE) != data:
+            self.awayRooms = set()
+        if uri == PHASE and PHASE in self.state and self.state[PHASE] != data:
             self.mission = None
             self.missionDone = False
         self.state[uri] = data
@@ -242,7 +260,7 @@ class AutomationController(QObject):
             if valid and not valid():
                 task.cancel()
 
-    def _evaluate(self, searchChanged=False):
+    def _evaluate(self, searchChanged=False, lobbyChanged=False):
         self._cancelStale()
         phase = self.state.get(PHASE)
         ballot = self.state.get(BALLOT)
@@ -253,12 +271,15 @@ class AutomationController(QObject):
 
         key = phase if cfg.autoPlayAgain.value and BALLOT in self.state else None
         delay = automation.playDelay(key, ballot)
+        if phase == 'Lobby' and self.returning:
+            # The client confirmed the return. Stop waiting for its HTTP response.
+            self.returning.cancel()
         if key != self.playKey or delay is None:
             self.cancelPlayAgain()
             # Opening a ballot cancels this phase's timer. Closing it does not
             # restart PreEndOfGame. EndOfGame may have arrived before the close.
             self.playKey = None if key == 'EndOfGame' and delay is None else key
-            if delay is not None:
+            if delay is not None and not self.returning:
                 self.playTask = self._spawn(self._playAgain(delay))
 
         search = self.state.get(SEARCH)
@@ -276,11 +297,17 @@ class AutomationController(QObject):
             status = automation.activityStatus(self.state[LOBBY], self.state[SESSION], self.state[SUMMONER],
                                                search, cfg.matchmakingMinimumMembers.value,
                                                cfg.matchmakingIgnoreInvitees.value)
-        if status != self.status:
+        partyId = (self.state.get(LOBBY) or {}).get('partyId')
+        replaced = status == self.status == 'can-start-activity' and partyId != self.partyId
+        if status != self.status or replaced or (self.retrySearch and lobbyChanged):
             self.status = status
+            self.partyId = partyId
+            self.retrySearch = False
+            self.searchAttempt = None
             if self.searchTask and not self.searchTask.done():
                 self.searchTask.cancel()
-                if self.countdown and phase == 'Lobby' and not (search and search['isCurrentlyInQueue']):
+                if (self.countdown and not replaced and phase == 'Lobby'
+                        and not (search and search['isCurrentlyInQueue'])):
                     self._notice(self._cancelText(status))
             self.searchTask = None
             self.countdown = None
@@ -302,9 +329,15 @@ class AutomationController(QObject):
         def submitted():
             # Visibility changes can replace queued messages, never replay a dispatched one.
             self.tasks[asyncio.current_task()] = None
+            self.sentRoom = room
+
+            def refused():
+                if self.sentRoom == room:
+                    self.sentRoom = None
+
+            return refused
 
         await self.client.sendChat(room, *message, onSubmit=submitted)
-        self.sentRoom = room
 
     async def _cancelSearch(self):
         await self.client.cancelSearch()
@@ -330,16 +363,23 @@ class AutomationController(QObject):
 
         if not stillOpen():
             return
+
+        def canVote():
+            return stillOpen() and self.state[BALLOT]['votePool']['votes'] > 0
+
         for puuid in automation.honorTargets(self.state[BALLOT], party, random.sample):
-            # Check after acquiring the request slot, before counting this vote as ours.
             def claimVote(target=puuid):
-                if not stillOpen() or self.state[BALLOT]['votePool']['votes'] <= 0:
-                    return False
                 self.submittedGame = ballot['gameId']
                 submitted.add(target)
-                return True
 
-            await self.client.honor(puuid, claimVote)
+                def refused():
+                    submitted.remove(target)
+                    if not submitted and self.submittedGame == ballot['gameId']:
+                        self.submittedGame = None
+
+                return refused
+
+            await self.client.honor(puuid, canVote, claimVote)
             if puuid not in submitted:
                 return
         if stillOpen():
@@ -351,10 +391,20 @@ class AutomationController(QObject):
             self.playTask.cancel()
             self.playTask = None
 
+    def inPostGame(self):
+        return self.state.get(PHASE) in automation.PLAY_DELAYS
+
     async def _playAgain(self, delay):
+        def submitted():
+            self.returning = asyncio.current_task()
+            self.playTask = None
+
         await asyncio.sleep(delay)
         async with self.returnLock:
-            return await self.client.autoPlayAgain()
+            try:
+                return await self.client.autoPlayAgain(submitted)
+            finally:
+                self.returning = None
 
     async def _search(self, delay):
         for seconds in range(delay, 0, -1):
@@ -364,11 +414,22 @@ class AutomationController(QObject):
             await asyncio.sleep(1)
         self.countdown = None
         self._cancelStale()
-        await self.client.startSearch(self._searchSubmitted)
+        try:
+            await self.client.startSearch(self._searchSubmitted)
+        except Exception as error:
+            signalBus.lcuApiExceptionRaised.emit('startSearch', error)
+            raise
 
     def _searchSubmitted(self):
         # Once the POST starts, an in-queue event may precede the HTTP response.
         self.searchTask = None
+        attempt = self.searchAttempt = object()
+
+        def refused():
+            if self.searchAttempt is attempt:
+                self.retrySearch = True
+
+        return refused
 
     def _notice(self, text, tick=None):
         room = self.rooms.get('customGame')

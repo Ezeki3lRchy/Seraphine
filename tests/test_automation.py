@@ -4,6 +4,8 @@ import random
 import unittest
 from unittest import mock
 
+import aiohttp
+
 from app.common.config import cfg, Language
 from app.common.signals import signalBus
 from app.lol import automation as rules
@@ -363,7 +365,7 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         cfg.autoReplyText.value = 'later'
         await self.flush()
         path = ac.CHAT + '/a/messages/'
-        with mock.patch.object(connector, 'sendChat', side_effect=TimeoutError):
+        with mock.patch.object(self.http, 'post', side_effect=ConnectionRefusedError):
             self.event(path + 'first', MESSAGE)
             await self.flush()
         self.event(path + 'first', MESSAGE)
@@ -512,7 +514,7 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         await self.flush()
         self.event(ac.PHASE, 'ChampSelect')
         self.event(ac.CHAMP, CHAMP)
-        with mock.patch.object(self.http, 'post', side_effect=TimeoutError):
+        with mock.patch.object(self.http, 'post', side_effect=ConnectionRefusedError):
             self.event(ac.CHAT + '/' + ROOM['id'], ROOM)
             await self.flush()
         self.event(ac.CHAMP, CHAMP)
@@ -663,3 +665,202 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         finish.set()
         self.assertEqual(await manual, b'ok')
         self.assertEqual(self.http.post.await_count, 1)
+
+    def captureErrors(self):
+        errors = []
+
+        def record(api, error):
+            errors.append((api, error))
+
+        signalBus.lcuApiExceptionRaised.connect(record)
+        self.addCleanup(signalBus.lcuApiExceptionRaised.disconnect, record)
+        return errors
+
+    async def test_side_accepted_before_broken_response_body(self):
+        cfg.autoSendARAMTeamSide.value = True
+        cfg.aramVisibleToTeam.value = True
+        await self.flush()
+        self.event(ac.PHASE, 'ChampSelect')
+        self.event(ac.CHAMP, CHAMP)
+        response = mock.Mock(status=200, read=mock.AsyncMock(side_effect=aiohttp.ClientPayloadError))
+        with mock.patch.object(self.http, 'post', return_value=response) as post:
+            self.event(ac.CHAT + '/' + ROOM['id'], ROOM, 'Create')
+            await self.flush()
+            for _ in range(3):
+                self.event(ac.CHAMP, CHAMP)
+                await self.flush()
+            self.assertEqual(post.await_count, 1)
+            self.assertEqual(post.await_args.kwargs['json']['type'], 'chat')
+
+    async def test_side_ambiguous_timeout_does_not_replay(self):
+        cfg.autoSendARAMTeamSide.value = True
+        await self.flush()
+        self.event(ac.PHASE, 'ChampSelect')
+        self.event(ac.CHAMP, CHAMP)
+        with mock.patch.object(self.http, 'post', side_effect=TimeoutError) as post:
+            self.event(ac.CHAT + '/' + ROOM['id'], ROOM)
+            await self.flush()
+            self.event(ac.CHAMP, CHAMP)
+            await self.flush()
+            self.assertEqual(post.await_count, 1)
+
+    async def test_manual_http_failure_preserves_return_timer(self):
+        errors = self.captureErrors()
+        cfg.autoPlayAgain.value = True
+        self.event(ac.PHASE, 'EndOfGame')
+        await self.flush()
+        failure = aiohttp.ClientResponseError(mock.Mock(), (), status=503)
+        response = mock.Mock(status=503, read=mock.AsyncMock(return_value=b'error'))
+        response.raise_for_status.side_effect = failure
+        with mock.patch.object(self.http, 'post', return_value=response) as post:
+            with self.assertRaises(aiohttp.ClientResponseError):
+                await connector.playAgain()
+            self.assertEqual(post.await_count, 5)
+        self.assertEqual(errors, [('playAgain', failure)])
+        self.timers[-1][1].set()
+        await self.flush()
+        self.assertEqual(self.posts, [(PLAY, None)])
+
+    async def test_lobby_before_automatic_response_does_not_repost(self):
+        cfg.autoPlayAgain.value = True
+        self.event(ac.PHASE, 'EndOfGame')
+        await self.flush()
+        release = asyncio.Event()
+
+        async def held(path, **kwargs):
+            self.posts.append((path, self.controller.state[ac.PHASE]))
+            await release.wait()
+            return mock.Mock(read=mock.AsyncMock(return_value=b'ok'))
+
+        self.http.post = held
+        self.timers[-1][1].set()
+        await self.flush()
+        manual = asyncio.create_task(connector.playAgain())
+        await self.flush()
+        self.event(ac.PHASE, 'Lobby')
+        await self.flush()
+        release.set()
+        await asyncio.wait_for(manual, 1)
+        self.assertEqual(self.posts, [(PLAY, 'EndOfGame')])
+
+    async def test_refused_reply_allows_next_message_in_same_room(self):
+        cfg.autoReply.value = True
+        cfg.autoReplyText.value = 'later'
+        await self.flush()
+        path = ac.CHAT + '/friend/messages/'
+        with mock.patch.object(self.http, 'post', side_effect=ConnectionRefusedError) as post:
+            self.event(path + '1', MESSAGE, 'Create')
+            await self.flush()
+            post.assert_awaited_once()
+        for index in ('2', '3'):
+            self.event(path + index, dict(MESSAGE, id=index), 'Create')
+            await self.flush()
+        self.assertEqual([body['id'] for _, body in self.posts], ['friend'])
+
+    async def test_first_vote_refused_can_retry(self):
+        cfg.autoHonor.value = True
+        await self.flush()
+        refusal = aiohttp.ClientConnectorError(mock.Mock(), ConnectionRefusedError())
+        with mock.patch.object(self.http, 'post', side_effect=refusal) as post:
+            self.event(ac.BALLOT, BALLOT)
+            await self.flush()
+            post.assert_awaited_once()
+            self.assertEqual(post.await_args.args[0], '/lol-honor/v1/honor')
+        self.event(ac.BALLOT, BALLOT)
+        await self.flush()
+        self.assertEqual([body['recipientPuuid'] for _, body in self.posts if body], list('abcde'))
+        self.assertEqual(self.posts[-1], ('/lol-honor/v1/ballot', None))
+
+    async def test_later_vote_refusal_cannot_replay_first_vote(self):
+        cfg.autoHonor.value = True
+        await self.flush()
+        accepted = mock.Mock(status=200, read=mock.AsyncMock())
+        with mock.patch.object(self.http, 'post', side_effect=[accepted, ConnectionRefusedError()]) as post:
+            self.event(ac.BALLOT, BALLOT)
+            await self.flush()
+            self.assertEqual(post.await_count, 2)
+        self.event(ac.BALLOT, BALLOT)
+        await self.flush()
+        self.assertFalse(self.posts)
+
+    async def test_search_refusal_notifies_and_retries_on_fresh_lobby(self):
+        errors = self.captureErrors()
+        failure = ConnectionRefusedError()
+        with mock.patch.object(self.http, 'post', side_effect=failure) as post:
+            self.partyLobby(0)
+            await self.flush()
+            self.event(ac.SESSION, SESSION)
+            await self.flush()
+            post.assert_awaited_once()
+            self.assertEqual(post.await_args.args[0], QUEUE)
+        self.assertEqual(errors, [('startSearch', failure)])
+        for _ in range(3):
+            self.event(ac.LOBBY, LOBBY)
+            await self.flush()
+        self.assertEqual(self.posts, [(QUEUE, None)])
+
+    async def test_search_timeout_notifies_without_replaying(self):
+        errors = self.captureErrors()
+        failure = TimeoutError()
+        with mock.patch.object(self.http, 'post', side_effect=failure) as post:
+            self.partyLobby(0)
+            await self.flush()
+            self.event(ac.LOBBY, LOBBY)
+            await self.flush()
+            post.assert_awaited_once()
+        self.assertEqual(errors, [('startSearch', failure)])
+
+    async def test_mission_before_first_phase_snapshot(self):
+        self.resources[ac.PHASE] = 'PreEndOfGame'
+        get = self.http.get.side_effect
+        started, release = asyncio.Event(), asyncio.Event()
+
+        async def delayedPhase(path, **kwargs):
+            if path == ac.PHASE:
+                started.set()
+                await release.wait()
+            return await get(path, **kwargs)
+
+        self.http.get.side_effect = delayedPhase
+        cfg.autoPlayAgain.value = True
+        await asyncio.wait_for(started.wait(), 1)
+        self.event(ac.SEQUENCE, {'name': 'missions-celebration'})
+        await self.flush()
+        self.assertFalse(self.posts)
+        release.set()
+        await self.flush()
+        self.assertEqual(self.posts, [('/lol-pre-end-of-game/v1/complete/missions-celebration', None)])
+
+    async def test_deleted_conversation_drops_only_its_queued_reply(self):
+        cfg.autoReply.value = True
+        cfg.autoReplyText.value = 'later'
+        await self.flush()
+        async with connector.stateSemaphore:
+            for room in ('old%40chat', 'other'):
+                self.event(ac.CHAT + '/' + room + '/messages/m', MESSAGE, 'Create')
+            await self.flush()
+            self.event(ac.CHAT + '/old%40chat', None, 'Delete')
+        await self.flush()
+        self.assertEqual([body['id'] for _, body in self.posts], ['other'])
+
+    async def test_replacement_party_gets_full_countdown(self):
+        self.resources.update({ac.PHASE: 'Lobby', ac.LOBBY: dict(LOBBY, partyId='A')})
+        cfg.matchmakingDelay.value = 2
+        cfg.autoMatchmaking.value = True
+        await self.flush()
+        self.timers[-1][1].set()
+        await self.flush()
+        async with connector.stateSemaphore:
+            self.timers[-1][1].set()
+            await self.flush()
+            self.event(ac.LOBBY, dict(LOBBY, partyId='B'))
+        await self.flush()
+        self.assertFalse(self.posts)
+        self.assertEqual(len(self.timers), 3)
+        self.timers[-1][1].set()
+        await self.flush()
+        self.event(ac.LOBBY, dict(LOBBY, partyId='B'))
+        self.assertFalse(self.posts)
+        self.timers[-1][1].set()
+        await self.flush()
+        self.assertEqual(self.posts, [(QUEUE, None)])

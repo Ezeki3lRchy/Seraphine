@@ -333,13 +333,16 @@ def manualLobbyReturn(request):
         automation = self.listener and self.listener.automation
         if not automation:
             return await request(self)
-        automatic = automation.playTask
+        automatic = automation.returning or automation.playTask
         joining = automatic is not None and not automatic.done()
         async with automation.returnLock:
             # If the automatic POST won the race and succeeded during this click,
             # reuse its response. A failure still gets the full manual retry path.
             if joining and automatic.done() and not automatic.cancelled() and automatic.exception() is None:
                 return automatic.result()
+            if joining and not automation.inPostGame():
+                # The Lobby event can confirm success before the HTTP response.
+                return
             result = await request(self)
             automation.cancelPlayAgain()
             return result
@@ -1928,14 +1931,21 @@ class LolClientConnector(QObject):
         async with self.stateSemaphore:
             if valid and not valid():
                 return
-            if onSubmit:
-                onSubmit()
-            res = await self.__post(path, data)
+            # Reserve at dispatch. Only a failure to establish a connection proves
+            # the client never saw this POST. A lost response must not undo it.
+            undo = onSubmit() if onSubmit else None
+            try:
+                res = await self.__post(path, data)
+            except (ConnectionRefusedError, aiohttp.ClientConnectorError, aiohttp.ConnectionTimeoutError):
+                if undo:
+                    undo()
+                raise
             res.raise_for_status()
             return await res.read()
 
-    async def honor(self, puuid, valid):
-        await self._automationPost('/lol-honor/v1/honor', {'honorType': 'HEART', 'recipientPuuid': puuid}, valid)
+    async def honor(self, puuid, valid, onSubmit):
+        await self._automationPost('/lol-honor/v1/honor', {'honorType': 'HEART', 'recipientPuuid': puuid},
+                                   valid, onSubmit)
 
     async def finishBallot(self, valid):
         await self._automationPost('/lol-honor/v1/ballot', valid=valid)
@@ -1958,14 +1968,14 @@ class LolClientConnector(QObject):
             'isHistorical': False, 'timestamp': '', 'type': kind,
         }, onSubmit=onSubmit)
 
-    async def autoPlayAgain(self):
-        return await self._automationPost("/lol-lobby/v2/play-again")
+    async def autoPlayAgain(self, onSubmit):
+        return await self._automationPost("/lol-lobby/v2/play-again", onSubmit=onSubmit)
 
     @manualLobbyReturn
     @retry()
     async def playAgain(self):
         res = await self.__post("/lol-lobby/v2/play-again")
-
+        res.raise_for_status()
         return await res.read()
 
     @retry()
