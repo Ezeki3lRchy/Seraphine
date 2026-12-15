@@ -1,11 +1,12 @@
 import subprocess
 import os
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QRectF, QVariantAnimation
+from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (QHBoxLayout, QLabel, QWidget, QVBoxLayout,
                              QSpacerItem, QSizePolicy)
 
-from app.common.qfluentwidgets import (InfoBar, InfoBarPosition, PushButton, IndeterminateProgressBar, ComboBox)
+from app.common.qfluentwidgets import InfoBar, InfoBarPosition, PushButton, ComboBox, themeColor
 from app.components.seraphine_interface import SeraphineInterface
 
 from app.lol.connector import connector
@@ -18,13 +19,47 @@ from app.common import platform
 from app.components.message_box import ChangeClientMessageBox
 
 
+class ConnectionBar(QWidget):
+    """One constant-speed sweep while waiting for the client."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedHeight(4)
+        self.sweep = QVariantAnimation(self)
+        # Move the leading edge from the left boundary until the tail clears
+        # the right boundary. Both endpoints are blank, with no offscreen wait.
+        self.sweep.setStartValue(0.0)
+        self.sweep.setEndValue(1.4)
+        self.sweep.setDuration(2400)
+        self.sweep.setLoopCount(-1)
+        self.sweep.valueChanged.connect(self.update)
+
+    def start(self):
+        self.sweep.start()
+
+    def stop(self):
+        self.sweep.stop()
+        self.sweep.setCurrentTime(0)
+        self.update()
+
+    def paintEvent(self, event):
+        width = self.width() * 0.4
+        x = self.width() * self.sweep.currentValue() - width
+        radius = self.height() / 2
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.Antialiasing)
+            painter.setPen(Qt.NoPen)
+            painter.setBrush(themeColor())
+            painter.drawRoundedRect(QRectF(x, 0, width, self.height()), radius, radius)
+
+
 class StartInterface(SeraphineInterface):
     def __init__(self, parent: QWidget = None):
         super().__init__(parent)
 
         self.loading = True
 
-        self.processBar = IndeterminateProgressBar(self)
+        self.processBar = ConnectionBar(self)
         self.label1 = QLabel()
         self.label2 = QLabel()
         self.label3 = QLabel()
