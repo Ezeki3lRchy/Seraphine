@@ -11,7 +11,6 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from app.components.history_filters import Flyout
-from app.lol import opscore
 from app.lol.connector import JsonManager, connector
 from app.lol.history_filter import HistoryFilter, matchesHistory
 from app.view.career_interface import CareerInterface, CareerGameRow
@@ -99,9 +98,10 @@ class HistoryRefreshTests(unittest.IsolatedAsyncioTestCase):
         self.enterContext(mock.patch.multiple(
             connector, create=True, lcuSess=self.http, sgpSess=self.http, inTencent=True,
             sgpToken='test', server='HN10', manager=manager, gameDetails=OrderedDict(),
+            _pendingGameDetails={}, gameSummaries=OrderedDict(), _pendingGameSummaries={},
+            _summarySemaphore=asyncio.Semaphore(8),
             semaphore=asyncio.Semaphore(5), iconSemaphore=asyncio.Semaphore(5),
             stateSemaphore=asyncio.Semaphore(1)))
-        self.enterContext(mock.patch.multiple(opscore, _summaries=OrderedDict(), _semaphore=None))
         self.page = CareerInterface()
         self.filters = self.page.historyFilters
         self.addCleanup(self.page.deleteLater)
