@@ -13,7 +13,7 @@ from app.common.config import cfg
 from app.common.icons import Icon
 from app.common.logger import logger
 from app.common.qfluentwidgets import (SettingCardGroup, SwitchSettingCard, ExpandLayout,
-                                       SettingCard, LineEdit, PushButton, RangeSettingCard,
+                                       SettingCard, LineEdit, PlainTextEdit, PushButton, RangeSettingCard,
                                        setCustomStyleSheet, ComboBox, SwitchButton, ConfigItem,
                                        qconfig, IndicatorPosition, InfoBar, InfoBarPosition,
                                        SpinBox, ExpandGroupSettingCard, TransparentToolButton,
@@ -63,6 +63,7 @@ class AuxiliaryInterface(SeraphineInterface):
         self.onlineAvailabilityCard = OnlineAvailabilityCard(
             self.tr("Online Availability"),
             self.tr("Set your online Availability"), self.profileGroup)
+        self.autoReplyCard = AutoReplyCard(self.profileGroup)
         self.removeTokensCard = RemoveTokensCard(
             self.tr("Remove challenge tokens"),
             self.tr("Remove all challenge tokens from your profile"),
@@ -133,6 +134,16 @@ class AuxiliaryInterface(SeraphineInterface):
             self.tr("Auto reconnect"),
             self.tr("Automatically reconnect when disconnected"),
             cfg.enableAutoReconnect, self.gameGroup)
+        self.autoHonorCard = SwitchSettingCard(
+            Icon.TROPHY, self.tr("Auto honor"),
+            self.tr("Use all honor votes after a match, prioritizing your party"),
+            cfg.autoHonor, self.gameGroup)
+        self.autoPlayAgainCard = SwitchSettingCard(
+            Icon.ARROWREPEAT, self.tr("Auto play again"),
+            self.tr("Return to the lobby after a match. Honor voting may require auto honor."),
+            cfg.autoPlayAgain, self.gameGroup)
+        self.autoMatchmakingCard = AutoMatchmakingCard(self.gameGroup)
+        self.aramTeamSideCard = AramTeamSideCard(self.bpGroup)
         self.spectateCard = SpectateCard(
             self.tr("Spectate"),
             self.tr("Spectate live game of summoner in the same environment"),
@@ -201,6 +212,7 @@ class AuxiliaryInterface(SeraphineInterface):
         self.profileGroup.addSettingCard(self.profileBackgroundCard)
         self.profileGroup.addSettingCard(self.profileTierCard)
         self.profileGroup.addSettingCard(self.onlineAvailabilityCard)
+        self.profileGroup.addSettingCard(self.autoReplyCard)
         self.profileGroup.addSettingCard(self.removeTokensCard)
         self.profileGroup.addSettingCard(self.removePrestigeCrestCard)
 
@@ -209,9 +221,13 @@ class AuxiliaryInterface(SeraphineInterface):
         self.bpGroup.addSettingCard(self.autoAcceptSwapingCard)
         self.bpGroup.addSettingCard(self.autoSelectChampionCard)
         self.bpGroup.addSettingCard(self.autoBanChampionsCard)
+        self.bpGroup.addSettingCard(self.aramTeamSideCard)
 
         # 游戏
         self.gameGroup.addSettingCard(self.autoReconnectCard)
+        self.gameGroup.addSettingCard(self.autoHonorCard)
+        self.gameGroup.addSettingCard(self.autoPlayAgainCard)
+        self.gameGroup.addSettingCard(self.autoMatchmakingCard)
         self.gameGroup.addSettingCard(self.createPracticeLobbyCard)
         self.gameGroup.addSettingCard(self.spectateCard)
         self.gameGroup.addSettingCard(self.lockConfigCard)
@@ -240,6 +256,7 @@ class AuxiliaryInterface(SeraphineInterface):
         overlay clickable again, so they stay usable while no client is connected; so does the
         game settings backups card, which works from the configured client path"""
         for widget in (self.profileGroup, self.bpGroup, self.clientGroup, self.autoReconnectCard,
+                       self.autoHonorCard, self.autoPlayAgainCard, self.autoMatchmakingCard,
                        self.createPracticeLobbyCard, self.spectateCard, self.lockConfigCard):
             widget.setEnabled(connected)
 
@@ -249,6 +266,103 @@ class AuxiliaryInterface(SeraphineInterface):
         await self.profileBackgroundCard.initChampionList(champions)
 
         return champions
+
+
+class AutomationCard(ExpandGroupSettingCard):
+    def __init__(self, icon, title, content, configItem, parent):
+        super().__init__(icon, title, content, parent)
+        self.switchButton = self.makeSwitch(configItem)
+        self.addWidget(self.switchButton)
+
+    @staticmethod
+    def makeSwitch(item):
+        button = SwitchButton(indicatorPos=IndicatorPosition.RIGHT)
+        button.setChecked(cfg.get(item))
+        button.checkedChanged.connect(lambda checked: cfg.set(item, checked))
+        item.valueChanged.connect(button.setChecked)
+        return button
+
+
+class AramTeamSideCard(AutomationCard):
+    def __init__(self, parent):
+        super().__init__(Icon.COMMENT, self.tr("ARAM team side message"),
+                         self.tr("Show blue or red side in champion select for ARAM and ARAM: Mayhem"),
+                         cfg.autoSendARAMTeamSide, parent)
+        self.visibleSwitch = self.makeSwitch(cfg.aramVisibleToTeam)
+        self.addGroup(Icon.EYES, self.tr("Visible to team"),
+                      self.tr("Send the message to teammates too"), self.visibleSwitch)
+
+
+class AutoReplyCard(AutomationCard):
+    def __init__(self, parent):
+        super().__init__(Icon.COMMENT, self.tr("Auto reply"),
+                         self.tr("Reply to chat messages only when your status is Away"),
+                         cfg.autoReply, parent)
+        self.replyText = PlainTextEdit()
+        self.replyText.setFixedSize(340, 84)
+        self.replyText.setPlainText(cfg.get(cfg.autoReplyText))
+        self.replyText.setPlaceholderText(self.tr("Enter a reply"))
+        self.replyText.installEventFilter(self)
+        self.saveButton = PushButton(self.tr("Save"))
+        self.saveButton.clicked.connect(self.saveReply)
+        self.saveButton.setEnabled(False)
+        self.replyText.textChanged.connect(
+            lambda: self.saveButton.setEnabled(self.replyText.toPlainText() != cfg.get(cfg.autoReplyText)))
+        editor = QWidget()
+        layout = QHBoxLayout(editor)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.replyText)
+        layout.addWidget(self.saveButton)
+        row = self.addGroup(Icon.TEXTEDIT, self.tr("Reply text"), "", editor)
+        row.setMinimumHeight(row.sizeHint().height())
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.FocusOut and obj is self.replyText:
+            self.saveReply()
+        return super().eventFilter(obj, event)
+
+    def saveReply(self):
+        cfg.set(cfg.autoReplyText, self.replyText.toPlainText())
+        self.saveButton.setEnabled(False)
+
+
+class AutoMatchmakingCard(AutomationCard):
+    def __init__(self, parent):
+        super().__init__(Icon.SEARCH, self.tr("Auto matchmaking"),
+                         self.tr("Start matchmaking automatically when available"),
+                         cfg.autoMatchmaking, parent)
+        self.minimumMembers = self.makeSpinBox(cfg.matchmakingMinimumMembers)
+        self.delay = self.makeSpinBox(cfg.matchmakingDelay)
+        self.ignoreInvitees = self.makeSwitch(cfg.matchmakingIgnoreInvitees)
+        self.strategy = ComboBox()
+        self.strategy.addItem(self.tr("Never"), userData="never")
+        self.strategy.addItem(self.tr("Fixed duration"), userData="fixed-duration")
+        self.strategy.addItem(self.tr("Estimated queue time"), userData="estimated-duration")
+        self.strategy.setCurrentIndex(self.strategy.findData(cfg.get(cfg.rematchStrategy)))
+        self.fixedDuration = self.makeSpinBox(cfg.rematchFixedDuration)
+        self.fixedDuration.setEnabled(self.strategy.currentData() == "fixed-duration")
+        self.strategy.currentIndexChanged.connect(self.onStrategyChanged)
+
+        self.addGroup(Icon.PERSON, self.tr("Minimum party size"), "", self.minimumMembers)
+        self.addGroup(FluentIcon.STOP_WATCH, self.tr("Delay before matchmaking (seconds)"), "", self.delay)
+        self.addGroup(Icon.PERSONAVAILABLE, self.tr("Start without waiting for invitees"), "", self.ignoreInvitees)
+        self.addGroup(Icon.EXIT, self.tr("Stop matchmaking automatically"),
+                      self.tr("With auto matchmaking on, the search will restart."), self.strategy)
+        self.addGroup(FluentIcon.STOP_WATCH, self.tr("Fixed duration (seconds)"), "", self.fixedDuration)
+
+    @staticmethod
+    def makeSpinBox(item):
+        box = SpinBox()
+        box.setRange(*item.range)
+        box.setValue(cfg.get(item))
+        box.setMinimumWidth(190)
+        box.valueChanged.connect(lambda value: cfg.set(item, value))
+        return box
+
+    def onStrategyChanged(self):
+        strategy = self.strategy.currentData()
+        self.fixedDuration.setEnabled(strategy == "fixed-duration")
+        cfg.set(cfg.rematchStrategy, strategy)
 
 
 class OnlineStatusCard(ExpandGroupSettingCard):

@@ -94,6 +94,24 @@ class Config(QConfig):
     enableAutoReconnect = ConfigItem("Functions",
                                      "EnableAutoReconnect", False,
                                      BoolValidator())
+    autoHonor = ConfigItem("Functions", "AutoHonor", False, BoolValidator())
+    autoPlayAgain = ConfigItem("Functions", "AutoPlayAgain", False, BoolValidator())
+    autoMatchmaking = ConfigItem("Functions", "AutoMatchmaking", False, BoolValidator())
+    matchmakingMinimumMembers = RangeConfigItem(
+        "Functions", "MatchmakingMinimumMembers", 1, RangeValidator(1, 99))
+    matchmakingDelay = RangeConfigItem(
+        "Functions", "MatchmakingDelay", 5, RangeValidator(0, 2**31 - 1))
+    matchmakingIgnoreInvitees = ConfigItem(
+        "Functions", "MatchmakingIgnoreInvitees", False, BoolValidator())
+    rematchStrategy = OptionsConfigItem(
+        "Functions", "RematchStrategy", "never",
+        OptionsValidator(["never", "fixed-duration", "estimated-duration"]))
+    rematchFixedDuration = RangeConfigItem(
+        "Functions", "RematchFixedDuration", 2, RangeValidator(1, 2**31 - 1))
+    autoReply = ConfigItem("Functions", "AutoReply", False, BoolValidator())
+    autoReplyText = ConfigItem("Functions", "AutoReplyText", "")
+    autoSendARAMTeamSide = ConfigItem("Functions", "AutoSendARAMTeamSide", False, BoolValidator())
+    aramVisibleToTeam = ConfigItem("Functions", "AramVisibleToTeam", False, BoolValidator())
 
     autoAcceptMatchingDelay = RangeConfigItem(
         "Functions", "AutoAcceptMatchingDelay", 0, RangeValidator(0, 11))

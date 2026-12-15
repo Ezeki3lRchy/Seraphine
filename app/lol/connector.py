@@ -10,6 +10,7 @@ import time
 import traceback
 from asyncio import CancelledError
 from collections import OrderedDict, deque
+from urllib.parse import quote
 
 import aiohttp
 import requests
@@ -20,6 +21,7 @@ from app.common.logger import logger
 from app.common.signals import signalBus
 from app.common import platform
 from app.common import perf_log
+from app.lol.automation_controller import AutomationController, TOPICS, BALLOT
 from app.common.util import (getPortTokenServerByPid, getPortTokenServer, getTasklistPath, getLolClientPid,
                              getRiotClientPortToken)
 from app.lol.exceptions import (SummonerNotFound, SummonerGamesNotFound, SummonerRankInfoNotFound,
@@ -326,9 +328,10 @@ def _championIconPath(championId):
 
 
 class LcuWebSocket():
-    def __init__(self, port, token):
+    def __init__(self, port, token, automation=None):
         self.port = port
         self.token = token
+        self.automation = automation
 
         self.events = []
         self.subscribes = []
@@ -350,6 +353,13 @@ class LcuWebSocket():
         return wrapper
 
     def matchUri(self, data):
+        # Automation consumes Create/Update/Delete in arrival order, including nested
+        # conversations. Keep message bodies and matchmaking tokens out of debug logs.
+        if self.automation:
+            try:
+                self.automation.onEvent(data)
+            except Exception as error:
+                logger.warning(f"Automation event failed: {type(error).__name__}", TAG)
         for s in self.subscribes:
             # If the 'uri' or 'type' is empty, it matches any event.
             if not (s.get('uri') or s.get('type')) or (
@@ -371,6 +381,7 @@ class LcuWebSocket():
             logger.exception("LCU event callback failed", e, TAG)
 
     async def runWs(self):
+        started = False
         # runWs 由 start() 以 create_task 发射, 若不在此捕获异常, ws_connect 失败等
         # 错误会被静默丢弃, 监听器无声死亡
         try:
@@ -387,6 +398,9 @@ class LcuWebSocket():
             # see: https://hextechdocs.dev/getting-started-with-the-lcu-websocket/
             for event in self.events:
                 await self.ws.send_json([5, event])
+            if self.automation:
+                self.automation.start()
+                started = True
 
             while True:
                 msg = await self.ws.receive()
@@ -410,6 +424,8 @@ class LcuWebSocket():
         except Exception as e:
             logger.exception("LCU websocket listener crashed", e, TAG)
         finally:
+            if started:
+                await self.automation.close()
             if self.session:
                 await self.session.close()
 
@@ -424,6 +440,7 @@ class LcuWebSocket():
     async def close(self):
         if self.task:
             self.task.cancel()
+            await asyncio.gather(self.task, return_exceptions=True)
         if self.session:
             await self.session.close()
 
@@ -516,7 +533,7 @@ class LolClientConnector(QObject):
         perf_log.connected(self.server, self.inTencent)
 
     async def __runListener(self):
-        self.listener = LcuWebSocket(self.port, self.token)
+        self.listener = LcuWebSocket(self.port, self.token, AutomationController(self))
 
         @self.listener.subscribe(event='OnJsonApiEvent_lol-summoner_v1_current-summoner',
                                  uri='/lol-summoner/v1/current-summoner',
@@ -554,6 +571,10 @@ class LolClientConnector(QObject):
         # async def onDebugListen(event):
         #     print(event)
 
+        for uri in TOPICS:
+            topic = 'OnJsonApiEvent' + uri.replace('/', '_')
+            if topic not in self.listener.events:
+                self.listener.events.append(topic)
         await self.listener.start()
 
     async def close(self):
@@ -1869,11 +1890,56 @@ class LolClientConnector(QObject):
 
         return res
 
-    @retry()
-    async def playAgain(self):
-        res = await self.__post("/lol-lobby/v2/play-again")
+    async def automationSnapshot(self, uri):
+        """An absent resource (e.g. no open ballot) is a normal startup state."""
+        async with self.stateSemaphore:
+            res = await self.__get(uri + '/' if uri == BALLOT else uri)
+            if res.status == 404:
+                await res.read()
+                return None
+            res.raise_for_status()
+            return await res.json()
 
-        return await res.read()
+    async def getEogStatus(self):
+        return await self.automationSnapshot('/lol-lobby/v2/party/eog-status')
+
+    async def _automationPost(self, path, data=None, valid=None):
+        # Never retry a write or retain a chat message in the crash report's call stack.
+        async with self.stateSemaphore:
+            if valid and not valid():
+                return
+            res = await self.__post(path, data)
+            res.raise_for_status()
+            return await res.read()
+
+    async def honor(self, puuid, valid):
+        await self._automationPost('/lol-honor/v1/honor', {'honorType': 'HEART', 'recipientPuuid': puuid}, valid)
+
+    async def finishBallot(self, valid):
+        await self._automationPost('/lol-honor/v1/ballot', valid=valid)
+
+    async def completeMissions(self):
+        await self._automationPost('/lol-pre-end-of-game/v1/complete/missions-celebration')
+
+    async def startSearch(self):
+        await self._automationPost('/lol-lobby/v2/lobby/matchmaking/search')
+
+    async def cancelSearch(self):
+        async with self.stateSemaphore:
+            res = await self.__delete('/lol-lobby/v2/lobby/matchmaking/search')
+            res.raise_for_status()
+            await res.read()
+
+    async def sendChat(self, conversation, body, kind='chat'):
+        await self._automationPost(f"/lol-chat/v1/conversations/{quote(conversation, safe='')}/messages", {
+            'body': body, 'fromPid': '', 'fromSummonerId': 0, 'id': conversation,
+            'isHistorical': False, 'timestamp': '', 'type': kind,
+        })
+
+    async def playAgain(self):
+        if self.listener and self.listener.automation:
+            self.listener.automation.cancelPlayAgain()
+        return await self._automationPost("/lol-lobby/v2/play-again")
 
     @retry()
     async def getClientZoom(self):
