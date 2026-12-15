@@ -4,7 +4,8 @@ import random
 import unittest
 from unittest import mock
 
-from app.common.config import cfg
+from app.common.config import cfg, Language
+from app.common.signals import signalBus
 from app.lol import automation as rules
 from app.lol import automation_controller as ac
 from app.lol.connector import connector, LcuWebSocket
@@ -114,6 +115,8 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
             return mock.Mock(read=mock.AsyncMock())
 
         async def sleep(seconds):
+            if not seconds:
+                return await realSleep(0)
             gate = asyncio.Event()
             self.timers.append((seconds, gate))
             await gate.wait()
@@ -121,6 +124,8 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         self.http = mock.Mock(get=mock.AsyncMock(side_effect=get), post=post, delete=delete)
         self.enterContext(mock.patch.object(connector, 'lcuSess', self.http))
         self.enterContext(mock.patch.object(connector, 'stateSemaphore', asyncio.Semaphore(1)))
+        self.enterContext(mock.patch.object(connector, 'semaphore', asyncio.Semaphore(1)))
+        self.enterContext(mock.patch.object(connector, 'server', None))
         self.enterContext(mock.patch.object(connector, 'listener', None))
         self.enterContext(mock.patch.object(ac.asyncio, 'sleep', sleep))
         self.enterContext(mock.patch.object(LcuWebSocket, 'start', mock.AsyncMock()))
@@ -143,8 +148,6 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
     async def test_idle(self):
         self.assertNotIn('OnJsonApiEvent', self.socket.events)
         self.assertEqual(len(set(self.socket.events)), len(self.socket.events))
-        for path in ac.TOPICS:
-            self.assertIn('OnJsonApiEvent' + path.replace('/', '_'), self.socket.events)
         self.event(ac.BALLOT, BALLOT)
         self.event(ac.PHASE, 'EndOfGame')
         self.event(ac.SEQUENCE, {'name': 'missions-celebration'})
@@ -310,14 +313,15 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
     async def test_recent_room_wins_over_late_snapshot(self):
         self.resources[ac.CHAT] = [dict(ROOM, id='lol-champ-select-old')]
         self.resources[ac.ME] = {'platformId': 'TW2'}
-        with mock.patch.object(ac.TaiwanSide, 'text', return_value='blue TW') as tw:
-            cfg.autoSendARAMTeamSide.value = True
-            self.event(ac.PHASE, 'ChampSelect')
-            self.event(ac.CHAMP, CHAMP)
-            self.event(ac.SESSION, SESSION)
-            self.event(ac.CHAT + '/' + ROOM['id'], ROOM, 'Create')
-            await self.flush()
-            tw.assert_called_once_with(1)
+        self.addCleanup(setattr, cfg.language, 'value', cfg.language.value)
+        cfg.language.value = Language.CHINESE_SIMPLIFIED
+        cfg.autoSendARAMTeamSide.value = True
+        self.event(ac.PHASE, 'ChampSelect')
+        self.event(ac.CHAMP, CHAMP)
+        self.event(ac.SESSION, SESSION)
+        self.event(ac.CHAT + '/' + ROOM['id'], ROOM, 'Create')
+        await self.flush()
+        self.assertEqual(self.posts[0][1]['body'], '[Seraphine] 本局遊戲你的隊伍位於 🟦藍色方 (↙️ 左下側)')
         self.assertEqual([data['id'] for path, data in self.posts], [ROOM['id']])
 
     async def test_disconnect_abandons_timer(self):
@@ -330,3 +334,332 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.posts)
         self.assertFalse(self.controller.tasks)
         self.controller.start()
+
+    async def test_one_reply_per_conversation_per_away_period(self):
+        cfg.autoReply.value = True
+        cfg.autoReplyText.value = 'later'
+        await self.flush()
+        path = ac.CHAT + '/a/messages/'
+        self.event(path + '1', MESSAGE)
+        self.event(path + '2', MESSAGE)
+        self.event(ac.CHAT + '/b/messages/1', MESSAGE)
+        await self.flush()
+        self.event(ac.ME, {'availability': 'away'})
+        self.event(path + '3', MESSAGE)
+        await self.flush()
+        self.assertCountEqual([data['id'] for _, data in self.posts], ['a', 'b'])
+        self.event(ac.ME, {'availability': 'chat'})
+        self.event(ac.ME, {'availability': 'away'})
+        self.event(path + '1', MESSAGE)
+        await self.flush()
+        self.assertEqual(len(self.posts), 2)
+        self.event(path + '4', MESSAGE)
+        await self.flush()
+        self.assertEqual([data['id'] for _, data in self.posts][-1], 'a')
+        self.assertEqual(len(self.posts), 3)
+
+    async def test_message_history_bounded_and_failure_retryable(self):
+        cfg.autoReply.value = True
+        cfg.autoReplyText.value = 'later'
+        await self.flush()
+        path = ac.CHAT + '/a/messages/'
+        with mock.patch.object(connector, 'sendChat', side_effect=TimeoutError):
+            self.event(path + 'first', MESSAGE)
+            await self.flush()
+        self.event(path + 'first', MESSAGE)
+        await self.flush()
+        self.assertEqual(len(self.posts), 1)
+        for i in range(300):
+            self.event(ac.ME, {'availability': 'chat'})
+            self.event(ac.ME, {'availability': 'away'})
+            self.event(path + str(i), MESSAGE)
+            await self.flush()
+        self.assertEqual(len(self.posts), 301)
+        self.assertLessEqual(len(self.controller.replied), 256)
+
+    async def test_manual_retry_and_error_reporting_auto_single_attempt(self):
+        errors = []
+        def record(name, error):
+            errors.append((name, type(error)))
+        signalBus.lcuApiExceptionRaised.connect(record)
+        self.addCleanup(signalBus.lcuApiExceptionRaised.disconnect, record)
+        response = mock.Mock(read=mock.AsyncMock(return_value=b'ok'))
+        with mock.patch.object(self.http, 'post', side_effect=[ConnectionRefusedError(), response]) as post:
+            self.assertEqual(await connector.playAgain(), b'ok')
+            self.assertEqual(post.await_count, 2)
+        self.assertFalse(errors)
+        cfg.autoPlayAgain.value = True
+        self.event(ac.PHASE, 'EndOfGame')
+        await self.flush()
+        with mock.patch.object(self.http, 'post', side_effect=ConnectionRefusedError) as post:
+            with self.assertRaises(ConnectionRefusedError):
+                await connector.playAgain()
+            self.assertEqual(post.await_count, 5)
+            self.timers[-1][1].set()
+            await self.flush()
+            self.assertEqual(post.await_count, 6)
+        self.assertEqual(errors, [('playAgain', ConnectionRefusedError)])
+
+    async def test_ballot_snapshot_recovers_after_timeout(self):
+        get = self.http.get.side_effect
+        attempts = []
+        async def flaky(path, **kwargs):
+            if path == ac.BALLOT + '/':
+                attempts.append(path)
+                if len(attempts) == 1:
+                    raise TimeoutError()
+            return await get(path, **kwargs)
+        self.http.get.side_effect = flaky
+        self.resources[ac.PHASE] = 'EndOfGame'
+        cfg.autoPlayAgain.value = True
+        await self.flush()
+        self.assertEqual(len(attempts), 2)
+        self.assertEqual(self.timers[-1][0], 1.575)
+
+    async def test_persistent_snapshot_error_reported_and_refreshed(self):
+        get = self.http.get.side_effect
+        attempts = []
+        async def failing(path, **kwargs):
+            if path == ac.SEARCH:
+                attempts.append(path)
+                raise TimeoutError('private')
+            return await get(path, **kwargs)
+        self.http.get.side_effect = failing
+        self.resources[ac.LOBBY] = LOBBY
+        with mock.patch.object(ac.logger, 'error') as log:
+            cfg.autoMatchmaking.value = True
+            await self.flush()
+            self.assertEqual(len(attempts), 3)
+            self.assertNotIn(ac.SEARCH, self.controller.snapshots)
+            self.assertIn('TimeoutError', str(log.call_args))
+            self.assertNotIn('private', str(log.call_args))
+        self.http.get.side_effect = get
+        self.event(ac.PHASE, 'Lobby')
+        await self.flush()
+        self.assertIn(ac.SEARCH, self.controller.state)
+        self.assertTrue(self.timers)
+
+    async def test_honor_retries_lookup_but_never_replays_submitted_vote(self):
+        cfg.autoHonor.value = True
+        await self.flush()
+        with mock.patch.object(connector, 'getEogStatus', side_effect=[TimeoutError(), PARTY]) as lookup:
+            self.event(ac.BALLOT, BALLOT)
+            self.event(ac.BALLOT, BALLOT)
+            await self.flush()
+            self.assertEqual(lookup.await_count, 1)
+            self.assertFalse(self.posts)
+            self.event(ac.BALLOT, BALLOT)
+            await self.flush()
+            self.assertEqual(lookup.await_count, 2)
+            self.assertEqual(len(self.posts), 6)
+        with mock.patch.object(self.http, 'post', side_effect=TimeoutError) as post:
+            for _ in range(2):
+                self.event(ac.BALLOT, dict(BALLOT, gameId=100))
+                await self.flush()
+            self.assertEqual(post.await_count, 1)
+
+    async def test_failed_stop_retries_on_next_search_only(self):
+        cfg.autoMatchmaking.value = True
+        cfg.rematchStrategy.value = 'fixed-duration'
+        await self.flush()
+        with mock.patch.object(connector, 'cancelSearch', side_effect=[TimeoutError(), None]) as cancel:
+            self.event(ac.SEARCH, SEARCH)
+            self.event(ac.SEARCH, SEARCH)
+            await self.flush()
+            self.assertEqual(cancel.await_count, 1)
+            self.event(ac.LOBBY, LOBBY)
+            await self.flush()
+            self.assertEqual(cancel.await_count, 1)
+            for elapsed in (23, 24, 25):
+                self.event(ac.SEARCH, dict(SEARCH, timeInQueue=elapsed))
+                await self.flush()
+            self.assertEqual(cancel.await_count, 2)
+
+    def partyLobby(self, delay):
+        self.resources.update({ac.LOBBY: LOBBY, ac.PHASE: 'Lobby',
+                               ac.CHAT: [{'type': 'customGame', 'id': 'party'}]})
+        cfg.matchmakingDelay.value = delay
+        cfg.autoMatchmaking.value = True
+
+    async def test_queue_event_before_start_response_is_not_cancellation(self):
+        post = self.http.post
+        async def start(path, **kwargs):
+            if path == QUEUE:
+                self.event(ac.SEARCH, SEARCH)
+                await realSleep(0)
+            return await post(path, **kwargs)
+        self.http.post = start
+        self.partyLobby(0)
+        await self.flush()
+        self.assertEqual(self.posts, [(QUEUE, None)])
+
+    async def test_queued_side_replaced_when_visibility_changes(self):
+        cfg.autoSendARAMTeamSide.value = True
+        await self.flush()
+        async with connector.stateSemaphore:
+            self.event(ac.PHASE, 'ChampSelect')
+            self.event(ac.CHAMP, CHAMP)
+            self.event(ac.CHAT + '/' + ROOM['id'], ROOM)
+            await self.flush()
+            cfg.aramVisibleToTeam.value = True
+        await self.flush()
+        self.event(ac.CHAMP, CHAMP)
+        await self.flush()
+        self.assertEqual([data['type'] for _, data in self.posts], ['chat'])
+
+    async def test_failed_side_can_retry_on_new_update(self):
+        cfg.autoSendARAMTeamSide.value = True
+        await self.flush()
+        self.event(ac.PHASE, 'ChampSelect')
+        self.event(ac.CHAMP, CHAMP)
+        with mock.patch.object(self.http, 'post', side_effect=TimeoutError):
+            self.event(ac.CHAT + '/' + ROOM['id'], ROOM)
+            await self.flush()
+        self.event(ac.CHAMP, CHAMP)
+        await self.flush()
+        self.assertEqual(len(self.posts), 1)
+
+    async def test_stale_countdown_notices_do_not_escape(self):
+        self.partyLobby(2)
+        self.resources[ac.PHASE] = 'None'
+        await self.flush()
+        async with connector.stateSemaphore:
+            self.event(ac.PHASE, 'Lobby')
+            await self.flush()
+            self.timers[-1][1].set()
+            await self.flush()
+            cfg.autoMatchmaking.value = False
+        await self.flush()
+        self.assertFalse(any('matchmaking in' in data['body'] for _, data in self.posts))
+
+    async def test_mission_expiry_retry_and_duplicate(self):
+        cfg.autoPlayAgain.value = True
+        await self.flush()
+        mission = {'name': 'missions-celebration'}
+        self.event(ac.PHASE, 'PreEndOfGame')
+        async with connector.stateSemaphore:
+            self.event(ac.SEQUENCE, mission)
+            await self.flush()
+            self.event(ac.SEQUENCE, None, 'Delete')
+            self.event(ac.PHASE, 'Lobby')
+        await self.flush()
+        self.assertFalse(self.posts)
+        self.event(ac.PHASE, 'PreEndOfGame')
+        with mock.patch.object(self.http, 'post', side_effect=TimeoutError):
+            self.event(ac.SEQUENCE, mission)
+            await self.flush()
+        self.event(ac.SEQUENCE, mission)
+        self.event(ac.SEQUENCE, mission)
+        await self.flush()
+        self.event(ac.SEQUENCE, mission)
+        await self.flush()
+        self.assertEqual(len(self.posts), 1)
+
+    async def test_tw2_red_literal_only_in_chinese(self):
+        self.addCleanup(setattr, cfg.language, 'value', cfg.language.value)
+        connector.server = 'TW2'
+        cfg.language.value = Language.CHINESE_SIMPLIFIED
+        self.assertEqual(self.controller._sideText(2), '本局遊戲你的隊伍位於 🟥紅色方 (↗️ 右上側)')
+        cfg.language.value = Language.ENGLISH
+        self.assertEqual(self.controller._sideText(2), 'Your team is in 🟥red (↗️ right top)')
+
+    async def test_superseded_countdown_tick_is_dropped_before_start(self):
+        self.partyLobby(2)
+        self.resources[ac.PHASE] = 'None'
+        await self.flush()
+        async with connector.stateSemaphore:
+            self.event(ac.PHASE, 'Lobby')
+            await self.flush()
+            self.timers[-1][1].set()
+            await self.flush()
+        await self.flush()
+        self.assertEqual([data['body'] for _, data in self.posts], ['[Seraphine] Auto matchmaking in 1 seconds'])
+
+    async def test_queued_notices_expire_with_party_room(self):
+        self.partyLobby(1)
+        self.resources[ac.PHASE] = 'None'
+        await self.flush()
+        async with connector.stateSemaphore:
+            self.event(ac.PHASE, 'Lobby')
+            await self.flush()
+            self.event(ac.CHAT + '/party', None, 'Delete')
+        await self.flush()
+        self.assertFalse(self.posts)
+
+    async def test_phase_change_alone_invalidates_queued_mission(self):
+        cfg.autoPlayAgain.value = True
+        await self.flush()
+        async with connector.stateSemaphore:
+            self.event(ac.PHASE, 'PreEndOfGame')
+            self.event(ac.SEQUENCE, {'name': 'missions-celebration'})
+            await self.flush()
+            self.event(ac.PHASE, 'Lobby')
+        await self.flush()
+        self.assertFalse(self.posts)
+
+    async def test_reply_text_change_after_dispatch_cannot_send_twice(self):
+        cfg.autoReply.value = True
+        cfg.autoReplyText.value = 'later'
+        await self.flush()
+        sent = []
+        finish = asyncio.Event()
+        async def hold(path, json, **kwargs):
+            sent.append(json['body'])
+            await finish.wait()
+            return mock.Mock(read=mock.AsyncMock())
+        self.http.post = hold
+        path = ac.CHAT + '/a/messages/'
+        self.event(path + 'first', MESSAGE)
+        await self.flush()
+        cfg.autoReplyText.value = 'away'
+        self.event(path + 'next', MESSAGE)
+        await self.flush()
+        finish.set()
+        await self.flush()
+        self.assertEqual(sent, ['later'])
+
+    async def test_manual_return_while_automatic_timer_expires(self):
+        cfg.autoPlayAgain.value = True
+        self.event(ac.PHASE, 'EndOfGame')
+        await self.flush()
+        finish = asyncio.Event()
+        async def hold(path, **kwargs):
+            await finish.wait()
+            return mock.Mock(read=mock.AsyncMock())
+        self.http.post = mock.AsyncMock(side_effect=hold)
+        manual = asyncio.create_task(connector.playAgain())
+        await self.flush()
+        self.timers[-1][1].set()
+        await self.flush()
+        finish.set()
+        await manual
+        await self.flush()
+        self.assertEqual(self.http.post.await_count, 1)
+
+    async def test_leaving_lobby_drops_queued_party_messages(self):
+        self.partyLobby(1)
+        self.resources[ac.PHASE] = 'None'
+        await self.flush()
+        async with connector.stateSemaphore:
+            self.event(ac.PHASE, 'Lobby')
+            await self.flush()
+            self.event(ac.PHASE, 'ChampSelect')
+        await self.flush()
+        self.assertFalse(self.posts)
+
+    async def test_manual_return_joins_automatic_post_already_in_flight(self):
+        cfg.autoPlayAgain.value = True
+        self.event(ac.PHASE, 'EndOfGame')
+        await self.flush()
+        finish = asyncio.Event()
+        async def hold(path, **kwargs):
+            await finish.wait()
+            return mock.Mock(read=mock.AsyncMock(return_value=b'ok'))
+        self.http.post = mock.AsyncMock(side_effect=hold)
+        self.timers[-1][1].set()
+        await self.flush()
+        manual = asyncio.create_task(connector.playAgain())
+        await self.flush()
+        finish.set()
+        self.assertEqual(await manual, b'ok')
+        self.assertEqual(self.http.post.await_count, 1)

@@ -327,6 +327,26 @@ def _championIconPath(championId):
     return f"app/resource/game/champion icons/{championId}.png"
 
 
+def manualLobbyReturn(request):
+    """Hold the automatic timer across all attempts of one manual return."""
+    async def wrapper(self):
+        automation = self.listener and self.listener.automation
+        if not automation:
+            return await request(self)
+        automatic = automation.playTask
+        joining = automatic is not None and not automatic.done()
+        async with automation.returnLock:
+            # If the automatic POST won the race and succeeded during this click,
+            # reuse its response. A failure still gets the full manual retry path.
+            if joining and automatic.done() and not automatic.cancelled() and automatic.exception() is None:
+                return automatic.result()
+            result = await request(self)
+            automation.cancelPlayAgain()
+            return result
+
+    return wrapper
+
+
 class LcuWebSocket():
     def __init__(self, port, token, automation=None):
         self.port = port
@@ -1903,11 +1923,13 @@ class LolClientConnector(QObject):
     async def getEogStatus(self):
         return await self.automationSnapshot('/lol-lobby/v2/party/eog-status')
 
-    async def _automationPost(self, path, data=None, valid=None):
+    async def _automationPost(self, path, data=None, valid=None, onSubmit=None):
         # Never retry a write or retain a chat message in the crash report's call stack.
         async with self.stateSemaphore:
             if valid and not valid():
                 return
+            if onSubmit:
+                onSubmit()
             res = await self.__post(path, data)
             res.raise_for_status()
             return await res.read()
@@ -1921,8 +1943,8 @@ class LolClientConnector(QObject):
     async def completeMissions(self):
         await self._automationPost('/lol-pre-end-of-game/v1/complete/missions-celebration')
 
-    async def startSearch(self):
-        await self._automationPost('/lol-lobby/v2/lobby/matchmaking/search')
+    async def startSearch(self, onSubmit=None):
+        await self._automationPost('/lol-lobby/v2/lobby/matchmaking/search', onSubmit=onSubmit)
 
     async def cancelSearch(self):
         async with self.stateSemaphore:
@@ -1930,16 +1952,21 @@ class LolClientConnector(QObject):
             res.raise_for_status()
             await res.read()
 
-    async def sendChat(self, conversation, body, kind='chat'):
+    async def sendChat(self, conversation, body, kind='chat', onSubmit=None):
         await self._automationPost(f"/lol-chat/v1/conversations/{quote(conversation, safe='')}/messages", {
             'body': body, 'fromPid': '', 'fromSummonerId': 0, 'id': conversation,
             'isHistorical': False, 'timestamp': '', 'type': kind,
-        })
+        }, onSubmit=onSubmit)
 
-    async def playAgain(self):
-        if self.listener and self.listener.automation:
-            self.listener.automation.cancelPlayAgain()
+    async def autoPlayAgain(self):
         return await self._automationPost("/lol-lobby/v2/play-again")
+
+    @manualLobbyReturn
+    @retry()
+    async def playAgain(self):
+        res = await self.__post("/lol-lobby/v2/play-again")
+
+        return await res.read()
 
     @retry()
     async def getClientZoom(self):
