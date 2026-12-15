@@ -171,6 +171,34 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.title(), 'Seraphine - Home')
         self.poller.start.assert_not_called()
 
+    async def test_late_roster_cannot_restore_player_tags_after_game_end(self):
+        for delayed in ('ally', 'enemy'):
+            with self.subTest(delayed=delayed):
+                gate = asyncio.Event()
+                started = asyncio.Event()
+
+                async def load(session, summonerId, side, useSGP, onPartial):
+                    if side == delayed:
+                        started.set()
+                        await gate.wait()
+                    info = {'summoners': [{'puuid': 'previous'}]}
+                    onPartial(info)
+                    return info
+
+                with mock.patch.object(self.mw, 'parseGameInfoByGameflowSession', load):
+                    game = self.event('GameStart')
+                    await asyncio.wait_for(started.wait(), 1)
+                    await self.event('None')
+                    page = self.fake.gameInfoInterface
+                    page.reset_mock()
+                    self.fake.checkAndSwitchTo.reset_mock()
+                    gate.set()
+                    await game
+                    page.updateAllySummoners.assert_not_called()
+                    page.updateEnemySummoners.assert_not_called()
+                    page.updateTeamColor.assert_not_called()
+                    self.fake.checkAndSwitchTo.assert_not_called()
+
     async def test_lobby_setup_survives_matchmaking_but_not_champ_select(self):
         self.careerGate = asyncio.Event()
         lobby = self.event('Lobby')

@@ -29,6 +29,8 @@ from app.lol.tools import (parseSummonerOrder, summarizeGames, translatePosition
 from app.common.logger import logger
 from app.common import perf_log
 from app.lol.connector import connector
+from app.lol import saved_players
+from app.lol.premade import premadeTeamMap
 from app.lol.aram import AramBuff
 from app.components.seraphine_interface import SeraphineInterface
 from app.components.item_gold_panel import ItemGoldPanel
@@ -38,6 +40,12 @@ NBSP = "\u00a0"  # 不间断空格
 
 # 每名玩家一列 (Reveal / OP.GG 风格), 列宽下限; 五列放不下时整页横向滚动
 COLUMN_MIN_WIDTH = 228
+
+# Akari's Team A, B, ... badge colors (light and dark themes).
+PREMADE_COLORS = (
+    ('#0f6f68', '#1f3fa6', '#5c6000', '#1a7a2a', '#8a4400', '#8a2a00', '#6a0d6a', '#a2133f'),
+    ('#48e5db', '#628aff', '#d4de17', '#2eda3e', '#ff9f1c', '#da4e2e', '#bc2ebc', '#fa4e80'),
+)
 
 
 class GameInfoInterface(SeraphineInterface):
@@ -75,8 +83,11 @@ class GameInfoInterface(SeraphineInterface):
 
         self.queueId = 0
 
-        # 正在后台补评分的玩家 (puuid), 避免逐个显示时重复请求
+        # 正在后台补评分的战绩列表, 避免逐个显示时重复请求
         self._scoring = set()
+        self._liveGroups = {}
+        signalBus.savedPlayersChanged.connect(self.__refreshPlayerTags)
+        signalBus.savedPlayerNoteChanged.connect(self.__refreshPlayerTags)
 
         # jungle pathing: per-game samples by key (puuid, the past games read), so champ select
         # and the game share one load and a player with new games is read again; the loads in
@@ -180,7 +191,8 @@ class GameInfoInterface(SeraphineInterface):
         self.allyChampions = info['champions']
         self.allyOrder = info['order']
 
-        self.allyView.updateSummoners(info['summoners'], self.isAram)
+        self.allyView.updateSummoners(info['summoners'], self.isAram, info.get('isLobby', False))
+        self.__refreshPlayerTags()
         perf_log.shown(type(self).__name__, 'ally-columns', len(self.allyView.items))
         self.__fillScoresLater(self.allyView, info['summoners'])
         self.__fillJungleLater(self.allyView, info['summoners'])
@@ -194,7 +206,8 @@ class GameInfoInterface(SeraphineInterface):
             return
 
         self.enemyChampions = dict(info.get('champions') or {})
-        self.enemyView.updateSummoners(info['summoners'])
+        self.enemyView.updateSummoners(info['summoners'], isLobby=info.get('isLobby', False))
+        self.__refreshPlayerTags()
         perf_log.shown(type(self).__name__, 'enemy-columns', len(self.enemyView.items))
         self.__fillScoresLater(self.enemyView, info['summoners'])
         self.__fillJungleLater(self.enemyView, info['summoners'])
@@ -266,13 +279,15 @@ class GameInfoInterface(SeraphineInterface):
         面板先按基础战绩显示; 近期对局的 MVP / SVP / 名次 / 参团率 每局要一个完整对局请求,
         放到后台补齐, 补完重画当前这一队 (期间面板被刷新也没关系: 对局字典是共享的)
         """
+        # A new game can load a fresh history for the same player while the old
+        # one is still being scored. Only shared rows share the pending work.
         pending = [s for s in summoners
-                   if s and needsScores(s) and s.get('puuid') not in self._scoring]
+                   if s and needsScores(s) and id(s.get('gamesInfo')) not in self._scoring]
         if not pending:
             return
 
-        puuids = {s.get('puuid') for s in pending}
-        self._scoring |= puuids
+        histories = {id(s.get('gamesInfo')) for s in pending}
+        self._scoring |= histories
 
         async def fill():
             try:
@@ -282,13 +297,55 @@ class GameInfoInterface(SeraphineInterface):
                              f"status={getattr(e, 'status', None)}", "GameInfoInterface")
                 return
             finally:
-                self._scoring -= puuids
+                self._scoring -= histories
             view.refreshScores()
+            self.__refreshPlayerTags()
             perf_log.shown(type(self).__name__,
                            'ally-scores' if view is self.allyView else 'enemy-scores',
                            len(pending))
 
         asyncio.ensure_future(fill())
+
+    def resetPlayerTags(self, ally=(), enemy=()):
+        """Retained cards only count if they belong to the new session."""
+        self._liveGroups = {}
+        for view, team in ((self.allyView, ally), (self.enemyView, enemy)):
+            for column in view.items.values():
+                column.tagsActive = False
+            for member in team:
+                column = self.__columnOf(view, member)
+                if column:
+                    column.tagsActive = True
+                    column.inLobby = False
+                party = member.get('teamParticipantId')
+                if party and member.get('puuid'):
+                    self._liveGroups.setdefault(party, []).append(member['puuid'])
+        self.__refreshPlayerTags()
+
+    def __refreshPlayerTags(self):
+        # Always read the current columns, even when an old score load finishes.
+        sides = []
+        games = []
+        columns = []
+        for view in (self.allyView, self.enemyView):
+            side = []
+            for column in view.items.values():
+                if column.tagsActive:
+                    columns.append(column)
+                    if not column.inLobby:
+                        side.append(column.info['puuid'])
+                        games.extend(column.gamesInfo)
+                else:
+                    column.header.setPlayerTags(None, '')
+            sides.append(side)
+        if not columns:
+            return
+        groups = premadeTeamMap(sides, games, self._liveGroups.values())
+        notes = {entry['puuid']: entry.get('note', '').strip() for entry in saved_players.entries()}
+        for column in columns:
+            puuid = column.info['puuid']
+            note = '' if column.info.get('isSelf') else notes.get(puuid, '')
+            column.header.setPlayerTags(None if column.inLobby else groups.get(puuid), note)
 
     def __fillJungleLater(self, view, summoners):
         """
@@ -390,17 +447,20 @@ class GameInfoInterface(SeraphineInterface):
         self.allyChampions = {}
         self.allyOrder = []
         self.allyView.clear()
+        self.__refreshPlayerTags()
 
     def clearEnemy(self):
         """Empty the enemy side (e.g. the other custom-lobby team left) and go back to ally"""
         self.enemyChampions = {}
         self.enemyView.clear()
+        self.__refreshPlayerTags()
 
         if self.enemyButton.isChecked():
             self.allyButton.click()
         self.enemyButton.setEnabled(False)
 
     def clear(self):
+        self._liveGroups = {}
         self.clearAlly()
         self.cancelJungleLoads()
 
@@ -444,7 +504,7 @@ class TeamColumnsView(QFrame):
         if len(columns) < 5:
             self.hBoxLayout.addStretch(5 - len(columns))
 
-    def updateSummoners(self, summoners, isAram=False):
+    def updateSummoners(self, summoners, isAram=False, isLobby=False):
         # 加载中会按 "到一个人显示一个" 多次调用: 同一个玩家数据对象的列直接复用, 不重建
         previous = self.items
         self.items = {}
@@ -465,6 +525,8 @@ class TeamColumnsView(QFrame):
 
                 column = PlayerColumn(summoner, aramInfo, self)
 
+            column.tagsActive = True
+            column.inLobby = isLobby
             self.items[summoner["summonerId"]] = column
             columns.append(column)
 
@@ -881,6 +943,8 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
             if tierText(flex.get('tierKey'), flex.get('division')) else QPixmap()
 
         self.nameRect = QRect()
+        self.premadeTeam = None
+        self.savedNote = ''
         self.tips = []          # [(QRect, text)]
         self._cache = None
         self._cacheKey = None
@@ -907,6 +971,12 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
     def updateTeamColor(self, team):
         if team in [0, 1]:
             self.setType(f"team{team+1}")
+
+    def setPlayerTags(self, team, note):
+        if (team, note) != (self.premadeTeam, self.savedNote):
+            self.premadeTeam, self.savedNote = team, note
+            self._cacheKey = None
+            self.update()
 
     def refreshScores(self):
         """MVP / SVP 次数等来自后补的评分"""
@@ -996,19 +1066,47 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
         nameColor = QColor("#bf242a") if fate == "enemy" else \
             QColor("#057748") if fate == "ally" else ink
         nx = pad + self.AVATAR + 10
+        nameY = 7 if self.premadeTeam or self.savedNote else 14
         name = info['name'] + ("" if info.get("isPublic", True) else " 🔒")
         nameFont = textFont(15, True)
         name = QFontMetrics(nameFont).elidedText(name, Qt.ElideRight, int(w - pad - nx))
         p.setFont(nameFont)
         p.setPen(nameColor)
-        p.drawText(QRectF(nx, 14, w - pad - nx, 22), Qt.AlignLeft | Qt.AlignVCenter, name)
-        self.nameRect = QRect(int(nx), 14, QFontMetrics(nameFont).horizontalAdvance(name) + 2, 22)
+        p.drawText(QRectF(nx, nameY, w - pad - nx, 22), Qt.AlignLeft | Qt.AlignVCenter, name)
+        self.nameRect = QRect(int(nx), nameY, QFontMetrics(nameFont).horizontalAdvance(name) + 2, 22)
         nameTip = self.nameWithTag()
         if info.get("recentlyChampionName"):
             nameTip += "\n" + str(info["recentlyChampionName"])
         tips.append((self.nameRect, nameTip))
         if info.get('tagLine'):
-            line(nx, 36, 18, [(f"#{info['tagLine']}", textFont(12), muted, False)])
+            line(nx, nameY + 22, 18, [(f"#{info['tagLine']}", textFont(12), muted, False)])
+
+        if self.premadeTeam or self.savedNote:
+            x = nx
+            font = textFont(11, True)
+            metrics = QFontMetrics(font)
+
+            def badge(label, background, foreground, tip):
+                nonlocal x
+                text = metrics.elidedText(label, Qt.ElideRight, w - pad - x - 10)
+                rect = QRect(x, 49, metrics.horizontalAdvance(text) + 10, 18)
+                p.setPen(Qt.NoPen)
+                p.setBrush(QColor(background))
+                p.drawRoundedRect(rect, 4, 4)
+                p.setPen(QColor(foreground))
+                p.setFont(font)
+                p.drawText(rect, Qt.AlignCenter, text)
+                tips.append((rect, tip))
+                x = rect.right() + 5
+
+            if self.premadeTeam:
+                team = self.premadeTeam
+                color = PREMADE_COLORS[dark][ord(team) - ord('A')]
+                badge(self.tr("Team %1").replace("%1", team), color,
+                      'black' if dark and team not in 'FG' else 'white',
+                      self.tr("Premade team %1").replace("%1", team))
+            if self.savedNote:
+                badge(self.savedNote, '#49914d', 'white', f"<span>{html.escape(self.savedNote)}</span>")
 
         # 单双排: 徽章 + 段位 + 胜点
         y = 74

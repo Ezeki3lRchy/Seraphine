@@ -162,12 +162,83 @@ class ParseCustomLobbyTest(unittest.TestCase):
         self.refresh(lobby([member("me", ME)], [member("x", 3)]), cache)
         _, enemy = self.refresh(lobby([member("me", ME)], []), cache)
         self.assertEqual(enemy, {"summoners": [], "champions": {}, "order": [],
-                                 "isAram": False})
+                                 "isAram": False, "isLobby": True})
 
     def test_non_custom_lobby_still_uses_all_members(self):
         data = lobby([member("me", ME)], [member("x", 3)], custom=False, queueId=420)
         info = asyncio.run(tools.parseLobbyGameInfo(data, ME, cache={}))
         self.assertEqual(puuids(info["summoners"]), ["me", "x"])
+
+
+class LobbyDisconnectTest(unittest.IsolatedAsyncioTestCase):
+    async def test_pending_lobby_refresh_cannot_restore_notes_after_disconnect(self):
+        import os
+        import tempfile
+        from types import SimpleNamespace
+        from unittest import mock
+        from PySide6.QtCore import QTimer
+        from PySide6.QtWidgets import QApplication
+        from app.lol import connector as clients, saved_players
+        from app.view import main_window as mw
+        from app.view.game_info_interface import GameInfoInterface
+        from tests.test_career_details import Response
+        from tests.test_premade_cards import player, team
+        from tests.test_saved_players_page import destroy
+
+        self.app = QApplication.instance() or QApplication([])
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(mock.patch.multiple(saved_players, storePath=os.path.join(folder, 'players.json'),
+                                              _data=None, _dataPath=None))
+        saved_players.add('p2', 'Player 2#NA1', None)
+        saved_players.setNote('p2', 'duo')
+        page = GameInfoInterface()
+        self.addCleanup(destroy, page)
+        data = lobby([member('me', ME), member('p2', 2)], custom=False, queueId=420)
+        window = SimpleNamespace(
+            _gameStatus='Lobby', _gameStatusSeq=0, _champSelectEpoch=0, isGaming=False,
+            _lobbyRefreshSeq=0, _lobbyRefreshTimer=QTimer(page), _lobbyEnemyShown=False,
+            _lobbyQueueFilter=tools.lobbyHistoryQueueFilter(data),
+            _lobbyGameInfoCache={'me': dict(player(1), puuid='me'), 'p2': player(2)},
+            currentSummoner=data['localMember'], gameInfoInterface=page,
+            clientFocus=mock.Mock(), careerInterface=mock.Mock(), startInterface=mock.Mock(),
+            opggWindow=mock.Mock(), setWindowTitle=mock.Mock(), checkAndSwitchTo=mock.Mock(),
+            _MainWindow__cancelLedgerRefresh=mock.AsyncMock(), _MainWindow__updateAvatarIconName=mock.AsyncMock(),
+            _MainWindow__syncUpdaterGameStatus=mock.Mock(), _MainWindow__lockInterface=mock.Mock())
+        window._MainWindow__dropLobbyEnemies = lambda: mw.MainWindow._MainWindow__dropLobbyEnemies(window)
+        window._lobbyRefreshTimer.start(800)
+        page.updateAllySummoners(dict(team(player(2)), isLobby=True))
+        self.assertEqual(page.allyView.items[2].header.savedNote, 'duo')
+
+        requested, release = asyncio.Event(), asyncio.Event()
+        atClose = []
+
+        async def get(path, **kwargs):
+            requested.set()
+            await release.wait()
+            return Response(200, data)
+
+        async def close():
+            atClose.append((window._gameStatus, window._lobbyRefreshTimer.isActive(),
+                            window._lobbyRefreshSeq, page.allyView.items[2].header.savedNote))
+
+        client = clients.LolClientConnector()
+        session = client.lcuSess = SimpleNamespace(get=mock.AsyncMock(side_effect=get), close=close)
+        for module in (clients, tools, mw):
+            self.enterContext(mock.patch.object(module, 'connector', client))
+        self.enterContext(mock.patch.object(mw, 'liveClientPoller'))
+        self.enterContext(mock.patch.object(mw.opgg, 'close', mock.AsyncMock()))
+        refresh = mw.MainWindow._MainWindow__doLobbyRefresh(window)
+        await asyncio.wait_for(requested.wait(), 1)
+        session.get.assert_awaited_once_with('/lol-lobby/v2/lobby', params=None, ssl=False)
+        # Queue disconnect immediately behind the HTTP response, so it runs
+        # when parseLobbyGameInfo yields to resolve the cached members.
+        release.set()
+        await mw.MainWindow._MainWindow__onLolClientEnded(window)
+        await refresh
+        self.assertIsNone(window.currentSummoner)
+        self.assertEqual(page.allyView.items[2].header.savedNote, '')
+        self.assertEqual(atClose, [(None, False, 2, '')])
+        window.checkAndSwitchTo.assert_called_once_with(window.startInterface)
 
 
 class MainWindowLobbyRefreshTest(unittest.TestCase):

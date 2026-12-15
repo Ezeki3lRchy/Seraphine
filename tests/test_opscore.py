@@ -102,14 +102,14 @@ class LcuMatchingTest(unittest.TestCase):
 
         orig = opscore.connector.getGameSummaryViaSgpQuietly
         opscore.connector.getGameSummaryViaSgpQuietly = fakeSummary
-        opscore._summaries.clear()
+        opscore.connector.gameSummaries.clear()
         try:
             scores = asyncio.run(opscore.scoresForLcuDetail(detail))
             again = asyncio.run(opscore.scoresForLcuDetail(detail))
             aram = asyncio.run(opscore.scoresForLcuDetail(dict(detail, queueId=450)))
         finally:
             opscore.connector.getGameSummaryViaSgpQuietly = orig
-            opscore._summaries.clear()
+            opscore.connector.gameSummaries.clear()
 
         self.assertEqual(sorted(scores), list(range(1, 11)))
         self.assertEqual(scores, again)

@@ -7,6 +7,7 @@ import traceback
 import asyncio
 
 from .exceptions import SummonerRankInfoNotFound
+from .premade import isArena
 from .jungle import (SMITE_SPELL_ID, isAnalyzableGame, isJungleGame, jungleSample,
                      aggregateJungle)
 from .chat_reveal import mergeHiddenTeammates, revealStats, isHiddenSlot
@@ -197,6 +198,24 @@ async def parseSummonerData(summoner, rankTask, gameTask):
     }
 
 
+def _premadeTeams(game):
+    """SGP includes PUUIDs directly. LCU joins them by participant ID, not list order.
+    A single-player LCU match list entry has no teammates to infer from.
+    """
+    participants = game.get('participants', [])
+    if len(participants) < 2 or isArena(game):
+        return {}
+    identities = {i['participantId']: i.get('player', {}).get('puuid')
+                  for i in game.get('participantIdentities', []) if 'participantId' in i}
+    teams = {}
+    for p in participants:
+        puuid = p.get('puuid') or identities.get(p.get('participantId'))
+        teamId = p.get('teamId')
+        if puuid and teamId is not None:
+            teams.setdefault(teamId, []).append(puuid)
+    return teams
+
+
 async def parseGameData(game):
     timeStamp = game["gameCreation"]  # 毫秒级时间戳
     time = timeStampToStr(game['gameCreation'])
@@ -255,6 +274,7 @@ async def parseGameData(game):
     return {
         'queueId': queueId,
         'gameId': gameId,
+        'premadeTeams': _premadeTeams(game),
         'time': time,
         'shortTime': shortTime,
         'name': modeName,
@@ -755,8 +775,11 @@ async def attachSummonerScores(summoners):
             return
 
         details = await attachGameScores(games, summoner['puuid'])
-        for game in games:
+        for game, detail in zip(games, details, strict=True):
             game['scoreChecked'] = True
+            # Reuse the full games already fetched for scores, even if scoring was unavailable.
+            if detail and not game.get('premadeTeams'):
+                game['premadeTeams'] = _premadeTeams(detail)
 
         # 最近一局的完整对局顺便判断上把是不是队友 / 对手
         if allGames and games[0] is allGames[0] and summoner.get('relationTo'):
@@ -966,7 +989,7 @@ async def parseLobbyGameInfo(lobby, currentSummonerId, useSGP=False, cache=None,
     @param cache: {puuid: summoner_dict} 复用缓存, 只查询新加入的成员 (避免 SGP 刷爆)
     @param members: members to resolve, in display order (one custom-lobby team, see
                     splitCustomLobbyTeams); defaults to lobby['members']
-    @return: 与 @see: parseAllyGameInfo 一致的 {summoners, champions, order, isAram}
+    @return: 与 @see: parseAllyGameInfo 一致的 {summoners, champions, order, isAram}, 另加 isLobby 标记
     '''
     if cache is None:
         cache = {}
@@ -1010,7 +1033,7 @@ async def parseLobbyGameInfo(lobby, currentSummonerId, useSGP=False, cache=None,
         order = [s['summonerId'] for s in summoners]
 
         return {'summoners': summoners, 'champions': champions, 'order': order,
-                "isAram": queueId == 450}
+                "isAram": queueId == 450, "isLobby": True}
 
     summoners = await gatherProgressively(
         [resolve(idx, m) for idx, m in enumerate(members)], onPartial, build)
@@ -1258,6 +1281,7 @@ async def parseSummonerGameInfo(item, queueId, currentSummonerId):
         "xpUntilNextLevel": summoner["xpUntilNextLevel"],
         "puuid": puuid,
         "summonerId": summonerId,
+        "isSelf": summonerId == currentSummonerId,
         "kda": [kill, deaths, assists],
         "wins": wins,
         "losses": losses,
@@ -1402,6 +1426,7 @@ async def getSummonerGamesInfoViaSGP(item, queueId, currentSummonerId):
         "xpUntilNextLevel": summoner["expToNextLevel"],
         "puuid": puuid,
         "summonerId": summoner['id'],
+        "isSelf": summoner['id'] == currentSummonerId,
         "kda": [kill, deaths, assists],
         "wins": wins,
         "losses": losses,
@@ -1492,6 +1517,7 @@ async def parseGamesDataFromSGP(game, puuid):
         **score,
         'queueId': queueId,
         'gameId': gameId,
+        'premadeTeams': _premadeTeams(game),
         'time': time,
         'shortTime': shortTime,
         'name': modeName,

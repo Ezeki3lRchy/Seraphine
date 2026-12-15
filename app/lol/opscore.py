@@ -14,11 +14,9 @@ src/opscore-model.json, PR #5 及之后的重训). 原作者用约 200 局排位
 缺字段时调用方退回 tools.scoreGameParticipants 的原公式.
 LCU 对局详情没有经验值 / 镀层 / 推塔参与 / 个人小龙男爵 / teamPosition, 所以要另取 SUMMARY.
 """
-import asyncio
 import json
 import math
 import os
-from collections import OrderedDict
 
 from ..common.logger import logger
 from .connector import connector
@@ -38,10 +36,6 @@ REQUIRED_FIELDS = ('champExperience', 'turretTakedowns', 'dragonKills', 'baronKi
                    'teamPosition')
 
 _model = None
-# gameId -> SUMMARY (成功的才缓存; 同一局常出现在车队几个人的战绩里)
-_summaries = OrderedDict()
-_SUMMARY_CACHE_SIZE = 600
-_semaphore = None
 
 
 def model():
@@ -220,21 +214,7 @@ def matchesLcuDetail(info, detail):
 
 async def getSummary(gameId):
     """Riot 对局服务器上一局的 SUMMARY, 按 gameId 缓存; 失败返回 None (不缓存)"""
-    global _semaphore
-    if gameId in _summaries:
-        _summaries.move_to_end(gameId)
-        return _summaries[gameId]
-
-    if _semaphore is None:
-        _semaphore = asyncio.Semaphore(8)
-    async with _semaphore:
-        summary = await connector.getGameSummaryViaSgpQuietly(gameId)
-
-    if summary:
-        _summaries[gameId] = summary
-        while len(_summaries) > _SUMMARY_CACHE_SIZE:
-            _summaries.popitem(last=False)
-    return summary
+    return await connector.getRankedSummary(gameId)
 
 
 async def scoresForLcuDetail(detail):

@@ -25,7 +25,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
 
 from app.lol import connector as connector_module
-from app.lol import opscore, rank_history, tools
+from app.lol import rank_history, tools
 from app.lol.connector import connector
 from app.lol.exceptions import SummonerGamesNotFound
 from app.view import career_interface
@@ -119,8 +119,8 @@ class NetworkTestCase(unittest.TestCase):
         patches = [mock.patch.object(connector, 'manager', manager, create=True),
                    mock.patch.object(connector, 'getGameDetailByGameIdQuietly', self.net.detail),
                    mock.patch.object(connector, 'getGameSummaryViaSgpQuietly', summary),
-                   mock.patch.object(opscore, '_summaries', OrderedDict()),
-                   mock.patch.object(opscore, '_semaphore', None),
+                   mock.patch.object(connector, 'gameSummaries', OrderedDict()),
+                   mock.patch.object(connector, '_summarySemaphore', asyncio.Semaphore(8)),
                    *[mock.patch.object(connector, name, icon) for name in
                      ('getProfileIcon', 'getChampionIcon', 'getSummonerSpellIcon',
                       'getItemIcon', 'getRuneIcon')]]
@@ -306,8 +306,14 @@ class GameDetailCacheTest(unittest.TestCase):
         self.assertIs(first, asText)
 
     def test_failures_are_not_kept(self):
+        async def fail():
+            connector.semaphore = asyncio.Semaphore(1)
+            return await asyncio.gather(connector.getGameDetailByGameIdQuietly(7),
+                                        connector.getGameDetailByGameIdQuietly("7"))
+
         self.answers[7] = Response(500, {})
-        self.assertEqual(self.fetch(7), [None])
+        self.assertEqual(asyncio.run(fail()), [None, None])
+        self.assertEqual(len(self.requests), 1)
         del self.answers[7]
         self.assertIsNotNone(self.fetch(7)[0])
         self.assertEqual(len(self.requests), 2)
@@ -324,6 +330,81 @@ class GameDetailCacheTest(unittest.TestCase):
         fresh.gameDetails["1"] = fullGame(1)
         fresh._LolClientConnector__reset()
         self.assertEqual(len(fresh.gameDetails), 0)
+
+    def test_cancelling_one_waiter_does_not_cancel_the_shared_detail(self):
+        async def run():
+            connector.semaphore = asyncio.Semaphore(2)
+            gate = asyncio.Event()
+            get = connector.lcuSess.get
+
+            async def delayed(*args, **kwargs):
+                response = await get(*args, **kwargs)
+                await gate.wait()
+                return response
+
+            connector.lcuSess.get = delayed
+            first = asyncio.create_task(connector.getGameDetailByGameIdQuietly(7))
+            second = asyncio.create_task(connector.getGameDetailByGameIdQuietly("7"))
+            await settle()
+            first.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await first
+            gate.set()
+            result = await second
+            self.assertEqual(result['gameId'], 7)
+            self.assertIs(await connector.getGameDetailByGameIdQuietly(7), result)
+            self.assertEqual(len(self.requests), 1)
+
+        asyncio.run(run())
+
+    def test_last_waiter_cancels_request_and_releases_slot_for_retry(self):
+        async def run():
+            connector.semaphore = asyncio.Semaphore(1)
+            cancelled = asyncio.Event()
+
+            async def held(*args, **kwargs):
+                try:
+                    await asyncio.Event().wait()
+                finally:
+                    cancelled.set()
+
+            with mock.patch.object(connector.lcuSess, 'get', held):
+                task = asyncio.create_task(connector.getGameDetailByGameIdQuietly(7))
+                await settle()
+                task.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await task
+                await settle()
+                self.assertTrue(cancelled.is_set())
+            self.assertFalse(connector.semaphore.locked())
+            self.assertEqual((await connector.getGameDetailByGameIdQuietly(7))['gameId'], 7)
+
+        asyncio.run(run())
+
+    def test_reset_isolates_inflight_and_queued_details(self):
+        async def run():
+            client = connector_module.LolClientConnector()
+            client.semaphore = asyncio.Semaphore(1)
+            gate = asyncio.Event()
+
+            async def delayed(*args, **kwargs):
+                await gate.wait()
+                return Response(200, fullGame(7))
+
+            client.lcuSess = mock.Mock(get=delayed)
+            old = [asyncio.create_task(client.getGameDetailByGameIdQuietly(g)) for g in (7, 8)]
+            await settle()
+            client._LolClientConnector__reset()
+            client.semaphore = asyncio.Semaphore(1)
+            client.lcuSess = connector.lcuSess
+            fresh = asyncio.create_task(client.getGameDetailByGameIdQuietly(7))
+            await settle()
+            gate.set()
+            self.assertEqual(await asyncio.gather(*old), [None, None])
+            self.assertEqual(self.requests, ["/lol-match-history/v1/games/7"])
+            self.assertIs(client.gameDetails["7"], await fresh)
+
+        asyncio.run(run())
 
 
 class CareerSecondStageTest(NetworkTestCase):
