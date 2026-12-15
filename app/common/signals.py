@@ -33,6 +33,8 @@ class SignalBus(QObject):
     # saved players (app/lol/saved_players.py): a player was saved / removed or their
     # cached name, icon or rank changed
     savedPlayersChanged = Signal()
+    # Editing a note must not rebuild the list that owns the editor.
+    savedPlayerNoteChanged = Signal()
 
     # style:
     customColorChanged = Signal(str)

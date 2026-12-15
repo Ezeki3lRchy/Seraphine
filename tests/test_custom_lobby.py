@@ -162,7 +162,7 @@ class ParseCustomLobbyTest(unittest.TestCase):
         self.refresh(lobby([member("me", ME)], [member("x", 3)]), cache)
         _, enemy = self.refresh(lobby([member("me", ME)], []), cache)
         self.assertEqual(enemy, {"summoners": [], "champions": {}, "order": [],
-                                 "isAram": False})
+                                 "isAram": False, "isLobby": True})
 
     def test_non_custom_lobby_still_uses_all_members(self):
         data = lobby([member("me", ME)], [member("x", 3)], custom=False, queueId=420)

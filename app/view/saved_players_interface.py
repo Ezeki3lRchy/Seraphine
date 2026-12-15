@@ -299,7 +299,7 @@ class SavedPlayersInterface(SeraphineInterface):
             row = SavedPlayerRow(entry)
             row.openRequested.connect(self.__onOpenRequested)
             row.removeRequested.connect(self.__onRemoveRequested)
-            row.noteChanged.connect(saved_players.setNote)
+            row.noteChanged.connect(self.__saveNote)
             self.list.addRow(row)
 
         self.countLabel.setText(f"{len(allEntries)} / {saved_players.MAX_PLAYERS}")
@@ -318,6 +318,10 @@ class SavedPlayersInterface(SeraphineInterface):
 
     def rows(self):
         return list(self.list.items)
+
+    def __saveNote(self, puuid, note):
+        if saved_players.setNote(puuid, note):
+            signalBus.savedPlayerNoteChanged.emit()
 
     def __onOpenRequested(self, puuid):
         # the release that ends a drag also reaches the row: that is not a click

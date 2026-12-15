@@ -1319,9 +1319,13 @@ class MainWindow(FluentWindow):
     async def __onLolClientEnded(self):
         logger.critical("League of Legends client ended", TAG)
 
+        # Invalidate both kinds of roster callbacks before dropping player tags.
+        self._gameStatusSeq += 1
+        self._champSelectEpoch += 1
         liveClientPoller.stop()
         self.clientFocus.onPhase('None')  # stops its sampling
         self.gameInfoInterface.cancelJungleLoads()
+        self.gameInfoInterface.resetPlayerTags()
         await connector.close()
         await self.__cancelLedgerRefresh()  # before its OP.GG session closes
         await opgg.close()
@@ -1838,6 +1842,7 @@ class MainWindow(FluentWindow):
     # 进入英雄选择界面时触发
     async def __onChampionSelectBegin(self):
         self.championSelection.reset()
+        self.gameInfoInterface.resetPlayerTags()
         self.gameInfoInterface.resetJungleRoles()
 
         self._champSelectEpoch += 1
@@ -2031,6 +2036,7 @@ class MainWindow(FluentWindow):
         # further await, so a newer game start (which makes current() False here) wins
         gameData = session['gameData']
         ally, enemy = separateTeams(gameData, self.currentSummoner['summonerId'])
+        self.gameInfoInterface.resetPlayerTags(ally, enemy)
         self.gameInfoInterface.resetJungleRoles()
         self.gameInfoInterface.updateJunglers(self.gameInfoInterface.allyView,
                                               withSessionSpells(gameData, ally))
@@ -2051,6 +2057,16 @@ class MainWindow(FluentWindow):
         if queueId != 1710:
             liveClientPoller.start()
 
+        # Late partial and final results must not restore a previous game's
+        # cards, notes or groups after a clear or a new session.
+        def showAlly(info):
+            if current():
+                self.gameInfoInterface.updateAllySummoners(info)
+
+        def showEnemy(info):
+            if current():
+                self.gameInfoInterface.updateEnemySummoners(info)
+
         # 如果是进游戏后开的软件，需要先把友方信息更新上去
         async def paintAllySummonersInfo():
             # TODO 自定义时, 若队伍成员<5, 会触发重新加载导致性能浪费
@@ -2059,21 +2075,23 @@ class MainWindow(FluentWindow):
 
             info = await parseGameInfoByGameflowSession(
                 session, currentSummonerId, "ally", useSGP=True,
-                onPartial=self.gameInfoInterface.updateAllySummoners)
+                onPartial=showAlly)
 
-            self.gameInfoInterface.updateAllySummoners(info)
+            showAlly(info)
 
         # 将敌方的召唤师基本信息绘制上去
         async def paintEnemySummonersInfo():
             info = await parseGameInfoByGameflowSession(
                 session, currentSummonerId, 'enemy', useSGP=True,
-                onPartial=self.gameInfoInterface.updateEnemySummoners)
+                onPartial=showEnemy)
 
             # 这个 info 是已经按照游戏位置排序过的了（若排位）
-            self.gameInfoInterface.updateEnemySummoners(info)
+            showEnemy(info)
 
         # 更新己方召唤师楼层顺序至角色顺序
         async def sortAllySummonersByGameRole():
+            if not current():
+                return
             order = getAllyOrderByGameRole(session, currentSummonerId)
             if order == None:
                 return
@@ -2091,8 +2109,12 @@ class MainWindow(FluentWindow):
             self.gameInfoInterface.updateTeamColor(ally, enemy)
 
         await paintAllySummonersInfo()
+        if not current():
+            return
         await asyncio.gather(paintEnemySummonersInfo(),
                              sortAllySummonersByGameRole())
+        if not current():
+            return
         await paintTeamColor()
 
         self.checkAndSwitchTo(self.gameInfoInterface)
