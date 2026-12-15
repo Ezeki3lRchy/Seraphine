@@ -29,13 +29,26 @@ class HistoryFilter:
     cleanSamples: bool = False
 
 
+def sgpHistoryParticipants(players):
+    """Keep only the SGP fields used by Career filters."""
+    return [
+        {'puuid': p.get('puuid'), 'championId': p.get('championId'),
+         'name': p.get('riotIdGameName') or p.get('summonerName') or '',
+         'tagLine': p.get('riotIdTagline') or ''}
+        for p in players
+    ]
+
+
 def historyParticipants(game):
-    """The SGP fallback has identities and champions only, not LCU row icons or timeline IDs."""
-    return game.get('participants') or game.get('sgpParticipants', ())
+    """Recovered rosters need no row icons or timeline IDs."""
+    return game.get('participants') or game.get('filterParticipants', ())
 
 
 def matchesHistory(game: dict, state: HistoryFilter, nowMs: int) -> bool:
-    """Test one match. Result and position refer to the player whose Career is open."""
+    """Test one match. Result and position refer to the player whose Career is open.
+
+    Win/Loss follows the displayed result, while Akari excludes aborted games from both filters.
+    """
     if state.timeRange != 'all':
         start = nowMs - _HOURS[state.timeRange] * 3_600_000
         if not start <= game['timeStamp'] <= nowMs:

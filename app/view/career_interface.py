@@ -143,7 +143,7 @@ class CareerInterface(SeraphineInterface):
         self.recentTeamButton = PushButton(self.tr("Recent teammates"))
         self.queueFilter = SegmentedWidget()
         self.historyFilters = HistoryFilters(self.queueFilter)
-        self._seasonPositions = {}
+        self._seasonGames = {}
         self.moreDetailsTask = None
         self._pagingTask = None
         self.recentTeammatesFlyout: Flyout = None
@@ -387,6 +387,8 @@ class CareerInterface(SeraphineInterface):
         self.setLoadingPageEnabled(True)
 
     def setLoadingPageEnabled(self, enable):
+        if enable:
+            self.historyFilters.closePopups()
         self.gameInfoArea.delegate.vScrollBar.resetValue(0)
         self.gameInfoArea.verticalScrollBar().setSliderPosition(0)
 
@@ -607,8 +609,12 @@ class CareerInterface(SeraphineInterface):
         if puuid != self.puuid:
             with QSignalBlocker(self.historyFilters):
                 self.historyFilters.clear()
+            self._seasonGames.clear()
+        else:
+            # Keep known positions, including those from individual ranked summaries.
+            self._seasonGames = {g['gameId']: {'position': g['junglePosition']}
+                                 for g in self.games.get('games', []) if g.get('junglePosition')}
         self.puuid = puuid
-        self._seasonPositions.clear()
 
         if 'queueMap' in rankInfo:
             self.rankInfo = parseDetailRankInfo(rankInfo)
@@ -662,12 +668,13 @@ class CareerInterface(SeraphineInterface):
         self.moreButton.setEnabled(True)
 
         filters = self.historyFilters
+        filters.closePopups()
         manager = getattr(connector, 'manager', None)
         champs = getattr(manager, 'champs', None) or {}
         filters.champions.setOptions({key: name for key, name in sorted(champs.items(), key=lambda c: c[1])
                                       if key != -1})
         filters.players.setOptions({})
-        filters.positions.hide()
+        filters.positions.setVisible(bool(filters.positions.selected))
         self.__addFilterOptions(games.get('games', []))
         self.__updateGameInfo()
 
@@ -754,11 +761,10 @@ class CareerInterface(SeraphineInterface):
             return
         if source in ('sgp', 'match') and games:
             # Only SGP supplies teamPosition. LCU season statistics infer lanes from player order.
-            self._seasonPositions = {g['gameId']: g['position'] for g in games if g.get('position')}
-            self.__applyPositions(self.games['games'])
+            self._seasonGames = {g['gameId']: g for g in games}
+            self.__addFilterOptions(self.games['games'])
             self.summaryCard.updateGames(self.summaryCard.games)
-            if self.historyFilters.positions.selected:
-                self.__updateGameInfo(background=True)
+            self.__refreshActiveFilters()
         # only the newest games: the cap was reached or a later page failed
         capped = bool(info.get('capped') or info.get('partial'))
 
@@ -828,6 +834,7 @@ class CareerInterface(SeraphineInterface):
 
     def __onLolClientEnded(self):
         """Stop pending work when the League client closes."""
+        self.historyFilters.closePopups()
         self.closeMatch()
         self._loadSeq += 1
         self._pagingTask = None
@@ -969,18 +976,17 @@ class CareerInterface(SeraphineInterface):
                 self.detailTask = None
                 self.closeMatch()
 
-    def __applyPositions(self, games):
-        for game in games:
-            if game['gameId'] in self._seasonPositions:
-                game['junglePosition'] = self._seasonPositions[game['gameId']]
-            if game.get('junglePosition') in self.historyFilters.positions.options:
-                self.historyFilters.positions.show()
-
     def __addFilterOptions(self, games):
-        self.__applyPositions(games)
         players = self.historyFilters.players
         for game in games:
             game['puuid'] = self.puuid
+            season = self._seasonGames.get(game['gameId'], {})
+            if season.get('position'):
+                game['junglePosition'] = season['position']
+            if game.get('junglePosition') in self.historyFilters.positions.options:
+                self.historyFilters.positions.show()
+            if not historyParticipants(game) and season.get('filterParticipants'):
+                game['filterParticipants'] = season['filterParticipants']
             for player in historyParticipants(game):
                 key, name = player['puuid'], player['name']
                 if key and key != BOT_PUUID and name:
@@ -994,6 +1000,9 @@ class CareerInterface(SeraphineInterface):
         row = self.__gameRow(game['gameId'])
         if row:
             row.refreshDetail()
+        self.__refreshActiveFilters()
+
+    def __refreshActiveFilters(self):
         filters = self.historyFilters
         if filters.champions.selected or filters.players.selected or filters.positions.selected:
             self.__updateGameInfo(background=True)
@@ -1087,7 +1096,7 @@ class CareerInterface(SeraphineInterface):
         self.recentTeammatesFlyout = None
 
     async def __updateRecentTeammates(self, puuid, games, details):
-        info = await getRecentTeammates(games, puuid, details)
+        info = await getRecentTeammates(games, puuid, details, onGame=self.__onHistoryDetail)
         if puuid != self.puuid:
             return
         self.recentTeammatesInfo = info

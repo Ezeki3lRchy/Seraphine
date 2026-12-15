@@ -2,6 +2,7 @@
 Ported from League Akari (MIT, Copyright (c) 2026 Hanxven)
 """
 
+import shiboken6
 from PySide6.QtCore import Qt, Signal, QSignalBlocker
 from PySide6.QtWidgets import QHBoxLayout, QListWidgetItem, QVBoxLayout, QWidget
 
@@ -23,16 +24,27 @@ class ChoiceList(FlyoutViewBase):
         self.items = ListWidget()
         self.items.setFixedSize(280, 260 if searchable else 210)
         layout.addWidget(self.items)
+        self._itemsByKey = {}
         for key in sorted(options, key=lambda k: k not in selected):
             self.addOption(key, options[key], key in selected)
         self.search.textChanged.connect(self._search)
 
     def addOption(self, key, name, checked=False):
-        item = QListWidgetItem(name)
-        item.setData(Qt.UserRole, key)
-        item.setCheckState(Qt.Checked if checked else Qt.Unchecked)
-        self.items.addItem(item)
+        if key in self._itemsByKey:
+            item = self._itemsByKey[key]
+            with QSignalBlocker(self.items):  # A rename is not a checkbox change.
+                item.setText(name)
+        else:
+            item = QListWidgetItem(name)
+            item.setData(Qt.UserRole, key)
+            item.setCheckState(Qt.Checked if checked else Qt.Unchecked)
+            self.items.addItem(item)
+            self._itemsByKey[key] = item
         item.setHidden(self.search.text().strip().casefold() not in name.casefold())
+
+    def removeOption(self, key):
+        item = self._itemsByKey.pop(key)
+        self.items.takeItem(self.items.row(item))
 
     def _search(self, text):
         term = text.strip().casefold()
@@ -51,29 +63,38 @@ class FilterPicker(PushButton):
         self.searchable = searchable
         self.options = {}
         self.selected = set()
+        self._retained = set()
         self._view = None
         self.clicked.connect(self._open)
 
     def setOptions(self, options):
         self._closePicker()
-        # Retain selected labels while refreshing the same player.
-        self.options = {k: self.options[k] for k in self.selected} | options
-        self.setEnabled(bool(self.options))
+        # Selections missing from the new roster stay available only until deselected.
+        self._retained = self.selected.difference(options)
+        self.options = {k: self.options[k] for k in self._retained} | options
         self._updateLabel()
 
     def addOption(self, key, name):
-        if key not in self.options:
-            self.options[key] = name
-            self.setEnabled(True)
-            if self._view is not None:
-                self._view.addOption(key, name)
+        self._retained.discard(key)
+        if self.options.get(key) == name:
+            return
+        self.options[key] = name
+        self.setEnabled(True)
+        if self._view is not None:
+            self._view.addOption(key, name)
+        if key in self.selected:
+            self._updateLabel()
 
     def clear(self):
         self._closePicker()
+        for key in self._retained:
+            del self.options[key]
+        self._retained.clear()
         self.selected.clear()
         self._updateLabel()
 
     def _updateLabel(self):
+        self.setEnabled(bool(self.options))
         count = len(self.selected)
         self.setText(f"{self.title} ({count})" if count else self.title)
         self.setToolTip("\n".join(sorted(self.options[key] for key in self.selected)))
@@ -107,6 +128,12 @@ class FilterPicker(PushButton):
             self.selected.add(key)
         else:
             self.selected.discard(key)
+            if key in self._retained:
+                self._retained.remove(key)
+                del self.options[key]
+                self._view.removeOption(key)
+                if not self.options:
+                    self._closePicker()
         self._updateLabel()
         self.changed.emit()
 
@@ -161,6 +188,16 @@ class HistoryFilters(QWidget):
         self.timeRange.currentIndexChanged.connect(self.changed)
         self.clean.checkedChanged.connect(self.changed)
         self.reset.clicked.connect(self.clear)
+
+    def closePopups(self):
+        for picker in (self.champions, self.players, self.positions):
+            picker._closePicker()
+        for combo in (self.result, self.timeRange):
+            menu = combo.dropMenu
+            if menu is not None and shiboken6.isValid(menu):
+                # The menu's itemClicked connection lives until deferred deletion.
+                menu.view.blockSignals(True)
+            combo._closeComboMenu()
 
     def clear(self):
         with QSignalBlocker(self):

@@ -7,6 +7,7 @@ import traceback
 import asyncio
 
 from .exceptions import SummonerRankInfoNotFound
+from .history_filter import sgpHistoryParticipants
 from .jungle import (SMITE_SPELL_ID, isAnalyzableGame, isJungleGame, jungleSample,
                      aggregateJungle)
 from .chat_reveal import mergeHiddenTeammates, revealStats, isHiddenSlot
@@ -78,7 +79,7 @@ from .champ_select import (
 TAG = "Tools"
 
 
-async def getRecentTeammates(games, puuid, details=None):
+async def getRecentTeammates(games, puuid, details=None, onGame=None):
     """
     @param details: 与 games 对齐的完整对局 (attachGameScores 的返回值, 失败处为 None);
         有就直接复用, 只为缺的局补拉
@@ -87,11 +88,16 @@ async def getRecentTeammates(games, puuid, details=None):
         details = [None] * len(games)
     details = list(details)
 
-    missing = [i for i, detail in enumerate(details) if detail is None]
-    fetched = await asyncio.gather(
-        *[connector.getGameDetailByGameId(games[i]['gameId']) for i in missing])
-    for i, detail in zip(missing, fetched):
-        details[i] = detail
+    async def recover(i):
+        game = games[i]
+        details[i] = await connector.getGameDetailByGameId(game['gameId'])
+        if onGame is not None:
+            players = _lcuParticipants(details[i])
+            if players:
+                game['filterParticipants'] = players
+                onGame(game)
+
+    await asyncio.gather(*(recover(i) for i, detail in enumerate(details) if detail is None))
 
     summoners = {}
     iconIds = {}
@@ -587,11 +593,8 @@ def parseGames(games, targetId=0):
     return hitGames, kills, deaths, assists, wins, losses
 
 
-async def gameParticipantsFromLcuDetail(detail):
-    """
-    生涯页每局右侧的玩家列表 [{'teamId', 'championIcon', 'name', 'puuid'}], 按队伍排 (100 在前).
-    完整对局取不到时为 []
-    """
+def _lcuParticipants(detail):
+    """Extract identities and champions independently of the row's icon downloads."""
     if not detail:
         return []
 
@@ -604,7 +607,6 @@ async def gameParticipantsFromLcuDetail(detail):
         players.append({
             'teamId': p.get('teamId') or 0,
             'championId': p.get('championId'),
-            'championIcon': await connector.getChampionIcon(p.get('championId') or 0),
             'name': player.get('gameName') or player.get('summonerName') or '',
             'tagLine': player.get('tagLine') or '',
             'puuid': player.get('puuid'),
@@ -612,6 +614,15 @@ async def gameParticipantsFromLcuDetail(detail):
         })
 
     players.sort(key=lambda x: x['teamId'])
+    return players
+
+
+async def gameParticipantsFromLcuDetail(detail):
+    """Build the Career row with a null pixmap for an unavailable icon."""
+    players = _lcuParticipants(detail)
+    for player in players:
+        icon = await _quietly(connector.getChampionIcon(player['championId'] or 0), "game player icon")
+        player['championIcon'] = icon or ''
     return players
 
 
@@ -637,12 +648,7 @@ def _applyCareerSummary(game, puuid, info, detail):
     if me.get('teamPosition') in opscoreModel.POSITIONS:
         game['junglePosition'] = me['teamPosition']
     if not detail or not detail.get('participants'):
-        game['sgpParticipants'] = [
-            {'puuid': p.get('puuid'), 'championId': p.get('championId'),
-             'name': p.get('riotIdGameName') or p.get('summonerName') or '',
-             'tagLine': p.get('riotIdTagline') or ''}
-            for p in players
-        ]
+        game['filterParticipants'] = sgpHistoryParticipants(players)
 
 
 async def attachGameScores(gamesInfo, puuid, onDetail=None, limit=None):
