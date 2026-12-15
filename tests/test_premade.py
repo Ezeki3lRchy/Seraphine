@@ -68,3 +68,11 @@ class PremadeTest(unittest.TestCase):
             with self.subTest(roster=roster):
                 self.assertEqual(premadeTeamMap(sides, games(roster), live), expected)
         self.assertEqual(premadeTeamMap(sides, games('de'), live[:1]), expected)
+
+    def test_live_party_member_cannot_merge_away_an_independent_duo(self):
+        sides = [list('abcd'), []]
+        live = [['a', 'b']]
+        expected = {'a': 'A', 'b': 'A', 'c': 'B', 'd': 'B'}
+        history = games('cd') + games('bc', start=6)
+        self.assertEqual(premadeTeamMap(sides, history, live), expected)
+        self.assertEqual(premadeTeamMap(sides, games('bcd'), live), expected)

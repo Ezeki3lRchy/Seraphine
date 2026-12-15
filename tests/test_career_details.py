@@ -25,7 +25,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
 
 from app.lol import connector as connector_module
-from app.lol import opscore, rank_history, tools
+from app.lol import rank_history, tools
 from app.lol.connector import connector
 from app.lol.exceptions import SummonerGamesNotFound
 from app.view import career_interface
@@ -119,8 +119,8 @@ class NetworkTestCase(unittest.TestCase):
         patches = [mock.patch.object(connector, 'manager', manager, create=True),
                    mock.patch.object(connector, 'getGameDetailByGameIdQuietly', self.net.detail),
                    mock.patch.object(connector, 'getGameSummaryViaSgpQuietly', summary),
-                   mock.patch.object(opscore, '_summaries', OrderedDict()),
-                   mock.patch.object(opscore, '_semaphore', None),
+                   mock.patch.object(connector, 'gameSummaries', OrderedDict()),
+                   mock.patch.object(connector, '_summarySemaphore', asyncio.Semaphore(8)),
                    *[mock.patch.object(connector, name, icon) for name in
                      ('getProfileIcon', 'getChampionIcon', 'getSummonerSpellIcon',
                       'getItemIcon', 'getRuneIcon')]]

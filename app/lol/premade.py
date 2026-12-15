@@ -77,13 +77,12 @@ def calculateTogetherTimes(games, players):
 def premadeTeamMap(sides, games, participationGroups=()):
     """Map visible PUUIDs to group letters, excluding groups spanning both sides."""
     sideOf = {p: index for index, side in enumerate(sides) for p in side if p}
-    calculated = calculateTogetherTimes(games, sideOf.keys())
-    inferred = mergeOverlappingSets(removeSubsets(calculated))
     live = [sideOf.keys() & group for group in participationGroups]
     live = removeSubsets(group for group in live if len(group) > 1 and len({sideOf[p] for p in group}) == 1)
-    # Never split a confirmed party or expand it with historical teammates.
+    # A confirmed member's history must not connect unrelated inferred groups.
     confirmed = set().union(*live)
-    groups = live + [group for group in inferred if group.isdisjoint(confirmed)]
+    calculated = calculateTogetherTimes(games, [p for p in sideOf if p not in confirmed])
+    groups = live + mergeOverlappingSets(removeSubsets(calculated))
     letters = iter(ascii_uppercase)
     result = {}
     for group in groups:

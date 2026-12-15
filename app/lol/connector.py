@@ -93,6 +93,7 @@ REDACTED = '<redacted>'
 # getGameDetailByGameIdQuietly's cache: a Career page of up to 100 games plus the game info
 # page's ten players
 GAME_DETAIL_CACHE_SIZE = 200
+GAME_SUMMARY_CACHE_SIZE = 600
 # LCU events whose payload is a credential: never logged
 SECRET_URIS = ('/entitlements/v1/token',)
 
@@ -449,6 +450,9 @@ class LolClientConnector(QObject):
         # once per connection (gameId -> detail, oldest dropped first)
         self.gameDetails = OrderedDict()
         self._pendingGameDetails = {}  # gameId -> (shared request, number of callers)
+        self.gameSummaries = OrderedDict()
+        self._pendingGameSummaries = {}
+        self._summarySemaphore = asyncio.Semaphore(8)
         self.port = None
         self.token = None
         self.sgpToken = None
@@ -1042,10 +1046,15 @@ class LolClientConnector(QObject):
             self.gameDetails.move_to_end(key)
             return cached
 
-        pending = self._pendingGameDetails
+        return await self.__shareGameRequest(self._pendingGameDetails, key, self.__fetchGameDetail, self.gameDetails)
+
+    @staticmethod
+    async def __shareGameRequest(pending, gameId, fetch, cache):
+        """Share one in-flight request until it finishes or its last caller leaves."""
+        key = str(gameId)
         task, callers = pending.get(key, (None, 0))
         if task is None:
-            task = asyncio.create_task(self.__fetchGameDetail(key, self.gameDetails))
+            task = asyncio.create_task(fetch(gameId, cache))
         pending[key] = task, callers + 1
         try:
             return await asyncio.shield(task)
@@ -1228,6 +1237,28 @@ class LolClientConnector(QObject):
         """
         summary = await self.__matchSgpJsonQuietly(gameId, 'SUMMARY')
         return summary if summary and summary.get('participants') else None
+
+    async def getRankedSummary(self, gameId):
+        """Ranked score requests share successful summaries and pending reads per connection."""
+        key = str(gameId)
+        if key in self.gameSummaries:
+            self.gameSummaries.move_to_end(key)
+            return self.gameSummaries[key]
+        return await self.__shareGameRequest(
+            self._pendingGameSummaries, gameId, self.__fetchRankedSummary, self.gameSummaries)
+
+    async def __fetchRankedSummary(self, gameId, cache):
+        async with self._summarySemaphore:
+            if cache is not self.gameSummaries:
+                return None
+            summary = await self.getGameSummaryViaSgpQuietly(gameId)
+        if cache is not self.gameSummaries:
+            return None
+        if summary:
+            cache[str(gameId)] = summary
+            while len(cache) > GAME_SUMMARY_CACHE_SIZE:
+                cache.popitem(last=False)
+        return summary
 
     async def getMatchHistoryViaSgpQuietly(self, puuid, startIndex=0, count=50):
         """

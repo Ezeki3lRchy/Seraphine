@@ -2,15 +2,17 @@
 import asyncio
 import os
 import tempfile
+from contextlib import contextmanager
 from unittest import mock
 
 from PySide6.QtWidgets import QApplication
 
 from app.common.signals import signalBus
-from app.lol import saved_players
+from app.lol import connector as connector_module
+from app.lol import opscore, saved_players, tools
 from app.view.game_info_interface import GameInfoInterface
 from app.view.saved_players_interface import SavedPlayersInterface
-from tests.test_career_details import ICON, NetworkTestCase, settle
+from tests.test_career_details import ICON, NetworkTestCase, Response, fullGame, settle
 from tests.test_saved_players_page import destroy
 
 
@@ -25,6 +27,22 @@ def player(number, games=None):
 def team(*players):
     ids = [p['summonerId'] for p in players]
     return {'summoners': list(players), 'order': ids, 'champions': dict.fromkeys(ids, 0)}
+
+
+@contextmanager
+def httpClient():
+    """Use real connector methods instead of NetworkTestCase's game fetchers."""
+    client = connector_module.LolClientConnector()
+    client.semaphore = asyncio.Semaphore(1)
+    client.lcuSess = mock.Mock()
+    client.matchSgpHost = 'https://local.invalid'
+    client.platformId = 'NA1'
+    client.matchSgpToken = 'test'
+    client.matchSgpSess = mock.Mock()
+    with (mock.patch.object(connector_module, 'connector', client),
+          mock.patch.object(tools, 'connector', client),
+          mock.patch.object(opscore, 'connector', client)):
+        yield client
 
 
 class PremadeCardsTest(NetworkTestCase):
@@ -48,19 +66,22 @@ class PremadeCardsTest(NetworkTestCase):
             allies = self.page.allyView.items
             self.assertIsNone(allies[6].header.premadeTeam)
             await settle()
-            self.assertEqual(len(self.net.started), 5)
+            self.assertEqual(client.lcuSess.get.await_count, 5)
             self.assertEqual([c.header.premadeTeam for c in allies.values()], ['A', 'A'])
             self.page.updateEnemySummoners(team(player(8), player(11)))
-            # The current gameflow party is on the enemy side. Three past players
-            # in one inferred group now span both sides, so only the live one stays.
+            # Player 8 is now in a confirmed enemy party. Their history with
+            # players 6 and 7 must not suppress the independent allied duo.
             self.page.resetPlayerTags([player(6), player(7)],
                                       [dict(player(i), teamParticipantId=42) for i in (8, 11)])
-            self.assertIsNone(allies[6].header.premadeTeam)
+            self.assertEqual([c.header.premadeTeam for c in allies.values()], ['B', 'B'])
             self.assertEqual([c.header.premadeTeam for c in self.page.enemyView.items.values()], ['A', 'A'])
             self.page.clearEnemy()
             self.assertEqual(allies[6].header.premadeTeam, 'A')
 
-        asyncio.run(run())
+        with httpClient() as client:
+            client.lcuSess.get = mock.AsyncMock(side_effect=lambda path, **kw:
+                                                Response(200, fullGame(int(path.rsplit('/', 1)[1]))))
+            asyncio.run(run())
 
     def test_progressive_enemy_and_ally_groups_and_reset(self):
         def history(start, ids):
@@ -85,26 +106,25 @@ class PremadeCardsTest(NetworkTestCase):
         self.assertIsNone(header.premadeTeam)
 
     def test_lobby_and_champ_select_share_pending_detail_requests(self):
-        from app.lol.connector import LolClientConnector, connector
-        from tests.test_career_details import Response, fullGame
-
-        lobby, select = self.parsed(2), self.parsed(2)
-        paths = []
-
-        async def run():
+        async def run(queue, lobby, select):
             gate = asyncio.Event()
+            paths, summaries = [], []
 
             async def get(path, **kwargs):
                 paths.append(path)
                 await gate.wait()
-                return Response(200, fullGame(int(path.rsplit('/', 1)[1])))
+                return Response(200, fullGame(int(path.rsplit('/', 1)[1]), queue))
+
+            async def summary(path, **kwargs):
+                summaries.append(path)
+                await gate.wait()
+                return Response(200, {'json': {'participants': [
+                    {'participantId': i, 'championId': i} for i in range(1, 11)]}})
 
             # Exercise the real connector cache, including one request waiting for a slot.
-            client = LolClientConnector()
-            client.semaphore = asyncio.Semaphore(1)
-            client.lcuSess = mock.Mock(get=get)
-            with mock.patch.multiple(connector, lcuSess=client.lcuSess,
-                                     getGameDetailByGameIdQuietly=client.getGameDetailByGameIdQuietly):
+            with httpClient() as client:
+                client.lcuSess.get = get
+                client.matchSgpSess.get = summary
                 self.page.updateAllySummoners(dict(team(player(6, lobby)), isLobby=True))
                 await settle()
                 self.page.updateAllySummoners(team(player(6, select)))
@@ -112,8 +132,66 @@ class PremadeCardsTest(NetworkTestCase):
                 gate.set()
                 await settle()
             self.assertCountEqual(paths, [f"/lol-match-history/v1/games/{g['gameId']}" for g in lobby])
+            self.assertCountEqual(summaries, [
+                f"/match-history-query/v1/products/lol/NA1_{g['gameId']}/SUMMARY"
+                for g in lobby if queue == 420])
             for games in (lobby, select):
                 self.assertTrue(all(g['premadeTeams'] and 'scoreRank' in g for g in games))
+
+        for queue in (430, 420):
+            with self.subTest(queue=queue):
+                asyncio.run(run(queue, self.parsed(2, queue), self.parsed(2, queue)))
+
+    def test_summary_failure_is_shared_but_retryable_after_one_caller_cancels(self):
+        async def run():
+            gate = asyncio.Event()
+
+            async def unavailable(path, **kwargs):
+                await gate.wait()
+                return Response(503, {})
+
+            with httpClient() as client:
+                get = client.matchSgpSess.get = mock.AsyncMock(side_effect=unavailable)
+                tasks = [asyncio.create_task(opscore.getSummary(gameId)) for gameId in (7, '7', 7)]
+                await settle()
+                tasks[0].cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await tasks[0]
+                gate.set()
+                self.assertEqual(await asyncio.gather(*tasks[1:]), [None, None])
+                self.assertEqual(get.await_count, 1)
+                data = {'participants': [{'participantId': 1}]}
+                get.side_effect = None
+                get.return_value = Response(200, {'json': data})
+                self.assertEqual(await opscore.getSummary(7), data)
+                self.assertEqual(await opscore.getSummary('7'), data)
+                self.assertEqual(get.await_count, 2)
+
+        asyncio.run(run())
+
+    def test_reconnect_does_not_share_or_cache_a_previous_summary(self):
+        async def run():
+            gate = asyncio.Event()
+
+            async def delayed(path, **kwargs):
+                await gate.wait()
+                return Response(200, {'json': {'participants': [{'championId': 1}]}})
+
+            with httpClient() as client:
+                client.matchSgpSess.get = delayed
+                old = asyncio.create_task(opscore.getSummary(7))
+                await settle()
+                client._LolClientConnector__reset()
+                client.matchSgpHost, client.platformId, client.matchSgpToken = 'https://local.invalid', 'NA1', 'new'
+                data = {'participants': [{'championId': 2}]}
+                client.matchSgpSess = mock.Mock(get=mock.AsyncMock(return_value=Response(200, {'json': data})))
+                fresh = asyncio.create_task(opscore.getSummary(7))
+                await settle()
+                gate.set()
+                self.assertEqual(await fresh, data)
+                self.assertIsNone(await old)
+                self.assertEqual(await opscore.getSummary(7), data)
+                client.matchSgpSess.get.assert_awaited_once()
 
         asyncio.run(run())
 

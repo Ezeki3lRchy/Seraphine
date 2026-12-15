@@ -1319,9 +1319,12 @@ class MainWindow(FluentWindow):
     async def __onLolClientEnded(self):
         logger.critical("League of Legends client ended", TAG)
 
-        # Invalidate both kinds of roster callbacks before dropping player tags.
+        # Invalidate all roster callbacks before dropping player tags.
         self._gameStatusSeq += 1
         self._champSelectEpoch += 1
+        self._lobbyRefreshSeq += 1
+        self._gameStatus = None
+        self._lobbyRefreshTimer.stop()
         liveClientPoller.stop()
         self.clientFocus.onPhase('None')  # stops its sampling
         self.gameInfoInterface.cancelJungleLoads()
