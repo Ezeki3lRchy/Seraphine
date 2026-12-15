@@ -2151,6 +2151,7 @@ class MainWindow(FluentWindow):
         page = self.careerInterface
         page.showOverview()
         if await page.updateInterface(puuid=puuid) and page.puuid == puuid:
+            page.historyFilters.clear()
             page.toggleMatch(gameId)
 
     def showOpggWindow(self):

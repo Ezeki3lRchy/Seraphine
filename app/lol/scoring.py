@@ -245,6 +245,8 @@ def summarizeGames(games, championId=0, limit=3):
         item['assists'] += game['assists']
 
         key = game.get('positionKey')
+        if game.get('queueId') in (420, 440) and game.get('junglePosition') in opscoreModel.POSITIONS:
+            key = game['junglePosition']
         if key:
             positions[key] = positions.get(key, 0) + 1
 

@@ -19,6 +19,7 @@ from datetime import datetime
 from app.common.logger import logger
 from app.lol import opscore
 from app.lol.connector import connector
+from app.lol.history_filter import sgpHistoryParticipants
 
 TAG = "SeasonStats"
 
@@ -175,6 +176,7 @@ def rawSgpGameStats(game, puuid):
         return {
             **_playStyleFields(me, me),
             'position': me.get('teamPosition') or None,
+            'filterParticipants': sgpHistoryParticipants(game['participants']),
             'custom': game.get('gameType') == 'CUSTOM_GAME',
             'mapId': game.get('mapId'),
             **_laneFields(game, me, index),
