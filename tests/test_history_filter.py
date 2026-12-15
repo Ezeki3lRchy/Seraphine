@@ -28,8 +28,9 @@ class HistoryFilterTests(unittest.TestCase):
     def test_result(self):
         for row, result in [
             (game(), 'win'), (game(win=False), 'loss'),
-            (game(teamEarlySurrendered=True), 'loss'),
-            (game(endOfGameResult='Abort_Unexpected'), None),
+            (game(teamEarlySurrendered=True), 'win'),
+            (game(endOfGameResult='Abort_Unexpected'), 'win'),
+            (game(endOfGameResult='Abort_Unexpected', win=False), 'loss'),
             (game(win=False, remake=True, teamEarlySurrendered=True), None),
         ]:
             for choice in ('win', 'loss'):
@@ -70,6 +71,16 @@ class HistoryFilterTests(unittest.TestCase):
         self.assertTrue(matchesHistory(game(), state, NOW))
         self.assertFalse(matchesHistory(game(participants=game()['participants'][:2]), state, NOW))
         self.assertFalse(matchesHistory(game(participants=[]), state, NOW))
+
+    def test_bot_id_cannot_match_played_with(self):
+        bot = '00000000-0000-0000-0000-000000000000'
+        row = game(participants=[{'puuid': bot, 'championId': 18}])
+        self.assertFalse(matchesHistory(row, HistoryFilter(summonerPuuids={bot}), NOW))
+
+    def test_clean_samples_excludes_doom_bots(self):
+        for queue in (4210, 4220, 4240, 4250, 4260):
+            with self.subTest(queue=queue):
+                self.assertFalse(matchesHistory(game(queueId=queue), HistoryFilter(cleanSamples=True), NOW))
 
     def test_clean_samples(self):
         state = HistoryFilter(cleanSamples=True)

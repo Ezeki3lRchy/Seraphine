@@ -29,6 +29,7 @@ from app.lol import connector as connector_module
 from app.lol import opscore, rank_history, tools
 from app.lol.connector import connector
 from app.lol.exceptions import SummonerGamesNotFound
+from app.lol.history_filter import HistoryFilter, matchesHistory
 from app.view import career_interface
 
 PUUID = "puuid-me"
@@ -595,6 +596,156 @@ class CareerSecondStageTest(NetworkTestCase):
             self.assertFalse(filters.positions.selected)
             self.assertFalse(filters.players.selected)
             self.assertFalse(filters.players.options)
+
+        asyncio.run(main())
+
+    def test_win_loss_matches_displayed_rows(self):
+        async def main():
+            self.games[0]['teamEarlySurrendered'] = True
+            self.games[1]['endOfGameResult'] = 'Abort_Unexpected'
+            self.games[2]['remake'] = True
+            await self.view.updateInterface(puuid=PUUID)
+            results = {row.gameId: row.resultType for row in self.rows()}
+            for index, outcome in ((1, 'win'), (2, 'lose')):
+                with self.subTest(outcome=outcome):
+                    self.view.historyFilters.result.setCurrentIndex(index)
+                    self.assertEqual([row.gameId for row in self.rows()],
+                                     [gid for gid, result in results.items() if result == outcome])
+            self.view.historyFilters.clean.setChecked(True)
+            self.assertFalse(self.rows())
+
+        asyncio.run(main())
+
+    def test_bot_is_not_a_played_with_option(self):
+        bot = '00000000-0000-0000-0000-000000000000'
+        detail = fullGame(1000)
+        detail['participantIdentities'][-1]['player'].update(puuid=bot, gameName='Doom Bot')
+
+        async def main():
+            with mock.patch.object(connector, 'getGameDetailByGameIdQuietly', return_value=detail):
+                await self.view.updateInterface(puuid=PUUID)
+                await self.view.detailsTask
+            options = self.view.historyFilters.players.options
+            self.assertIn('p2', options)
+            self.assertNotIn(bot, options)
+
+        asyncio.run(main())
+
+    def test_missing_detail_uses_sgp_roster_and_always_keeps_viewed_player(self):
+        self.games[0]['queueId'] = 420
+        self.net.failing.update([1000, 1001])
+        summary = {'gameId': 1000, 'queueId': 420, 'participants': [
+            {'puuid': PUUID, 'championId': 1, 'teamPosition': 'TOP'},
+            {'puuid': 'ally', 'championId': 42, 'riotIdGameName': 'Friend', 'riotIdTagline': 'NA1'}]}
+
+        async def main():
+            page = self.view
+            with mock.patch.object(connector, 'getGameSummaryViaSgpQuietly', return_value=summary):
+                await page.updateInterface(puuid=PUUID)
+                await page.detailsTask
+            players = page.historyFilters.players
+            with self.subTest('SGP roster'):
+                self.assertEqual(players.options.get('ally'), 'Friend#NA1')
+                state = HistoryFilter(summonerPuuids={'ally'}, championIds={42})
+                self.assertTrue(matchesHistory(self.games[0], state, NOW_MS))
+                self.assertFalse(matchesHistory(self.games[1], state, NOW_MS))
+            with self.subTest('viewed player with no roster'):
+                picker = self.picker(players)
+                item = next(picker.items.item(i) for i in range(picker.items.count())
+                            if picker.items.item(i).data(Qt.UserRole) == PUUID)
+                item.setCheckState(Qt.Checked)
+                self.assertEqual([row.gameId for row in self.rows()], [1000, 1001, 1002])
+
+        asyncio.run(main())
+
+    def test_ranked_roles_follow_summary_then_season_positions(self):
+        self.games = self.parsed(3, queueId=420)
+        self.games[0]['positionKey'] = 'JUNGLE'
+        summary = {'gameId': 1000, 'queueId': 420,
+                   'participants': [{'puuid': PUUID, 'championId': 1, 'teamPosition': 'TOP'}]}
+        gate = asyncio.Event()
+
+        async def season(puuid):
+            await gate.wait()
+            return [dict(self.games[1], position='BOTTOM')], 'match', {}
+
+        async def main():
+            page = self.view
+            self.season.side_effect = season
+            with mock.patch.object(connector, 'getGameSummaryViaSgpQuietly',
+                                   side_effect=lambda gid: summary if gid == 1000 else None):
+                await page.updateInterface(puuid=PUUID)
+                await page.detailsTask
+            with self.subTest('ranked summary overrides inferred role'):
+                self.assertEqual(dict(page.summaryCard.summary['positions']), {'TOP': 1, 'MIDDLE': 2})
+            gate.set()
+            await page.seasonTask
+            with self.subTest('late season positions refresh the visible card'):
+                self.assertEqual(dict(page.summaryCard.summary['positions']), {'TOP': 1, 'BOTTOM': 1, 'MIDDLE': 1})
+            self.picker(page.historyFilters.positions).items.item(0).setCheckState(Qt.Checked)
+            self.assertEqual([row.gameId for row in self.rows()], [1000])
+            self.assertEqual(page.summaryCard.summary['positions'], [('TOP', 1)])
+
+        asyncio.run(main())
+
+    def test_linked_match_clears_filters_before_late_positions(self):
+        from app.view.main_window import MainWindow
+
+        async def main():
+            page = self.view
+            window = SimpleNamespace(careerInterface=page, checkAndSwitchTo=mock.Mock())
+            self.season.return_value = ([dict(self.games[0], position='TOP'),
+                                         dict(self.games[1], position='JUNGLE')], 'match', {})
+            await page.updateInterface(puuid=PUUID)
+            await page.detailsTask
+            await page.seasonTask
+            filters = page.historyFilters
+            self.picker(filters.positions).items.item(0).setCheckState(Qt.Checked)
+            filters.clean.setChecked(True)
+            self.assertEqual([row.gameId for row in self.rows()], [1000])
+            self.games = [await tools.parseGameData(listGame(i)) for i in range(3)]
+            with mock.patch.object(career_interface.GameDetailView, 'loadMatch', return_value=None):
+                await MainWindow._MainWindow__onGameInfoBarClicked.__wrapped__(window, PUUID, 'Me', '1001')
+                await page.detailTask
+                panel = page.detailPanel
+                self.assertEqual(page.detailRow.gameId, 1001)
+                await page.detailsTask
+                await page.seasonTask
+                self.assertIs(page.detailPanel, panel)
+                self.assertFalse(filters.positions.selected)
+                self.assertFalse(filters.clean.isChecked())
+                page.closeMatch()
+
+        asyncio.run(main())
+
+    def test_load_more_recovers_after_failed_switch(self):
+        async def main():
+            page = self.view
+            await page.updateInterface(puuid=PUUID)
+            await page.detailsTask
+            lcu = career_interface.connector
+            for index, stage in enumerate(('fetch', 'details'), 3):
+                gate = asyncio.Event()
+                if stage == 'details':
+                    self.net.gates[1000 + index] = gate
+
+                async def fetch(*args):
+                    if stage == 'fetch':
+                        await gate.wait()
+                    return {'games': [listGame(index)]}
+
+                with self.subTest(stage=stage), mock.patch.object(
+                        lcu, 'getSummonerGamesByPuuidSlowly', fetch, create=True):
+                    more = asyncio.create_task(page.loadMore.__wrapped__(page))
+                    await settle()
+                    with mock.patch.object(lcu, 'getSummonerByPuuid', return_value={'errorCode': 1}), \
+                            mock.patch.object(career_interface.InfoBar, 'error'):
+                        await page.updateInterface(puuid='missing')
+                    self.assertFalse(page.moreButton.isEnabled())
+                    gate.set()
+                    await more
+                    self.assertTrue(page.moreButton.isEnabled())
+                    self.assertEqual(self.rows()[-1].gameId, 1000 + index)
 
         asyncio.run(main())
 

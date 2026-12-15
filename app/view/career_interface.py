@@ -15,7 +15,7 @@ from ..common.qfluentwidgets import (TableWidget, PushButton,
 
 from app.components.career_widgets import RankCard, RecentSummaryCard, CareerGameRow, tierText
 from app.components.history_filters import HistoryFilters
-from app.lol.history_filter import HistoryFilter, matchesHistory
+from app.lol.history_filter import BOT_PUUID, HistoryFilter, historyParticipants, matchesHistory
 from app.components.performance_widget import PerformancePanel
 from app.components.play_style_widget import PlayStyleView
 from app.components.champion_stats_widget import ChampionStatsView
@@ -145,6 +145,7 @@ class CareerInterface(SeraphineInterface):
         self.historyFilters = HistoryFilters(self.queueFilter)
         self._seasonPositions = {}
         self.moreDetailsTask = None
+        self._pagingTask = None
         self.recentTeammatesFlyout: Flyout = None
 
         self.gameInfoAreaLayout = QHBoxLayout()
@@ -655,6 +656,7 @@ class CareerInterface(SeraphineInterface):
         self.queueFilter.setCurrentItem('0')
         self.queueFilter.blockSignals(False)
         self.games = games
+        self._pagingTask = None
         self.historyOffset = cfg.get(cfg.careerGamesNumber)
         self.moreButton.setVisible(bool(games and games.get('games')))
         self.moreButton.setEnabled(True)
@@ -754,6 +756,7 @@ class CareerInterface(SeraphineInterface):
             # Only SGP supplies teamPosition. LCU season statistics infer lanes from player order.
             self._seasonPositions = {g['gameId']: g['position'] for g in games if g.get('position')}
             self.__applyPositions(self.games['games'])
+            self.summaryCard.updateGames(self.summaryCard.games)
             if self.historyFilters.positions.selected:
                 self.__updateGameInfo(background=True)
         # only the newest games: the cap was reached or a later page failed
@@ -827,6 +830,7 @@ class CareerInterface(SeraphineInterface):
         """Stop pending work when the League client closes."""
         self.closeMatch()
         self._loadSeq += 1
+        self._pagingTask = None
         if any(task and not task.done() for task in (self.detailsTask, self.seasonTask)):
             # stop the loading states instead of leaving them spinning
             self.performancePanel.setSeason(None)
@@ -878,16 +882,24 @@ class CareerInterface(SeraphineInterface):
 
     @asyncSlot()
     async def loadMore(self):
-        seq, offset = self._loadSeq, self.historyOffset
+        if self._pagingTask is not None:
+            return
+        history, offset = self.games, self.historyOffset
+        task = self._pagingTask = asyncio.current_task()
+
+        def current():
+            # A failed player lookup changes _loadSeq but leaves this history on screen.
+            return self.games is history and self._pagingTask is task
+
         self.moreButton.setEnabled(False)
         try:
             page = await connector.getSummonerGamesByPuuidSlowly(self.puuid, offset, offset + 9)
-            if seq != self._loadSeq:
+            if not current():
                 return
             seen = {g['gameId'] for g in self.games['games']}
             fresh = [g for g in page['games'] if g['gameId'] not in seen]
             rows = await parseGamesDataConcurrently(fresh)
-            if seq != self._loadSeq:
+            if not current():
                 return
             self.moreButton.setVisible(bool(rows))
             if rows:
@@ -898,10 +910,11 @@ class CareerInterface(SeraphineInterface):
                 self.moreDetailsTask = asyncio.create_task(
                     attachCareerDetails(rows, self.puuid, self.__onHistoryDetail, limit=connector.maxRefCnt))
                 await self.moreDetailsTask
-                if seq == self._loadSeq:
+                if current():
                     self.summaryCard.updateGames(self.summaryCard.games)
         finally:
-            if seq == self._loadSeq:
+            if current():
+                self._pagingTask = None
                 self.moreButton.setEnabled(True)
 
     def closeMatch(self):
@@ -967,9 +980,10 @@ class CareerInterface(SeraphineInterface):
         self.__applyPositions(games)
         players = self.historyFilters.players
         for game in games:
-            for player in game.get('participants', []):
+            game['puuid'] = self.puuid
+            for player in historyParticipants(game):
                 key, name = player['puuid'], player['name']
-                if key and name:
+                if key and key != BOT_PUUID and name:
                     tag = player.get('tagLine')
                     players.addOption(key, f"{name}#{tag}" if tag else name)
 

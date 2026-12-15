@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from .jungle import isAnalyzableGame
 
 
+BOT_PUUID = '00000000-0000-0000-0000-000000000000'
+
 _HOURS = {
     'last3Hours': 3,
     'last12Hours': 12,
@@ -27,6 +29,11 @@ class HistoryFilter:
     cleanSamples: bool = False
 
 
+def historyParticipants(game):
+    """The SGP fallback has identities and champions only, not LCU row icons or timeline IDs."""
+    return game.get('participants') or game.get('sgpParticipants', ())
+
+
 def matchesHistory(game: dict, state: HistoryFilter, nowMs: int) -> bool:
     """Test one match. Result and position refer to the player whose Career is open."""
     if state.timeRange != 'all':
@@ -39,20 +46,23 @@ def matchesHistory(game: dict, state: HistoryFilter, nowMs: int) -> bool:
         if not isAnalyzableGame(game['gameType'], game['queueId'], game['endOfGameResult'], game['remake']):
             return False
     if state.winLoss != 'all':
-        if game['remake'] or (game['endOfGameResult'] or '').startswith('Abort_'):
-            return False
-        won = game['win'] and not game.get('teamEarlySurrendered')
-        if state.winLoss != ('win' if won else 'loss'):
+        # Match the Career row. Only Clean samples independently excludes aborts.
+        if game['remake'] or state.winLoss != ('win' if game['win'] else 'loss'):
             return False
     if state.positions and game['junglePosition'] not in state.positions:
         return False
 
     # Each selected champion and player must appear somewhere on either team.
     # The subject's champion is known even before the LCU detail arrives.
-    participants = game.get('participants', ())
+    participants = historyParticipants(game)
     if state.championIds:
         champions = {game['championId']}
         champions.update(p['championId'] for p in participants)
         if not state.championIds.issubset(champions):
             return False
-    return not state.summonerPuuids or state.summonerPuuids.issubset(p['puuid'] for p in participants)
+    if state.summonerPuuids:
+        players = {p['puuid'] for p in participants}
+        players.add(game.get('puuid'))
+        players.discard(BOT_PUUID)
+        return state.summonerPuuids.issubset(players)
+    return True

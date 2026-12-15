@@ -626,6 +626,25 @@ async def _quietly(coro, what):
         return None
 
 
+def _applyCareerSummary(game, puuid, info, detail):
+    """Use the ranked summary for this player without mixing SGP and LCU participant IDs."""
+    if info.get('gameId', game['gameId']) != game['gameId'] or info.get('queueId', game['queueId']) != game['queueId']:
+        return
+    players = info['participants']
+    me = next((p for p in players if p.get('puuid') == puuid), None)
+    if not me or me.get('championId', game['championId']) != game['championId']:
+        return
+    if me.get('teamPosition') in opscoreModel.POSITIONS:
+        game['junglePosition'] = me['teamPosition']
+    if not detail or not detail.get('participants'):
+        game['sgpParticipants'] = [
+            {'puuid': p.get('puuid'), 'championId': p.get('championId'),
+             'name': p.get('riotIdGameName') or p.get('summonerName') or '',
+             'tagLine': p.get('riotIdTagline') or ''}
+            for p in players
+        ]
+
+
 async def attachGameScores(gamesInfo, puuid, onDetail=None, limit=None):
     """
     为 parseGameData 得到的每局补上 MVP / SVP 徽章, 评分排名与参团率
@@ -660,11 +679,7 @@ async def attachGameScores(gamesInfo, puuid, onDetail=None, limit=None):
         if summary is not None:
             info = await summary  # then scoresForLcuDetail reads opscore's cache
             if info and onDetail is not None:
-                # The ranked SGP summary already carries the player's actual position.
-                for player in info['participants']:
-                    if player.get('puuid') == puuid and player.get('teamPosition'):
-                        game['junglePosition'] = player['teamPosition']
-                        break
+                _applyCareerSummary(game, puuid, info, detail)
         model = await _quietly(opscoreModel.scoresForLcuDetail(detail), "model score")
 
         score = getGameScoreFromLcuDetail(
@@ -693,6 +708,7 @@ async def attachCareerDetails(games, puuid, onGame=None, limit=None):
     @return: 与 games 对齐的完整对局 (失败处为 None), 近期队友复用
     """
     async def withPlayers(game, detail):
+        game['puuid'] = puuid
         players = await _quietly(gameParticipantsFromLcuDetail(detail), "game players")
         game['participants'] = players or []
         if onGame is not None:

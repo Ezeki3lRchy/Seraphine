@@ -43,7 +43,6 @@ class ChoiceList(FlyoutViewBase):
 
 class FilterPicker(PushButton):
     changed = Signal()
-    optionAdded = Signal(object, str)
 
     def __init__(self, title, searchable=True):
         super().__init__()
@@ -52,9 +51,11 @@ class FilterPicker(PushButton):
         self.searchable = searchable
         self.options = {}
         self.selected = set()
+        self._view = None
         self.clicked.connect(self._open)
 
     def setOptions(self, options):
+        self._closePicker()
         # Retain selected labels while refreshing the same player.
         self.options = {k: self.options[k] for k in self.selected} | options
         self.setEnabled(bool(self.options))
@@ -64,9 +65,11 @@ class FilterPicker(PushButton):
         if key not in self.options:
             self.options[key] = name
             self.setEnabled(True)
-            self.optionAdded.emit(key, name)
+            if self._view is not None:
+                self._view.addOption(key, name)
 
     def clear(self):
+        self._closePicker()
         self.selected.clear()
         self._updateLabel()
 
@@ -76,13 +79,30 @@ class FilterPicker(PushButton):
         self.setToolTip("\n".join(sorted(self.options[key] for key in self.selected)))
 
     def _open(self):
+        self._closePicker()
         view = ChoiceList(self.options, self.selected, self.searchable)
-        self.optionAdded.connect(view.addOption)
+        self._view = view
         view.items.itemChanged.connect(self._toggle)
-        Flyout.make(view, self, self, FlyoutAnimationType.DROP_DOWN, isMacInputMethodEnabled=True)
+        popup = Flyout.make(view, self, self, FlyoutAnimationType.DROP_DOWN, isMacInputMethodEnabled=True)
+        popup.closed.connect(self._onClosed)
+
+    def _closePicker(self):
+        if self._view is not None:
+            popup = self._view.window()
+            self._view = None
+            popup.close()
+
+    def _onClosed(self):
+        if self._view is not None and self.sender() is self._view.window():
+            self._view = None
 
     def _toggle(self, item):
+        # A closed flyout can still emit changes until Qt deletes it.
+        if self._view is None or item.listWidget() is not self._view.items:
+            return
         key = item.data(Qt.UserRole)
+        if key not in self.options:
+            return
         if item.checkState() == Qt.Checked:
             self.selected.add(key)
         else:
