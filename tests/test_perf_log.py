@@ -556,32 +556,27 @@ class EventTest(PerfMixin, unittest.TestCase):
         self.assertEqual([(r['screen'], r['milestone'], r['count']) for r in self.records('shown')],
                          [('CareerInterface', 'avg-ranks', 2)])
 
-    def test_search_game_tab_click_is_a_look_then_the_detail_is_shown(self):
+    def test_inline_match_click_is_a_look_then_the_detail_is_shown(self):
         from app.view import search_interface
         app = QApplication.instance() or QApplication([])  # noqa: F841
-        tab = QWidget()
-        self.addCleanup(tab.deleteLater)
-        tab.gameId = int(GAME_ID)
-        click = search_interface.SearchInterface._SearchInterface__onGameTabClicked.__wrapped__
         updateGame = mock.Mock()
 
         async def main():
-            # built inside the loop: Python 3.9 binds the page's asyncio queue to it
-            page = search_interface.SearchInterface()
+            page = search_interface.GameDetailView()
             self.addCleanup(page.deleteLater)
             with mock.patch.object(search_interface.connector, 'getGameDetailByGameId',
                                    mock.AsyncMock()), \
                     mock.patch.object(search_interface, 'parseGameDetailData', mock.AsyncMock()), \
-                    mock.patch.object(page.gamesView.gameDetailView, 'updateGame', updateGame):
-                await click(page, tab)
+                    mock.patch.object(page, 'updateGame', updateGame):
+                await page.loadMatch(GAME_ID, 'me')
 
         asyncio.run(main())
 
         updateGame.assert_called_once()
         self.assertEqual([(r['kind'], r.get('what', r.get('milestone')), r.get('page', r.get('screen')))
                           for r in self.records() if r['kind'] in ('look', 'shown')],
-                         [('look', 'click', 'SearchInterface'),
-                          ('shown', 'match-detail', 'SearchInterface')])
+                         [('look', 'click', 'GameDetailView'),
+                          ('shown', 'match-detail', 'GameDetailView')])
         self.assertNotIn(GAME_ID, self.text())
 
 

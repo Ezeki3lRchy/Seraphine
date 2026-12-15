@@ -1,5 +1,4 @@
 from PySide6.QtCore import QObject, Signal
-from PySide6.QtWidgets import QWidget
 
 
 class SignalBus(QObject):
@@ -28,12 +27,8 @@ class SignalBus(QObject):
     # game_info_interface: (puuid, name, gameId)
     gameInfoBarClicked = Signal(str, str, str)
 
-    # search_interface:
-    gameTabClicked = Signal(QWidget)
-
     # jumps:
     toCareerInterface = Signal(str)
-    toSearchInterface = Signal(str)
 
     # saved players (app/lol/saved_players.py): a player was saved / removed or their
     # cached name, icon or rank changed

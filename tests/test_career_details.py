@@ -371,6 +371,72 @@ class CareerSecondStageTest(NetworkTestCase):
         return [w for w in (layout.itemAt(i).widget() for i in range(layout.count()))
                 if isinstance(w, career_interface.CareerGameRow)]
 
+    def test_inline_match_and_queue_buttons(self):
+        from app.view import search_interface as si
+
+        async def main():
+            page = self.view
+            self.games[0]['queueId'] = 420
+            self.games[1]['queueId'] = 2400
+            await page.updateInterface(puuid=PUUID)
+            first, second, _ = self.rows()
+            team = {'win': 'Win', 'summoners': []}
+            game = dict(gameId=first.gameId, queueId=420, win=True, remake=False,
+                        teams={100: team, 200: team})
+            raw = {'gameId': first.gameId}
+            with mock.patch.object(si.connector, 'gameDetails', {str(first.gameId): raw}), \
+                    mock.patch.object(si, 'parseGameDetailData', return_value=game) as parse, \
+                    mock.patch.object(si.connector, 'getGameDetailByGameId') as fetch:
+                page.toggleMatch(str(first.gameId))
+                await page.detailTask
+                parse.assert_awaited_once_with(PUUID, raw)
+                fetch.assert_not_called()
+                self.assertTrue(first.expanded)
+                self.assertIs(page.detailPanel.game, game)
+                self.assertFalse(page.detailPanel.detailTeam1.isHidden())
+                self.assertFalse(page.detailPanel.modeBar.isHidden())
+                layout = page.gameInfoLayout
+                self.assertEqual(layout.indexOf(page.detailPanel), layout.indexOf(first) + 1)
+                page.toggleMatch(str(first.gameId))
+                self.assertIsNone(page.detailPanel)
+                self.assertFalse(first.expanded)
+                page.toggleMatch(first.gameId)
+                pending = page.detailTask
+                page.toggleMatch(second.gameId)
+                self.assertIs(page.detailRow, second)
+                page.queueFilter.items['2400'].click()
+                await asyncio.sleep(0)
+                self.assertTrue(pending.cancelled())
+                self.assertIsNone(page.detailPanel)
+                self.assertEqual([r.gameId for r in self.rows()], [second.gameId])
+                page.queueFilter.items['0'].click()
+                self.assertEqual(len(self.rows()), 3)
+                self.assertLessEqual(page.queueFilter.sizeHint().width(), 810)
+
+        asyncio.run(main())
+
+    def test_more_games_preserves_filter_and_ignores_duplicates(self):
+        async def main():
+            page = self.view
+            await page.updateInterface(puuid=PUUID)
+            page.queueFilter.items['420'].click()
+            self.assertFalse(self.rows())
+            new = dict(self.games[0], queueId=420, gameId=98765)
+            batch = {'games': [self.games[0], new]}
+            fetch = mock.AsyncMock(return_value=batch)
+            with mock.patch.object(career_interface.connector, 'getSummonerGamesByPuuidSlowly',
+                                   fetch, create=True), mock.patch.object(
+                    career_interface, 'parseGamesDataConcurrently', side_effect=lambda rows: rows):
+                offset = page.historyOffset
+                await page.loadMore.__wrapped__(page)
+                fetch.assert_awaited_once_with(PUUID, offset, offset + 9)
+                self.assertEqual([r.gameId for r in self.rows()], [98765])
+                await page.loadMore.__wrapped__(page)
+                self.assertTrue(page.moreButton.isHidden())
+                self.assertEqual(len(page.games['games']), 4)
+
+        asyncio.run(main())
+
     def test_page_shows_before_the_full_games(self):
         gate = asyncio.Event()
         for game in self.games:
@@ -441,7 +507,7 @@ class CareerSecondStageTest(NetworkTestCase):
         async def main():
             await self.view.updateInterface(puuid=PUUID)
             first = self.rows()
-            self.view.filterComboBox.setCurrentIndex(1)  # queue 430: every game
+            self.view.queueFilter.setCurrentItem('430')  # queue 430: every game
             await settle()
             rebuilt = self.rows()
             self.assertFalse(set(map(id, first)) & set(map(id, rebuilt)))

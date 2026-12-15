@@ -1,6 +1,4 @@
-"""A search on the Search page opens the player's Career page; the Career page's history
-button still shows the match list on the Search page. Built offscreen, no client: the
-connector calls are stand-ins."""
+"""The embedded search opens a player profile without loading a match list."""
 import asyncio
 import os
 import unittest
@@ -56,12 +54,9 @@ class SearchOpensCareerTest(unittest.TestCase):
 
     def test_found_player_opens_career(self):
         self.byName.return_value = {'puuid': 'p-1', 'gameName': 'Thick egirl', 'tagLine': 'NA1'}
-        with mock.patch.object(self.page, 'searchAndShowFirstPage') as listGames:
-            self.search('Thick egirl#NA1')
-
+        self.search('Thick egirl#NA1')
         self.byName.assert_awaited_once_with('Thick egirl#NA1')
         self.assertEqual(self.opened, ['p-1'])
-        listGames.assert_not_called()  # no match list is loaded for a search
         self.assertEqual(cfg.get(cfg.searchHistory), 'Thick egirl#NA1')
 
     def test_puuid_is_looked_up_by_puuid(self):
@@ -85,21 +80,22 @@ class SearchOpensCareerTest(unittest.TestCase):
         self.byName.assert_not_called()
         self.assertEqual(self.opened, [])
 
-    def test_history_button_still_shows_the_match_list(self):
-        with mock.patch.object(self.page, 'searchAndShowFirstPage',
-                               mock.AsyncMock(return_value=True)) as listGames, \
-                mock.patch.object(self.page.gamesView.gamesTab, 'clickFirstTab') as first:
-            run(self.page.showMatchHistory())
-        listGames.assert_awaited_once_with()
-        first.assert_called_once_with()
-        self.assertEqual(self.opened, [])
-
-    def test_history_button_without_games_opens_nothing(self):
-        with mock.patch.object(self.page, 'searchAndShowFirstPage',
-                               mock.AsyncMock(return_value=False)), \
-                mock.patch.object(self.page.gamesView.gamesTab, 'clickFirstTab') as first:
-            run(self.page.showMatchHistory())
-        first.assert_not_called()
+    def test_late_lookup_cannot_replace_new_search(self):
+        async def run_searches():
+            first = asyncio.Future()
+            async def lookup(name):
+                return await first if name == 'first' else {'puuid': 'new'}
+            self.byName.side_effect = lookup
+            search = si.SearchInterface.onSearchButtonClicked.__wrapped__
+            self.page.searchLineEdit.setText('first')
+            pending = asyncio.create_task(search(self.page))
+            await asyncio.sleep(0)
+            self.page.searchLineEdit.setText('second')
+            await search(self.page)
+            first.set_result({'puuid': 'old'})
+            await pending
+        run(run_searches())
+        self.assertEqual(self.opened, ['new'])
 
 
 if __name__ == '__main__':

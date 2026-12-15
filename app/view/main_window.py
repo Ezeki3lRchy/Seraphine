@@ -23,7 +23,6 @@ from qfluentwidgets.common.style_sheet import updateStyleSheet
 from app.view.start_interface import StartInterface
 from app.view.setting_interface import SettingInterface
 from app.view.career_interface import CareerInterface
-from app.view.search_interface import SearchInterface
 from app.view.saved_players_interface import SavedPlayersInterface
 from app.view.game_info_interface import GameInfoInterface
 from app.view.auxiliary_interface import AuxiliaryInterface
@@ -124,7 +123,7 @@ class MainWindow(FluentWindow):
         # create sub interface
         self.startInterface = StartInterface(self)
         self.careerInterface = CareerInterface(self)
-        self.searchInterface = SearchInterface(self)
+        self.searchInterface = self.careerInterface.searchBar
         self.savedPlayersInterface = SavedPlayersInterface(self)
         self.gameInfoInterface = GameInfoInterface(self)
         self.auxiliaryFuncInterface = AuxiliaryInterface(self)
@@ -283,7 +282,6 @@ class MainWindow(FluentWindow):
 
         self.startInterface.setObjectName("startInterface")
         self.careerInterface.setObjectName("careerInterface")
-        self.searchInterface.setObjectName("searchInterface")
         self.savedPlayersInterface.setObjectName("savedPlayersInterface")
         self.gameInfoInterface.setObjectName("gameInfoInterface")
         self.auxiliaryFuncInterface.setObjectName("auxiliaryFuncInterface")
@@ -298,8 +296,9 @@ class MainWindow(FluentWindow):
             self.startInterface, Icon.HOME, self.tr("Start"), pos)
         self.addSubInterface(
             self.careerInterface, Icon.PERSON, self.tr("Career"), pos)
-        self.addSubInterface(
-            self.searchInterface, Icon.SEARCH, self.tr("Search 👀"), pos)
+        self.navigationInterface.addItem(
+            routeKey='playerSearch', icon=Icon.SEARCH, text=self.tr("Search"),
+            onClick=self.__focusSearch, selectable=False, position=pos, tooltip=self.tr("Search"))
         self.addSubInterface(
             self.savedPlayersInterface, Icon.STAR, self.tr("Saved players"), pos)
         self.addSubInterface(
@@ -360,7 +359,8 @@ class MainWindow(FluentWindow):
 
         # set the maximum width
         self.navigationInterface.setExpandWidth(250)
-        self.navigationInterface.setMinimumExpandWidth(1321)
+        self.navigationInterface.setMinimumExpandWidth(self.minimumWidth())
+        self.navigationInterface.expand(useAni=False)
 
     def __conncetSignalToSlot(self):
         # From listener:
@@ -425,13 +425,12 @@ class MainWindow(FluentWindow):
             self.__showNeedAdminMessageBox)
 
         # From career_interface
-        signalBus.careerGameBarClicked.connect(self.__onCareerGameClicked)
+        signalBus.careerGameBarClicked.connect(self.careerInterface.toggleMatch)
 
         # From game_info_interface
         signalBus.gameInfoBarClicked.connect(self.__onGameInfoBarClicked)
 
         # From search_interface and gameinfo_interface
-        signalBus.toSearchInterface.connect(self.__switchToSearchInterface)
         signalBus.toCareerInterface.connect(self.__switchToCareerInterface)
 
         # From setting_interface
@@ -1091,7 +1090,7 @@ class MainWindow(FluentWindow):
         self.trayIcon.setIcon(QIcon("app/resource/images/logo.png"))
 
         careerAction = Action(Icon.PERSON, self.tr("Career"), self)
-        searchAction = Action(Icon.SEARCH, self.tr("Search 👀"), self)
+        searchAction = Action(Icon.SEARCH, self.tr("Search"), self)
         gameInfoAction = Action(Icon.GAME, self.tr("Game Information"), self)
         settingsAction = Action(Icon.SETTING, self.tr("Settings"), self)
         quitAction = Action(Icon.EXIT, self.tr('Quit'), self)
@@ -1106,8 +1105,7 @@ class MainWindow(FluentWindow):
 
         careerAction.triggered.connect(
             lambda: showAndSwitch(self.careerInterface))
-        searchAction.triggered.connect(
-            lambda: showAndSwitch(self.searchInterface))
+        searchAction.triggered.connect(self.__focusSearch)
         gameInfoAction.triggered.connect(
             lambda: showAndSwitch(self.gameInfoInterface))
         settingsAction.triggered.connect(
@@ -1320,10 +1318,6 @@ class MainWindow(FluentWindow):
     @asyncSlot()
     async def __onLolClientEnded(self):
         logger.critical("League of Legends client ended", TAG)
-
-        if self.searchInterface.gameLoadingTask:
-            self.searchInterface.puuid = 0
-            self.searchInterface.gameLoadingTask = None
 
         liveClientPoller.stop()
         self.clientFocus.onPhase('None')  # stops its sampling
@@ -1554,12 +1548,11 @@ class MainWindow(FluentWindow):
 
         QTimer.singleShot(0, self.hide)
 
-    @asyncSlot(str)
-    async def __switchToSearchInterface(self, name):
-        self.searchInterface.searchLineEdit.setText(name)
-        self.checkAndSwitchTo(self.searchInterface)
-
-        await self.searchInterface.showMatchHistory()
+    def __focusSearch(self):
+        self.show()
+        self.checkAndSwitchTo(self.careerInterface)
+        self.searchInterface.searchLineEdit.setFocus()
+        self.searchInterface.searchLineEdit.selectAll()
 
     @asyncSlot(str)
     async def __switchToCareerInterface(self, puuid):
@@ -1572,6 +1565,7 @@ class MainWindow(FluentWindow):
             pass
 
         self.checkAndSwitchTo(self.careerInterface)
+        self.careerInterface.showOverview()
         await self.careerInterface.updateInterface(puuid=puuid)
 
     @asyncSlot(str)
@@ -2126,31 +2120,13 @@ class MainWindow(FluentWindow):
         msg = ChangeDpiMessageBox(self.window())
         msg.exec()
 
-    @asyncSlot(str)
-    async def __onCareerGameClicked(self, gameId):
-        await self.__openGameDetailInSearch(
-            self.careerInterface.getSummonerName(),
-            self.careerInterface.puuid, gameId)
-
     @asyncSlot(str, str, str)
     async def __onGameInfoBarClicked(self, puuid, name, gameId):
-        # 从对局信息界面点击某局卡片跳过来 (见 issue #11)
-        await self.__openGameDetailInSearch(name, puuid, gameId)
-
-    async def __openGameDetailInSearch(self, name, puuid, gameId):
-        self.searchInterface.searchLineEdit.setText(name)
-
-        # 默认将筛选条件设置为全部 -- By Hpero4
-        self.searchInterface.filterComboBox.setCurrentIndex(0)
-
-        # 先加载完再切换, 避免加载过程中换搜索目标导致puuid出错 -- By Hpero4
-        await self.searchInterface.searchAndShowFirstPage(puuid)
-        self.checkAndSwitchTo(self.searchInterface)
-        self.searchInterface.loadingGameId = gameId
-
-        # 先画框再加载对局 否则快速切换(如筛选或换人)会导致找不到widget -- By Hpero4
-        self.searchInterface.waitingForDrawSelect(gameId)
-        await self.searchInterface.updateGameDetailView(gameId, puuid)
+        self.checkAndSwitchTo(self.careerInterface)
+        page = self.careerInterface
+        page.showOverview()
+        if await page.updateInterface(puuid=puuid) and page.puuid == puuid:
+            page.toggleMatch(gameId)
 
     def showOpggWindow(self):
         self.opggWindow.show()

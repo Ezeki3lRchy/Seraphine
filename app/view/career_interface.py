@@ -4,9 +4,9 @@ import pyperclip
 from PySide6.QtWidgets import (QHBoxLayout, QLabel, QVBoxLayout, QSpacerItem,
                              QSizePolicy, QTableWidgetItem, QHeaderView,
                              QWidget, QFrame, QStackedWidget)
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, Signal, QTimer
 from PySide6.QtGui import QFont
-from ..common.qfluentwidgets import (TableWidget, PushButton, ComboBox,
+from ..common.qfluentwidgets import (TableWidget, PushButton,
                                      SmoothScrollArea, ToolTipFilter, setCustomStyleSheet,
                                      ToolTipPosition, ToolButton, IndeterminateProgressRing,
                                      Flyout, FlyoutViewBase, FlyoutAnimationType, InfoBar,
@@ -34,7 +34,8 @@ from app.common.config import cfg
 from app.common.logger import logger
 from app.common import perf_log
 from app.lol.connector import connector
-from app.lol.tools import (parseGames, parseSummonerData, attachCareerDetails,
+from app.view.search_interface import SearchInterface, GameDetailView
+from app.lol.tools import (parseGamesDataConcurrently, parseGames, parseSummonerData, attachCareerDetails,
                            getRecentTeammates, parseDetailRankInfo)
 from ..components.seraphine_interface import SeraphineInterface
 
@@ -81,7 +82,11 @@ class CareerInterface(SeraphineInterface):
         self.buttonsLayout = QVBoxLayout()
         self.backToMeButton = PushButton(self.tr("Back to me"))
         self.refreshButton = PushButton(self.tr("Refresh"))
-        self.searchButton = PushButton(self.tr("Game history"))
+        self.searchBar = SearchInterface()
+        self.detailRow = self.detailPanel = self.detailTask = None
+        self.moreButton = PushButton(self.tr("Load more"))
+        self.moreButton.clicked.connect(self.loadMore)
+        self.historyOffset = 0
 
         self.tableLayout = QHBoxLayout()
         self.rankInfo = None
@@ -133,7 +138,7 @@ class CareerInterface(SeraphineInterface):
         self.kdaLabel = QLabel(self.tr("KDA:") + " None / None / None" + self.tr("(") + "0" + self.tr(")"))
         self.championsCard = ChampionsCard()
         self.recentTeamButton = PushButton(self.tr("Recent teammates"))
-        self.filterComboBox = ComboBox()
+        self.queueFilter = SegmentedWidget()
         self.recentTeammatesFlyout: Flyout = None
 
         self.gameInfoAreaLayout = QHBoxLayout()
@@ -143,7 +148,7 @@ class CareerInterface(SeraphineInterface):
 
         self.progressRing = IndeterminateProgressRing()
 
-        self.games = []
+        self.games = {}
 
         self.loadGamesTask = None
 
@@ -229,14 +234,20 @@ class CareerInterface(SeraphineInterface):
             self.tr('Ranked Flex'),
         ]]
 
-        self.filterComboBox.addItems([
-            self.tr('All'),
-            self.tr('Normal'),
-            self.tr("A.R.A.M."),
-            self.tr("Ranked Solo"),
-            self.tr("Ranked Flex")
-        ])
-        self.filterComboBox.setCurrentIndex(0)
+        for key, label in [
+            ('0', self.tr('All')), ('420', self.tr("Solo/Duo")),
+            ('440', self.tr("Flex")), ('430', self.tr('Normal')),
+            ('450', self.tr("ARAM")), ('2400', self.tr("ARAM: Mayhem")),
+            ('1700', self.tr("Arena")),
+        ]:
+            self.queueFilter.addItem(key, label)
+            button = self.queueFilter.items[key]
+            setFont(button, 13, QFont.DemiBold)
+            css = "SegmentedItem { padding: 0 6px; min-width: 0; }"
+            setCustomStyleSheet(button, css, css)
+            button.setFixedSize(button.fontMetrics().horizontalAdvance(label) + 26, 34)
+        self.queueFilter.setCurrentItem('0')
+        self.queueFilter.currentItemChanged.connect(self.__onQueueFilterChanged)
         self.winsLabel.setToolTip(
             self.tr("Remakes or Customs do not count in statistics"))
         self.winsLabel.installEventFilter(
@@ -293,11 +304,6 @@ class CareerInterface(SeraphineInterface):
             self.championsCard, alignment=Qt.AlignCenter)
         self.recentInfoHLayout.addWidget(
             self.recentTeamButton, alignment=Qt.AlignCenter)
-        self.recentInfoHLayout.addWidget(self.filterComboBox,
-                                         alignment=Qt.AlignCenter)
-
-        # 这俩玩意的高度居然不一样，看着难受，手动让它俩一样
-        # 33 == self.filterComboBox.height()
         self.recentTeamButton.setFixedHeight(33)
 
         self.IconNameHBoxLayout.addSpacing(
@@ -312,7 +318,6 @@ class CareerInterface(SeraphineInterface):
 
         self.buttonsLayout.addWidget(self.backToMeButton)
         self.buttonsLayout.addWidget(self.refreshButton)
-        self.buttonsLayout.addWidget(self.searchButton)
         self.IconNameHBoxLayout.addLayout(self.buttonsLayout)
 
         self.gameInfoWidget.setLayout(self.gameInfoLayout)
@@ -335,7 +340,9 @@ class CareerInterface(SeraphineInterface):
         self.scrollContentLayout.addWidget(self.summaryCard)
         self.scrollContentLayout.addWidget(self.performancePanel)
         self.scrollContentLayout.addLayout(self.recentInfoHLayout)
+        self.scrollContentLayout.addWidget(self.queueFilter, alignment=Qt.AlignLeft)
         self.scrollContentLayout.addWidget(self.gameInfoWidget, stretch=1)
+        self.scrollContentLayout.addWidget(self.moreButton)
 
         self.gameInfoArea.setWidget(self.scrollContent)
         self.gameInfoArea.setWidgetResizable(True)
@@ -357,6 +364,7 @@ class CareerInterface(SeraphineInterface):
         self.championsArea.setWidgetResizable(True)
         self.championsArea.setViewportMargins(0, 0, 5, 0)
 
+        self.vBoxLayout.insertWidget(0, self.searchBar)
         self.vBoxLayout.addLayout(self.IconNameHBoxLayout)
         self.vBoxLayout.addSpacing(12)
         self.vBoxLayout.addWidget(self.viewSwitch, alignment=Qt.AlignLeft)
@@ -380,7 +388,6 @@ class CareerInterface(SeraphineInterface):
         self.saveButton.setVisible(not enable)
         self.refreshButton.setVisible(not enable)
         self.backToMeButton.setVisible(not enable)
-        self.searchButton.setVisible(not enable)
         # 段位表 / 胜负 / KDA / 常用英雄 已由段位卡与概况卡取代
         self.rankTable.setVisible(False)
         self.championsCard.setVisible(False)
@@ -388,7 +395,7 @@ class CareerInterface(SeraphineInterface):
         self.lossesLabel.setVisible(False)
         self.kdaLabel.setVisible(False)
         self.recent20GamesLabel.setVisible(not enable)
-        self.filterComboBox.setVisible(not enable)
+        self.queueFilter.setVisible(not enable)
         self.recentTeamButton.setVisible(not enable)
         self.gameInfoArea.setVisible(not enable and self.careerMode == 'overview')
         self.playStyleArea.setVisible(not enable and self.careerMode == 'playStyle')
@@ -452,10 +459,6 @@ class CareerInterface(SeraphineInterface):
     def __connectSignalToSlot(self):
         self.backToMeButton.clicked.connect(self.__changeToCurrentSummoner)
         self.refreshButton.clicked.connect(self.refresh)
-        self.searchButton.clicked.connect(
-            lambda: signalBus.toSearchInterface.emit(self.getSummonerName()))
-        self.filterComboBox.currentIndexChanged.connect(
-            self.__onfilterComboBoxChanged)
         self.copyButton.clicked.connect(
             lambda: pyperclip.copy(self.getSummonerName()))
 
@@ -492,11 +495,9 @@ class CareerInterface(SeraphineInterface):
     @asyncSlot()
     async def refresh(self):
         if self.puuid:
-            index = self.filterComboBox.currentIndex()
-            if not await self.updateInterface(puuid=self.puuid):
-                return
-            self.filterComboBox.setCurrentIndex(index)
-            self.__onfilterComboBoxChanged(index)
+            key = self.queueFilter.currentRouteKey()
+            if await self.updateInterface(puuid=self.puuid):
+                self.queueFilter.setCurrentItem(key)
 
     async def updateInterface(self, puuid=None, summoner=None):
         '''
@@ -511,6 +512,7 @@ class CareerInterface(SeraphineInterface):
         perf_log.look('load', type(self).__name__)
 
         # Loads can overlap (e.g. A is slow, then B is opened): only the newest paints
+        self.closeMatch()
         self._loadSeq += 1
         seq = self._loadSeq
 
@@ -664,7 +666,13 @@ class CareerInterface(SeraphineInterface):
             self.kdaLabel.setText(
                 self.tr('KDA:') + " 0 / 0 / 0 " + self.tr("(") + "0" + self.tr(")"))
 
+        self.queueFilter.blockSignals(True)
+        self.queueFilter.setCurrentItem('0')
+        self.queueFilter.blockSignals(False)
         self.games = games
+        self.historyOffset = cfg.get(cfg.careerGamesNumber)
+        self.moreButton.setVisible(bool(games and games.get('games')))
+        self.moreButton.setEnabled(True)
 
         self.__updateGameInfo()
 
@@ -823,7 +831,9 @@ class CareerInterface(SeraphineInterface):
             champion_stats.opponentIds(self.championsView.profiles, championId))
 
     def __onLolClientEnded(self):
-        """the client closed: the full games, season sample and icon tasks can only fail from here on"""
+        """Stop pending work when the League client closes."""
+        self.closeMatch()
+        self._loadSeq += 1
         if any(task and not task.done() for task in (self.detailsTask, self.seasonTask)):
             # stop the loading states instead of leaving them spinning
             self.performancePanel.setSeason(None)
@@ -869,6 +879,84 @@ class CareerInterface(SeraphineInterface):
             if puuid == self.puuid:
                 perf_log.shown(type(self).__name__, 'avg-ranks', len(games))
 
+    def showOverview(self):
+        self.viewSwitch.setCurrentItem('overview')
+        self.__setCareerMode('overview')
+
+    @asyncSlot()
+    async def loadMore(self):
+        seq, offset = self._loadSeq, self.historyOffset
+        self.moreButton.setEnabled(False)
+        try:
+            page = await connector.getSummonerGamesByPuuidSlowly(self.puuid, offset, offset + 9)
+            if seq != self._loadSeq:
+                return
+            seen = {g['gameId'] for g in self.games['games']}
+            fresh = [g for g in page['games'] if g['gameId'] not in seen]
+            rows = await parseGamesDataConcurrently(fresh)
+            if seq != self._loadSeq:
+                return
+            self.moreButton.setVisible(bool(rows))
+            if rows:
+                self.historyOffset += len(page['games'])
+                self.games['games'].extend(rows)
+                self.__onQueueFilterChanged(self.queueFilter.currentRouteKey())
+        finally:
+            if seq == self._loadSeq:
+                self.moreButton.setEnabled(True)
+
+    def closeMatch(self):
+        if self.detailTask:
+            self.detailTask.cancel()
+        if self.detailPanel:
+            self.detailPanel.cancelLoad()
+            self.gameInfoLayout.removeWidget(self.detailPanel)
+            self.detailPanel.hide()
+            self.detailPanel.deleteLater()
+        if self.detailRow:
+            self.detailRow.expanded = False
+            self.detailRow.update()
+        self.detailRow = self.detailPanel = self.detailTask = None
+
+    def toggleMatch(self, gameId):
+        row = next((w for i in range(self.gameInfoLayout.count())
+                    if isinstance(w := self.gameInfoLayout.itemAt(i).widget(), CareerGameRow)
+                    and str(w.gameId) == str(gameId)), None)
+        closing = row is self.detailRow and row is not None
+        self.closeMatch()
+        if closing:
+            return
+        # A game linked from Game Information may be older than the initial list.
+        self.detailRow = row
+        if row:
+            row.expanded = True
+            row.update()
+        panel = self.detailPanel = GameDetailView()
+        index = self.gameInfoLayout.indexOf(row) + 1 if row else 0
+        self.gameInfoLayout.insertWidget(index, panel)
+        if not row:
+            close = PushButton(self.tr("Close"))
+            close.clicked.connect(self.closeMatch)
+            panel.vBoxLayout.insertWidget(0, close, alignment=Qt.AlignRight)
+        # Replacing an expanded game above this row changes its position.
+        def reveal():
+            if self.detailPanel is panel:
+                self.gameInfoArea.ensureWidgetVisible(row or panel, 0, 90)
+        QTimer.singleShot(0, self, reveal)
+        self.detailTask = asyncio.create_task(self.__loadMatch(panel, gameId, self.puuid))
+
+    async def __loadMatch(self, panel, gameId, puuid):
+        try:
+            await panel.loadMatch(gameId, puuid)
+        except asyncio.CancelledError:
+            raise
+        except BaseException as exc:
+            if panel is self.detailPanel:
+                logger.warning(f"match detail failed: {type(exc).__name__}", "CareerInterface")
+                panel.updateGame(None)
+                self.detailTask = None
+                self.closeMatch()
+
     def __updateGameInfo(self):
         while self.gameInfoLayout.count():
             item = self.gameInfoLayout.takeAt(0)
@@ -886,28 +974,19 @@ class CareerInterface(SeraphineInterface):
 
         self.summaryCard.updateGames(self.games.get('games', []) if self.games else [])
 
-    def __onfilterComboBoxChanged(self, index):
-        self.gameInfoArea.delegate.vScrollBar.resetValue(0)
-        self.gameInfoArea.verticalScrollBar().setSliderPosition(0)
-
+    def __onQueueFilterChanged(self, key):
+        self.closeMatch()
         while self.gameInfoLayout.count():
             item = self.gameInfoLayout.takeAt(0)
             if item is not None and item.widget():
                 item.widget().deleteLater()
 
-        if index == 1:
-            targetId = 430
-        elif index == 2:
-            targetId = 450
-        elif index == 3:
-            targetId = 420
-        elif index == 4:
-            targetId = 440
-        else:
-            targetId = 0
-
-        hitGames, kills, deaths, assists, wins, losses = parseGames(
-            self.games.get("games", []), targetId)
+        games = self.games.get("games", [])
+        queues = {'430': (400, 430, 490), '1700': (1700, 1710)}
+        if key != '0':
+            ids = queues.get(key, (int(key),))
+            games = [game for game in games if game['queueId'] in ids]
+        hitGames, kills, deaths, assists, wins, losses = parseGames(games)
 
         for game in hitGames:
             bar = CareerGameRow(game, self.puuid)
@@ -928,6 +1007,8 @@ class CareerInterface(SeraphineInterface):
         kda += self.tr(")")
         self.kdaLabel.setText(kda)
 
+        if not hitGames:
+            self.gameInfoLayout.addWidget(QLabel(self.tr("No matches in this mode")), alignment=Qt.AlignCenter)
         self.gameInfoLayout.addSpacerItem(
             QSpacerItem(1, 1, QSizePolicy.Minimum, QSizePolicy.Expanding))
 

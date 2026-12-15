@@ -6,6 +6,11 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.24
+- Search opens the player's Career overview. Click a match to expand its scoreboard, build and graphs in place, or click again to collapse it.
+- Switch queues with one click, including Arena and ARAM: Mayhem. Load older matches at the bottom of the list.
+- The sidebar starts expanded with text labels. Search in the sidebar or tray focuses the player search box.
+
 ### v1.4.23
 - The loading bar now moves at a steady speed while Seraphine waits for the League client, without pausing between sweeps.
 

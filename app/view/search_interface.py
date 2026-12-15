@@ -1,24 +1,22 @@
 import re
-import time
 import traceback
-from asyncio import CancelledError, LifoQueue
-from collections import OrderedDict
+from asyncio import CancelledError
 
 import pyperclip
 from qasync import asyncSlot
 import asyncio
 from PySide6.QtWidgets import (QVBoxLayout, QHBoxLayout, QFrame,
-                             QSpacerItem, QSizePolicy, QLabel, QStackedWidget, QWidget)
-from PySide6.QtCore import Qt, Signal, QEvent, QRectF, QPointF
-from PySide6.QtGui import QPixmap, QColor, QPainter, QPen, QFontMetrics
+                             QSpacerItem, QSizePolicy, QLabel, QWidget)
+from PySide6.QtCore import Qt, QRectF, QPointF
+from PySide6.QtGui import QPixmap, QColor, QPainter, QFontMetrics
 
 from ..common.logger import logger
-from ..common.qfluentwidgets import (SmoothScrollArea, PushButton, ToolButton, InfoBar,
+from ..common.qfluentwidgets import (ToolButton, InfoBar,
                                      InfoBarPosition, ToolTipFilter, ToolTipPosition,
                                      isDarkTheme, FlyoutViewBase, Flyout, Theme,
-                                     IndeterminateProgressRing, ComboBox, TransparentPushButton)
+                                     IndeterminateProgressRing, TransparentPushButton)
 
-from app.common.style_sheet import StyleSheet, ColorChangeable
+from app.common.style_sheet import ColorChangeable
 from app.common.icons import Icon
 from app.common.config import cfg
 from app.common.signals import signalBus
@@ -28,282 +26,32 @@ from app.components.match_widgets import ItemIcon
 from app.components.match_detail_widgets import DetailTeamTable, TeamCompareBar, teamMaxima
 from app.components.match_build_widgets import DetailModeBar, MatchBuildView
 from app.components.match_graph_widgets import MatchGraphView
-from app.components.design_tokens import palette, numberFont, textFont, deathsColor
-from app.components.scoreboard import (cachedContent, drawText, drawRuns, runsWidth,
-                                       drawChampion, drawResultCard, stripeColor,
-                                       resultType, queueShortName, compactAgo, durationText)
+from app.components.design_tokens import palette, numberFont, textFont
+from app.components.scoreboard import (drawText, runsWidth,
+                                       drawResultCard, stripeColor,
+                                       resultType, durationText)
 from app.components.search_line_edit import SearchLineEdit
-from app.components.save_star_button import SaveStarButton
 from app.components.summoner_name_button import SummonerName
 from app.components.color_label import ColorLabel, DeathsLabel
 from app.lol.connector import connector
-from app.lol.exceptions import SummonerGamesNotFound
-from app.lol.tools import (parseGameDetailData, parseGamesDataConcurrently,
-                           loadGameBuildData)
-from ..components.seraphine_interface import SeraphineInterface
+from app.lol.tools import (parseGameDetailData, loadGameBuildData)
 
 
 TAG = "SearchInterface"
-
-
-def asyncLockDecorator(lockName):
-    """
-    给任何一个方法加锁, return时释放
-    args[0]是self, 通过getattr找到lockName
-    """
-    def decorator(func):
-        async def wrapper(*args, **kwargs):
-            lock = getattr(args[0], lockName)
-            async with lock:
-                return await func(*args, **kwargs)
-        return wrapper
-    return decorator
-
-
-class GamesTab(QFrame):
-    tabClicked = Signal(str)
-    gameDetailReady = Signal(dict)
-    loadFinish = Signal()
-
-    def __init__(self, parnet=None):
-        super().__init__(parnet)
-        # Holds the self-painted GameTab rows, which stretch to the inner width
-        # (mode name elided, time right-aligned, so wider macOS fonts can't clip).
-        # The layout margins are pinned explicitly in __initLayout because Qt's
-        # *default* layout margin differs by platform (~20px on macOS vs ~9 on
-        # Windows).
-        self.setFixedWidth(174)
-        self.vBoxLayout = QVBoxLayout(self)
-
-        self.stackWidget = QStackedWidget()
-        self.buttonsLayout = QHBoxLayout()
-
-        self.prevButton = ToolButton(Icon.CHEVRONLEFT)
-        self.pageLabel = QLabel(" ")
-        self.nextButton = ToolButton(Icon.CHEVRONRIGHT)
-
-        # 从生涯界面里调过来，需要被选中但还没被选中的 gameId
-        self.waitingForSelect = None
-
-        # 当前选中的 queueId，-1 对应所有对局
-        self.queueId = -1
-
-        # 当前所在的页码
-        self.currentPageNum = 0
-
-        # 目前已经绘制好的最大页码
-        self.maxPageNum = 0
-
-        # 目前选中的 tab
-        self.currentTabSelected = None
-
-        # 所有的对局记录
-        self.games = LifoQueue()  # LifoQueue 保证线程安全 -- By Hpero4
-
-        # queueId 到对应 self.games 下标数组的映射
-        # OrderedDict 保证线程安全 -- By Hpero4
-        self.queueIdMap = OrderedDict({-1: []})
-
-        self.__initWidget()
-        self.__initLayout()
-        self.__connectSignalToSlot()
-
-    def __initWidget(self):
-        self.pageLabel.setAlignment(Qt.AlignCenter)
-        self.prevButton.setVisible(False)
-        self.prevButton.setEnabled(False)
-        self.nextButton.setVisible(False)
-        self.nextButton.setEnabled(False)
-
-    def __initLayout(self):
-        # Pin margins so the card fit is identical on macOS and Windows (Qt's
-        # per-platform default would otherwise clip the card on macOS).
-        self.vBoxLayout.setContentsMargins(10, 10, 10, 10)
-
-        defaultWidget = QWidget()
-        layout = QVBoxLayout(defaultWidget)
-        layout.setContentsMargins(0, 0, 0, 0)
-
-        self.stackWidget.addWidget(defaultWidget)
-        self.stackWidget.setCurrentIndex(self.currentPageNum)
-
-        self.buttonsLayout.addWidget(self.prevButton)
-        self.buttonsLayout.addWidget(self.pageLabel)
-        self.buttonsLayout.addWidget(self.nextButton)
-
-        self.vBoxLayout.addWidget(self.stackWidget)
-        self.vBoxLayout.addSpacing(10)
-        self.vBoxLayout.addLayout(self.buttonsLayout)
-
-    def __connectSignalToSlot(self):
-        self.prevButton.clicked.connect(self.__onPrevButtonClicked)
-        self.nextButton.clicked.connect(self.__onNextButtonClicked)
-
-    def updateQueueIdMap(self, games):
-        for game in games:
-            index = len(self.games)
-            self.games.append(game)
-            queueId = game['queueId']
-
-            l: list = self.queueIdMap.get(queueId)
-
-            if not l:
-                self.queueIdMap[queueId] = [index]
-            else:
-                l.append(index)
-
-            self.queueIdMap[-1].append(index)
-
-    @asyncSlot()
-    async def __onPrevButtonClicked(self):
-        self.currentPageNum -= 1
-        self.pageLabel.setText(f"{self.currentPageNum}")
-        self.stackWidget.setCurrentIndex(self.currentPageNum)
-
-        self.resetButtonEnabled()
-
-    @asyncSlot()
-    async def __onNextButtonClicked(self):
-        self.currentPageNum += 1
-
-        if self.currentPageNum > self.maxPageNum:
-            # self.games 一定足够绘制下一页，因为否则这个按钮本身就点不了
-            self.prepareNextPage()
-
-        self.pageLabel.setText(f"{self.currentPageNum}")
-        self.stackWidget.setCurrentIndex(self.currentPageNum)
-
-        self.resetButtonEnabled()
-
-    def showTheFirstPage(self):
-        self.prepareNextPage()
-
-        self.stackWidget.setCurrentIndex(1)
-        self.currentPageNum = 1
-        self.pageLabel.setText("1")
-
-        self.nextButton.setVisible(True)
-        self.prevButton.setVisible(True)
-        self.pageLabel.setVisible(True)
-
-        self.resetButtonEnabled()
-
-    def resetButtonEnabled(self):
-        prevEnable = not self.currentPageNum in [0, 1]
-        self.prevButton.setEnabled(prevEnable)
-
-        nextEnable = len(
-            self.queueIdMap.get(self.queueId, [])) > self.currentPageNum * 10
-        self.nextButton.setEnabled(nextEnable)
-
-    def prepareNextPage(self):
-        ''' 满足
-        - 当前所在页码 == 已经绘制好的最大页码时
-        - 在内存中的对局记录数量大于已经绘制好的数量时
-
-        调用该函数，绘制下一页，加入 stackedWidget
-        '''
-
-        # 游戏数据在 self.games 数组中对应的下标
-        indices = self.queueIdMap[self.queueId]
-
-        widget = QWidget()
-        layout = QVBoxLayout(widget)
-        layout.setContentsMargins(0, 0, 0, 0)
-        # 行高固定; 从上往下等距排列, 多出来的高度留在末尾 (之前每行都带 stretch,
-        # 窗口高时空白被均摊到行与行之间, 间距忽大忽小)
-        layout.setSpacing(8)
-
-        begin = self.maxPageNum * 10
-
-        # 防止能画上去的不够 10 个导致越界
-        end = min(10 + begin, len(indices))
-
-        for i in range(begin, end):
-            tab = GameTab(self.games[indices[i]])
-            waiting = self.waitingForSelect
-
-            if waiting and tab.gameId == int(self.waitingForSelect):
-                tab.setProperty('selected', True)
-                tab.style().polish(tab)
-                self.currentTabSelected = tab
-                self.waitingForSelect = None
-
-            layout.addWidget(tab)
-
-        layout.addStretch(1)
-
-        self.stackWidget.addWidget(widget)
-        self.maxPageNum += 1
-
-    def clearTabs(self):
-        self.currentPageNum = 0
-        self.maxPageNum = 0
-        self.currentTabSelected = None
-
-        # PySide6's QStackedWidget has no __len__ (PyQt5 did); use count().
-        for i in reversed(range(self.stackWidget.count())):
-            if i == 0:
-                continue
-
-            widget = self.stackWidget.widget(i)
-            self.stackWidget.removeWidget(widget)
-
-        self.stackWidget.setCurrentIndex(0)
-
-    def clear(self):
-        self.pageLabel.setText(" ")
-
-        self.prevButton.setVisible(False)
-        self.nextButton.setVisible(False)
-
-        self.queueId = -1
-        self.games = []
-        self.queueIdMap = {-1: []}
-
-        self.clearTabs()
-
-    def clickFirstTab(self):
-        widget = self.stackWidget.widget(1)
-        tab = widget.layout().itemAt(0).widget()
-
-        tab.setProperty("pressed", False)
-        tab.setProperty("selected", True)
-        tab.style().polish(tab)
-        signalBus.gameTabClicked.emit(tab)
 
 
 class GameDetailView(QFrame):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.hBoxLayout = QHBoxLayout(self)
-        self.stackedWidget = QStackedWidget()
-
-        self.infoPage = QWidget()
-        self.vBoxLayout = QVBoxLayout(self.infoPage)
+        self.vBoxLayout = QVBoxLayout(self)
+        self.vBoxLayout.setContentsMargins(0, 0, 0, 0)
         self.titleBar = GameTitleBar()
-
-        self.scrollWidget = QWidget()
-        self.scrollArea = SmoothScrollArea()
         self.scrollLayout = QVBoxLayout()
-
-        self.teamView1 = TeamView()
-        self.teamView2 = TeamView()
-
-        # OP.GG 风格: 两队各一张表 + 中间的目标 / 击杀 / 经济对比 (斗魂竞技场仍用 TeamView)
         self.detailTeam1 = DetailTeamTable()
         self.compareBar = TeamCompareBar()
         self.detailTeam2 = DetailTeamTable()
 
-        self.extraTeamView1 = TeamView()
-        self.extraTeamView2 = TeamView()
-        self.extraTeamView3 = TeamView()
-        self.extraTeamView4 = TeamView()
-        self.extraTeamView5 = TeamView()
-        self.extraTeamView6 = TeamView()
-
-        # 概览 / 出装 / 图表 切换 (出装与图表共用一次按需加载, 切换对局时保留所选模式)
         self.modeBar = DetailModeBar()
         self.buildView = MatchBuildView()
         self.graphView = MatchGraphView()
@@ -311,63 +59,6 @@ class GameDetailView(QFrame):
         self.game = None
         self.buildGameId = None
         self.buildTask = None
-
-        self.loadingPage = QWidget()
-        self.loadingPageLayout = QHBoxLayout(self.loadingPage)
-        self.processRing = IndeterminateProgressRing()
-
-        self.__initLayout()
-
-    def clear(self):
-        # PySide6/shiboken6 deletes the C++ QWidgetItem when it is removed from
-        # the layout, so the old `itemAt(i)` + `removeItem(item)` + `item.widget()`
-        # pattern raised "Internal C++ object already deleted". `takeAt(0)` removes
-        # AND returns the item with ownership transferred to Python, so it stays valid.
-        while self.vBoxLayout.count():
-            item = self.vBoxLayout.takeAt(0)
-            if item is not None and item.widget():
-                item.widget().deleteLater()
-
-        self.titleBar = GameTitleBar()
-
-        self.scrollWidget = QWidget()
-        self.scrollArea = SmoothScrollArea()
-        self.scrollLayout = QVBoxLayout()
-
-        self.teamView1 = TeamView()
-        self.teamView2 = TeamView()
-
-        # OP.GG 风格: 两队各一张表 + 中间的目标 / 击杀 / 经济对比 (斗魂竞技场仍用 TeamView)
-        self.detailTeam1 = DetailTeamTable()
-        self.compareBar = TeamCompareBar()
-        self.detailTeam2 = DetailTeamTable()
-
-        self.extraTeamView1 = TeamView()
-        self.extraTeamView2 = TeamView()
-        self.extraTeamView3 = TeamView()
-        self.extraTeamView4 = TeamView()
-        self.extraTeamView5 = TeamView()
-        self.extraTeamView6 = TeamView()
-
-        self.modeBar = DetailModeBar()
-        self.buildView = MatchBuildView()
-        self.graphView = MatchGraphView()
-        self.game = None
-        self.buildGameId = None
-
-        self.__initLayout()
-
-    def __initLayout(self):
-        self.scrollArea.setObjectName("gameScrollArea")
-        # self.scrollArea.setVerticalScrollBarPolicy(
-        #     Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.scrollWidget.setObjectName("scrollWidget")
-
-        self.scrollWidget.setLayout(self.scrollLayout)
-        self.scrollArea.setWidget(self.scrollWidget)
-        self.scrollArea.setWidgetResizable(True)
-
-        self.loadingPageLayout.addWidget(self.processRing)
 
         self.vBoxLayout.addWidget(self.titleBar)
         self.vBoxLayout.addWidget(self.modeBar)
@@ -383,42 +74,37 @@ class GameDetailView(QFrame):
         self.buildView.setVisible(False)
         self.scrollLayout.addWidget(self.graphView)
         self.graphView.setVisible(False)
-        self.scrollLayout.addWidget(self.teamView1)
-        self.scrollLayout.addWidget(self.teamView2)
-
-        self.scrollLayout.addWidget(self.extraTeamView1)
-        self.scrollLayout.addWidget(self.extraTeamView2)
-        self.scrollLayout.addWidget(self.extraTeamView3)
-        self.scrollLayout.addWidget(self.extraTeamView4)
-        self.scrollLayout.addWidget(self.extraTeamView5)
-        self.scrollLayout.addWidget(self.extraTeamView6)
-
-        self.vBoxLayout.addWidget(self.scrollArea)
-
-        self.extraTeamView1.setVisible(False)
-        self.extraTeamView2.setVisible(False)
-        self.extraTeamView3.setVisible(False)
-        self.extraTeamView4.setVisible(False)
-        self.extraTeamView5.setVisible(False)
-        self.extraTeamView6.setVisible(False)
+        self.vBoxLayout.addLayout(self.scrollLayout)
         self.detailTeam1.setVisible(False)
         self.compareBar.setVisible(False)
         self.detailTeam2.setVisible(False)
-        self.scrollLayout.addStretch()
 
-        self.stackedWidget.addWidget(self.loadingPage)
-        self.stackedWidget.addWidget(self.infoPage)
-        self.stackedWidget.setCurrentIndex(1)
+        self.loading = IndeterminateProgressRing(self)
+        self.loading.setFixedSize(32, 32)
+        self.vBoxLayout.insertWidget(0, self.loading, alignment=Qt.AlignCenter)
+        self.titleBar.hide()
+        self.closed = False
 
-        self.hBoxLayout.setContentsMargins(0, 0, 0, 0)
-        self.hBoxLayout.addWidget(self.stackedWidget)
+    async def loadMatch(self, gameId, puuid):
+        perf_log.look('click', type(self).__name__)
+        raw = connector.gameDetails.get(str(gameId))
+        if raw is None:
+            raw = await connector.getGameDetailByGameId(gameId)
+        if self.closed:
+            return
+        game = await parseGameDetailData(puuid, raw)
+        if self.closed:
+            return
+        self.loading.deleteLater()
+        self.titleBar.show()
+        self.updateGame(game)
+        perf_log.shown(type(self).__name__, 'match-detail')
 
-        # self.vBoxLayout.addSpacerItem(
-        #     QSpacerItem(1, 1, QSizePolicy.Minimum, QSizePolicy.Expanding))
-
-    def setLoadingPageEnabled(self, enable: bool):
-        index = 0 if enable else 1
-        self.stackedWidget.setCurrentIndex(index)
+    def cancelLoad(self):
+        self.closed = True
+        self.buildGameId = None
+        if self.buildTask:
+            self.buildTask.cancel()
 
     def updateGame(self, game):
         if not game:
@@ -440,9 +126,6 @@ class GameDetailView(QFrame):
         # 普通两队对局: OP.GG 风格详情表; 斗魂竞技场: 原来的 8 队视图
         for w in (self.detailTeam1, self.compareBar, self.detailTeam2):
             w.setVisible(not isCherry)
-        self.teamView1.setVisible(isCherry)
-        self.teamView2.setVisible(isCherry)
-
         if not isCherry:
             maxDealt, maxTaken = teamMaxima((team1, team2))
             secs = game.get('durationSecs') or 0
@@ -450,46 +133,16 @@ class GameDetailView(QFrame):
             self.detailTeam2.updateTeam(team2, self.tr("Red team"), maxDealt, maxTaken, secs)
             self.compareBar.setTeams(team1, team2)
 
-        self.teamView1.updateTeam(team1, isCherry, self.tr("1st"))
-        self.teamView1.updateSummoners(team1["summoners"])
-
-        self.teamView2.updateTeam(team2, isCherry, self.tr("2nd"))
-        self.teamView2.updateSummoners(team2["summoners"])
-
-        self.extraTeamView1.setVisible(isCherry)
-        self.extraTeamView2.setVisible(isCherry)
-        self.extraTeamView3.setVisible(isCherry)
-        self.extraTeamView4.setVisible(isCherry)
-        self.extraTeamView5.setVisible(isCherry)
-        self.extraTeamView6.setVisible(isCherry)
-
         if isCherry:
-            team3 = game["teams"][300]
-            team4 = game["teams"][400]
-            team5 = game["teams"][500]
-            team6 = game["teams"][600]
-            team7 = game["teams"][700]
-            team8 = game["teams"][800]
+            places = [self.tr("1st"), self.tr("2nd"), self.tr("3rd"), self.tr("4th"),
+                      self.tr("5th"), self.tr("6th"), self.tr("7th"), self.tr("8th")]
+            for index, place in enumerate(places, 1):
+                team = game["teams"][index * 100]
+                view = TeamView()
+                view.updateTeam(team, True, place)
+                view.updateSummoners(team["summoners"])
+                self.scrollLayout.addWidget(view)
 
-            self.extraTeamView1.updateTeam(team3, isCherry, self.tr("3rd"))
-            self.extraTeamView1.updateSummoners(team3["summoners"])
-
-            self.extraTeamView2.updateTeam(team4, isCherry, self.tr("4th"))
-            self.extraTeamView2.updateSummoners(team4["summoners"])
-
-            self.extraTeamView3.updateTeam(team5, isCherry, self.tr("5th"))
-            self.extraTeamView3.updateSummoners(team5["summoners"])
-
-            self.extraTeamView4.updateTeam(team6, isCherry, self.tr("6th"))
-            self.extraTeamView4.updateSummoners(team6["summoners"])
-
-            self.extraTeamView5.updateTeam(team7, isCherry, self.tr("7th"))
-            self.extraTeamView5.updateSummoners(team7["summoners"])
-
-            self.extraTeamView6.updateTeam(team8, isCherry, self.tr("8th"))
-            self.extraTeamView6.updateSummoners(team8["summoners"])
-
-        # 概览 / 出装 / 图表 切换 (斗魂竞技场没有出装与图表)
         self.game = game
         self.modeBar.setVisible(not isCherry)
         if not isCherry:
@@ -540,8 +193,7 @@ class GameDetailView(QFrame):
                            f"{traceback.format_exc()}", TAG)
             data = None
 
-        # 加载期间切换了对局 (clear() 会换掉 buildView / graphView): 丢弃旧结果
-        if self.buildGameId != gameId or view is not self.buildView                 or graphView is not self.graphView:
+        if self.closed or self.buildGameId != gameId:
             return
 
         view.setData(data, self.modeBar.selected)
@@ -1156,243 +808,26 @@ class GameTitleBar(QFrame):
             lambda: pyperclip.copy(self.gameId))
 
 
-class GamesView(QFrame):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-
-        self.vBoxLayout = QVBoxLayout(self)
-        self.stackWidget = QStackedWidget()
-
-        self.loadingPage = QWidget()
-        self.infoPage = QWidget()
-
-        self.infoLayout = QHBoxLayout(self.infoPage)
-        self.gamesTab = GamesTab()
-        self.gameDetailView = GameDetailView()
-
-        self.loadingLayout = QHBoxLayout(self.loadingPage)
-        self.processRing = IndeterminateProgressRing()
-
-        self.__initLayout()
-
-    def __initLayout(self):
-        self.infoLayout.setContentsMargins(0, 0, 0, 0)
-        self.infoLayout.setSpacing(0)
-
-        self.infoLayout.addWidget(self.gamesTab)
-        self.infoLayout.addWidget(self.gameDetailView)
-
-        self.loadingLayout.addWidget(self.processRing)
-        self.stackWidget.addWidget(self.loadingPage)
-        self.stackWidget.addWidget(self.infoPage)
-
-        self.vBoxLayout.setContentsMargins(0, 0, 0, 0)
-        self.vBoxLayout.addWidget(self.stackWidget)
-        self.stackWidget.setCurrentIndex(1)
-
-    def setLoadingPageEnable(self, enable):
-        index = 0 if enable else 1
-        self.stackWidget.setCurrentIndex(index)
-
-
-class GameTab(QWidget):
-    """
-    左侧对局列表的一行 ("赛后记分表" 风格), 整行自绘:
-
-        ▌(英雄)  Solo/Duo        3h
-        ▌        8 / 13 / 8
-
-    胜负由左侧实色边条 + 浅色底表达; 悬停加深, 选中再加深并描结果色边.
-    选中态沿用外部的 setProperty('selected', ...) 约定, 点击发 signalBus.gameTabClicked.
-    """
-    clicked = Signal()
-
-    HEIGHT = 52
-    ICON = 32
-    STRIPE = 4
-
-    def __init__(self, game=None, parent=None):
-        super().__init__(parent)
-        self.setFixedHeight(self.HEIGHT)
-        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.setCursor(Qt.PointingHandCursor)
-        self.setProperty("selected", False)
-
-        self.game = game
-        self.gameId = game["gameId"]
-        self.remake = game['remake']
-        self.win = game['win']
-        self.resultType = resultType(game['win'], game['remake'])
-        self.championPixmap = QPixmap(game["championIcon"])
-        self.modeName = queueShortName(game.get('queueId'), game["name"])
-        self.isHover = False
-        self._cache = self._cacheKey = None
-
-        self.setToolTip(f"{game['name']}\n{game.get('time', '')}".strip())
-
-        self.clicked.connect(lambda: signalBus.gameTabClicked.emit(self))
-
-    # ---------------- 交互 ----------------
-
-    def event(self, e):
-        # 选中 / 取消选中都是外部 setProperty('selected') + polish, 这里负责重绘
-        if e.type() == QEvent.DynamicPropertyChange:
-            self.update()
-        return super().event(e)
-
-    def enterEvent(self, e):
-        self.isHover = True
-        self.update()
-        super().enterEvent(e)
-
-    def leaveEvent(self, e):
-        self.isHover = False
-        self.update()
-        super().leaveEvent(e)
-
-    def mousePressEvent(self, e):
-        e.accept()
-
-    def mouseReleaseEvent(self, e):
-        if e.button() == Qt.LeftButton and self.rect().contains(e.position().toPoint()):
-            self.clicked.emit()
-        e.accept()
-
-    # ---------------- 绘制 ----------------
-
-    def paintEvent(self, e):
-        pal = palette()
-        selected = bool(self.property("selected"))
-
-        p = QPainter(self)
-        p.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
-        drawResultCard(p, self.rect(), self.resultType, pal, radius=6, stripe=self.STRIPE,
-                       tintAlpha=46 if selected else (30 if self.isHover else 15))
-        if selected:
-            p.setPen(QPen(stripeColor(self.resultType, pal), 1.5))
-            p.setBrush(Qt.NoBrush)
-            p.drawRoundedRect(QRectF(self.rect()).adjusted(0.75, 0.75, -0.75, -0.75), 6, 6)
-
-        ago = compactAgo(self.game['timeStamp'], self.game.get('shortTime', ''))
-        p.drawPixmap(0, 0, cachedContent(self, self.__draw, (ago,)))
-        p.end()
-
-    def __draw(self, p, pal):
-        game, w, h = self.game, self.width(), self.height()
-        ink, muted = pal['ink'], pal['muted']
-
-        x = self.STRIPE + 8
-        icon = QRectF(x, (h - self.ICON) / 2, self.ICON, self.ICON)
-        drawChampion(p, self.championPixmap, icon, pal['gold'], 1.5, crop=3)
-
-        # 第一行: 模式简称 + 多久前 (右对齐)
-        tx, right = icon.right() + 9, w - 9
-        ago = compactAgo(game['timeStamp'], game.get('shortTime', ''))
-        agoFont = textFont(12)
-        agoW = QFontMetrics(agoFont).horizontalAdvance(ago)
-        drawText(p, QRectF(right - agoW, h / 2 - 21, agoW, 20), ago, agoFont, muted,
-                 Qt.AlignRight | Qt.AlignVCenter)
-        nameFont = textFont(13, True)
-        name = QFontMetrics(nameFont).elidedText(self.modeName, Qt.ElideRight,
-                                                 int(right - agoW - 6 - tx))
-        drawText(p, QRectF(tx, h / 2 - 21, right - tx, 20), name, nameFont, ink)
-
-        # 第二行: K / D / A (记分牌数字)
-        bold, thin = numberFont(15), numberFont(15, 300)
-        drawRuns(p, tx, h / 2 + 1, 20, ((str(game['kills']), bold, ink),
-                                        (" / ", thin, muted),
-                                        (str(game['deaths']), bold, deathsColor()),
-                                        (" / ", thin, muted),
-                                        (str(game['assists']), bold, ink)))
-
-
-class SearchInterface(SeraphineInterface):
-    summonerPuuidGetted = Signal(str)
-    gamesNotFound = Signal()
+class SearchInterface(QWidget):
+    """Player lookup embedded in the Career header."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
-
-        self.puuid = 0
-        self.gameLoadingTask: asyncio.Task = None
-
-        self.vBoxLayout = QVBoxLayout(self)
-
-        self.searchLayout = QHBoxLayout()
         self.searchLineEdit = SearchLineEdit()
-        self.careerButton = PushButton(self.tr("Career"))
-        self.saveButton = SaveStarButton()
-        self.filterComboBox = ComboBox()
-
-        self.gamesView = GamesView()
-        self.currentSummonerName = None
-
-        self.detailViewLoadTask = None
-        self.loadingGameId = 0
-
-        self.loadFirstPageLock = asyncio.Lock()
-
-        self.__initWidget()
-        self.__initLayout()
-        self.__connectSignalToSlot()
-
-    def __initWidget(self):
-        self.searchLineEdit.setAlignment(Qt.AlignCenter)
         self.searchLineEdit.setClearButtonEnabled(True)
-        self.searchLineEdit.setPlaceholderText(
-            self.tr("Please input summoner name"))
-        self.careerButton.setEnabled(False)
-        self.saveButton.setFixedSize(33, 33)
-        self.filterComboBox.setEnabled(False)
+        self.searchLineEdit.setPlaceholderText(self.tr("Please input summoner name"))
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.searchLineEdit)
+        self.searchLineEdit.returnPressed.connect(self.onSearchButtonClicked)
+        self.searchLineEdit.searchButton.clicked.connect(self.onSearchButtonClicked)
+        self._request = 0
 
-        StyleSheet.SEARCH_INTERFACE.apply(self)
-
-        self.filterComboBox.addItems([
-            self.tr('All'),
-            self.tr('Normal'),
-            self.tr("A.R.A.M."),
-            self.tr("Ranked Solo"),
-            self.tr("Ranked Flex")
-        ])
-        self.filterComboBox.setCurrentIndex(0)
-
-    def __initLayout(self):
-        self.searchLayout.addWidget(self.searchLineEdit)
-        self.searchLayout.addSpacing(5)
-        self.searchLayout.addWidget(self.careerButton)
-        self.searchLayout.addWidget(self.saveButton)
-        self.searchLayout.addWidget(self.filterComboBox)
-
-        self.vBoxLayout.addLayout(self.searchLayout)
-        self.vBoxLayout.addSpacing(5)
-        self.vBoxLayout.addWidget(self.gamesView)
-        self.vBoxLayout.setContentsMargins(30, 32, 30, 30)
-
-    def setEnabled(self, a0: bool) -> None:
-        self.gamesView.gameDetailView.clear()
-        self.gamesView.gamesTab.clear()
-        self.searchLineEdit.clear()
-
-        self.searchLineEdit.setEnabled(a0)
-        self.searchLineEdit.searchButton.setEnabled(a0)
-
-        if not a0:
-            self.filterComboBox.setEnabled(a0)
-            self.saveButton.setPlayer(None)
-
-        return super().setEnabled(a0)
-
-    def __connectSignalToSlot(self):
-        self.searchLineEdit.searchButton.setShortcut(Qt.Key.Key_Return)
-        self.searchLineEdit.searchButton.clicked.connect(
-            self.onSearchButtonClicked)
-
-        self.careerButton.clicked.connect(
-            lambda: signalBus.toCareerInterface.emit(self.puuid))
-        self.filterComboBox.currentIndexChanged.connect(
-            self.__onFilterComboxChanged)
-
-        signalBus.gameTabClicked.connect(self.__onGameTabClicked)
+    def setEnabled(self, enabled):
+        self._request += 1
+        if not enabled:
+            self.searchLineEdit.clear()
+        super().setEnabled(enabled)
 
     def __showSummonerNotFoundMsg(self):
         InfoBar.error(
@@ -1401,287 +836,29 @@ class SearchInterface(SeraphineInterface):
             orient=Qt.Vertical,
             duration=5000,
             position=InfoBarPosition.BOTTOM_RIGHT,
-            parent=self
+            parent=self.window()
         )
-
-    # Fix: 超快速的在候选栏选中两次同样puuid会起两个task加载战绩, 100%干掉客户端 -- By Hpero4
-    @asyncLockDecorator('loadFirstPageLock')
-    async def searchAndShowFirstPage(self, puuid=None):
-        name = self.searchLineEdit.text()
-        summoner = await self.__findSummoner(name)
-        if summoner is None:
-            return False
-
-        self.gamesView.setLoadingPageEnable(True)
-
-        self.careerButton.setEnabled(True)
-        tagLine = summoner.get('tagLine')
-        riotId = summoner.get('gameName') or summoner.get('displayName') or name
-        self.saveButton.setPlayer(summoner['puuid'],
-                                  f"{riotId}#{tagLine}" if tagLine else riotId,
-                                  summoner.get('profileIconId'))
-        self.filterComboBox.setEnabled(True)
-
-        self.gamesView.gameDetailView.clear()
-
-        # NOTE 如果是生涯和搜索反复横跳, 就不重新启 loadgames 任务了
-        if puuid != self.puuid:
-            if self.gameLoadingTask:
-                self.gameLoadingTask.cancel()
-
-                while not self.gameLoadingTask.cancelled() \
-                        and not self.gameLoadingTask.done():
-                    await asyncio.sleep(.3)
-
-            self.puuid = summoner['puuid']
-            self.gamesView.gamesTab.clear()
-
-            # 先加载两页，让用户看着
-            try:
-                games = await connector.getSummonerGamesByPuuid(self.puuid, 0, 19)
-            except SummonerGamesNotFound:
-                games = []
-            else:
-                games = await parseGamesDataConcurrently(games['games'])
-
-            if len(games) == 0:
-                self.gamesView.gamesTab.nextButton.setVisible(False)
-                self.gamesView.gamesTab.prevButton.setVisible(False)
-                self.filterComboBox.setEnabled(False)
-                self.gamesView.setLoadingPageEnable(False)
-                return False
-
-            self.gamesView.gamesTab.updateQueueIdMap(games)
-
-            # 启动任务，往 gamesTab 里丢数据
-            # NOTE 既然创建新任务, 并且刷新了self.puuid 就应该用self的, 否则就违背了loadGames判断的初衷
-
-            self.gameLoadingTask = asyncio.create_task(
-                self.__loadGames(self.puuid))
-
-        self.gamesView.gamesTab.showTheFirstPage()
-        self.gamesView.setLoadingPageEnable(False)
-
-        self.__addSearchHistroy(name)
-
-        return True
-
-    def waitingForDrawSelect(self, gameId):
-        '''
-        从生涯界面点下面进来的时候，绘制选中的提示框
-        '''
-        tabs = self.gamesView.gamesTab
-
-        # 遍历一下目前已经画好的第一页有没有这个 tab，有的话就直接画上
-        # FIXME -- By Hpero4
-        #  如果在绘制前Tabs的StackWidget改变, 会导致画错框甚至找不到绘制对象 AttributeError
-        #  必须保证绘制时界面没有被改变; (目前暂时是将耗时操作移到画框后面)
-        # FIXME -- By Hpero4
-        #  如果选中的对局不在第一页中(> 11), 将不会画上选择框
-        layout = tabs.stackWidget.widget(1).layout()
-        for i in range(layout.count()):
-            item = layout.itemAt(i)
-
-            if not item.widget():
-                continue
-
-            widget: GameTab = item.widget()
-
-            if widget.gameId == int(gameId):
-                tabs.currentTabSelected = widget
-                widget.setProperty("selected", True)
-                widget.style().polish(widget)
-                widget.repaint()
-            else:
-                widget.setProperty("selected", False)
-                widget.style().polish(widget)
-
-        if not tabs.currentTabSelected:
-            tabs.waitingForSelect = gameId
-
-    async def __findSummoner(self, name):
-        """The summoner for a Riot ID or puuid typed in the search box; None (after the
-        "Summoner not found" bar) when there is none."""
-        if name == "":
-            return None
-
-        if re.match(r"\S+-\S+-\S+-\S+-\S+", name):
-            summoner = await connector.getSummonerByPuuid(name)
-        else:
-            summoner = await connector.getSummonerByName(name)
-
-        if 'errorCode' in summoner:
-            self.__showSummonerNotFoundMsg()
-            return None
-
-        return summoner
 
     @asyncSlot()
     async def onSearchButtonClicked(self):
-        """A search (Enter, the search icon or a history entry) opens the player's Career
-        page; the match list here is for the Career page's history button."""
-        name = self.searchLineEdit.text()
-        summoner = await self.__findSummoner(name)
-        if summoner is None:
+        name = self.searchLineEdit.text().strip()
+        if not name:
             return
-
-        self.__addSearchHistroy(name)
+        self._request += 1
+        request = self._request
+        if re.fullmatch(r"\S+-\S+-\S+-\S+-\S+", name) and '#' not in name:
+            summoner = await connector.getSummonerByPuuid(name)
+        else:
+            summoner = await connector.getSummonerByName(name)
+        if request != self._request:
+            return
+        if not summoner or not summoner.get('puuid'):
+            self.__showSummonerNotFoundMsg()
+            return
+        self.__addSearchHistory(name)
         signalBus.toCareerInterface.emit(summoner['puuid'])
 
-    async def showMatchHistory(self):
-        """Show the match list of the player in the search box and open its first game
-        (the Career page's history button)."""
-        if not await self.searchAndShowFirstPage():
-            return
-
-        self.filterComboBox.setCurrentIndex(0)  # 将筛选条件回调至"全部" -- By Hpero4
-        self.gamesView.gamesTab.clickFirstTab()
-
-    async def __loadGames(self, puuid):
-        begIdx = 20
-        endIdx = 29
-
-        logger.debug(f"welcome load games task: {puuid}", TAG)
-
-        # NOTE 换了查询目标, 若之前正在查, 先等 task 被 release 掉 -- By Hpero4
-        while self.gameLoadingTask \
-                and not self.gameLoadingTask.done() \
-                and puuid != self.puuid:
-            await asyncio.sleep(.2)
-
-        logger.debug(f"start load {puuid}", TAG)
-        # 连续查多个人时, 将前面正在查的task给release掉
-        while self.puuid == puuid:
-            # 为加载战绩详情让行
-            while (
-                (self.detailViewLoadTask and not self.detailViewLoadTask.done())
-                or
-                (self.window().careerInterface.loadGamesTask and not self.window(
-                ).careerInterface.loadGamesTask.done())
-            ):
-                await asyncio.sleep(.2)
-
-            t1 = time.time()
-            try:
-                games = await connector.getSummonerGamesByPuuidSlowly(
-                    puuid, begIdx, endIdx)
-            except SummonerGamesNotFound:
-                # TODO 这里可以弹个窗  -- By Zzaphkiel
-                # NOTE 触发 SummonerGamesNotFound 时, 异常信息会通过 connector 下发到 main_window 的 __onShowLcuConnectError
-                #  理论上会有弹框提示  -- By Hpero4
-                return
-            t2 = time.time()
-
-            logger.debug(
-                f"load games {self.puuid} [{begIdx}-{endIdx}] finish {t2-t1}s", TAG)
-            # 1000 局搜完了，或者正好上一次就是最后
-            # 在切换了puuid时, 就不要再把数据刷到Games上了 -- By Hpero4
-            if games['gameCount'] == 0 or self.puuid != puuid:
-                return
-
-            # 处理数据，交给 gamesTab，更新其 games 成员以及 queueIdMap
-            games = await parseGamesDataConcurrently(games['games'])
-
-            if self.puuid != puuid:
-                return
-
-            self.gamesView.gamesTab.updateQueueIdMap(games)
-
-            # 如果用户下一页点得太猛，在还没加载完的时候点到了能绘制的最后一页
-            # 由于 __onNextButtonClicked 的逻辑，在用户进入最后一页时，nextButton 会被设置为不可用。
-            # 而现在，由于新的两页对局数据加载好了，可以绘制上去了，要让 button 变得可用
-            self.gamesView.gamesTab.resetButtonEnabled()
-
-            # 如果长度小于 10，也说明搜完了已经
-            if len(games) < 10:
-                return
-
-            begIdx = endIdx + 1
-            endIdx = begIdx + 9
-
-            # 睡不睡都行
-            await asyncio.sleep(.1)
-
-    @asyncSlot(QWidget)
-    async def __onGameTabClicked(self, tab: GameTab):
-        tabs: GamesTab = self.gamesView.gamesTab
-        cur: GameTab = tabs.currentTabSelected
-
-        if tab is cur:
-            return
-
-        self.gamesView.gameDetailView.clear()
-
-        tab.setProperty("selected", True)
-        tab.style().polish(tab)
-
-        if cur:
-            cur.setProperty("selected", False)
-            cur.style().polish(cur)
-
-        tabs.currentTabSelected = tab
-        self.loadingGameId = tab.gameId
-        perf_log.look('click', type(self).__name__)
-        await self.updateGameDetailView(tab.gameId, self.puuid)
-
-    async def updateGameDetailView(self, gameId, puuid):
-        self.gamesView.gameDetailView.setLoadingPageEnabled(True)
-
-        try:
-            # NOTE self.detailViewLoadTask 用于标记详情正在加载, self.loadGame会为其让行 -- By Hpero4
-            self.detailViewLoadTask = asyncio.create_task(
-                connector.getGameDetailByGameId(gameId))
-            game = await self.detailViewLoadTask
-
-            # 加载GameDetail的过程中, 切换了搜索对象(self.puuid变更), 将后续任务pass -- By Hpero4
-            if puuid != self.puuid:
-                return
-
-            self.detailViewLoadTask = asyncio.create_task(
-                parseGameDetailData(puuid, game))
-            game = await self.detailViewLoadTask
-            self.gamesView.gameDetailView.updateGame(game)
-            perf_log.shown(type(self).__name__, 'match-detail')
-        except CancelledError:
-            raise
-        except BaseException:
-            # 拉取/解析对局详情失败时, 之前没有任何异常处理 -> 详情面板静默空白 (见 issue #7).
-            # 现在记录 traceback, 并通过 updateGame(None) 复用已有的 "Get game infomation failed" 提示.
-            logger.error(
-                f"Failed to load game detail, gameId={gameId}: "
-                f"{traceback.format_exc()}", TAG)
-            self.gamesView.gameDetailView.updateGame(None)
-        finally:
-            self.gamesView.gameDetailView.setLoadingPageEnabled(False)
-
-    @asyncSlot(int)
-    async def __onFilterComboxChanged(self, index):
-        self.gamesView.gameDetailView.clear()
-        tabs = self.gamesView.gamesTab
-        tabs.clearTabs()
-
-        ids = (-1, 430, 450, 420, 440)
-        tabs.queueId = ids[index]
-
-        self.gamesView.setLoadingPageEnable(True)
-
-        # 若后台加载已结束仍不足 10 局, 说明该队列本就少于 10 局, 必须退出避免死循环
-        while len(self.gamesView.gamesTab.queueIdMap.get(tabs.queueId, [])) < 10:
-            if self.gameLoadingTask is None or self.gameLoadingTask.done():
-                break
-            await asyncio.sleep(.2)
-
-        enable = tabs.queueIdMap.get(tabs.queueId) is not None
-        tabs.prevButton.setVisible(enable)
-        tabs.nextButton.setVisible(enable)
-        tabs.nextButton.setVisible(enable)
-
-        self.gamesView.setLoadingPageEnable(False)
-
-        if enable:
-            self.gamesView.gamesTab.showTheFirstPage()
-
-    def __addSearchHistroy(self, name):
+    def __addSearchHistory(self, name):
         history: list = cfg.get(cfg.searchHistory).split(',')
 
         if name in history:

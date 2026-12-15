@@ -837,6 +837,38 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>CareerInterface</name>
     <message>
+        <source>Solo/Duo</source>
+        <translation>单双排</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>灵活组排</translation>
+    </message>
+    <message>
+        <source>ARAM</source>
+        <translation>极地大乱斗</translation>
+    </message>
+    <message>
+        <source>No matches in this mode</source>
+        <translation>暂无该模式的对局</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>收起</translation>
+    </message>
+    <message>
+        <source>Load more</source>
+        <translation>加载更多</translation>
+    </message>
+    <message>
+        <source>ARAM: Mayhem</source>
+        <translation>海克斯大乱斗</translation>
+    </message>
+    <message>
+        <source>Arena</source>
+        <translation>斗魂竞技场</translation>
+    </message>
+    <message>
         <location filename="../../view/career_interface.py" line="215"/>
         <source>Game Type</source>
         <translation>类型</translation>
@@ -3049,8 +3081,8 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     <message>
         <location filename="../../view/main_window.py" line="301"/>
         <location filename="../../view/main_window.py" line="1093"/>
-        <source>Search 👀</source>
-        <translation>战绩查询 👀</translation>
+        <source>Search</source>
+        <translation>战绩查询</translation>
     </message>
     <message>
         <location filename="../../view/main_window.py" line="1531"/>

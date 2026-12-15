@@ -518,6 +518,7 @@ class CareerGameRow(ColorAnimationFrame):
 
         self.game = game
         self.gameId = game['gameId']
+        self.expanded = False
         self.resultType = type
         self.currentPuuid = currentPuuid
 
@@ -743,6 +744,11 @@ class CareerGameRow(ColorAnimationFrame):
         p.restore()
 
         p.drawPixmap(0, 0, self.__content())
+        p.setPen(QPen(palette(isDarkTheme())['muted'], 2))
+        x, y = self.width() - 10, self.height() // 2
+        dy = -2 if self.expanded else 2
+        p.drawLine(x - 4, y - dy, x, y + dy)
+        p.drawLine(x, y + dy, x + 4, y - dy)
         p.end()
 
     def __content(self):
