@@ -126,27 +126,27 @@
 <context>
     <name>AutoAcceptMatchingCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1012"/>
+        <location filename="../../view/auxiliary_interface.py" line="1031"/>
         <source>Minimize the client again when a found match brings it to the front (it shows for a moment):</source>
         <translation>排到对局时客户端弹到前台后，自动把它收回去（会闪一下）：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="974"/>
+        <location filename="../../view/auxiliary_interface.py" line="991"/>
         <source>Delay seconds after match made:</source>
         <translation>在对局找到后接受对局前延迟的秒数：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1038"/>
+        <location filename="../../view/auxiliary_interface.py" line="1075"/>
         <source> seconds</source>
         <translation> 秒</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1040"/>
+        <location filename="../../view/auxiliary_interface.py" line="1077"/>
         <source>Disabled</source>
         <translation>未启用</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1037"/>
+        <location filename="../../view/auxiliary_interface.py" line="1074"/>
         <source>Enabled, delay: </source>
         <translation>已启用，延迟：</translation>
     </message>
@@ -154,22 +154,22 @@
 <context>
     <name>AutoAcceptSwapingCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1053"/>
+        <location filename="../../view/auxiliary_interface.py" line="1090"/>
         <source>Enable auto accept cail swap request:</source>
         <translation>自动接受楼层交换请求：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1055"/>
+        <location filename="../../view/auxiliary_interface.py" line="1092"/>
         <source>Enable auto accept champion trade request:</source>
         <translation>自动接受英雄交换请求：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1112"/>
+        <location filename="../../view/auxiliary_interface.py" line="1149"/>
         <source>Enabled</source>
         <translation>已启用</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1114"/>
+        <location filename="../../view/auxiliary_interface.py" line="1151"/>
         <source>Disabled</source>
         <translation>未启用</translation>
     </message>
@@ -189,12 +189,12 @@
         <translation type="obsolete">已启用，自动禁用：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1846"/>
+        <location filename="../../view/auxiliary_interface.py" line="2114"/>
         <source>Disabled</source>
         <translation>未启用</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1603"/>
+        <location filename="../../view/auxiliary_interface.py" line="1871"/>
         <source>Enable:</source>
         <translation>启用自动 Ban：</translation>
     </message>
@@ -203,77 +203,77 @@
         <translation type="obsolete">若队友预选该英雄，则空 Ban：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1601"/>
+        <location filename="../../view/auxiliary_interface.py" line="1869"/>
         <source>Ban after a delay of seconds:</source>
         <translation>在进入禁用阶段后 Ban 人的秒数：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1571"/>
+        <location filename="../../view/auxiliary_interface.py" line="1839"/>
         <source>Default Configurations</source>
         <translation>默认设置</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1575"/>
+        <location filename="../../view/auxiliary_interface.py" line="1843"/>
         <source>Default champions: </source>
         <translation>默认禁用英雄：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1577"/>
-        <location filename="../../view/auxiliary_interface.py" line="1593"/>
-        <location filename="../../view/auxiliary_interface.py" line="1594"/>
-        <location filename="../../view/auxiliary_interface.py" line="1595"/>
-        <location filename="../../view/auxiliary_interface.py" line="1596"/>
-        <location filename="../../view/auxiliary_interface.py" line="1597"/>
+        <location filename="../../view/auxiliary_interface.py" line="1845"/>
+        <location filename="../../view/auxiliary_interface.py" line="1861"/>
+        <location filename="../../view/auxiliary_interface.py" line="1862"/>
+        <location filename="../../view/auxiliary_interface.py" line="1863"/>
+        <location filename="../../view/auxiliary_interface.py" line="1864"/>
+        <location filename="../../view/auxiliary_interface.py" line="1865"/>
         <source>Choose</source>
         <translation>选择</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1581"/>
+        <location filename="../../view/auxiliary_interface.py" line="1849"/>
         <source>Rank Configurations</source>
         <translation>按照位置设置</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1583"/>
+        <location filename="../../view/auxiliary_interface.py" line="1851"/>
         <source>Top: </source>
         <translation>上路：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1584"/>
+        <location filename="../../view/auxiliary_interface.py" line="1852"/>
         <source>Juggle: </source>
         <translation>打野：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1585"/>
+        <location filename="../../view/auxiliary_interface.py" line="1853"/>
         <source>Mid: </source>
         <translation>中路：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1586"/>
+        <location filename="../../view/auxiliary_interface.py" line="1854"/>
         <source>Bottom: </source>
         <translation>下路：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1587"/>
+        <location filename="../../view/auxiliary_interface.py" line="1855"/>
         <source>Support: </source>
         <translation>辅助：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1607"/>
+        <location filename="../../view/auxiliary_interface.py" line="1875"/>
         <source>Prevent banning champions picked by teammates:</source>
         <translation>若队友预选该英雄，则空 Ban：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1611"/>
+        <location filename="../../view/auxiliary_interface.py" line="1879"/>
         <source>Empty ban (ban no champion):</source>
         <translation>空 Ban（不禁用任何英雄）：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1615"/>
+        <location filename="../../view/auxiliary_interface.py" line="1883"/>
         <source>Reset</source>
         <translation>恢复默认</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1845"/>
+        <location filename="../../view/auxiliary_interface.py" line="2113"/>
         <source>Enabled</source>
         <translation>已启用</translation>
     </message>
@@ -286,7 +286,7 @@
                 若非排位模式或按位置设置英雄不可用，则将使用默认设置</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1633"/>
+        <location filename="../../view/auxiliary_interface.py" line="1901"/>
         <source>Default settings must be set.
 
 If champions set by lane are not available, default settings will be used.</source>
@@ -306,7 +306,7 @@ If champions set by lane are not available, default settings will be used.</sour
         <translation type="obsolete">已启用，自动选择：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1532"/>
+        <location filename="../../view/auxiliary_interface.py" line="1800"/>
         <source>Disabled</source>
         <translation>未启用</translation>
     </message>
@@ -315,7 +315,7 @@ If champions set by lane are not available, default settings will be used.</sour
         <translation type="obsolete">将要自动亮起的英雄：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1335"/>
+        <location filename="../../view/auxiliary_interface.py" line="1603"/>
         <source>Enable:</source>
         <translation>启用自动亮起：</translation>
     </message>
@@ -324,7 +324,7 @@ If champions set by lane are not available, default settings will be used.</sour
         <translation type="obsolete">在时间结束后确定选择（更换亮起英雄后无效）</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1339"/>
+        <location filename="../../view/auxiliary_interface.py" line="1607"/>
         <source>Completed before timeout:</source>
         <translation>在时间结束时确定选择：</translation>
     </message>
@@ -341,62 +341,62 @@ If champions set by lane are not available, default settings will be used.</sour
         <translation type="obsolete">将要自动亮起的英雄：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1305"/>
+        <location filename="../../view/auxiliary_interface.py" line="1573"/>
         <source>Default Configurations</source>
         <translation>默认设置</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1309"/>
+        <location filename="../../view/auxiliary_interface.py" line="1577"/>
         <source>Default champions: </source>
         <translation>默认亮起英雄：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1311"/>
-        <location filename="../../view/auxiliary_interface.py" line="1327"/>
-        <location filename="../../view/auxiliary_interface.py" line="1328"/>
-        <location filename="../../view/auxiliary_interface.py" line="1329"/>
-        <location filename="../../view/auxiliary_interface.py" line="1330"/>
-        <location filename="../../view/auxiliary_interface.py" line="1331"/>
+        <location filename="../../view/auxiliary_interface.py" line="1579"/>
+        <location filename="../../view/auxiliary_interface.py" line="1595"/>
+        <location filename="../../view/auxiliary_interface.py" line="1596"/>
+        <location filename="../../view/auxiliary_interface.py" line="1597"/>
+        <location filename="../../view/auxiliary_interface.py" line="1598"/>
+        <location filename="../../view/auxiliary_interface.py" line="1599"/>
         <source>Choose</source>
         <translation>选择</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1315"/>
+        <location filename="../../view/auxiliary_interface.py" line="1583"/>
         <source>Rank Configurations</source>
         <translation>按照位置设置</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1317"/>
+        <location filename="../../view/auxiliary_interface.py" line="1585"/>
         <source>Top: </source>
         <translation>上路：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1318"/>
+        <location filename="../../view/auxiliary_interface.py" line="1586"/>
         <source>Juggle: </source>
         <translation>打野：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1319"/>
+        <location filename="../../view/auxiliary_interface.py" line="1587"/>
         <source>Mid: </source>
         <translation>中路：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1320"/>
+        <location filename="../../view/auxiliary_interface.py" line="1588"/>
         <source>Bottom: </source>
         <translation>下路：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1321"/>
+        <location filename="../../view/auxiliary_interface.py" line="1589"/>
         <source>Support: </source>
         <translation>辅助：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1531"/>
+        <location filename="../../view/auxiliary_interface.py" line="1799"/>
         <source>Enabled</source>
         <translation>已启用</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1342"/>
+        <location filename="../../view/auxiliary_interface.py" line="1610"/>
         <source>Reset</source>
         <translation>恢复默认</translation>
     </message>
@@ -409,7 +409,7 @@ If champions set by lane are not available, default settings will be used.</sour
                 若非排位模式或按位置设置英雄不可用，则将使用默认设置</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1355"/>
+        <location filename="../../view/auxiliary_interface.py" line="1623"/>
         <source>Default settings must be set.
 
 If champions set by lane are not available, default settings will be used.</source>
@@ -421,154 +421,154 @@ If champions set by lane are not available, default settings will be used.</sour
 <context>
     <name>AuxiliaryInterface</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
+        <location filename="../../view/auxiliary_interface.py" line="80"/>
         <source>Game settings backups</source>
         <translation>游戏设置备份</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Save the game's settings (key bindings, smart cast, graphics, sound) and put them back later, e.g. after switching accounts</source>
+        <location filename="../../view/auxiliary_interface.py" line="82"/>
+        <source>Save the game&apos;s settings (key bindings, smart cast, graphics, sound) and put them back later, e.g. after switching accounts</source>
         <translation>保存游戏内设置（按键、智能施法、画面、声音），之后可以导入回来，例如切换账号后</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="40"/>
+        <location filename="../../view/auxiliary_interface.py" line="42"/>
         <source>Auxiliary Functions</source>
         <translation>其他功能</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="42"/>
+        <location filename="../../view/auxiliary_interface.py" line="44"/>
         <source>Profile</source>
         <translation>个人主页</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="51"/>
+        <location filename="../../view/auxiliary_interface.py" line="53"/>
         <source>Online status</source>
         <translation>个人签名</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="52"/>
+        <location filename="../../view/auxiliary_interface.py" line="54"/>
         <source>Set your profile online status</source>
         <translation>修改你个人卡片的的签名</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="55"/>
+        <location filename="../../view/auxiliary_interface.py" line="57"/>
         <source>Profile background</source>
         <translation>个人主页背景</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="56"/>
+        <location filename="../../view/auxiliary_interface.py" line="58"/>
         <source>Set your profile background skin</source>
         <translation>修改你的个人主页背景皮肤图片</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="58"/>
+        <location filename="../../view/auxiliary_interface.py" line="60"/>
         <source>Profile tier</source>
         <translation>段位展示</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="59"/>
+        <location filename="../../view/auxiliary_interface.py" line="61"/>
         <source>Set your tier showed in your profile card</source>
         <translation>修改你个人卡片显示的段位</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="62"/>
+        <location filename="../../view/auxiliary_interface.py" line="64"/>
         <source>Online Availability</source>
         <translation>在线状态</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="63"/>
+        <location filename="../../view/auxiliary_interface.py" line="65"/>
         <source>Set your online Availability</source>
         <translation>修改你的在线状态</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="65"/>
+        <location filename="../../view/auxiliary_interface.py" line="67"/>
         <source>Remove challenge tokens</source>
         <translation>卸下勋章</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="66"/>
+        <location filename="../../view/auxiliary_interface.py" line="68"/>
         <source>Remove all challenge tokens from your profile</source>
         <translation>卸下你个人卡片中的所有勋章</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="44"/>
+        <location filename="../../view/auxiliary_interface.py" line="46"/>
         <source>Game</source>
         <translation>游戏</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="79"/>
+        <location filename="../../view/auxiliary_interface.py" line="86"/>
         <source>Item value overlay</source>
         <translation>装备价值悬浮窗</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="84"/>
+        <location filename="../../view/auxiliary_interface.py" line="91"/>
         <source>Item value overlay opacity</source>
         <translation>装备价值悬浮窗不透明度</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="85"/>
+        <location filename="../../view/auxiliary_interface.py" line="92"/>
         <source>Opacity of the item value overlay, in percent</source>
         <translation>装备价值悬浮窗的不透明度（百分比）</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="87"/>
+        <location filename="../../view/auxiliary_interface.py" line="94"/>
         <source>Lock item value overlay</source>
         <translation>锁定装备价值悬浮窗</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="88"/>
+        <location filename="../../view/auxiliary_interface.py" line="95"/>
         <source>Lock the overlay&apos;s position and let clicks pass through it to the game</source>
         <translation>锁定悬浮窗的位置，并让鼠标点击穿透到游戏</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="91"/>
+        <location filename="../../view/auxiliary_interface.py" line="98"/>
         <source>Cooldown ledger</source>
         <translation>冷却账本</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="95"/>
+        <location filename="../../view/auxiliary_interface.py" line="102"/>
         <source>On Summoner&apos;s Rift, shows one row per enemy. Click an ability, summoner spell or item you see used to time its usual cooldown.
 You start every timer yourself; nothing is detected. Times are approximate: they use the level and items you last saw.</source>
         <translation>在召唤师峡谷中显示独立面板，每名敌人一行。看到敌人使用技能、召唤师技能或装备时点击，即可按常规冷却开始计时。
 计时需要你手动开始，不会自动检测；时间仅供参考，按最近一次看到的敌人等级和装备计算。</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="104"/>
+        <location filename="../../view/auxiliary_interface.py" line="111"/>
         <source>Cooldown ledger size</source>
         <translation>冷却账本大小</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="105"/>
+        <location filename="../../view/auxiliary_interface.py" line="112"/>
         <source>Size of the cooldown ledger panel, in percent of its normal size</source>
         <translation>冷却账本面板的大小，以正常大小的百分比表示</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="120"/>
+        <location filename="../../view/auxiliary_interface.py" line="127"/>
         <source>Create 5v5 practice lobby</source>
         <translation>创建 5v5 练习模式</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="136"/>
+        <location filename="../../view/auxiliary_interface.py" line="143"/>
         <source>Auto accept</source>
         <translation>自动接受对局</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="130"/>
+        <location filename="../../view/auxiliary_interface.py" line="137"/>
         <source>Spectate</source>
         <translation>观战</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="81"/>
+        <location filename="../../view/auxiliary_interface.py" line="88"/>
         <source>In game, a small window over the game shows the item value difference (total cost of held items); borderless or windowed mode only</source>
         <translation>游戏中在游戏画面上方用小窗口显示装备价值差（每名玩家当前持有装备的总价），仅支持无边框或窗口模式</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="131"/>
+        <location filename="../../view/auxiliary_interface.py" line="138"/>
         <source>Spectate live game of summoner in the same environment</source>
         <translation>观战同大区玩家正在进行的游戏</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="148"/>
+        <location filename="../../view/auxiliary_interface.py" line="156"/>
         <source>Auto select champion</source>
         <translation>自动亮起英雄</translation>
     </message>
@@ -577,42 +577,42 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <translation type="obsolete">在盲选开始时自动亮起英雄</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="74"/>
+        <location filename="../../view/auxiliary_interface.py" line="76"/>
         <source>Lock config</source>
         <translation>锁定游戏设置</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="75"/>
+        <location filename="../../view/auxiliary_interface.py" line="77"/>
         <source>Make your game config unchangeable</source>
         <translation>让你的游戏设置不会因为切换账号而改变</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="138"/>
+        <location filename="../../view/auxiliary_interface.py" line="145"/>
         <source>Accept match making automatically after the number of seconds you set</source>
         <translation>在你设置的秒数之后自动接受对局匹配</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="121"/>
+        <location filename="../../view/auxiliary_interface.py" line="128"/>
         <source>Only bots can be added to the lobby</source>
         <translation>只能添加人机玩家</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="126"/>
+        <location filename="../../view/auxiliary_interface.py" line="133"/>
         <source>Auto reconnect</source>
         <translation>自动重连</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="127"/>
+        <location filename="../../view/auxiliary_interface.py" line="134"/>
         <source>Automatically reconnect when disconnected</source>
         <translation>当你掉线退出游戏时自动重新连接</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="108"/>
+        <location filename="../../view/auxiliary_interface.py" line="115"/>
         <source>Fix client window</source>
         <translation>修复客户端窗口</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="110"/>
+        <location filename="../../view/auxiliary_interface.py" line="117"/>
         <source>Fix incorrect client window size caused by DirectX 9 (need UAC)</source>
         <translation>修复客户端错误的窗口大小（需要管理员权限）</translation>
     </message>
@@ -625,27 +625,27 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <translation type="obsolete">向玩家发送好友请求</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="149"/>
+        <location filename="../../view/auxiliary_interface.py" line="157"/>
         <source>Auto select champion when your selection begin</source>
         <translation>在你的选择开始时自动亮起英雄</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="160"/>
+        <location filename="../../view/auxiliary_interface.py" line="168"/>
         <source>Auto ban champion</source>
         <translation>自动禁用英雄</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="161"/>
+        <location filename="../../view/auxiliary_interface.py" line="169"/>
         <source>Auto ban champion when your ban section begin</source>
         <translation>在你的禁用环节开始时自动禁用英雄</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="46"/>
+        <location filename="../../view/auxiliary_interface.py" line="48"/>
         <source>Ban / Pick</source>
         <translation>英雄选择</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="69"/>
+        <location filename="../../view/auxiliary_interface.py" line="71"/>
         <source>Remove prestige crest</source>
         <translation>卸下头像框</translation>
     </message>
@@ -655,34 +655,57 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <translation type="obsolete">卸下你的召唤师头像框（需要召唤师等级大于等于 525）</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="142"/>
+        <location filename="../../view/auxiliary_interface.py" line="150"/>
         <source>Auto accept swaping</source>
         <translation>自动接受交换请求</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="144"/>
+        <location filename="../../view/auxiliary_interface.py" line="152"/>
         <source>Accept ceil or champion swaping requests during B/P</source>
         <translation>自动接受队友的交换楼层或英雄的请求</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="48"/>
+        <location filename="../../view/auxiliary_interface.py" line="50"/>
         <source>Client</source>
         <translation>客户端</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="114"/>
+        <location filename="../../view/auxiliary_interface.py" line="121"/>
         <source>Restart client</source>
         <translation>重启客户端</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="115"/>
+        <location filename="../../view/auxiliary_interface.py" line="122"/>
         <source>Restart the LOL client without re queuing</source>
         <translation>重启客户端而不需要重新排队</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="71"/>
+        <location filename="../../view/auxiliary_interface.py" line="73"/>
         <source>Remove prestige crest from your profile icon (need your summoner level &gt;= 525)</source>
         <translation>卸下你的召唤师头像框（需要召唤师等级大于等于 525）</translation>
+    </message>
+</context>
+<context>
+    <name>BackupNameMessageBox</name>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1267"/>
+        <source>Back up game settings</source>
+        <translation>备份游戏设置</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1270"/>
+        <source>Backup name</source>
+        <translation>备份名称</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1276"/>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1277"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
     </message>
 </context>
 <context>
@@ -711,102 +734,102 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>CareerGameRow</name>
     <message>
-        <location filename="../../components/career_widgets.py" line="542"/>
+        <location filename="../../components/career_widgets.py" line="534"/>
         <source>Remake</source>
         <translation>重开</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="542"/>
+        <location filename="../../components/career_widgets.py" line="534"/>
         <source>Victory</source>
         <translation>胜利</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="543"/>
+        <location filename="../../components/career_widgets.py" line="535"/>
         <source>Defeat</source>
         <translation>失败</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="552"/>
+        <location filename="../../components/career_widgets.py" line="588"/>
         <source>Seraphine score: %1</source>
         <translation>Seraphine 评分：%1</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="556"/>
+        <location filename="../../components/career_widgets.py" line="592"/>
         <source>0-10 rating of kill participation, damage, KDA, damage taken, gold and vision vs. everyone in the game; an average game is about 5.5.</source>
         <translation>0-10 分评分：参团率、伤害、KDA、承伤、金币和视野与本局所有玩家对比；平均水平约为 5.5 分。</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="558"/>
+        <location filename="../../components/career_widgets.py" line="594"/>
         <source>MVP: best score on the winning team, SVP: best on the losing team</source>
         <translation>MVP：胜方评分最高；SVP：败方评分最高</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="561"/>
+        <location filename="../../components/career_widgets.py" line="597"/>
         <source>Damage: %1</source>
         <translation>伤害：%1</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="562"/>
+        <location filename="../../components/career_widgets.py" line="598"/>
         <source>Vision: %1</source>
         <translation>视野：%1</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="592"/>
+        <location filename="../../components/career_widgets.py" line="613"/>
         <source>Laning: %1</source>
         <translation>对线：%1</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="594"/>
+        <location filename="../../components/career_widgets.py" line="615"/>
         <source>Laning score: your lane advantage over the opponent in the same position during the first 14 minutes.</source>
         <translation>对线评分：前 14 分钟你对同位置对手的对线优势。</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="596"/>
+        <location filename="../../components/career_widgets.py" line="617"/>
         <source>Your share of the two players&apos; gold (50%), XP (30%) and CS (20%) at 14:00; supports: gold 60%, XP 40%.</source>
         <translation>14:00 时你在你与对位对手两人的金币（50%）、经验（30%）和补刀（20%）总和中所占的比例；辅助：金币 60%、经验 40%。</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="787"/>
+        <location filename="../../components/career_widgets.py" line="847"/>
         <source>KP</source>
         <translation>参团</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="788"/>
+        <location filename="../../components/career_widgets.py" line="848"/>
         <source>CS</source>
         <translation>补刀</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="789"/>
+        <location filename="../../components/career_widgets.py" line="849"/>
         <source>Gold</source>
         <translation>金币</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="800"/>
+        <location filename="../../components/career_widgets.py" line="860"/>
         <source>Laning</source>
         <translation>对线</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="619"/>
+        <location filename="../../components/career_widgets.py" line="653"/>
         <source>Average rank: %1</source>
         <translation>对局平均段位：%1</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="624"/>
+        <location filename="../../components/career_widgets.py" line="638"/>
         <source>Average rank of the players at the time of the game, from OP.GG.</source>
         <translation>打这局时玩家的平均段位，数据来自 OP.GG。</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="628"/>
+        <location filename="../../components/career_widgets.py" line="642"/>
         <source>Average of the ranks Seraphine recorded when the game started (%1 of %2 players ranked).</source>
         <translation>Seraphine 在对局开始时记录的段位的平均值（%2 名玩家中 %1 名有段位）。</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="633"/>
+        <location filename="../../components/career_widgets.py" line="648"/>
         <source>Estimate from the players&apos; current ranks (%1 of %2 players ranked): no rank from the time of the game is available for this game.</source>
         <translation>按玩家当前段位估算（%2 名玩家中 %1 名有段位）：没有这局当时的段位数据。</translation>
     </message>
     <message>
-        <location filename="../../components/career_widgets.py" line="638"/>
+        <location filename="../../components/career_widgets.py" line="652"/>
         <source>Flex games use flex ranks, all other queues solo/duo ranks; unranked players are left out.</source>
         <translation>灵活排位用灵活组排段位，其他模式用单双排段位；未定级的玩家不计入。</translation>
     </message>
@@ -814,213 +837,213 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>CareerInterface</name>
     <message>
-        <location filename="../../view/career_interface.py" line="211"/>
+        <location filename="../../view/career_interface.py" line="215"/>
         <source>Game Type</source>
         <translation>类型</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="212"/>
+        <location filename="../../view/career_interface.py" line="216"/>
         <source>Total</source>
         <translation>总场次</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="213"/>
+        <location filename="../../view/career_interface.py" line="217"/>
         <source>Win Rate</source>
         <translation>胜率</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="214"/>
+        <location filename="../../view/career_interface.py" line="218"/>
         <source>Wins</source>
         <translation>胜场</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="215"/>
+        <location filename="../../view/career_interface.py" line="219"/>
         <source>Losses</source>
         <translation>负场</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="216"/>
+        <location filename="../../view/career_interface.py" line="220"/>
         <source>Tier</source>
         <translation>段位</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="217"/>
+        <location filename="../../view/career_interface.py" line="221"/>
         <source>LP</source>
         <translation>胜点</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="223"/>
-        <location filename="../../view/career_interface.py" line="232"/>
-        <location filename="../../view/career_interface.py" line="599"/>
+        <location filename="../../view/career_interface.py" line="227"/>
+        <location filename="../../view/career_interface.py" line="236"/>
+        <location filename="../../view/career_interface.py" line="604"/>
         <source>Ranked Solo</source>
         <translation>单 / 双排</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="91"/>
-        <location filename="../../view/career_interface.py" line="225"/>
-        <location filename="../../view/career_interface.py" line="234"/>
-        <location filename="../../view/career_interface.py" line="601"/>
+        <location filename="../../view/career_interface.py" line="93"/>
+        <location filename="../../view/career_interface.py" line="229"/>
+        <location filename="../../view/career_interface.py" line="238"/>
+        <location filename="../../view/career_interface.py" line="606"/>
         <source>Ranked Flex</source>
         <translation>灵活排位</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="70"/>
+        <location filename="../../view/career_interface.py" line="72"/>
         <source>Connecting...</source>
         <translation>连接中...</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="90"/>
+        <location filename="../../view/career_interface.py" line="92"/>
         <source>Ranked Solo/Duo</source>
         <translation>单 / 双排</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="94"/>
+        <location filename="../../view/career_interface.py" line="96"/>
         <source>Ranked 5s</source>
         <translation>五人排位</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="187"/>
+        <location filename="../../view/career_interface.py" line="191"/>
         <source>Overview</source>
         <translation>概览</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="189"/>
+        <location filename="../../view/career_interface.py" line="193"/>
         <source>Play style</source>
         <translation>玩法风格</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="191"/>
+        <location filename="../../view/career_interface.py" line="195"/>
         <source>Champions</source>
         <translation>英雄</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="229"/>
+        <location filename="../../view/career_interface.py" line="233"/>
         <source>All</source>
         <translation>全部</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="230"/>
+        <location filename="../../view/career_interface.py" line="234"/>
         <source>Normal</source>
         <translation>匹配模式</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="231"/>
+        <location filename="../../view/career_interface.py" line="235"/>
         <source>A.R.A.M.</source>
         <translation>极地大乱斗</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="127"/>
-        <location filename="../../view/career_interface.py" line="641"/>
-        <location filename="../../view/career_interface.py" line="657"/>
-        <location filename="../../view/career_interface.py" line="854"/>
+        <location filename="../../view/career_interface.py" line="131"/>
+        <location filename="../../view/career_interface.py" line="646"/>
+        <location filename="../../view/career_interface.py" line="662"/>
+        <location filename="../../view/career_interface.py" line="923"/>
         <source>Wins:</source>
         <translation>胜：</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="128"/>
-        <location filename="../../view/career_interface.py" line="642"/>
-        <location filename="../../view/career_interface.py" line="658"/>
-        <location filename="../../view/career_interface.py" line="855"/>
+        <location filename="../../view/career_interface.py" line="132"/>
+        <location filename="../../view/career_interface.py" line="647"/>
+        <location filename="../../view/career_interface.py" line="663"/>
+        <location filename="../../view/career_interface.py" line="924"/>
         <source>Losses:</source>
         <translation>负：</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="125"/>
-        <location filename="../../view/career_interface.py" line="638"/>
-        <location filename="../../view/career_interface.py" line="654"/>
-        <location filename="../../view/career_interface.py" line="851"/>
+        <location filename="../../view/career_interface.py" line="129"/>
+        <location filename="../../view/career_interface.py" line="643"/>
+        <location filename="../../view/career_interface.py" line="659"/>
+        <location filename="../../view/career_interface.py" line="920"/>
         <source>Recent matches</source>
         <translation>近期对局</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="125"/>
-        <location filename="../../view/career_interface.py" line="639"/>
-        <location filename="../../view/career_interface.py" line="654"/>
-        <location filename="../../view/career_interface.py" line="851"/>
+        <location filename="../../view/career_interface.py" line="129"/>
+        <location filename="../../view/career_interface.py" line="644"/>
+        <location filename="../../view/career_interface.py" line="659"/>
+        <location filename="../../view/career_interface.py" line="920"/>
         <source>(Last</source>
         <translation>（最近</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="126"/>
-        <location filename="../../view/career_interface.py" line="640"/>
-        <location filename="../../view/career_interface.py" line="656"/>
-        <location filename="../../view/career_interface.py" line="853"/>
+        <location filename="../../view/career_interface.py" line="130"/>
+        <location filename="../../view/career_interface.py" line="645"/>
+        <location filename="../../view/career_interface.py" line="661"/>
+        <location filename="../../view/career_interface.py" line="922"/>
         <source>games)</source>
         <translation>场）</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="237"/>
         <location filename="../../view/career_interface.py" line="241"/>
         <location filename="../../view/career_interface.py" line="245"/>
+        <location filename="../../view/career_interface.py" line="249"/>
         <source>Remakes or Customs do not count in statistics</source>
         <translation>重开或自定义对局不计入统计</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="80"/>
+        <location filename="../../view/career_interface.py" line="82"/>
         <source>Back to me</source>
         <translation>回到我</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="82"/>
+        <location filename="../../view/career_interface.py" line="84"/>
         <source>Game history</source>
         <translation>历史战绩</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="160"/>
+        <location filename="../../view/career_interface.py" line="164"/>
         <source>Copy summoner name to ClipBoard</source>
         <translation>复制召唤师名及编号</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="129"/>
-        <location filename="../../view/career_interface.py" line="645"/>
-        <location filename="../../view/career_interface.py" line="660"/>
-        <location filename="../../view/career_interface.py" line="856"/>
+        <location filename="../../view/career_interface.py" line="133"/>
+        <location filename="../../view/career_interface.py" line="650"/>
+        <location filename="../../view/career_interface.py" line="665"/>
+        <location filename="../../view/career_interface.py" line="925"/>
         <source>KDA:</source>
         <translation>KDA：</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="218"/>
+        <location filename="../../view/career_interface.py" line="222"/>
         <source>Highest tier</source>
         <translation>赛季最高</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="219"/>
+        <location filename="../../view/career_interface.py" line="223"/>
         <source>Previous end tier</source>
         <translation>上赛季结算</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="131"/>
+        <location filename="../../view/career_interface.py" line="135"/>
         <source>Recent teammates</source>
         <translation>最近队友</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="81"/>
+        <location filename="../../view/career_interface.py" line="83"/>
         <source>Refresh</source>
         <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="534"/>
+        <location filename="../../view/career_interface.py" line="539"/>
         <source>Get summoner infomation error</source>
         <translation>获取召唤师信息失败</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="535"/>
+        <location filename="../../view/career_interface.py" line="540"/>
         <source>The server returned abnormal content.</source>
         <translation>服务器返回了不正常的内容</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="129"/>
-        <location filename="../../view/career_interface.py" line="647"/>
-        <location filename="../../view/career_interface.py" line="660"/>
-        <location filename="../../view/career_interface.py" line="858"/>
+        <location filename="../../view/career_interface.py" line="133"/>
+        <location filename="../../view/career_interface.py" line="652"/>
+        <location filename="../../view/career_interface.py" line="665"/>
+        <location filename="../../view/career_interface.py" line="927"/>
         <source>(</source>
         <translation>（</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="129"/>
-        <location filename="../../view/career_interface.py" line="650"/>
-        <location filename="../../view/career_interface.py" line="660"/>
-        <location filename="../../view/career_interface.py" line="860"/>
+        <location filename="../../view/career_interface.py" line="133"/>
+        <location filename="../../view/career_interface.py" line="655"/>
+        <location filename="../../view/career_interface.py" line="665"/>
+        <location filename="../../view/career_interface.py" line="929"/>
         <source>)</source>
         <translation>）</translation>
     </message>
@@ -1082,7 +1105,7 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>ChampionStatRow</name>
     <message>
-        <location filename="../../view/game_info_interface.py" line="1217"/>
+        <location filename="../../view/game_info_interface.py" line="1414"/>
         <source>Mastery %1, %2 pts</source>
         <translation>熟练度 %1 级，%2 点</translation>
     </message>
@@ -1526,22 +1549,22 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>ChampionsCard</name>
     <message>
-        <location filename="../../view/career_interface.py" line="1030"/>
+        <location filename="../../view/career_interface.py" line="1099"/>
         <source>Total: </source>
         <translation>总：</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="1031"/>
+        <location filename="../../view/career_interface.py" line="1100"/>
         <source>Wins: </source>
         <translation>胜：</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="1032"/>
+        <location filename="../../view/career_interface.py" line="1101"/>
         <source>Losses: </source>
         <translation>负：</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="1034"/>
+        <location filename="../../view/career_interface.py" line="1103"/>
         <source>Win Rate: </source>
         <translation>胜率：</translation>
     </message>
@@ -1662,27 +1685,27 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>CreatePracticeLobbyCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="804"/>
+        <location filename="../../view/auxiliary_interface.py" line="814"/>
         <source>Create</source>
         <translation>创建</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="793"/>
+        <location filename="../../view/auxiliary_interface.py" line="803"/>
         <source>Lobby&apos;s name: (cannot be empty)</source>
         <translation>房间名：（不可为空）</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="841"/>
+        <location filename="../../view/auxiliary_interface.py" line="851"/>
         <source>Please input lobby&apos;s name</source>
         <translation>请输入房间名</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="846"/>
+        <location filename="../../view/auxiliary_interface.py" line="856"/>
         <source>Please input password</source>
         <translation>请输入房间密码</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="798"/>
+        <location filename="../../view/auxiliary_interface.py" line="808"/>
         <source>Password: (password will NOT be set if it&apos;s empty)</source>
         <translation>房间密码：（若留空则不设密码）</translation>
     </message>
@@ -1799,7 +1822,7 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>DodgeCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1120"/>
+        <location filename="../../view/auxiliary_interface.py" line="1157"/>
         <source>Dodge</source>
         <translation>秒退</translation>
     </message>
@@ -1846,7 +1869,7 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>FixClientDpiCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="754"/>
+        <location filename="../../view/auxiliary_interface.py" line="764"/>
         <source>Fix</source>
         <translation>修复</translation>
     </message>
@@ -1862,32 +1885,32 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>FriendRequestCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1215"/>
+        <location filename="../../view/auxiliary_interface.py" line="1483"/>
         <source>Send</source>
         <translation>发送</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1241"/>
+        <location filename="../../view/auxiliary_interface.py" line="1509"/>
         <source>Please input summoner&apos;s name</source>
         <translation>请输入召唤师名及编号</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1271"/>
+        <location filename="../../view/auxiliary_interface.py" line="1539"/>
         <source>Summoner not found</source>
         <translation>召唤师未找到</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1272"/>
+        <location filename="../../view/auxiliary_interface.py" line="1540"/>
         <source>Please check the summoner&apos;s name and retry</source>
         <translation>请检查召唤师名后重试</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1274"/>
+        <location filename="../../view/auxiliary_interface.py" line="1542"/>
         <source>Send friend request successfully</source>
         <translation>发送好友请求成功</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1210"/>
+        <location filename="../../view/auxiliary_interface.py" line="1478"/>
         <source>Summoners&apos;s name you want to send friend request to:</source>
         <translation>你想加好友的召唤师名：</translation>
     </message>
@@ -1907,74 +1930,74 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="obsolete">重开</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="448"/>
-        <location filename="../../view/search_interface.py" line="503"/>
+        <location filename="../../view/search_interface.py" line="449"/>
+        <location filename="../../view/search_interface.py" line="504"/>
         <source>Blue team</source>
         <translation>蓝色方</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="449"/>
-        <location filename="../../view/search_interface.py" line="504"/>
+        <location filename="../../view/search_interface.py" line="450"/>
+        <location filename="../../view/search_interface.py" line="505"/>
         <source>Red team</source>
         <translation>红色方</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="452"/>
+        <location filename="../../view/search_interface.py" line="453"/>
         <source>1st</source>
         <translation>第一名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="455"/>
+        <location filename="../../view/search_interface.py" line="456"/>
         <source>2nd</source>
         <translation>第二名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="473"/>
+        <location filename="../../view/search_interface.py" line="474"/>
         <source>3rd</source>
         <translation>第三名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="476"/>
+        <location filename="../../view/search_interface.py" line="477"/>
         <source>4th</source>
         <translation>第四名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="479"/>
+        <location filename="../../view/search_interface.py" line="480"/>
         <source>5th</source>
         <translation>第五名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="482"/>
+        <location filename="../../view/search_interface.py" line="483"/>
         <source>6th</source>
         <translation>第六名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="485"/>
+        <location filename="../../view/search_interface.py" line="486"/>
         <source>7th</source>
         <translation>第七名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="488"/>
+        <location filename="../../view/search_interface.py" line="489"/>
         <source>8th</source>
         <translation>第八名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="499"/>
+        <location filename="../../view/search_interface.py" line="500"/>
         <source>Victory</source>
         <translation>胜利</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="500"/>
+        <location filename="../../view/search_interface.py" line="501"/>
         <source>Defeat</source>
         <translation>失败</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="424"/>
+        <location filename="../../view/search_interface.py" line="425"/>
         <source>Get game infomation failed</source>
         <translation>获取对局详细信息失败</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="425"/>
+        <location filename="../../view/search_interface.py" line="426"/>
         <source>The server returned abnormal content.</source>
         <translation>服务器返回了不正常的内容</translation>
     </message>
@@ -1982,12 +2005,12 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>GameInfoInterface</name>
     <message>
-        <location filename="../../view/game_info_interface.py" line="52"/>
+        <location filename="../../view/game_info_interface.py" line="56"/>
         <source>Ally</source>
         <translation>友方</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="53"/>
+        <location filename="../../view/game_info_interface.py" line="57"/>
         <source>Enemy</source>
         <translation>敌方</translation>
     </message>
@@ -1995,74 +2018,192 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>GameRow</name>
     <message>
-        <location filename="../../view/game_info_interface.py" line="485"/>
+        <location filename="../../view/game_info_interface.py" line="682"/>
         <source>Solo</source>
         <translation>单双排</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="488"/>
+        <location filename="../../view/game_info_interface.py" line="685"/>
         <source>Flex</source>
         <translation>灵活排位</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="493"/>
+        <location filename="../../view/game_info_interface.py" line="690"/>
         <source>Queue %1</source>
         <translation>队列 %1</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="1019"/>
+        <location filename="../../view/game_info_interface.py" line="1216"/>
         <source>%1 CS</source>
         <translation>%1 补刀</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="1023"/>
+        <location filename="../../view/game_info_interface.py" line="1220"/>
         <source>%1m</source>
         <translation>%1分钟</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="1036"/>
+        <location filename="../../view/game_info_interface.py" line="1233"/>
         <source>KP %1</source>
         <translation>参团 %1</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="1048"/>
+        <location filename="../../view/game_info_interface.py" line="1245"/>
         <source>Position: %1</source>
         <translation>位置：%1</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="1050"/>
+        <location filename="../../view/game_info_interface.py" line="1247"/>
         <source>Duration: %1</source>
         <translation>时长：%1</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="1052"/>
+        <location filename="../../view/game_info_interface.py" line="1249"/>
         <source>Level: %1</source>
         <translation>等级：%1</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="1053"/>
+        <location filename="../../view/game_info_interface.py" line="1250"/>
         <source>Damage: %1</source>
         <translation>伤害：%1</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="1054"/>
+        <location filename="../../view/game_info_interface.py" line="1251"/>
         <source>Gold: %1</source>
         <translation>金币：%1</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="1055"/>
+        <location filename="../../view/game_info_interface.py" line="1252"/>
         <source>Vision: %1</source>
         <translation>视野：%1</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="1058"/>
+        <location filename="../../view/game_info_interface.py" line="1255"/>
         <source>Seraphine score: %1</source>
         <translation>Seraphine 评分：%1</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="1061"/>
+        <location filename="../../view/game_info_interface.py" line="1258"/>
         <source>MVP: best score on the winning team, SVP: best on the losing team</source>
         <translation>MVP：胜方评分最高；SVP：败方评分最高</translation>
+    </message>
+</context>
+<context>
+    <name>GameSettingsBackupCard</name>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1326"/>
+        <source>Back up now</source>
+        <translation>立即备份</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1335"/>
+        <source>No backups yet. Imports only work while the game is not running; the settings you had before an import are kept as &quot;Before last import&quot;.</source>
+        <translation>还没有备份。只能在游戏没有运行时导入；导入前的设置会保存为“上次导入前”。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1346"/>
+        <source>Before last import</source>
+        <translation>上次导入前</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1391"/>
+        <source>The game&apos;s settings file was not found. Set the client path in Settings, or start the client once.</source>
+        <translation>找不到游戏设置文件。请在设置中设置客户端路径，或先启动一次客户端。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1392"/>
+        <source>This is not a game settings file.</source>
+        <translation>这不是游戏设置文件。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1394"/>
+        <source>Close the game first: it saves its own settings when it ends.</source>
+        <translation>请先关闭游戏：游戏结束时会写回它自己的设置。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1395"/>
+        <source>The file could not be read or written.</source>
+        <translation>无法读取或写入文件。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1404"/>
+        <location filename="../../view/auxiliary_interface.py" line="1424"/>
+        <source>Backup failed</source>
+        <translation>备份失败</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1418"/>
+        <source>Replace backup?</source>
+        <translation>替换备份？</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1419"/>
+        <source>A backup named &quot;{0}&quot; already exists. Replace it?</source>
+        <translation>已经有名为“{0}”的备份，要替换它吗？</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1430"/>
+        <source>Game settings saved as &quot;{0}&quot;</source>
+        <translation>游戏设置已保存为“{0}”</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1435"/>
+        <location filename="../../view/auxiliary_interface.py" line="1448"/>
+        <source>Import failed</source>
+        <translation>导入失败</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1439"/>
+        <source>Import game settings?</source>
+        <translation>导入游戏设置？</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1441"/>
+        <source>The game&apos;s current settings will be replaced by &quot;{0}&quot;. They are kept as &quot;{1}&quot;, so this can be undone.</source>
+        <translation>游戏当前的设置将被“{0}”替换。当前设置会保存为“{1}”，可以撤销。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1454"/>
+        <source>Game settings imported</source>
+        <translation>游戏设置已导入</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1455"/>
+        <source>The file stays locked.</source>
+        <translation>设置文件仍保持锁定。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1456"/>
+        <source>Turn on &quot;Lock config&quot; to keep them when you switch accounts.</source>
+        <translation>打开“锁定游戏内设置”，切换账号时就不会被改掉。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1459"/>
+        <source>Delete backup?</source>
+        <translation>删除备份？</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1460"/>
+        <source>&quot;{0}&quot; will be deleted.</source>
+        <translation>将删除“{0}”。</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1466"/>
+        <source>Delete failed</source>
+        <translation>删除失败</translation>
+    </message>
+</context>
+<context>
+    <name>GameSettingsBackupRow</name>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1297"/>
+        <source>Import</source>
+        <translation>导入</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1299"/>
+        <source>Delete</source>
+        <translation>删除</translation>
     </message>
 </context>
 <context>
@@ -2164,7 +2305,7 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>GameTitleBar</name>
     <message>
-        <location filename="../../view/search_interface.py" line="1046"/>
+        <location filename="../../view/search_interface.py" line="1047"/>
         <source>Copy game ID</source>
         <translation>复制游戏 ID</translation>
     </message>
@@ -2173,7 +2314,7 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="vanished">游戏 ID：</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1062"/>
+        <location filename="../../view/search_interface.py" line="1063"/>
         <source>Remake</source>
         <translation>重开</translation>
     </message>
@@ -2186,17 +2327,17 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="vanished">失败</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1069"/>
+        <location filename="../../view/search_interface.py" line="1070"/>
         <source>1st</source>
         <translation>第一名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1071"/>
+        <location filename="../../view/search_interface.py" line="1072"/>
         <source>2nd</source>
         <translation>第二名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1073"/>
+        <location filename="../../view/search_interface.py" line="1074"/>
         <source>3rd</source>
         <translation>第三名</translation>
     </message>
@@ -2205,53 +2346,53 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="obsolete">第四名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1062"/>
+        <location filename="../../view/search_interface.py" line="1063"/>
         <source>Victory</source>
         <translation>胜利</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1063"/>
+        <location filename="../../view/search_interface.py" line="1064"/>
         <source>Defeat</source>
         <translation>失败</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1075"/>
+        <location filename="../../view/search_interface.py" line="1076"/>
         <source>4rd</source>
         <translation>第四名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1077"/>
+        <location filename="../../view/search_interface.py" line="1078"/>
         <source>5rd</source>
         <translation>第五名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1079"/>
+        <location filename="../../view/search_interface.py" line="1080"/>
         <source>6rd</source>
         <translation>第六名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1081"/>
+        <location filename="../../view/search_interface.py" line="1082"/>
         <source>7rd</source>
         <translation>第七名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1084"/>
+        <location filename="../../view/search_interface.py" line="1085"/>
         <source>8th</source>
         <translation>第八名</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1117"/>
         <location filename="../../view/search_interface.py" line="1118"/>
+        <location filename="../../view/search_interface.py" line="1119"/>
         <source>Game ID</source>
         <translation>游戏 ID</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1140"/>
+        <location filename="../../view/search_interface.py" line="1141"/>
         <source>Duration</source>
         <translation>时长</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1142"/>
+        <location filename="../../view/search_interface.py" line="1143"/>
         <source>Played</source>
         <translation>对局时间</translation>
     </message>
@@ -2451,6 +2592,114 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     </message>
 </context>
 <context>
+    <name>JungleSection</name>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="580"/>
+        <source>From this player&apos;s recent jungle games: the first camp is the camp nearest to the player at 1:00; the map share counts the position each minute and takedowns in the first 14 minutes; a level 3 gank is 12-19 CS at level 3 with a takedown (or champion damage) by 3:00. Method from League Akari</source>
+        <translation>来自该玩家最近的打野对局：开野营地是 1:00 时离他最近的营地；地图占比统计前 14 分钟每分钟的位置和参与击杀的位置；3 级抓人指 3 级、补刀 12-19，并在 3:00 前参与击杀（或对英雄造成伤害）。方法来自 League Akari</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="583"/>
+        <source>Red buff</source>
+        <translation>红buff</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="583"/>
+        <source>Blue buff</source>
+        <translation>蓝buff</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="584"/>
+        <source>Wolves</source>
+        <translation>三狼</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="584"/>
+        <source>Raptors</source>
+        <translation>F6</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="589"/>
+        <source>Jungle</source>
+        <translation>打野</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="590"/>
+        <source>No timeline of a recent jungle game</source>
+        <translation>最近的打野对局没有可用的 timeline</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="595"/>
+        <source>%1, %2 games</source>
+        <translation>%1，%2 局</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="597"/>
+        <source>all champions, %1 games</source>
+        <translation>全部英雄，%1 局</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="598"/>
+        <source>Jungle · %1</source>
+        <translation>打野 · %1</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="607"/>
+        <source>Blue side start (%1):</source>
+        <translation>蓝色方开野（%1 局）：</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="608"/>
+        <source>Red side start (%1):</source>
+        <translation>红色方开野（%1 局）：</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="620"/>
+        <source>First 14 min:</source>
+        <translation>前 14 分钟：</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="621"/>
+        <source>top %1</source>
+        <translation>上半区 %1</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="622"/>
+        <source>mid %1</source>
+        <translation>中路 %1</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="623"/>
+        <source>bot %1</source>
+        <translation>下半区 %1</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="625"/>
+        <source>Ganks:</source>
+        <translation>抓人：</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="626"/>
+        <source>level 3 %1/%2</source>
+        <translation>3 级 %1/%2</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="628"/>
+        <source>level 4 %1/%2</source>
+        <translation>4 级 %1/%2</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="630"/>
+        <source>First dragon</source>
+        <translation>首条小龙</translation>
+    </message>
+    <message>
+        <location filename="../../view/game_info_interface.py" line="617"/>
+        <source>invade %1</source>
+        <translation>入侵 %1</translation>
+    </message>
+</context>
+<context>
     <name>LateItemsCard</name>
     <message>
         <location filename="../../components/opgg_build_widgets.py" line="987"/>
@@ -2481,7 +2730,7 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>LedgerPanel</name>
     <message>
-        <location filename="../../components/ledger_panel.py" line="304"/>
+        <location filename="../../components/ledger_panel.py" line="312"/>
         <source>Cooldown ledger</source>
         <translation>冷却账本</translation>
     </message>
@@ -2533,153 +2782,14 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     </message>
 </context>
 <context>
-    <name>BackupNameMessageBox</name>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Back up game settings</source>
-        <translation>备份游戏设置</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Backup name</source>
-        <translation>备份名称</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Save</source>
-        <translation>保存</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Cancel</source>
-        <translation>取消</translation>
-    </message>
-</context>
-<context>
-    <name>GameSettingsBackupCard</name>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Back up now</source>
-        <translation>立即备份</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>No backups yet. Imports only work while the game is not running; the settings you had before an import are kept as "Before last import".</source>
-        <translation>还没有备份。只能在游戏没有运行时导入；导入前的设置会保存为“上次导入前”。</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Before last import</source>
-        <translation>上次导入前</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>The game's settings file was not found. Set the client path in Settings, or start the client once.</source>
-        <translation>找不到游戏设置文件。请在设置中设置客户端路径，或先启动一次客户端。</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>This is not a game settings file.</source>
-        <translation>这不是游戏设置文件。</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Close the game first: it saves its own settings when it ends.</source>
-        <translation>请先关闭游戏：游戏结束时会写回它自己的设置。</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>The file could not be read or written.</source>
-        <translation>无法读取或写入文件。</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Backup failed</source>
-        <translation>备份失败</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Replace backup?</source>
-        <translation>替换备份？</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>A backup named "{0}" already exists. Replace it?</source>
-        <translation>已经有名为“{0}”的备份，要替换它吗？</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Game settings saved as "{0}"</source>
-        <translation>游戏设置已保存为“{0}”</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Import failed</source>
-        <translation>导入失败</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Import game settings?</source>
-        <translation>导入游戏设置？</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>The game's current settings will be replaced by "{0}". They are kept as "{1}", so this can be undone.</source>
-        <translation>游戏当前的设置将被“{0}”替换。当前设置会保存为“{1}”，可以撤销。</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Game settings imported</source>
-        <translation>游戏设置已导入</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>The file stays locked.</source>
-        <translation>设置文件仍保持锁定。</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Turn on "Lock config" to keep them when you switch accounts.</source>
-        <translation>打开“锁定游戏内设置”，切换账号时就不会被改掉。</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Delete backup?</source>
-        <translation>删除备份？</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>"{0}" will be deleted.</source>
-        <translation>将删除“{0}”。</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Delete failed</source>
-        <translation>删除失败</translation>
-    </message>
-</context>
-<context>
-    <name>GameSettingsBackupRow</name>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Import</source>
-        <translation>导入</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1"/>
-        <source>Delete</source>
-        <translation>删除</translation>
-    </message>
-</context>
-<context>
     <name>LockConfigCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1169"/>
+        <location filename="../../view/auxiliary_interface.py" line="1231"/>
         <source>Error</source>
         <translation>错误</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1170"/>
+        <location filename="../../view/auxiliary_interface.py" line="1232"/>
         <source>Failed to set file permissions</source>
         <translation>设置文件读写属性失败</translation>
     </message>
@@ -2700,32 +2810,32 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../../view/main_window.py" line="283"/>
-        <location filename="../../view/main_window.py" line="1034"/>
+        <location filename="../../view/main_window.py" line="299"/>
+        <location filename="../../view/main_window.py" line="1092"/>
         <source>Career</source>
         <translation>生涯</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="289"/>
-        <location filename="../../view/main_window.py" line="1036"/>
+        <location filename="../../view/main_window.py" line="305"/>
+        <location filename="../../view/main_window.py" line="1094"/>
         <source>Game Information</source>
         <translation>对局信息</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="331"/>
-        <location filename="../../view/main_window.py" line="1317"/>
-        <location filename="../../view/main_window.py" line="1321"/>
+        <location filename="../../view/main_window.py" line="347"/>
+        <location filename="../../view/main_window.py" line="1379"/>
+        <location filename="../../view/main_window.py" line="1383"/>
         <source>Start LOL</source>
         <translation>启动游戏</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="341"/>
-        <location filename="../../view/main_window.py" line="1037"/>
+        <location filename="../../view/main_window.py" line="357"/>
+        <location filename="../../view/main_window.py" line="1095"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="292"/>
+        <location filename="../../view/main_window.py" line="308"/>
         <source>Auxiliary Functions</source>
         <translation>其他功能</translation>
     </message>
@@ -2734,17 +2844,17 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="obsolete">客户端已连接</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1407"/>
+        <location filename="../../view/main_window.py" line="1469"/>
         <source>Invalid path</source>
         <translation>路径非法</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1409"/>
+        <location filename="../../view/main_window.py" line="1471"/>
         <source>Please set the correct directory of the LOL client in the setting page</source>
         <translation>请在设置页面中设置正确的 LOL 客户端路径</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="281"/>
+        <location filename="../../view/main_window.py" line="297"/>
         <source>Start</source>
         <translation>启动页</translation>
     </message>
@@ -2761,204 +2871,204 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="vanished">发现新版本</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="844"/>
-        <location filename="../../view/main_window.py" line="878"/>
+        <location filename="../../view/main_window.py" line="902"/>
+        <location filename="../../view/main_window.py" line="936"/>
         <source>Update did not complete</source>
         <translation>更新未完成</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="849"/>
+        <location filename="../../view/main_window.py" line="907"/>
         <source>Seraphine could not repair a failed update. Please download the latest release manually. See the log: {}</source>
         <translation>Seraphine 无法修复失败的更新，请手动下载最新版本。详见日志：{}</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="857"/>
+        <location filename="../../view/main_window.py" line="915"/>
         <source>Download</source>
         <translation>下载</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="873"/>
+        <location filename="../../view/main_window.py" line="931"/>
         <source>Updating to v{} failed and could not be fully rolled back. See the log: {}</source>
         <translation>更新到 v{} 失败，且未能完全回滚。详见日志：{}</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="876"/>
+        <location filename="../../view/main_window.py" line="934"/>
         <source>Updating to v{} failed; the previous version was kept. See the log: {}</source>
         <translation>更新到 v{} 失败，已保留原版本。详见日志：{}</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="887"/>
+        <location filename="../../view/main_window.py" line="945"/>
         <source>Retry</source>
         <translation>重试</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="812"/>
-        <location filename="../../view/main_window.py" line="889"/>
+        <location filename="../../view/main_window.py" line="870"/>
+        <location filename="../../view/main_window.py" line="947"/>
         <source>Update ready</source>
         <translation>更新已就绪</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="890"/>
+        <location filename="../../view/main_window.py" line="948"/>
         <source>Seraphine v{} is ready. Restart to finish updating.</source>
         <translation>Seraphine v{} 已准备就绪，重启即可完成更新。</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="899"/>
+        <location filename="../../view/main_window.py" line="957"/>
         <source>Restart now</source>
         <translation>立即重启</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="903"/>
+        <location filename="../../view/main_window.py" line="961"/>
         <source>Later</source>
         <translation>稍后</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="931"/>
+        <location filename="../../view/main_window.py" line="989"/>
         <source>Starting the updater...</source>
         <translation>正在启动更新程序...</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="787"/>
-        <location filename="../../view/main_window.py" line="948"/>
+        <location filename="../../view/main_window.py" line="845"/>
+        <location filename="../../view/main_window.py" line="1006"/>
         <source>Update failed</source>
         <translation>更新失败</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="974"/>
+        <location filename="../../view/main_window.py" line="1032"/>
         <source>An update is still being downloaded; you will be asked again when it is ready.</source>
         <translation>更新仍在下载中，准备好后会再次提示你。</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="824"/>
-        <location filename="../../view/main_window.py" line="979"/>
+        <location filename="../../view/main_window.py" line="882"/>
+        <location filename="../../view/main_window.py" line="1037"/>
         <source>This update is no longer available; please check for updates again.</source>
         <translation>该更新已不可用，请重新检查更新。</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="287"/>
+        <location filename="../../view/main_window.py" line="303"/>
         <source>Saved players</source>
         <translation>收藏的玩家</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="732"/>
+        <location filename="../../view/main_window.py" line="790"/>
         <source>Update paused</source>
         <translation>更新已暂停</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="733"/>
+        <location filename="../../view/main_window.py" line="791"/>
         <source>Downloading update</source>
         <translation>正在下载更新</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="813"/>
+        <location filename="../../view/main_window.py" line="871"/>
         <source>Restart after the game to finish updating.</source>
         <translation>对局结束后重启即可完成更新。</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="814"/>
+        <location filename="../../view/main_window.py" line="872"/>
         <source>Restart once the client is ready to finish updating.</source>
         <translation>客户端就绪后重启即可完成更新。</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="847"/>
+        <location filename="../../view/main_window.py" line="905"/>
         <source>This update does not match your install and could not be applied. Please download the latest release manually. See the log: {}</source>
         <translation>此更新与当前安装的版本不匹配，未能应用（未做任何更改）。请手动下载最新版本。详见日志：{}</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="992"/>
+        <location filename="../../view/main_window.py" line="1050"/>
         <source>Could not start the updater. See the log: {}</source>
         <translation>无法启动更新程序。详见日志：{}</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1396"/>
+        <location filename="../../view/main_window.py" line="1458"/>
         <source>Start LOL successfully</source>
         <translation>启动客户端成功</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1536"/>
+        <location filename="../../view/main_window.py" line="1602"/>
         <source>Home</source>
         <translation>游戏大厅</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1541"/>
+        <location filename="../../view/main_window.py" line="1607"/>
         <source>Selecting Champions</source>
         <translation>英雄选择</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1558"/>
-        <location filename="../../view/main_window.py" line="1564"/>
+        <location filename="../../view/main_window.py" line="1624"/>
+        <location filename="../../view/main_window.py" line="1630"/>
         <source>Gaming</source>
         <translation>游戏中</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1569"/>
+        <location filename="../../view/main_window.py" line="1635"/>
         <source>Waiting for status</source>
         <translation>等待游戏结果</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1571"/>
+        <location filename="../../view/main_window.py" line="1637"/>
         <source>End of game</source>
         <translation>游戏结束</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1573"/>
+        <location filename="../../view/main_window.py" line="1639"/>
         <source>Lobby</source>
         <translation>房间组队中</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1589"/>
+        <location filename="../../view/main_window.py" line="1655"/>
         <source>Ready check</source>
         <translation>匹配确认</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1592"/>
+        <location filename="../../view/main_window.py" line="1658"/>
         <source>Match making</source>
         <translation>匹配中</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="2135"/>
-        <location filename="../../view/main_window.py" line="2160"/>
+        <location filename="../../view/main_window.py" line="2226"/>
+        <location filename="../../view/main_window.py" line="2251"/>
         <source>Exception occurred 😥</source>
         <translation>程序出现异常 😥</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="2136"/>
+        <location filename="../../view/main_window.py" line="2227"/>
         <source>Seraphine is still running. Details are in the log.</source>
         <translation>Seraphine 仍在运行，详细信息已写入日志。</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="2145"/>
+        <location filename="../../view/main_window.py" line="2236"/>
         <source>Copy details</source>
         <translation>复制详情</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="2149"/>
+        <location filename="../../view/main_window.py" line="2240"/>
         <source>Copied</source>
         <translation>已复制</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="285"/>
-        <location filename="../../view/main_window.py" line="1035"/>
+        <location filename="../../view/main_window.py" line="301"/>
+        <location filename="../../view/main_window.py" line="1093"/>
         <source>Search 👀</source>
         <translation>战绩查询 👀</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1466"/>
+        <location filename="../../view/main_window.py" line="1531"/>
         <source>Exit</source>
         <translation>直接退出</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1465"/>
+        <location filename="../../view/main_window.py" line="1530"/>
         <source>Minimize</source>
         <translation>最小化到任务栏</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1038"/>
+        <location filename="../../view/main_window.py" line="1096"/>
         <source>Quit</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1459"/>
+        <location filename="../../view/main_window.py" line="1524"/>
         <source>Do you wish to exit?</source>
         <translation>你第一次点击了关闭按钮</translation>
     </message>
@@ -2968,57 +3078,57 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="obsolete">请选择点击关闭按钮的默认行为</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="629"/>
+        <location filename="../../view/main_window.py" line="687"/>
         <source>Up to Date</source>
         <translation>已是最新版本</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="630"/>
+        <location filename="../../view/main_window.py" line="688"/>
         <source>You are using the latest version ({}).</source>
         <translation>当前已是最新版本（{}）。</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="616"/>
+        <location filename="../../view/main_window.py" line="674"/>
         <source>Check Update Failed</source>
         <translation>检查更新失败</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="618"/>
+        <location filename="../../view/main_window.py" line="676"/>
         <source>Failed to check for updates, possibly unable to connect to Github.</source>
         <translation>请确保能连接至 GitHub</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="525"/>
+        <location filename="../../view/main_window.py" line="546"/>
         <source>Connect API</source>
         <translation>请求 API</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="515"/>
+        <location filename="../../view/main_window.py" line="536"/>
         <source>The server returned abnormal content, which may be under maintenance.</source>
         <translation>服务器返回了不正常内容，可能其正在维护中</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="517"/>
+        <location filename="../../view/main_window.py" line="538"/>
         <source>Exceeded maximum retry attempts.</source>
         <translation>超出最大尝试次数</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="524"/>
+        <location filename="../../view/main_window.py" line="545"/>
         <source>LCU request error</source>
         <translation>客户端信息请求失败</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1545"/>
+        <location filename="../../view/main_window.py" line="1611"/>
         <source>Blue Team</source>
         <translation>蓝色方</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1548"/>
+        <location filename="../../view/main_window.py" line="1614"/>
         <source>Red Team</source>
         <translation>红色方</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1595"/>
+        <location filename="../../view/main_window.py" line="1661"/>
         <source>Waiting reconnect</source>
         <translation>等待重新连接</translation>
     </message>
@@ -3031,8 +3141,8 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="obsolete">tasklist.exe 似乎在您的电脑上不可用</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="319"/>
-        <location filename="../../view/main_window.py" line="324"/>
+        <location filename="../../view/main_window.py" line="335"/>
+        <location filename="../../view/main_window.py" line="340"/>
         <source>Notice</source>
         <translation>公告</translation>
     </message>
@@ -3041,48 +3151,48 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="obsolete">复制错误信息并退出</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="309"/>
-        <location filename="../../view/main_window.py" line="313"/>
+        <location filename="../../view/main_window.py" line="325"/>
+        <location filename="../../view/main_window.py" line="329"/>
         <source>Back to Lobby</source>
         <translation>修复无限加载</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="640"/>
+        <location filename="../../view/main_window.py" line="698"/>
         <source>Fetch notice Failed</source>
         <translation>拉取公告失败</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="642"/>
+        <location filename="../../view/main_window.py" line="700"/>
         <source>Failed to fetch notice, possibly unable to connect to Github.</source>
         <translation>请确保能连接至 GitHub</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1298"/>
+        <location filename="../../view/main_window.py" line="1360"/>
         <source> (</source>
         <translation>（</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1300"/>
+        <location filename="../../view/main_window.py" line="1362"/>
         <source>)</source>
         <translation>）</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1303"/>
+        <location filename="../../view/main_window.py" line="1365"/>
         <source>, </source>
         <translation>，</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1019"/>
+        <location filename="../../view/main_window.py" line="1077"/>
         <source>Get cmdline error</source>
         <translation>获取启动参数失败</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1020"/>
+        <location filename="../../view/main_window.py" line="1078"/>
         <source>Try running Seraphine as an administrator</source>
         <translation>请尝试使用管理员身份启动 Seraphine</translation>
     </message>
     <message>
-        <location filename="../../view/main_window.py" line="1461"/>
+        <location filename="../../view/main_window.py" line="1526"/>
         <source>Choose action for close button (you can modify it at any time in the settings page)</source>
         <translation>请选择点击关闭按钮的默认行为</translation>
     </message>
@@ -3253,36 +3363,36 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>OnlineAvailabilityCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="656"/>
+        <location filename="../../view/auxiliary_interface.py" line="666"/>
         <source>Apply</source>
         <translation>应用</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="666"/>
-        <location filename="../../view/auxiliary_interface.py" line="702"/>
+        <location filename="../../view/auxiliary_interface.py" line="676"/>
+        <location filename="../../view/auxiliary_interface.py" line="712"/>
         <source>chat</source>
         <translation>在线</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="667"/>
-        <location filename="../../view/auxiliary_interface.py" line="703"/>
+        <location filename="../../view/auxiliary_interface.py" line="677"/>
+        <location filename="../../view/auxiliary_interface.py" line="713"/>
         <source>away</source>
         <translation>离开</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="668"/>
-        <location filename="../../view/auxiliary_interface.py" line="704"/>
+        <location filename="../../view/auxiliary_interface.py" line="678"/>
+        <location filename="../../view/auxiliary_interface.py" line="714"/>
         <source>offline</source>
         <translation>离线</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="670"/>
-        <location filename="../../view/auxiliary_interface.py" line="696"/>
+        <location filename="../../view/auxiliary_interface.py" line="680"/>
+        <location filename="../../view/auxiliary_interface.py" line="706"/>
         <source>Availability</source>
         <translation>在线状态</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="651"/>
+        <location filename="../../view/auxiliary_interface.py" line="661"/>
         <source>Your online availability will be shown:</source>
         <translation>你将要被展示的在线状态：</translation>
     </message>
@@ -3290,17 +3400,17 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>OnlineStatusCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="282"/>
+        <location filename="../../view/auxiliary_interface.py" line="292"/>
         <source>Please input your status</source>
         <translation>请输入你的签名</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="256"/>
+        <location filename="../../view/auxiliary_interface.py" line="266"/>
         <source>Apply</source>
         <translation>应用</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="251"/>
+        <location filename="../../view/auxiliary_interface.py" line="261"/>
         <source>Online status you want to change to:</source>
         <translation>你想要改成的在线状态（签名）：</translation>
     </message>
@@ -4294,12 +4404,12 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>PlayerColumn</name>
     <message>
-        <location filename="../../view/game_info_interface.py" line="397"/>
+        <location filename="../../view/game_info_interface.py" line="490"/>
         <source>Recent games</source>
         <translation>近期对局</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="407"/>
+        <location filename="../../view/game_info_interface.py" line="500"/>
         <source>Recent champions</source>
         <translation>近期英雄</translation>
     </message>
@@ -4307,114 +4417,114 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>PlayerHeader</name>
     <message>
-        <location filename="../../view/game_info_interface.py" line="723"/>
+        <location filename="../../view/game_info_interface.py" line="920"/>
         <source>Mastery %1, %2 pts</source>
         <translation>熟练度 %1 级，%2 点</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="794"/>
-        <location filename="../../view/game_info_interface.py" line="797"/>
+        <location filename="../../view/game_info_interface.py" line="991"/>
+        <location filename="../../view/game_info_interface.py" line="994"/>
         <source>Ranked Solo / Duo</source>
         <translation>单 / 双排</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="796"/>
-        <location filename="../../view/game_info_interface.py" line="862"/>
+        <location filename="../../view/game_info_interface.py" line="993"/>
+        <location filename="../../view/game_info_interface.py" line="1059"/>
         <source>Unranked</source>
         <translation>未定级</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="826"/>
+        <location filename="../../view/game_info_interface.py" line="1023"/>
         <source>this season</source>
         <translation>本赛季</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="831"/>
+        <location filename="../../view/game_info_interface.py" line="1028"/>
         <source>Peak</source>
         <translation>赛季最高</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="833"/>
+        <location filename="../../view/game_info_interface.py" line="1030"/>
         <source>Last season</source>
         <translation>上赛季</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="850"/>
+        <location filename="../../view/game_info_interface.py" line="1047"/>
         <source>Flex</source>
         <translation>灵活排位</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="863"/>
+        <location filename="../../view/game_info_interface.py" line="1060"/>
         <source>Ranked Flex</source>
         <translation>灵活排位</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="874"/>
+        <location filename="../../view/game_info_interface.py" line="1071"/>
         <source>Recent</source>
         <translation>近期</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="881"/>
+        <location filename="../../view/game_info_interface.py" line="1078"/>
         <source>Recent games (remakes excluded)</source>
         <translation>近期对局（不含重开）</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="893"/>
+        <location filename="../../view/game_info_interface.py" line="1090"/>
         <source>Main champion</source>
         <translation>本命英雄</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="896"/>
+        <location filename="../../view/game_info_interface.py" line="1093"/>
         <source>Highest mastery: %1 pts</source>
         <translation>最高熟练度：%1 点</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="899"/>
+        <location filename="../../view/game_info_interface.py" line="1096"/>
         <source>%1 of the last %2 games</source>
         <translation>最近 %2 场中使用了 %1 场</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="901"/>
+        <location filename="../../view/game_info_interface.py" line="1098"/>
         <source>Main</source>
         <translation>本命</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="904"/>
+        <location filename="../../view/game_info_interface.py" line="1101"/>
         <source>%1W streak</source>
         <translation>%1 连胜</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="904"/>
+        <location filename="../../view/game_info_interface.py" line="1101"/>
         <source>%1L streak</source>
         <translation>%1 连败</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="905"/>
+        <location filename="../../view/game_info_interface.py" line="1102"/>
         <source>Won the last %1 games</source>
         <translation>最近连胜 %1 场</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="906"/>
+        <location filename="../../view/game_info_interface.py" line="1103"/>
         <source>Lost the last %1 games</source>
         <translation>最近连败 %1 场</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="925"/>
+        <location filename="../../view/game_info_interface.py" line="1122"/>
         <source>%1 remake</source>
         <translation>%1 场重开</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="946"/>
+        <location filename="../../view/game_info_interface.py" line="1143"/>
         <source>Pick</source>
         <translation>本局</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="956"/>
+        <location filename="../../view/game_info_interface.py" line="1153"/>
         <source>%1G</source>
         <translation>%1 场</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="961"/>
+        <location filename="../../view/game_info_interface.py" line="1158"/>
         <source>no recent games</source>
         <translation>无近期对局</translation>
     </message>
@@ -4445,8 +4555,8 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>ProfileBackgroundCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="312"/>
-        <location filename="../../view/auxiliary_interface.py" line="429"/>
+        <location filename="../../view/auxiliary_interface.py" line="322"/>
+        <location filename="../../view/auxiliary_interface.py" line="439"/>
         <source>Apply</source>
         <translation>应用</translation>
     </message>
@@ -4475,50 +4585,50 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="obsolete">请选择皮肤</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="304"/>
-        <location filename="../../view/auxiliary_interface.py" line="393"/>
+        <location filename="../../view/auxiliary_interface.py" line="314"/>
+        <location filename="../../view/auxiliary_interface.py" line="403"/>
         <source>Champion&apos;s name: </source>
         <translation>英雄：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="305"/>
+        <location filename="../../view/auxiliary_interface.py" line="315"/>
         <source>Select champion</source>
         <translation>选择英雄</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="307"/>
-        <location filename="../../view/auxiliary_interface.py" line="376"/>
-        <location filename="../../view/auxiliary_interface.py" line="394"/>
+        <location filename="../../view/auxiliary_interface.py" line="317"/>
+        <location filename="../../view/auxiliary_interface.py" line="386"/>
+        <location filename="../../view/auxiliary_interface.py" line="404"/>
         <source>Skin&apos;s name: </source>
         <translation>皮肤：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="417"/>
+        <location filename="../../view/auxiliary_interface.py" line="427"/>
         <source>This skin has a Signed Version</source>
         <translation>请选择皮肤版本</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="418"/>
+        <location filename="../../view/auxiliary_interface.py" line="428"/>
         <source>Setting to the signed version will restart the client.</source>
         <translation>设置 “签名版本” 需要重启客户端，客户端将会自动重启</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="424"/>
+        <location filename="../../view/auxiliary_interface.py" line="434"/>
         <source>Signed Version</source>
         <translation>签名版本</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="425"/>
+        <location filename="../../view/auxiliary_interface.py" line="435"/>
         <source>Unsigned Version</source>
         <translation>未签名版本</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="308"/>
+        <location filename="../../view/auxiliary_interface.py" line="318"/>
         <source>Select Skin</source>
         <translation>选择皮肤</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="429"/>
+        <location filename="../../view/auxiliary_interface.py" line="439"/>
         <source>Successfully</source>
         <translation>成功</translation>
     </message>
@@ -4526,163 +4636,163 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>ProfileTierCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="461"/>
+        <location filename="../../view/auxiliary_interface.py" line="471"/>
         <source>Apply</source>
         <translation>应用</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="499"/>
-        <location filename="../../view/auxiliary_interface.py" line="617"/>
+        <location filename="../../view/auxiliary_interface.py" line="509"/>
+        <location filename="../../view/auxiliary_interface.py" line="627"/>
         <source>Teamfight Tactics</source>
         <translation>云顶之弈</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="500"/>
-        <location filename="../../view/auxiliary_interface.py" line="618"/>
+        <location filename="../../view/auxiliary_interface.py" line="510"/>
+        <location filename="../../view/auxiliary_interface.py" line="628"/>
         <source>Ranked solo</source>
         <translation>单 / 双排</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="502"/>
-        <location filename="../../view/auxiliary_interface.py" line="619"/>
+        <location filename="../../view/auxiliary_interface.py" line="512"/>
+        <location filename="../../view/auxiliary_interface.py" line="629"/>
         <source>Ranked flex</source>
         <translation>灵活排位</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="504"/>
-        <location filename="../../view/auxiliary_interface.py" line="550"/>
-        <location filename="../../view/auxiliary_interface.py" line="568"/>
-        <location filename="../../view/auxiliary_interface.py" line="590"/>
-        <location filename="../../view/auxiliary_interface.py" line="623"/>
+        <location filename="../../view/auxiliary_interface.py" line="514"/>
+        <location filename="../../view/auxiliary_interface.py" line="560"/>
+        <location filename="../../view/auxiliary_interface.py" line="578"/>
+        <location filename="../../view/auxiliary_interface.py" line="600"/>
+        <location filename="../../view/auxiliary_interface.py" line="633"/>
         <source>Na</source>
         <translation>未定级</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="505"/>
-        <location filename="../../view/auxiliary_interface.py" line="551"/>
-        <location filename="../../view/auxiliary_interface.py" line="569"/>
-        <location filename="../../view/auxiliary_interface.py" line="624"/>
+        <location filename="../../view/auxiliary_interface.py" line="515"/>
+        <location filename="../../view/auxiliary_interface.py" line="561"/>
+        <location filename="../../view/auxiliary_interface.py" line="579"/>
+        <location filename="../../view/auxiliary_interface.py" line="634"/>
         <source>Iron</source>
         <translation>坚韧黑铁</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="506"/>
-        <location filename="../../view/auxiliary_interface.py" line="552"/>
-        <location filename="../../view/auxiliary_interface.py" line="570"/>
-        <location filename="../../view/auxiliary_interface.py" line="625"/>
+        <location filename="../../view/auxiliary_interface.py" line="516"/>
+        <location filename="../../view/auxiliary_interface.py" line="562"/>
+        <location filename="../../view/auxiliary_interface.py" line="580"/>
+        <location filename="../../view/auxiliary_interface.py" line="635"/>
         <source>Bronze</source>
         <translation>英勇黄铜</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="507"/>
-        <location filename="../../view/auxiliary_interface.py" line="553"/>
-        <location filename="../../view/auxiliary_interface.py" line="571"/>
-        <location filename="../../view/auxiliary_interface.py" line="626"/>
+        <location filename="../../view/auxiliary_interface.py" line="517"/>
+        <location filename="../../view/auxiliary_interface.py" line="563"/>
+        <location filename="../../view/auxiliary_interface.py" line="581"/>
+        <location filename="../../view/auxiliary_interface.py" line="636"/>
         <source>Silver</source>
         <translation>不屈白银</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="508"/>
-        <location filename="../../view/auxiliary_interface.py" line="554"/>
-        <location filename="../../view/auxiliary_interface.py" line="572"/>
-        <location filename="../../view/auxiliary_interface.py" line="627"/>
+        <location filename="../../view/auxiliary_interface.py" line="518"/>
+        <location filename="../../view/auxiliary_interface.py" line="564"/>
+        <location filename="../../view/auxiliary_interface.py" line="582"/>
+        <location filename="../../view/auxiliary_interface.py" line="637"/>
         <source>Gold</source>
         <translation>荣耀黄金</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="509"/>
-        <location filename="../../view/auxiliary_interface.py" line="555"/>
-        <location filename="../../view/auxiliary_interface.py" line="573"/>
-        <location filename="../../view/auxiliary_interface.py" line="628"/>
+        <location filename="../../view/auxiliary_interface.py" line="519"/>
+        <location filename="../../view/auxiliary_interface.py" line="565"/>
+        <location filename="../../view/auxiliary_interface.py" line="583"/>
+        <location filename="../../view/auxiliary_interface.py" line="638"/>
         <source>Platinum</source>
         <translation>华贵铂金</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="510"/>
-        <location filename="../../view/auxiliary_interface.py" line="563"/>
-        <location filename="../../view/auxiliary_interface.py" line="574"/>
-        <location filename="../../view/auxiliary_interface.py" line="629"/>
+        <location filename="../../view/auxiliary_interface.py" line="520"/>
+        <location filename="../../view/auxiliary_interface.py" line="573"/>
+        <location filename="../../view/auxiliary_interface.py" line="584"/>
+        <location filename="../../view/auxiliary_interface.py" line="639"/>
         <source>Emerald</source>
         <translation>流光翡翠</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="511"/>
-        <location filename="../../view/auxiliary_interface.py" line="556"/>
-        <location filename="../../view/auxiliary_interface.py" line="575"/>
-        <location filename="../../view/auxiliary_interface.py" line="630"/>
+        <location filename="../../view/auxiliary_interface.py" line="521"/>
+        <location filename="../../view/auxiliary_interface.py" line="566"/>
+        <location filename="../../view/auxiliary_interface.py" line="585"/>
+        <location filename="../../view/auxiliary_interface.py" line="640"/>
         <source>Diamond</source>
         <translation>璀璨钻石</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="512"/>
-        <location filename="../../view/auxiliary_interface.py" line="557"/>
-        <location filename="../../view/auxiliary_interface.py" line="576"/>
-        <location filename="../../view/auxiliary_interface.py" line="591"/>
-        <location filename="../../view/auxiliary_interface.py" line="631"/>
+        <location filename="../../view/auxiliary_interface.py" line="522"/>
+        <location filename="../../view/auxiliary_interface.py" line="567"/>
+        <location filename="../../view/auxiliary_interface.py" line="586"/>
+        <location filename="../../view/auxiliary_interface.py" line="601"/>
+        <location filename="../../view/auxiliary_interface.py" line="641"/>
         <source>Master</source>
         <translation>超凡大师</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="513"/>
-        <location filename="../../view/auxiliary_interface.py" line="558"/>
-        <location filename="../../view/auxiliary_interface.py" line="577"/>
-        <location filename="../../view/auxiliary_interface.py" line="592"/>
-        <location filename="../../view/auxiliary_interface.py" line="632"/>
+        <location filename="../../view/auxiliary_interface.py" line="523"/>
+        <location filename="../../view/auxiliary_interface.py" line="568"/>
+        <location filename="../../view/auxiliary_interface.py" line="587"/>
+        <location filename="../../view/auxiliary_interface.py" line="602"/>
+        <location filename="../../view/auxiliary_interface.py" line="642"/>
         <source>Grandmaster</source>
         <translation>傲世宗师</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="515"/>
-        <location filename="../../view/auxiliary_interface.py" line="560"/>
-        <location filename="../../view/auxiliary_interface.py" line="579"/>
-        <location filename="../../view/auxiliary_interface.py" line="595"/>
-        <location filename="../../view/auxiliary_interface.py" line="633"/>
+        <location filename="../../view/auxiliary_interface.py" line="525"/>
+        <location filename="../../view/auxiliary_interface.py" line="570"/>
+        <location filename="../../view/auxiliary_interface.py" line="589"/>
+        <location filename="../../view/auxiliary_interface.py" line="605"/>
+        <location filename="../../view/auxiliary_interface.py" line="643"/>
         <source>Challenger</source>
         <translation>最强王者</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="541"/>
+        <location filename="../../view/auxiliary_interface.py" line="551"/>
         <source>Game mode</source>
         <translation>游戏模式</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="542"/>
-        <location filename="../../view/auxiliary_interface.py" line="565"/>
+        <location filename="../../view/auxiliary_interface.py" line="552"/>
+        <location filename="../../view/auxiliary_interface.py" line="575"/>
         <source>Tier</source>
         <translation>段位</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="543"/>
+        <location filename="../../view/auxiliary_interface.py" line="553"/>
         <source>Division</source>
         <translation>等级</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="452"/>
+        <location filename="../../view/auxiliary_interface.py" line="462"/>
         <source>Game mode:</source>
         <translation>游戏模式：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="454"/>
+        <location filename="../../view/auxiliary_interface.py" line="464"/>
         <source>Tier:</source>
         <translation>段位：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="456"/>
+        <location filename="../../view/auxiliary_interface.py" line="466"/>
         <source>Division:</source>
         <translation>等级：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="518"/>
+        <location filename="../../view/auxiliary_interface.py" line="528"/>
         <source>Please select game mode</source>
         <translation>请选择游戏模式</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="519"/>
+        <location filename="../../view/auxiliary_interface.py" line="529"/>
         <source>Please select Tier</source>
         <translation>请选择段位</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="520"/>
+        <location filename="../../view/auxiliary_interface.py" line="530"/>
         <source>Please select Division</source>
         <translation>请选择等级</translation>
     </message>
@@ -4916,7 +5026,7 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>RemovePrestigeCrestCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="737"/>
+        <location filename="../../view/auxiliary_interface.py" line="747"/>
         <source>Remove</source>
         <translation>卸下</translation>
     </message>
@@ -4924,7 +5034,7 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>RemoveTokensCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="720"/>
+        <location filename="../../view/auxiliary_interface.py" line="730"/>
         <source>Remove</source>
         <translation>卸下</translation>
     </message>
@@ -4932,7 +5042,7 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>RestartClientCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="771"/>
+        <location filename="../../view/auxiliary_interface.py" line="781"/>
         <source>Restart</source>
         <translation>重启</translation>
     </message>
@@ -5007,47 +5117,47 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>SavedPlayerRow</name>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="66"/>
+        <location filename="../../view/saved_players_interface.py" line="67"/>
         <source>%1 (cached name)</source>
         <translation>%1（缓存的名字）</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="70"/>
+        <location filename="../../view/saved_players_interface.py" line="71"/>
         <source>Couldn&apos;t load from this server</source>
         <translation>无法从当前服务器加载</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="71"/>
+        <location filename="../../view/saved_players_interface.py" line="72"/>
         <source>Saved %1</source>
         <translation>收藏于 %1</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="49"/>
+        <location filename="../../view/saved_players_interface.py" line="50"/>
         <source>Unranked</source>
         <translation>未定级</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="88"/>
+        <location filename="../../view/saved_players_interface.py" line="89"/>
         <source>Drag to reorder</source>
         <translation>拖动以调整顺序</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="99"/>
+        <location filename="../../view/saved_players_interface.py" line="100"/>
         <source>Edit note</source>
         <translation>编辑备注</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="104"/>
+        <location filename="../../view/saved_players_interface.py" line="105"/>
         <source>duo, smurf?, toxic...</source>
         <translation>双排、小号？、喷子……</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="111"/>
+        <location filename="../../view/saved_players_interface.py" line="112"/>
         <source>Remove from saved players</source>
         <translation>取消收藏</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="155"/>
+        <location filename="../../view/saved_players_interface.py" line="156"/>
         <source>Add note</source>
         <translation>添加备注</translation>
     </message>
@@ -5055,37 +5165,37 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>SavedPlayersInterface</name>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="220"/>
+        <location filename="../../view/saved_players_interface.py" line="221"/>
         <source>Saved players</source>
         <translation>收藏的玩家</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="230"/>
+        <location filename="../../view/saved_players_interface.py" line="231"/>
         <source>Click a row to open their career · drag to reorder · click the tag to edit the note</source>
         <translation>点击一行打开其生涯 · 拖动调整顺序 · 点击标签编辑备注</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="248"/>
+        <location filename="../../view/saved_players_interface.py" line="249"/>
         <source>Filter by name or note</source>
         <translation>按名字或备注筛选</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="308"/>
+        <location filename="../../view/saved_players_interface.py" line="309"/>
         <source>No saved players yet. Use the star next to a player&apos;s name on the Career or Search page to save them.</source>
         <translation>还没有收藏的玩家。在生涯或战绩查询页面点击玩家名字旁的星标即可收藏。</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="310"/>
+        <location filename="../../view/saved_players_interface.py" line="311"/>
         <source>No saved player matches the filter.</source>
         <translation>没有符合筛选条件的收藏玩家。</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="327"/>
+        <location filename="../../view/saved_players_interface.py" line="328"/>
         <source>LoL client not connected</source>
         <translation>未连接到游戏客户端</translation>
     </message>
     <message>
-        <location filename="../../view/saved_players_interface.py" line="328"/>
+        <location filename="../../view/saved_players_interface.py" line="329"/>
         <source>Start the LoL client to open a saved player&apos;s career.</source>
         <translation>请先启动游戏客户端，才能打开收藏玩家的生涯。</translation>
     </message>
@@ -5093,12 +5203,12 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>SearchInterface</name>
     <message>
-        <location filename="../../view/search_interface.py" line="1322"/>
+        <location filename="../../view/search_interface.py" line="1323"/>
         <source>Career</source>
         <translation>生涯</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1398"/>
+        <location filename="../../view/search_interface.py" line="1399"/>
         <source>Summoner not found</source>
         <translation>召唤师未找到</translation>
     </message>
@@ -5107,32 +5217,32 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="obsolete">请检查召唤师名后重试</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1342"/>
+        <location filename="../../view/search_interface.py" line="1343"/>
         <source>Please input summoner name</source>
         <translation>请输入同大区召唤师名及编号</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1350"/>
+        <location filename="../../view/search_interface.py" line="1351"/>
         <source>All</source>
         <translation>全部</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1351"/>
+        <location filename="../../view/search_interface.py" line="1352"/>
         <source>Normal</source>
         <translation>匹配模式</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1352"/>
+        <location filename="../../view/search_interface.py" line="1353"/>
         <source>A.R.A.M.</source>
         <translation>极地大乱斗</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1353"/>
+        <location filename="../../view/search_interface.py" line="1354"/>
         <source>Ranked Solo</source>
         <translation>单 / 双排</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1355"/>
+        <location filename="../../view/search_interface.py" line="1356"/>
         <source>Ranked Flex</source>
         <translation>灵活排位</translation>
     </message>
@@ -5145,7 +5255,7 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="obsolete">没有找到该玩家相关对局</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="1399"/>
+        <location filename="../../view/search_interface.py" line="1400"/>
         <source>Please check the summoner&apos;s name and retry</source>
         <translation>请检查召唤师名后重试</translation>
     </message>
@@ -5162,6 +5272,7 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     <name>SettingInterface</name>
     <message>
         <location filename="../../view/setting_interface.py" line="116"/>
+        <location filename="../../view/setting_interface.py" line="404"/>
         <source>Launch at startup</source>
         <translation>开机自动启动</translation>
     </message>
@@ -5181,7 +5292,7 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation>无法修改开机启动设置</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="35"/>
+        <location filename="../../view/setting_interface.py" line="36"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
@@ -5222,135 +5333,135 @@ You start every timer yourself; nothing is detected. Times are rough: enemy leve
 每个计时都由你自己开始，不会自动检测。时间只是粗略值：敌人的等级和装备是最后一次看到时的。默认关闭</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="93"/>
+        <location filename="../../view/setting_interface.py" line="94"/>
         <source>General</source>
         <translation>通用</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="96"/>
+        <location filename="../../view/setting_interface.py" line="97"/>
         <source>Choose folder</source>
         <translation>选择文件夹</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="98"/>
+        <location filename="../../view/setting_interface.py" line="99"/>
         <source>Client Path</source>
         <translation>客户端路径</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="135"/>
+        <location filename="../../view/setting_interface.py" line="143"/>
         <source>Auto-start LOL</source>
         <translation>自动启动游戏</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="136"/>
+        <location filename="../../view/setting_interface.py" line="144"/>
         <source>Launch LOL client upon opening Seraphine automatically</source>
         <translation>启动 Seraphine 时自动启动 LOL 客户端</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="157"/>
+        <location filename="../../view/setting_interface.py" line="165"/>
         <source>Personalization</source>
         <translation>个性化</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="170"/>
+        <location filename="../../view/setting_interface.py" line="178"/>
         <source>Application theme</source>
         <translation>应用主题</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="171"/>
+        <location filename="../../view/setting_interface.py" line="179"/>
         <source>Change the appearance of Seraphine</source>
         <translation>调整 Seraphine 的外观主题</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="173"/>
+        <location filename="../../view/setting_interface.py" line="181"/>
         <source>Light</source>
         <translation>浅色</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="174"/>
+        <location filename="../../view/setting_interface.py" line="182"/>
         <source>Dark</source>
         <translation>深色</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="176"/>
-        <location filename="../../view/setting_interface.py" line="206"/>
+        <location filename="../../view/setting_interface.py" line="184"/>
         <location filename="../../view/setting_interface.py" line="214"/>
+        <location filename="../../view/setting_interface.py" line="222"/>
         <source>Use system setting</source>
         <translation>跟随系统设置</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="183"/>
+        <location filename="../../view/setting_interface.py" line="191"/>
         <source>Theme color</source>
         <translation>主题色</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="184"/>
+        <location filename="../../view/setting_interface.py" line="192"/>
         <source>Change the theme color of Seraphine</source>
         <translation>调整 Seraphine 的主题色</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="201"/>
+        <location filename="../../view/setting_interface.py" line="209"/>
         <source>Interface zoom</source>
         <translation>界面缩放</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="202"/>
+        <location filename="../../view/setting_interface.py" line="210"/>
         <source>Change the size of widgets and fonts</source>
         <translation>调整部件和字体的大小</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="227"/>
+        <location filename="../../view/setting_interface.py" line="235"/>
         <source>Download updates automatically</source>
         <translation>自动下载更新</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="228"/>
+        <location filename="../../view/setting_interface.py" line="236"/>
         <source>Download new versions in the background, then only ask to restart</source>
         <translation>在后台下载新版本，完成后只提示重启</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="422"/>
+        <location filename="../../view/setting_interface.py" line="463"/>
         <source>Restart to update</source>
         <translation>重启以更新</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="435"/>
-        <location filename="../../view/setting_interface.py" line="441"/>
+        <location filename="../../view/setting_interface.py" line="476"/>
+        <location filename="../../view/setting_interface.py" line="482"/>
         <source>Updated successfully</source>
         <translation>更新成功</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="436"/>
+        <location filename="../../view/setting_interface.py" line="477"/>
         <source>Configuration takes effect after restart</source>
         <translation>设置在重启软件后生效</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="211"/>
+        <location filename="../../view/setting_interface.py" line="219"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="212"/>
+        <location filename="../../view/setting_interface.py" line="220"/>
         <source>Set your preferred language for Seraphine</source>
         <translation>选择 Seraphine 所使用的语言</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="37"/>
+        <location filename="../../view/setting_interface.py" line="38"/>
         <source>Functions</source>
         <translation>功能</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="51"/>
+        <location filename="../../view/setting_interface.py" line="52"/>
         <source>Default games number</source>
         <translation>默认对局数量</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="56"/>
+        <location filename="../../view/setting_interface.py" line="57"/>
         <source>Setting the maximum number of games shows in the career interface</source>
         <translation>调整在个人生涯界面中显示的最大对局数量</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="67"/>
+        <location filename="../../view/setting_interface.py" line="68"/>
         <source>Show tier in game information</source>
         <translation>对局详情中显示段位</translation>
     </message>
@@ -5360,54 +5471,54 @@ You start every timer yourself; nothing is detected. Times are rough: enemy leve
         <translation type="obsolete">在对局详情界面中显示段位图标，启动该选项将影响加载该界面的速度</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="262"/>
-        <location filename="../../view/setting_interface.py" line="275"/>
+        <location filename="../../view/setting_interface.py" line="270"/>
+        <location filename="../../view/setting_interface.py" line="283"/>
         <source>About</source>
         <translation>关于</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="265"/>
-        <location filename="../../view/setting_interface.py" line="266"/>
+        <location filename="../../view/setting_interface.py" line="273"/>
+        <location filename="../../view/setting_interface.py" line="274"/>
         <source>Provide feedback</source>
         <translation>提供反馈</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="267"/>
+        <location filename="../../view/setting_interface.py" line="275"/>
         <source>Help us improve Seraphine by providing feedback</source>
         <translation>通过提供反馈帮助我们改善 Seraphine</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="276"/>
+        <location filename="../../view/setting_interface.py" line="284"/>
         <source>Copyright</source>
         <translation>版权所有</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="277"/>
+        <location filename="../../view/setting_interface.py" line="285"/>
         <source>Version</source>
         <translation>当前版本</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="140"/>
+        <location filename="../../view/setting_interface.py" line="148"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="140"/>
+        <location filename="../../view/setting_interface.py" line="148"/>
         <source>Delete cache</source>
         <translation>清除缓存</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="143"/>
+        <location filename="../../view/setting_interface.py" line="151"/>
         <source>Delete all game resources (Apply it when game resources update)</source>
         <translation>删除所有游戏资源的缓存（建议在游戏资源有更新时使用）</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="275"/>
+        <location filename="../../view/setting_interface.py" line="283"/>
         <source>View GitHub</source>
         <translation>查看 GitHub</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="468"/>
+        <location filename="../../view/setting_interface.py" line="509"/>
         <source>Really?</source>
         <translation>真的要删除吗？</translation>
     </message>
@@ -5418,73 +5529,73 @@ You start every timer yourself; nothing is detected. Times are rough: enemy leve
                 这有可能会消耗更多的时间</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="475"/>
+        <location filename="../../view/setting_interface.py" line="516"/>
         <source>Confirm delete</source>
         <translation>确定删除</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="161"/>
+        <location filename="../../view/setting_interface.py" line="169"/>
         <source>Mica effect</source>
         <translation>云母效果</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="163"/>
+        <location filename="../../view/setting_interface.py" line="171"/>
         <source>Apply semi transparent to windows and surfaces (only available on Win11)</source>
         <translation>窗口和表面显示半透明（仅在 Win11 上可用）</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="151"/>
+        <location filename="../../view/setting_interface.py" line="159"/>
         <source>Minimize to tray on close</source>
         <translation>最小化到任务栏托盘</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="152"/>
+        <location filename="../../view/setting_interface.py" line="160"/>
         <source>Minimize to system tray when clicking close</source>
         <translation>点击右上角关闭时将程序最小化到托盘</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="442"/>
+        <location filename="../../view/setting_interface.py" line="483"/>
         <source>Settings have been applied</source>
         <translation>设置已应用</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="60"/>
+        <location filename="../../view/setting_interface.py" line="61"/>
         <source>Filter history by mode</source>
         <translation>按模式过滤战绩</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="62"/>
+        <location filename="../../view/setting_interface.py" line="63"/>
         <source>On the Game Information interface, only show games of the mode you are in (Solo/Duo, Flex, ARAM, ...)</source>
         <translation>打开此选项后，对局信息界面只显示当前模式的对局战绩（单双只看单双，灵活只看灵活，大乱斗只看大乱斗……）</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="232"/>
-        <location filename="../../view/setting_interface.py" line="422"/>
+        <location filename="../../view/setting_interface.py" line="240"/>
+        <location filename="../../view/setting_interface.py" line="463"/>
         <source>Check now</source>
         <translation>立即检查</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="233"/>
+        <location filename="../../view/setting_interface.py" line="241"/>
         <source>Check for updates now</source>
         <translation>立即检查更新</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="234"/>
+        <location filename="../../view/setting_interface.py" line="242"/>
         <source>Current version: {}</source>
         <translation>当前版本：{}</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="221"/>
+        <location filename="../../view/setting_interface.py" line="229"/>
         <source>Check for updates</source>
         <translation>检查更新</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="223"/>
+        <location filename="../../view/setting_interface.py" line="231"/>
         <source>Automatically check for updates when software starts</source>
         <translation>在 Seraphine 启动时自动检查更新</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="52"/>
+        <location filename="../../view/setting_interface.py" line="53"/>
         <source>Number of games:</source>
         <translation>显示对局数量：</translation>
     </message>
@@ -5497,12 +5608,12 @@ You start every timer yourself; nothing is detected. Times are rough: enemy leve
         <translation type="obsolete">在游戏时通过避免渲染窗口以减少 CPU 使用</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="118"/>
+        <location filename="../../view/setting_interface.py" line="126"/>
         <source>Log Level</source>
         <translation>日志等级</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="119"/>
+        <location filename="../../view/setting_interface.py" line="127"/>
         <source>The level of logging for Seraphine (take effect after restart)</source>
         <translation>修改 Seraphine 记录日志的等级（重启后生效）</translation>
     </message>
@@ -5511,27 +5622,27 @@ You start every timer yourself; nothing is detected. Times are rough: enemy leve
         <translation type="obsolete">HTTP 代理</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="259"/>
+        <location filename="../../view/setting_interface.py" line="267"/>
         <source>Using a proxy when connecting to GitHub</source>
         <translation>连接 GitHub 时启用 HTTP 代理</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="218"/>
+        <location filename="../../view/setting_interface.py" line="226"/>
         <source>Update</source>
         <translation>软件更新</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="42"/>
+        <location filename="../../view/setting_interface.py" line="43"/>
         <source>LCU API concurrency number</source>
         <translation>LCU API 并发数</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="43"/>
+        <location filename="../../view/setting_interface.py" line="44"/>
         <source>Number of concurrency:</source>
         <translation>最大并发数量：</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="46"/>
+        <location filename="../../view/setting_interface.py" line="47"/>
         <source>Setting the maximum number of API concurrency.</source>
         <translation>该值越大数据加载速度越快，但越可能引起客户端闪退</translation>
     </message>
@@ -5542,32 +5653,32 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 计时需要你手动开始，不会自动检测；时间仅供参考，按最近一次看到的敌人等级和装备计算。</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="187"/>
+        <location filename="../../view/setting_interface.py" line="195"/>
         <source>Game tabs color</source>
         <translation>对局卡片颜色</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="188"/>
+        <location filename="../../view/setting_interface.py" line="196"/>
         <source>Change the color of game tabs</source>
         <translation>改变对局卡片提示胜利 / 失败的颜色</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="258"/>
+        <location filename="../../view/setting_interface.py" line="266"/>
         <source>HTTP proxy</source>
         <translation>HTTP 代理</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="123"/>
+        <location filename="../../view/setting_interface.py" line="131"/>
         <source>Open</source>
         <translation>打开文件夹</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="123"/>
+        <location filename="../../view/setting_interface.py" line="131"/>
         <source>Log file</source>
         <translation>日志文件</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="125"/>
+        <location filename="../../view/setting_interface.py" line="133"/>
         <source>Open log directory</source>
         <translation>打开日志文件夹</translation>
     </message>
@@ -5576,22 +5687,22 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <translation type="obsolete">设置客户端路径及顺序（第一个会被作为默认值）</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="100"/>
+        <location filename="../../view/setting_interface.py" line="101"/>
         <source>Set client path and order</source>
         <translation>设置客户端路径以及顺序</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="113"/>
+        <location filename="../../view/setting_interface.py" line="121"/>
         <source>Log</source>
         <translation>日志</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="69"/>
+        <location filename="../../view/setting_interface.py" line="70"/>
         <source>Show tier icon in game information interface. Enabling this option affects APP&apos;s performance</source>
         <translation>在搜索界面对局详情界面中显示段位，启动该选项将影响加载该界面的速度</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="471"/>
+        <location filename="../../view/setting_interface.py" line="512"/>
         <source>Game resources will be downloaded again
 when they are used by Seraphine, which will cost more time</source>
         <translation>游戏资源将会在它们要被 Seraphine 使用时重新下载，
@@ -5606,12 +5717,12 @@ when they are used by Seraphine, which will cost more time</source>
         <translation type="obsolete">在英雄选择开始时自动显示 OPGG 窗口</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="83"/>
+        <location filename="../../view/setting_interface.py" line="84"/>
         <source>Show OP.GG window automatically</source>
         <translation>自动显示 OP.GG 窗口</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="84"/>
+        <location filename="../../view/setting_interface.py" line="85"/>
         <source>Show OP.GG window automatically when champion selection starts</source>
         <translation>在英雄选择开始时自动显示 OP.GG 窗口</translation>
     </message>
@@ -5624,47 +5735,47 @@ when they are used by Seraphine, which will cost more time</source>
         <translation type="obsolete">在回到大厅或组队房间时清空对局信息界面</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="73"/>
+        <location filename="../../view/setting_interface.py" line="74"/>
         <source>Reserve Game Information interface</source>
         <translation>保留对局信息界面内容</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="75"/>
+        <location filename="../../view/setting_interface.py" line="76"/>
         <source>Reserve Game Information interface until the next champion selection starts</source>
         <translation>保留上一局的对局信息内容直到下一次对局开始</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="193"/>
+        <location filename="../../view/setting_interface.py" line="201"/>
         <source>Deaths number color</source>
         <translation>死亡数字体颜色</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="194"/>
+        <location filename="../../view/setting_interface.py" line="202"/>
         <source>Change the color of Deaths number of KDA</source>
         <translation>改变 KDA 标签中死亡数字的字体颜色</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="107"/>
+        <location filename="../../view/setting_interface.py" line="108"/>
         <source>Silently start</source>
         <translation>静默启动</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="109"/>
+        <location filename="../../view/setting_interface.py" line="110"/>
         <source>Show Seraphine window minimized when it starts</source>
         <translation>启动 Seraphine 后最小化窗口到任务栏托盘</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="79"/>
+        <location filename="../../view/setting_interface.py" line="80"/>
         <source>OP.GG</source>
         <translation>OP.GG</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="88"/>
+        <location filename="../../view/setting_interface.py" line="89"/>
         <source>Show OP.GG window on top</source>
         <translation>置顶 OP.GG 窗口</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="90"/>
+        <location filename="../../view/setting_interface.py" line="91"/>
         <source>Show OP.GG window in front of other windows while selecting champions</source>
         <translation>在英雄选择时将 OP.GG 窗口置顶</translation>
     </message>
@@ -5703,32 +5814,32 @@ when they are used by Seraphine, which will cost more time</source>
 <context>
     <name>SpectateCard</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="886"/>
+        <location filename="../../view/auxiliary_interface.py" line="896"/>
         <source>Spectate</source>
         <translation>观战</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="955"/>
+        <location filename="../../view/auxiliary_interface.py" line="965"/>
         <source>Summoner not found</source>
         <translation>召唤师未找到</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="956"/>
+        <location filename="../../view/auxiliary_interface.py" line="966"/>
         <source>Please check the summoner&apos;s name and retry</source>
         <translation>请检查召唤师名后重试</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="958"/>
+        <location filename="../../view/auxiliary_interface.py" line="968"/>
         <source>Summoner isn&apos;t in game</source>
         <translation>召唤师不在游戏中</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="960"/>
+        <location filename="../../view/auxiliary_interface.py" line="970"/>
         <source>Spectate successfully</source>
         <translation>观战拉起成功</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="961"/>
+        <location filename="../../view/auxiliary_interface.py" line="971"/>
         <source>Please wait</source>
         <translation>请等待游戏观战启动</translation>
     </message>
@@ -5737,22 +5848,22 @@ when they are used by Seraphine, which will cost more time</source>
         <translation type="obsolete">你想观战的同大区召唤师名及编号：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="918"/>
+        <location filename="../../view/auxiliary_interface.py" line="928"/>
         <source>Please input summoner&apos;s name</source>
         <translation>请输入召唤师名</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="878"/>
+        <location filename="../../view/auxiliary_interface.py" line="888"/>
         <source>Summoner&apos;s name you want to spectate:</source>
         <translation>你想观战的同大区召唤师名及编号：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="881"/>
+        <location filename="../../view/auxiliary_interface.py" line="891"/>
         <source>Method:</source>
         <translation>观战拉起方式：</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="926"/>
+        <location filename="../../view/auxiliary_interface.py" line="936"/>
         <source>CMD</source>
         <translation>命令行</translation>
     </message>
@@ -5874,7 +5985,7 @@ when they are used by Seraphine, which will cost more time</source>
 <context>
     <name>SummonerInfoBar</name>
     <message>
-        <location filename="../../view/search_interface.py" line="932"/>
+        <location filename="../../view/search_interface.py" line="933"/>
         <source>Unranked</source>
         <translation>未定级</translation>
     </message>
@@ -5940,36 +6051,36 @@ when they are used by Seraphine, which will cost more time</source>
 <context>
     <name>TeamView</name>
     <message>
-        <location filename="../../view/search_interface.py" line="761"/>
+        <location filename="../../view/search_interface.py" line="762"/>
         <source>Winner</source>
         <translation>胜方</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="765"/>
+        <location filename="../../view/search_interface.py" line="766"/>
         <source>Loser</source>
         <translation>败方</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="629"/>
-        <location filename="../../view/search_interface.py" line="652"/>
+        <location filename="../../view/search_interface.py" line="630"/>
+        <location filename="../../view/search_interface.py" line="653"/>
         <source>Tower destroyed</source>
         <translation>摧毁防御塔</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="631"/>
-        <location filename="../../view/search_interface.py" line="653"/>
+        <location filename="../../view/search_interface.py" line="632"/>
+        <location filename="../../view/search_interface.py" line="654"/>
         <source>Inhibitor destroyed</source>
         <translation>摧毁召唤水晶</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="633"/>
-        <location filename="../../view/search_interface.py" line="654"/>
+        <location filename="../../view/search_interface.py" line="634"/>
+        <location filename="../../view/search_interface.py" line="655"/>
         <source>Baron Nashor killed</source>
         <translation>击杀男爵</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="635"/>
-        <location filename="../../view/search_interface.py" line="655"/>
+        <location filename="../../view/search_interface.py" line="636"/>
+        <location filename="../../view/search_interface.py" line="656"/>
         <source>Dragon killed</source>
         <translation>击杀巨龙</translation>
     </message>
@@ -5978,28 +6089,28 @@ when they are used by Seraphine, which will cost more time</source>
         <translation type="obsolete">击杀峡谷先锋</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="670"/>
+        <location filename="../../view/search_interface.py" line="671"/>
         <source>Minions killed</source>
         <translation>小兵及野怪击杀</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="671"/>
+        <location filename="../../view/search_interface.py" line="672"/>
         <source>Gold earned</source>
         <translation>获取金钱</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="672"/>
+        <location filename="../../view/search_interface.py" line="673"/>
         <source>Damage dealed to champions</source>
         <translation>对英雄造成伤害</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="573"/>
+        <location filename="../../view/search_interface.py" line="574"/>
         <source>Bans</source>
         <translation>禁用英雄</translation>
     </message>
     <message>
-        <location filename="../../view/search_interface.py" line="638"/>
-        <location filename="../../view/search_interface.py" line="657"/>
+        <location filename="../../view/search_interface.py" line="639"/>
+        <location filename="../../view/search_interface.py" line="658"/>
         <source>Rift Herald / Horde killed</source>
         <translation>击杀峡谷先锋 / 虚空巢虫</translation>
     </message>
@@ -6007,17 +6118,17 @@ when they are used by Seraphine, which will cost more time</source>
 <context>
     <name>TeammateInfoBar</name>
     <message>
-        <location filename="../../view/career_interface.py" line="972"/>
+        <location filename="../../view/career_interface.py" line="1041"/>
         <source>Total: </source>
         <translation>总：</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="974"/>
+        <location filename="../../view/career_interface.py" line="1043"/>
         <source>Wins: </source>
         <translation>胜：</translation>
     </message>
     <message>
-        <location filename="../../view/career_interface.py" line="976"/>
+        <location filename="../../view/career_interface.py" line="1045"/>
         <source>Losses: </source>
         <translation>负：</translation>
     </message>

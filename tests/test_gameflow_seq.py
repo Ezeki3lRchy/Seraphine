@@ -38,7 +38,7 @@ class FakeConnector:
 
     async def getGameflowSession(self):
         await self.gate('getGameflowSession')
-        return {'gameData': {'queue': {'id': self.queueId}}}
+        return {'gameData': {'queue': {'id': self.queueId}, 'teamOne': [], 'teamTwo': []}}
 
 
 class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):

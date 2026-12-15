@@ -59,7 +59,8 @@ from app.lol.tools import (parseAllyGameInfo, parseLobbyGameInfo, parseGameInfoB
                            autoComplete, autoSwap, autoTrade, ChampionSelection,
                            SERVERS_NAME, SERVERS_SUBSET, showOpggBuild, autoShow,
                            parseEnemyChampSelectInfo, visibleEnemies,
-                           lobbyHistoryQueueFilter, splitCustomLobbyTeams)
+                           lobbyHistoryQueueFilter, splitCustomLobbyTeams, withSessionSpells,
+                           separateTeams)
 from app.lol.aram import AramBuff
 from app.lol.champions import ChampionAlias
 from app.lol.opgg import opgg
@@ -1326,6 +1327,7 @@ class MainWindow(FluentWindow):
 
         liveClientPoller.stop()
         self.clientFocus.onPhase('None')  # stops its sampling
+        self.gameInfoInterface.cancelJungleLoads()
         await connector.close()
         await self.__cancelLedgerRefresh()  # before its OP.GG session closes
         await opgg.close()
@@ -1842,6 +1844,7 @@ class MainWindow(FluentWindow):
     # 进入英雄选择界面时触发
     async def __onChampionSelectBegin(self):
         self.championSelection.reset()
+        self.gameInfoInterface.resetJungleRoles()
 
         self._champSelectEpoch += 1
         self._champSelectReady = False
@@ -1954,6 +1957,12 @@ class MainWindow(FluentWindow):
     async def __onChampSelectChanged(self, data):
         data = data['data']
 
+        # Smite picked or dropped: the jungle sections follow. Before any await, so the
+        # sessions are applied in the order they came (an older one cannot finish last)
+        self.gameInfoInterface.updateJunglers(self.gameInfoInterface.allyView, data['myTeam'])
+        self.gameInfoInterface.updateJunglers(self.gameInfoInterface.enemyView,
+                                              data.get('theirTeam') or [])
+
         phase = {
             'PLANNING': [autoShow],
             'BAN_PICK': [autoBan, autoPick, autoComplete, autoSwap, showOpggBuild],
@@ -2023,6 +2032,16 @@ class MainWindow(FluentWindow):
         session = await connector.getGameflowSession()
         if not current():
             return
+
+        # Who jungles: the in-game positions and spells of this session, recorded before any
+        # further await, so a newer game start (which makes current() False here) wins
+        gameData = session['gameData']
+        ally, enemy = separateTeams(gameData, self.currentSummoner['summonerId'])
+        self.gameInfoInterface.resetJungleRoles()
+        self.gameInfoInterface.updateJunglers(self.gameInfoInterface.allyView,
+                                              withSessionSpells(gameData, ally))
+        self.gameInfoInterface.updateJunglers(self.gameInfoInterface.enemyView,
+                                              withSessionSpells(gameData, enemy))
 
         # 记下开局时双方的段位 (生涯页的对局平均段位用); 自己吞掉所有失败
         self._rankSnapshotTask = asyncio.ensure_future(snapshotGame(session))

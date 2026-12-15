@@ -47,8 +47,9 @@ def stats(win, kills=5):
 def listGame(i, queueId=430):
     """one entry of the LCU match list (only the player's own participant)"""
     return {'gameId': 1000 + i, 'gameCreation': NOW_MS - i * 3600_000, 'gameDuration': 1800,
-            'queueId': queueId, 'mapId': 11, 'gameMode': 'CLASSIC',
-            'participants': [{'championId': 1, 'spell1Id': 4, 'spell2Id': 14,
+            'queueId': queueId, 'mapId': 11, 'gameMode': 'CLASSIC', 'gameType': 'MATCHED_GAME',
+            'participants': [{'participantId': 1, 'teamId': 100,
+                              'championId': 1, 'spell1Id': 4, 'spell2Id': 14,
                               'stats': stats(i % 2 == 0),
                               'timeline': {'lane': 'MIDDLE', 'role': 'SOLO'}}]}
 

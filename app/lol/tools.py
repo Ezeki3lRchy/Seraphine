@@ -7,6 +7,8 @@ import traceback
 import asyncio
 
 from .exceptions import SummonerRankInfoNotFound
+from .jungle import (SMITE_SPELL_ID, isAnalyzableGame, isJungleGame, jungleSample,
+                     aggregateJungle)
 from .chat_reveal import mergeHiddenTeammates, revealStats, isHiddenSlot
 from .match_build import (parseGameBuilds, buildItemIds, hasBuildEvents,
                           remapTimelineParticipants, statPerksFromSummary,
@@ -257,12 +259,22 @@ async def parseGameData(game):
         'shortTime': shortTime,
         'name': modeName,
         'map': mapName,
+        'mapId': game['mapId'],
         'duration': duration,
         'durationSecs': game['gameDuration'],
         'remake': remake,
         'win': win,
         'championId': championId,
         'championIcon': championIcon,
+        # jungle pathing: the timeline of this game is read with this source's participant ids;
+        # the local client has no reliable position (Akari: none)
+        'source': 'lcu',
+        'participantId': participant['participantId'],
+        'teamId': participant['teamId'],
+        'spellIds': [spell1Id, spell2Id],
+        'junglePosition': None,
+        'gameType': game['gameType'],
+        'endOfGameResult': game.get('endOfGameResult'),
         'spell1Icon': spell1Icon,
         'spell2Icon': spell2Icon,
         'champLevel': champLevel,
@@ -828,6 +840,7 @@ async def parseAllyGameInfo(session, currentSummonerId, useSGP=False, currentPuu
                 summoner = dict(cache[puuid])
                 summoner['cellId'] = item.get('cellId')
                 summoner['selectedPosition'] = item.get('selectedPosition')
+                summoner['isJungler'] = isCurrentJungler(item)
                 championId = item.get('championId') or 0
                 if championId != summoner['championId']:
                     summoner['championId'] = championId
@@ -1005,6 +1018,69 @@ async def parseLobbyGameInfo(lobby, currentSummonerId, useSGP=False, cache=None,
     return build(summoners)
 
 
+def isCurrentJungler(item):
+    """
+    Whether this player jungles in the current game, Akari's rule: the assigned position is
+    jungle, or the player takes Smite. ``item`` is a champ-select ``myTeam`` entry
+    (``assignedPosition``, ``spell1Id`` / ``spell2Id``) or an in-game ``teamOne`` / ``teamTwo``
+    entry (``selectedPosition``, plus ``spellIds`` from ``withSessionSpells``)
+    """
+    position = item.get('selectedPosition') or item.get('assignedPosition') or ''
+    spells = item.get('spellIds') or (item.get('spell1Id'), item.get('spell2Id'))
+    return position.upper() == 'JUNGLE' or SMITE_SPELL_ID in spells
+
+
+def withSessionSpells(gameData, team):
+    """
+    The in-game team entries carry no summoner spells; ``playerChampionSelections`` of the
+    gameflow session does. Returns copies of the entries with ``spellIds`` added by puuid
+    """
+    spells = {selection['puuid']: [selection['spell1Id'], selection['spell2Id']]
+              for selection in gameData.get('playerChampionSelections') or ()
+              if selection.get('puuid')}
+    return [{**item, 'spellIds': spells.get(item.get('puuid'))} for item in team]
+
+
+def jungleGames(gamesInfo):
+    """
+    The past games the jungle pathing reads, Akari's rules: matched games outside the PvE
+    queues, not aborted or remade, on Summoner's Rift where the player jungled
+    """
+    return [game for game in gamesInfo
+            if game and isAnalyzableGame(game['gameType'], game['queueId'],
+                                         game['endOfGameResult'], game['remake'])
+            and isJungleGame(game['mapId'], game['junglePosition'], game['spellIds'])]
+
+
+async def loadJungleSamples(games):
+    """
+    Per-game jungle pathing samples (``app/lol/jungle.py``, ported from League Akari) of the
+    games ``jungleGames`` picked. One timeline request per game, from the source the game came
+    from (its participant ids belong to that source); a game whose timeline fails is left out.
+
+    Returns ``[{'championId', 'sample'}]``; ``jungleSummary`` aggregates them
+    """
+    async def timeline(game):
+        if game['source'] == 'sgp':
+            return await connector.getGameTimelineViaSgpQuietly(game['gameId'])
+        return await connector.getGameTimelineQuietly(game['gameId'])
+
+    timelines = await asyncio.gather(*(timeline(game) for game in games))
+    return [{'championId': game['championId'],
+             'sample': jungleSample(data['frames'], game['participantId'], game['teamId'])}
+            for game, data in zip(games, timelines) if data]
+
+
+def jungleSummary(samples, championId):
+    """
+    ``{'all': analysis, 'champion': analysis}`` from ``loadJungleSamples``, ``'champion'``
+    over the games on ``championId`` only (Akari shows both); an analysis is None without games
+    """
+    return {'all': aggregateJungle([s['sample'] for s in samples]),
+            'champion': aggregateJungle([s['sample'] for s in samples
+                                         if s['championId'] == championId])}
+
+
 async def parseGameInfoByGameflowSession(session, currentSummonerId, side, useSGP=False,
                                          onPartial=None):
     data = session['gameData']
@@ -1020,6 +1096,7 @@ async def parseGameInfoByGameflowSession(session, currentSummonerId, side, useSG
         _, team = separateTeams(data, currentSummonerId)
     else:
         team, _ = separateTeams(data, currentSummonerId)
+    team = withSessionSpells(data, team)
 
     def build(summoners):
         summoners = [summoner for summoner in summoners if summoner]
@@ -1188,6 +1265,7 @@ async def parseSummonerGameInfo(item, queueId, currentSummonerId):
         "totalGames": sum(1 for g in gamesInfo if g),
         "cellId": item.get("cellId"),
         "selectedPosition": item.get("selectedPosition"),
+        "isJungler": isCurrentJungler(item),
         "fateFlag": fateFlag,
         # 上一局关系 (fateFlag) 相对于谁; 由 attachSummonerScores 在后台补
         "relationTo": currentSummonerId,
@@ -1331,6 +1409,7 @@ async def getSummonerGamesInfoViaSGP(item, queueId, currentSummonerId):
         "totalGames": sum(1 for g in gamesInfo if g),
         "cellId": item.get("cellId"),
         "selectedPosition": item.get("selectedPosition"),
+        "isJungler": isCurrentJungler(item),
         "fateFlag": fateFlag,
         "isPublic": summoner["privacy"] == "PUBLIC",
         # 最近游戏的英雄 (用于上一局与与同一召唤师游玩之后显示)
@@ -1417,12 +1496,21 @@ async def parseGamesDataFromSGP(game, puuid):
         'shortTime': shortTime,
         'name': modeName,
         'map': mapName,
+        'mapId': game['mapId'],
         'duration': duration,
         'durationSecs': game['gameDuration'],
         'remake': remake,
         'win': win,
         'championId': championId,
         'championIcon': championIcon,
+        # jungle pathing: the timeline of this game is read with this source's participant ids
+        'source': 'sgp',
+        'participantId': participant['participantId'],
+        'teamId': participant['teamId'],
+        'spellIds': [spell1Id, spell2Id],
+        'junglePosition': participant['teamPosition'],
+        'gameType': game['gameType'],
+        'endOfGameResult': game.get('endOfGameResult'),
         'spell1Icon': spell1Icon,
         'spell2Icon': spell2Icon,
         'champLevel': champLevel,
