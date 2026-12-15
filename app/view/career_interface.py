@@ -144,6 +144,7 @@ class CareerInterface(SeraphineInterface):
         self.queueFilter = SegmentedWidget()
         self.historyFilters = HistoryFilters(self.queueFilter)
         self._seasonGames = {}
+        self._playerNameTimes = {}
         self.moreDetailsTask = None
         self._pagingTask = None
         self.recentTeammatesFlyout: Flyout = None
@@ -674,6 +675,7 @@ class CareerInterface(SeraphineInterface):
         filters.champions.setOptions({key: name for key, name in sorted(champs.items(), key=lambda c: c[1])
                                       if key != -1})
         filters.players.setOptions({})
+        self._playerNameTimes.clear()
         filters.positions.setVisible(bool(filters.positions.selected))
         self.__addFilterOptions(games.get('games', []))
         self.__updateGameInfo()
@@ -990,6 +992,10 @@ class CareerInterface(SeraphineInterface):
             for player in historyParticipants(game):
                 key, name = player['puuid'], player['name']
                 if key and key != BOT_PUUID and name:
+                    # Details can arrive out of order. Clear only resets selections.
+                    if game['timeStamp'] < self._playerNameTimes.get(key, 0):
+                        continue
+                    self._playerNameTimes[key] = game['timeStamp']
                     tag = player.get('tagLine')
                     players.addOption(key, f"{name}#{tag}" if tag else name)
 

@@ -44,6 +44,7 @@ def summary(game, position):
 class HistorySession:
     def __init__(self):
         self.games = [listGame(0)]
+        self.details = {}
         self.calls = Counter()
         self.season = []
         self.failedDetails = 0
@@ -68,7 +69,7 @@ class HistorySession:
             if self.calls[path] > 1:
                 await self.retryGate.wait()
             game = next(g for g in self.games if path.endswith('/' + str(g['gameId'])))
-            data = detail(game)
+            data = self.details.get(game['gameId']) or detail(game)
             if self.iconTimeout:
                 data['participants'][4]['championId'] = 99005
             return Response(200, data)
@@ -124,6 +125,25 @@ class HistoryRefreshTests(unittest.IsolatedAsyncioTestCase):
     async def load(self):
         await self.page.updateInterface(puuid=PUUID)
         await self.page.detailsTask
+
+    async def test_played_with_keeps_newest_riot_id_after_clear(self):
+        self.http.games.append(listGame(1))
+        self.http.season = [summary(game, 'TOP') for game in self.http.games]
+        for game, name in zip(self.http.games, ('Newest', 'Older')):
+            data = detail(game)
+            data['participantIdentities'][1]['player'].update(gameName=name, tagLine=name[:3])
+            self.http.details[game['gameId']] = data
+        await self.load()
+        await self.page.seasonTask
+
+        popup = self.openPicker(self.filters.players)
+        item = popup.view._itemsByKey['p2']
+        before = item.text()
+        item.setCheckState(Qt.Checked)
+        self.filters.reset.click()
+        popup = self.openPicker(self.filters.players)
+        self.addCleanup(popup.close)
+        self.assertEqual((before, popup.view._itemsByKey['p2'].text()), ('Newest#New', 'Newest#New'))
 
     async def test_http_retry_restores_roster_and_active_filter(self):
         self.http.failedDetails = 1
