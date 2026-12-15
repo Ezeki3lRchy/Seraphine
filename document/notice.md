@@ -6,6 +6,13 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.25
+- Game info: players who queue together are marked as a premade group (same group label and color). Two players count as premade when they were on the same team in at least 5 of the recent games the page already loads; a party the client reports is always shown. Arena games are not counted.
+- Game info: your note on a saved player now shows on their card when you meet them, in the lobby, in champion select and in game.
+- Career: filter the match history by result, time range, champion, position and the players a game was played with. **Clean samples** keeps only matched games of 10 minutes or more, without remakes, aborted games or bot games.
+- New automations in Auxiliary Functions, all off by default: **Auto honor** (uses your votes after a game, party members first), **Auto play again** (back to the lobby after a game), **Auto matchmaking** (starts the queue when you lead an eligible lobby, with an optional automatic stop), **Auto reply** (answers friends' messages once while your status is Away) and **ARAM team side message** (tells you in champion select whether you are on the blue or red side).
+- These features are ported from League Akari (MIT).
+
 ### v1.4.24
 - Search opens the player's Career overview. Click a match to expand its scoreboard, build and graphs in place, or click again to collapse it.
 - Switch queues with one click, including Arena and ARAM: Mayhem. Load older matches at the bottom of the list.
