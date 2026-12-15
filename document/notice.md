@@ -6,6 +6,9 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.22
+- Game info: each player who jungles this game (jungle position or Smite, on either team) now gets a **Jungle** section: which camp they start on for each side and how often they start in the enemy jungle, how their first 14 minutes split between the top half, mid and the bottom half of the map, how often they gank at level 3 and 4, and how often their team takes the first dragon. It reads the timelines of their recent jungle games in the background (one client request per game) and shows the games on the champion they picked when there are any. The method is ported from League Akari.
+
 ### v1.4.21
 - Career: each game's average rank is now kept on disk, so the match list shows it at once after a restart instead of looking it up again (about 9 client requests per game before).
 - Icons: a failed icon download is no longer saved as a broken image; the icon is asked for again the next time it is shown.
