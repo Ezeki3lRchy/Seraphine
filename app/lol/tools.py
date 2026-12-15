@@ -263,6 +263,7 @@ async def parseGameData(game):
         'duration': duration,
         'durationSecs': game['gameDuration'],
         'remake': remake,
+        'teamEarlySurrendered': stats.get('teamEarlySurrendered', False),
         'win': win,
         'championId': championId,
         'championIcon': championIcon,
@@ -602,6 +603,7 @@ async def gameParticipantsFromLcuDetail(detail):
         player = identities.get(p.get('participantId'), {})
         players.append({
             'teamId': p.get('teamId') or 0,
+            'championId': p.get('championId'),
             'championIcon': await connector.getChampionIcon(p.get('championId') or 0),
             'name': player.get('gameName') or player.get('summonerName') or '',
             'tagLine': player.get('tagLine') or '',
@@ -656,7 +658,13 @@ async def attachGameScores(gamesInfo, puuid, onDetail=None, limit=None):
 
         summary = summaries.get(game['gameId'])
         if summary is not None:
-            await asyncio.wait([summary])  # then scoresForLcuDetail reads opscore's cache
+            info = await summary  # then scoresForLcuDetail reads opscore's cache
+            if info and onDetail is not None:
+                # The ranked SGP summary already carries the player's actual position.
+                for player in info['participants']:
+                    if player.get('puuid') == puuid and player.get('teamPosition'):
+                        game['junglePosition'] = player['teamPosition']
+                        break
         model = await _quietly(opscoreModel.scoresForLcuDetail(detail), "model score")
 
         score = getGameScoreFromLcuDetail(
@@ -1500,6 +1508,7 @@ async def parseGamesDataFromSGP(game, puuid):
         'duration': duration,
         'durationSecs': game['gameDuration'],
         'remake': remake,
+        'teamEarlySurrendered': participant.get('teamEarlySurrendered', False),
         'win': win,
         'championId': championId,
         'championIcon': championIcon,
