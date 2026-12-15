@@ -279,7 +279,7 @@ class AutomationController(QObject):
             # Opening a ballot cancels this phase's timer. Closing it does not
             # restart PreEndOfGame. EndOfGame may have arrived before the close.
             self.playKey = None if key == 'EndOfGame' and delay is None else key
-            if delay is not None and not self.returning:
+            if delay is not None:
                 self.playTask = self._spawn(self._playAgain(delay))
 
         search = self.state.get(SEARCH)
@@ -326,18 +326,22 @@ class AutomationController(QObject):
     async def _sendSide(self, room, team, visible):
         message = automation.sideMessage(self._sideText(team), visible)
 
+        def refused():
+            if self.sentRoom == room:
+                self.sentRoom = None
+
         def submitted():
             # Visibility changes can replace queued messages, never replay a dispatched one.
             self.tasks[asyncio.current_task()] = None
             self.sentRoom = room
-
-            def refused():
-                if self.sentRoom == room:
-                    self.sentRoom = None
-
             return refused
 
-        await self.client.sendChat(room, *message, onSubmit=submitted)
+        try:
+            await self.client.sendChat(room, *message, onSubmit=submitted)
+        except aiohttp.ClientResponseError as error:
+            if 400 <= error.status < 600:
+                refused()
+            raise
 
     async def _cancelSearch(self):
         await self.client.cancelSearch()
@@ -402,7 +406,11 @@ class AutomationController(QObject):
         await asyncio.sleep(delay)
         async with self.returnLock:
             try:
-                return await self.client.autoPlayAgain(submitted)
+                result = await self.client.autoPlayAgain(submitted)
+                # A later phase may have started its timer while this POST held
+                # the lock. Only success makes that next attempt unnecessary.
+                self.cancelPlayAgain()
+                return result
             finally:
                 self.returning = None
 

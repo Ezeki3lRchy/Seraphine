@@ -676,6 +676,31 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(signalBus.lcuApiExceptionRaised.disconnect, record)
         return errors
 
+    async def test_side_retries_explicit_http_rejection_on_champ_update(self):
+        cfg.autoSendARAMTeamSide.value = True
+        cfg.aramVisibleToTeam.value = True
+        await self.flush()
+        self.event(ac.PHASE, 'ChampSelect')
+        self.event(ac.CHAMP, CHAMP)
+        for status in (404, 429):
+            with self.subTest(status=status):
+                room = dict(ROOM, id=f'lol-champ-select-{status}@conference.local')
+                rejected = mock.Mock(status=status)
+                rejected.raise_for_status.side_effect = aiohttp.ClientResponseError(mock.Mock(), (), status=status)
+                accepted = mock.Mock(status=200, read=mock.AsyncMock(return_value=b'ok'))
+                with mock.patch.object(self.http, 'post', side_effect=[rejected, accepted]) as post:
+                    self.event(ac.CHAT + '/' + room['id'], room, 'Create')
+                    await self.flush()
+                    post.assert_awaited_once()
+                    rejected.raise_for_status.assert_called_once()
+                    self.event(ac.CHAMP, CHAMP)
+                    await self.flush()
+                    accepted.read.assert_awaited_once()
+                    self.event(ac.CHAMP, CHAMP)
+                    await self.flush()
+                    self.assertEqual(post.await_count, 2)
+                    self.assertEqual(post.await_args_list[0], post.await_args_list[1])
+
     async def test_side_accepted_before_broken_response_body(self):
         cfg.autoSendARAMTeamSide.value = True
         cfg.aramVisibleToTeam.value = True
@@ -720,6 +745,57 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         self.timers[-1][1].set()
         await self.flush()
         self.assertEqual(self.posts, [(PLAY, None)])
+
+    async def test_failed_pre_end_return_preserves_end_of_game_attempt(self):
+        cfg.autoPlayAgain.value = True
+        self.event(ac.PHASE, 'PreEndOfGame')
+        await self.flush()
+        release = asyncio.Event()
+        post = self.http.post
+        attempts = []
+
+        async def refuseFirst(path, **kwargs):
+            attempts.append((path, self.controller.state[ac.PHASE]))
+            if len(attempts) == 1:
+                await release.wait()
+                raise ConnectionRefusedError()
+            return await post(path, **kwargs)
+
+        self.http.post = refuseFirst
+        self.timers[-1][1].set()
+        await self.flush()
+        self.event(ac.PHASE, 'EndOfGame')
+        await self.flush()
+        self.assertEqual(attempts, [(PLAY, 'PreEndOfGame')])
+        release.set()
+        await self.flush()
+        self.assertEqual([delay for delay, _ in self.timers], [3.25, 1.575])
+        self.timers[-1][1].set()
+        await self.flush()
+        self.assertEqual(attempts, [(PLAY, 'PreEndOfGame'), (PLAY, 'EndOfGame')])
+        self.assertEqual(self.posts, [(PLAY, None)])
+
+    async def test_successful_pre_end_return_suppresses_waiting_end_of_game_attempt(self):
+        cfg.autoPlayAgain.value = True
+        self.event(ac.PHASE, 'PreEndOfGame')
+        await self.flush()
+        release = asyncio.Event()
+
+        async def held(path, **kwargs):
+            await release.wait()
+            return mock.Mock(read=mock.AsyncMock(return_value=b'ok'))
+
+        self.http.post = mock.AsyncMock(side_effect=held)
+        self.timers[-1][1].set()
+        await self.flush()
+        self.event(ac.PHASE, 'EndOfGame')
+        await self.flush()
+        self.timers[-1][1].set()
+        await self.flush()
+        self.http.post.assert_awaited_once()
+        release.set()
+        await self.flush()
+        self.http.post.assert_awaited_once()
 
     async def test_lobby_before_automatic_response_does_not_repost(self):
         cfg.autoPlayAgain.value = True
