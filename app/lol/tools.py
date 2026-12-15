@@ -7,6 +7,7 @@ import traceback
 import asyncio
 
 from .exceptions import SummonerRankInfoNotFound
+from .premade import isArena
 from .jungle import (SMITE_SPELL_ID, isAnalyzableGame, isJungleGame, jungleSample,
                      aggregateJungle)
 from .chat_reveal import mergeHiddenTeammates, revealStats, isHiddenSlot
@@ -202,7 +203,7 @@ def _premadeTeams(game):
     A single-player LCU match list entry has no teammates to infer from.
     """
     participants = game.get('participants', [])
-    if len(participants) < 2:
+    if len(participants) < 2 or isArena(game):
         return {}
     identities = {i['participantId']: i.get('player', {}).get('puuid')
                   for i in game.get('participantIdentities', []) if 'participantId' in i}

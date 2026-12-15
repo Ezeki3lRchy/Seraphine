@@ -448,6 +448,7 @@ class LolClientConnector(QObject):
         # getGameDetailByGameIdQuietly: finished games never change, so a detail is fetched
         # once per connection (gameId -> detail, oldest dropped first)
         self.gameDetails = OrderedDict()
+        self._pendingGameDetails = {}  # gameId -> (shared request, number of callers)
         self.port = None
         self.token = None
         self.sgpToken = None
@@ -1032,9 +1033,8 @@ class LolClientConnector(QObject):
         '''
         与 getGameDetailByGameId 相同, 但只给可有可无的展示 (MVP / SVP 徽章) 用:
         不走 @retry (失败不重试, 也不弹 lcuApiExceptionRaised), 任何失败返回 None.
-        对局信息页一次会为每名玩家的每局各请求一次.
-        A game already fetched on this connection comes from self.gameDetails (no request);
-        callers must not modify the returned dict
+        Callers on this connection share both pending requests and cached games.
+        They must not modify the returned dict.
         '''
         key = str(gameId)
         cached = self.gameDetails.get(key)
@@ -1042,8 +1042,31 @@ class LolClientConnector(QObject):
             self.gameDetails.move_to_end(key)
             return cached
 
+        pending = self._pendingGameDetails
+        task, callers = pending.get(key, (None, 0))
+        if task is None:
+            task = asyncio.create_task(self.__fetchGameDetail(key, self.gameDetails))
+        pending[key] = task, callers + 1
+        try:
+            return await asyncio.shield(task)
+        finally:
+            # Changing pages cancels only that caller. Release the request slot
+            # if nobody else still needs the result.
+            _, callers = pending[key]
+            if callers == 1:
+                del pending[key]
+                if not task.done():
+                    task.cancel()
+            else:
+                pending[key] = task, callers - 1
+
+    async def __fetchGameDetail(self, gameId, cache):
         try:
             async with self.semaphore:
+                # A reconnect replaces the cache. Don't use the new session for
+                # old queued requests or publish an old answer to the new cache.
+                if cache is not self.gameDetails:
+                    return None
                 res = await self.__get(f"/lol-match-history/v1/games/{gameId}")
                 if res.status != 200:
                     res.release()
@@ -1055,11 +1078,11 @@ class LolClientConnector(QObject):
                 f"getGameDetailByGameIdQuietly({gameId}) failed: {errorSummary(e)}", TAG)
             return None
 
-        if not (isinstance(data, dict) and data.get('participants')):
+        if cache is not self.gameDetails or not (isinstance(data, dict) and data.get('participants')):
             return None
-        self.gameDetails[key] = data
-        while len(self.gameDetails) > GAME_DETAIL_CACHE_SIZE:
-            self.gameDetails.popitem(last=False)
+        cache[gameId] = data
+        while len(cache) > GAME_DETAIL_CACHE_SIZE:
+            cache.popitem(last=False)
         return data
 
     async def getSummonerGamesByPuuidQuietly(self, puuid, begIndex=0, endIndex=19):

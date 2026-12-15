@@ -9,6 +9,19 @@ from tests.test_career_details import NetworkTestCase, PUUID, fullGame, listGame
 
 
 class PremadeDataTest(NetworkTestCase):
+    def test_arena_opponents_with_same_team_id_are_excluded_from_both_sources(self):
+        for queue in (1700, 1710, 1750):
+            lcu = fullGame(1, queue)
+            sgp = {'queueId': queue, 'gameMode': 'CHERRY', 'participants': []}
+            for i, subteam in ((3, 8), (9, 5)):
+                lcu['participants'][i-1]['teamId'] = 200
+                lcu['participants'][i-1]['stats']['playerSubteamId'] = subteam
+                sgp['participants'].append({'puuid': f'p{i}', 'participantId': i,
+                                            'teamId': 200, 'playerSubteamId': subteam})
+            for source, game in [('lcu', lcu), ('sgp', sgp)]:
+                with self.subTest(queue=queue, source=source):
+                    self.assertEqual(tools._premadeTeams(game), {})
+
     def test_current_player_identified_with_either_history_source(self):
         item = {'puuid': PUUID, 'summonerId': 123}
         lcu = dict(item, summonerLevel=30, xpSinceLastLevel=0, xpUntilNextLevel=1, privacy='PUBLIC')

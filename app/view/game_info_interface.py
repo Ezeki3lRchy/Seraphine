@@ -316,6 +316,7 @@ class GameInfoInterface(SeraphineInterface):
                 column = self.__columnOf(view, member)
                 if column:
                     column.tagsActive = True
+                    column.inLobby = False
                 party = member.get('teamParticipantId')
                 if party and member.get('puuid'):
                     self._liveGroups.setdefault(party, []).append(member['puuid'])
@@ -330,9 +331,10 @@ class GameInfoInterface(SeraphineInterface):
             side = []
             for column in view.items.values():
                 if column.tagsActive:
-                    side.append(column.info['puuid'])
-                    games.extend(column.gamesInfo)
                     columns.append(column)
+                    if not column.inLobby:
+                        side.append(column.info['puuid'])
+                        games.extend(column.gamesInfo)
                 else:
                     column.header.setPlayerTags(None, '')
             sides.append(side)
@@ -343,7 +345,7 @@ class GameInfoInterface(SeraphineInterface):
         for column in columns:
             puuid = column.info['puuid']
             note = '' if column.info.get('isSelf') else notes.get(puuid, '')
-            column.header.setPlayerTags(groups.get(puuid), note)
+            column.header.setPlayerTags(None if column.inLobby else groups.get(puuid), note)
 
     def __fillJungleLater(self, view, summoners):
         """
@@ -523,7 +525,8 @@ class TeamColumnsView(QFrame):
 
                 column = PlayerColumn(summoner, aramInfo, self)
 
-            column.tagsActive = not isLobby
+            column.tagsActive = True
+            column.inLobby = isLobby
             self.items[summoner["summonerId"]] = column
             columns.append(column)
 

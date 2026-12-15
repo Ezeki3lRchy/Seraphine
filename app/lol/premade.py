@@ -1,4 +1,5 @@
 """Infer premade groups for the current game from recent team rosters.
+Detection uses only the games the page already loads (up to 11 per player).
 Ported from League Akari (MIT, Copyright (c) 2026 Hanxven)
 """
 from collections import defaultdict
@@ -7,6 +8,11 @@ from string import ascii_uppercase
 
 
 MIN_GAMES = 5
+
+
+def isArena(game):
+    """Arena's ordinary team IDs combine multiple opposing subteams."""
+    return game.get('queueId') in (1700, 1710, 1750) or game.get('gameMode') == 'CHERRY'
 
 
 def removeSubsets(groups):
@@ -34,16 +40,18 @@ def calculateTogetherTimes(games, players):
     """Return groups whose least frequent pair played together at least five times."""
     matches = {}
     for game in games:
-        # Akari flattens teams in numeric teamId order, then keys by gameId alone.
-        # This keeps the last multi-player team, even before filtering to current players.
-        for _, roster in sorted(game.get('premadeTeams', {}).items()):
+        if isArena(game):
+            continue
+        for teamId, roster in game.get('premadeTeams', {}).items():
             if len(roster) > 1:
-                matches[str(game['gameId'])] = roster
+                matches[str(game['gameId']), teamId] = roster
 
-    together = defaultdict(set)
-    for gameId, roster in matches.items():
+    # Count distinct games per pair, retaining the team so opposing duos
+    # with identical game histories do not collapse into one group.
+    together = defaultdict(dict)
+    for (gameId, teamId), roster in matches.items():
         for pair in combinations((p for p in players if p in roster), 2):
-            together[pair].add(gameId)
+            together[pair][gameId] = teamId
 
     # Walk combinations in roster order, pruning when a pair misses the threshold.
     # Akari keys each group by the game IDs of its first least frequent pair.
@@ -56,7 +64,7 @@ def calculateTogetherTimes(games, players):
                 ids = min((together[pair] for pair in combinations(candidate, 2)), key=len)
                 if len(ids) < MIN_GAMES:
                     continue
-                key = frozenset(ids)
+                key = frozenset(ids.items())
                 group = frozenset(candidate)
                 if key not in groups or groups[key] < group:
                     groups[key] = group
@@ -72,7 +80,10 @@ def premadeTeamMap(sides, games, participationGroups=()):
     calculated = calculateTogetherTimes(games, sideOf.keys())
     inferred = mergeOverlappingSets(removeSubsets(calculated))
     live = [sideOf.keys() & group for group in participationGroups]
-    groups = removeSubsets(group for group in live + inferred if len(group) > 1)
+    live = removeSubsets(group for group in live if len(group) > 1 and len({sideOf[p] for p in group}) == 1)
+    # Never split a confirmed party or expand it with historical teammates.
+    confirmed = set().union(*live)
+    groups = live + [group for group in inferred if group.isdisjoint(confirmed)]
     letters = iter(ascii_uppercase)
     result = {}
     for group in groups:

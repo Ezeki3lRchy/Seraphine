@@ -26,15 +26,24 @@ class PremadeTest(unittest.TestCase):
                                           {'gameId': 7, 'premadeTeams': {100: ['a'], 200: ['b']}}]
         self.assertEqual(premadeTeamMap([['a', 'b'], []], history), {})
 
-    def test_last_team_in_numeric_order_wins_before_filtering_to_visible_players(self):
+    def test_both_teams_count_even_with_identical_game_ids(self):
         history = [{'gameId': i, 'premadeTeams': {200: ['c', 'd'], 100: ['a', 'b']}}
                    for i in range(5)]
-        self.assertEqual(premadeTeamMap([['a', 'b'], ['c', 'd']], history), {'c': 'A', 'd': 'A'})
-        self.assertEqual(premadeTeamMap([['a', 'b'], []], history), {})
+        self.assertEqual(premadeTeamMap([['a', 'b'], ['c', 'd']], history),
+                         {'a': 'A', 'b': 'A', 'c': 'B', 'd': 'B'})
+        self.assertEqual(premadeTeamMap([['a', 'b'], []], history), {'a': 'A', 'b': 'A'})
+        # A pair seen under different team IDs for one game still gets one game.
+        repeated = history[:4] + [{'gameId': '3', 'premadeTeams': {200: ['a', 'b']}}]
+        self.assertEqual(premadeTeamMap([['a', 'b'], []], repeated), {})
 
     def test_same_match_set_keeps_superset(self):
         self.assertEqual(list(calculateTogetherTimes(games('abc'), ['a', 'b', 'c'])),
                          [set('abc')])
+
+    def test_arena_roster_does_not_supply_a_fifth_game(self):
+        history = games('ab')
+        history[-1]['gameMode'] = 'CHERRY'
+        self.assertEqual(premadeTeamMap([['a', 'b'], []], history), {})
 
     def test_remove_subsets_and_equal_groups(self):
         self.assertEqual(removeSubsets(['ab', 'de', 'abc', 'ed', 'bc']), [set('de'), set('abc')])
@@ -51,9 +60,11 @@ class PremadeTest(unittest.TestCase):
         self.assertEqual(premadeTeamMap(sides, history), {'a': 'A', 'b': 'A', 'c': 'B', 'd': 'B'})
         self.assertEqual(premadeTeamMap(sides, history + games('bc', start=11)), {})
 
-    def test_live_parties_first_unless_contained_in_larger_group(self):
+    def test_live_parties_take_priority_over_conflicting_inferences(self):
         sides = [['a', 'b', 'c'], ['d', 'e']]
         live = [['a', 'b'], ['d', 'e']]
-        self.assertEqual(premadeTeamMap(sides, [], live), {'a': 'A', 'b': 'A', 'd': 'B', 'e': 'B'})
-        self.assertEqual(premadeTeamMap(sides, games('abc'), live),
-                         {'a': 'B', 'b': 'B', 'c': 'B', 'd': 'A', 'e': 'A'})
+        expected = {'a': 'A', 'b': 'A', 'd': 'B', 'e': 'B'}
+        for roster in ('bc', 'abc', 'abd', 'abde', 'ab'):
+            with self.subTest(roster=roster):
+                self.assertEqual(premadeTeamMap(sides, games(roster), live), expected)
+        self.assertEqual(premadeTeamMap(sides, games('de'), live[:1]), expected)

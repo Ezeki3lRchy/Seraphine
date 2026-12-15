@@ -84,6 +84,39 @@ class PremadeCardsTest(NetworkTestCase):
         self.page.updateAllySummoners(dict(team(ally, player(2)), isLobby=True))
         self.assertIsNone(header.premadeTeam)
 
+    def test_lobby_and_champ_select_share_pending_detail_requests(self):
+        from app.lol.connector import LolClientConnector, connector
+        from tests.test_career_details import Response, fullGame
+
+        lobby, select = self.parsed(2), self.parsed(2)
+        paths = []
+
+        async def run():
+            gate = asyncio.Event()
+
+            async def get(path, **kwargs):
+                paths.append(path)
+                await gate.wait()
+                return Response(200, fullGame(int(path.rsplit('/', 1)[1])))
+
+            # Exercise the real connector cache, including one request waiting for a slot.
+            client = LolClientConnector()
+            client.semaphore = asyncio.Semaphore(1)
+            client.lcuSess = mock.Mock(get=get)
+            with mock.patch.multiple(connector, lcuSess=client.lcuSess,
+                                     getGameDetailByGameIdQuietly=client.getGameDetailByGameIdQuietly):
+                self.page.updateAllySummoners(dict(team(player(6, lobby)), isLobby=True))
+                await settle()
+                self.page.updateAllySummoners(team(player(6, select)))
+                await settle()
+                gate.set()
+                await settle()
+            self.assertCountEqual(paths, [f"/lol-match-history/v1/games/{g['gameId']}" for g in lobby])
+            for games in (lobby, select):
+                self.assertTrue(all(g['premadeTeams'] and 'scoreRank' in g for g in games))
+
+        asyncio.run(run())
+
     def test_old_score_completion_cannot_mark_a_new_game(self):
         old = self.parsed(5)
         new = self.parsed(4)
@@ -122,6 +155,28 @@ class PremadeCardsTest(NetworkTestCase):
         row.removeButton.click()
         self.assertEqual(header.savedNote, '')
         self.assertIs(header, self.page.enemyView.items[1].header)
+
+    def test_lobby_shows_and_refreshes_notes_without_premade_badges(self):
+        saved_players.add('p1', 'Player 1#NA1', None)
+        saved_players.setNote('p1', 'duo')
+        games = [dict(g, scoreChecked=True, premadeTeams={100: ['p1', 'p2']}) for g in self.parsed(5)]
+        info = team(player(1, games), player(2))
+        self.page.updateAllySummoners(dict(info, isLobby=True))
+        header = self.page.allyView.items[1].header
+        self.assertEqual(header.savedNote, 'duo')
+        self.assertIsNone(header.premadeTeam)
+        saved_players.setNote('p1', 'plays mid')
+        signalBus.savedPlayerNoteChanged.emit()
+        self.assertEqual(header.savedNote, 'plays mid')
+        self.assertIsNone(header.premadeTeam)
+        self.page.updateAllySummoners(info)
+        self.assertEqual(header.premadeTeam, 'A')
+        self.assertEqual(header.savedNote, 'plays mid')
+        # Starting directly from a lobby can reuse its columns without another load.
+        self.page.updateAllySummoners(dict(info, isLobby=True))
+        self.assertIsNone(header.premadeTeam)
+        self.page.resetPlayerTags(info['summoners'])
+        self.assertEqual(header.premadeTeam, 'A')
 
     def test_note_omitted_on_self_and_cleared_on_new_session(self):
         saved_players.add('p1', 'Player 1#NA1', None)
