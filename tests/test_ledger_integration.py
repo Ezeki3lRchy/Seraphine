@@ -316,6 +316,8 @@ class LedgerSettingsTest(unittest.TestCase):
         for t in translators:
             self.app.installTranslator(t)
         page = AuxiliaryInterface()
+        for key in ("client", "profile", "game", "panels"):
+            page.tabs.setCurrentItem(key)
         for t in translators:
             self.app.removeTranslator(t)
         page.resize(1000, 800)  # narrower than the main window's minimum width allows
@@ -336,15 +338,15 @@ class LedgerSettingsTest(unittest.TestCase):
         card = page.cooldownLedgerCard
         self.assertIs(card.configItem, cfg.enableCooldownLedger)
         self.assertEqual(card.titleLabel.text(), "Cooldown ledger")
-        # Auxiliary Functions -> Game: the item value overlay's three cards, the ledger switch
-        # and its size, after the group's own cards
-        group = page.gameGroup
+        # Overlays have their own tab, separate from the game settings backup.
+        group = page.panelGroup
         order = [w for w in sorted((w for w in group.findChildren(QWidget)
                                     if w.parent() is group and w.isVisibleTo(group)
                                     and hasattr(w, 'titleLabel')), key=lambda w: w.y())]
         self.assertEqual(order[-5:], [page.goldOverlayCard, page.goldOverlayOpacityCard,
                                       page.goldOverlayLockCard, card, page.cooldownLedgerScaleCard])
-        self.assertIs(order[-6], page.lockConfigCard)
+        self.assertEqual(len(order), 5)
+        self.assertIs(page.lockConfigCard.parent(), page.clientGroup)
         self.assertGreaterEqual(card.y(), page.goldOverlayLockCard.geometry().bottom())
         self.assertIs(page.goldOverlayCard.configItem, cfg.enableGoldOverlay)
         self.assertIs(page.goldOverlayOpacityCard.configItem, cfg.goldOverlayOpacity)

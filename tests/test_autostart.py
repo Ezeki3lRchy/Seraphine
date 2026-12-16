@@ -264,6 +264,7 @@ class SettingCardTest(unittest.TestCase):
     def page(self):
         from app.view.setting_interface import SettingInterface
         page = SettingInterface()
+        page.tabs.setCurrentItem("general")
         self.addCleanup(page.deleteLater)
         return page
 

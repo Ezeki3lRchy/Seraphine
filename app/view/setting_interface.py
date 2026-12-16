@@ -5,8 +5,8 @@ from app.common.qfluentwidgets import (SettingCardGroup, SwitchSettingCard, Comb
                                        PushSettingCard, ExpandLayout, InfoBar,
                                        setTheme, PrimaryPushSettingCard, HyperlinkCard,
                                        TeachingTip, TeachingTipTailPosition, TeachingTipView, PushButton,
-                                       ProgressBar, SmoothIndeterminateProgressBar)
-from PySide6.QtCore import Qt, QUrl
+                                       ProgressBar, SmoothIndeterminateProgressBar, SegmentedWidget)
+from PySide6.QtCore import Qt, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QSizePolicy
 
@@ -27,6 +27,8 @@ from app.components.message_box import MultiPathSettingMsgBox
 class SettingInterface(SeraphineInterface):
     """ Setting interface """
 
+    micaChanged = Signal(bool)
+
     def __init__(self, parent=None):
         super().__init__(parent=parent)
 
@@ -34,7 +36,60 @@ class SettingInterface(SeraphineInterface):
         self.expandLayout = ExpandLayout(self.scrollWidget)
 
         self.settingLabel = QLabel(self.tr("Settings"), self)
+        self.tabs = SegmentedWidget(self)
+        self._groups = {}
+        self._builders = {
+            "functions": self._buildFunctions,
+            "general": self._buildGeneral,
+            "appearance": self._buildAppearance,
+            "update": self._buildUpdate,
+        }
+        self.tabs.addItem("functions", self.tr("Functions"))
+        self.tabs.addItem("general", self.tr("General"))
+        self.tabs.addItem("appearance", self.tr("Personalization"))
+        self.tabs.addItem("update", self.tr("Update"))
+        self.resize(1000, 800)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setViewportMargins(0, 132, 0, 20)
+        self.setWidget(self.scrollWidget)
+        self.setWidgetResizable(True)
+        self.expandLayout.setSpacing(0)
+        self.expandLayout.setContentsMargins(36, 0, 36, 0)
+        self.scrollWidget.setObjectName('scrollWidget')
+        self.settingLabel.setObjectName('settingLabel')
+        StyleSheet.SETTING_INTERFACE.apply(self)
+        self.settingLabel.move(36, 18)
+        self.tabs.move(36, 74)
+        self.tabs.adjustSize()
+        self._updateState = None
+        self._pendingUpdate = None
+        cfg.appRestartSig.connect(self.__showRestartToolTip)
+        signalBus.checkUpdateFinished.connect(self.__onCheckUpdateFinished)
+        signalBus.updateProgressChanged.connect(self.__onUpdateProgressChanged)
+        self.tabs.currentItemChanged.connect(self._selectSection)
+        self.tabs.setCurrentItem("functions")
+        if not self._groups:
+            self._selectSection("functions")
 
+    def _selectSection(self, key):
+        if key not in self._groups:
+            groups = self._builders[key]()
+            self._groups[key] = groups
+            for group in groups:
+                self.expandLayout.addWidget(group)
+            if key == "update" and self._pendingUpdate is not None:
+                self.__showUpdateState(self._pendingUpdate)
+                self._pendingUpdate = None
+        for section, groups in self._groups.items():
+            for group in groups:
+                group.setVisible(section == key)
+        if key == "general":
+            self.__syncAutostartCard()
+        self.expandLayout.invalidate()
+        self.scrollWidget.updateGeometry()
+        self.verticalScrollBar().setValue(0)
+
+    def _buildFunctions(self):
         self.functionGroup = SettingCardGroup(self.tr("Functions"),
                                               self.scrollWidget)
 
@@ -91,6 +146,19 @@ class SettingInterface(SeraphineInterface):
                 "Show OP.GG window in front of other windows while selecting champions"),
             cfg.enableOpggOnTop)
 
+        self.functionGroup.addSettingCard(self.apiConcurrencyCount)
+        self.functionGroup.addSettingCard(self.careerGamesCount)
+        self.functionGroup.addSettingCard(self.gameInfoFilterCard)
+        self.functionGroup.addSettingCard(self.autoClearGameinfoCard)
+        self.functionGroup.addSettingCard(self.gameInfoShowTierCard)
+
+        self.opggGroup.addSettingCard(self.autoShowOpggCard)
+        self.opggGroup.addSettingCard(self.opggOnTopCard)
+        self.careerGamesCount.applied.connect(
+            self.__showUpdatedSuccessfullyToolTip)
+        return self.functionGroup, self.opggGroup
+
+    def _buildGeneral(self):
         self.generalGroup = SettingCardGroup(self.tr("General"),
                                              self.scrollWidget)
 
@@ -161,6 +229,30 @@ class SettingInterface(SeraphineInterface):
             configItem=cfg.enableCloseToTray,
             parent=self.generalGroup)
 
+        if not autostart.isAvailable():
+            # running from source (or a copy that cannot register itself)
+            self.autostartCard.switchButton.setEnabled(False)
+            self.autostartCard.setContent(
+                self.tr("Not available: Seraphine is not running from an installed copy"))
+        self.generalGroup.addSettingCard(self.lolFolderCard)
+        self.generalGroup.addSettingCard(self.enableStartLolWithApp)
+        self.generalGroup.addSettingCard(self.deleteResourceCard)
+        self.generalGroup.addSettingCard(self.enableCloseToTray)
+        self.generalGroup.addSettingCard(self.silentCard)
+        self.generalGroup.addSettingCard(self.autostartCard)
+
+        self.logGroup.addSettingCard(self.logLevelCard)
+        self.logGroup.addSettingCard(self.viewLogCard)
+        self.lolFolderCard.clicked.connect(self.__onLolFolderCardClicked)
+        self.deleteResourceCard.clicked.connect(self.__showFlyout)
+        self.autostartCard.checkedChanged.connect(self.__onAutostartChanged)
+        self.viewLogCard.clicked.connect(
+            lambda: QDesktopServices.openUrl(
+                QUrl.fromLocalFile(os.path.join(os.getcwd(), 'log')))
+        )
+        return self.generalGroup, self.logGroup
+
+    def _buildAppearance(self):
         self.personalizationGroup = SettingCardGroup(
             self.tr("Personalization"), self.scrollWidget)
 
@@ -183,10 +275,6 @@ class SettingInterface(SeraphineInterface):
                 self.tr("Use system setting")
             ],
             parent=self.personalizationGroup)
-        # self.themeColorCard = CustomColorSettingCard(
-        #     cfg.themeColor, Icon.PALETTE, self.tr("Theme color"),
-        #     self.tr("Change the theme color of Seraphine"),
-        #     self.personalizationGroup)
         self.themeColorCard = ThemeColorSettingCard(
             self.tr("Theme color"), self.tr(
                 "Change the theme color of Seraphine"),
@@ -222,6 +310,21 @@ class SettingInterface(SeraphineInterface):
                    self.tr('Use system setting')],
             parent=self.personalizationGroup)
 
+        self.micaCard.switchButton.setEnabled(isWin11())
+        self.personalizationGroup.addSettingCard(self.micaCard)
+        self.personalizationGroup.addSettingCard(self.themeCard)
+        self.personalizationGroup.addSettingCard(self.themeColorCard)
+        self.personalizationGroup.addSettingCard(self.gameTabColorSettingCard)
+        self.personalizationGroup.addSettingCard(
+            self.deathNumberColorSettingCard)
+        self.personalizationGroup.addSettingCard(self.zoomCard)
+        self.personalizationGroup.addSettingCard(self.languageCard)
+        self.themeCard.comboBox.currentIndexChanged.connect(
+            lambda: setTheme(cfg.get(cfg.themeMode)))
+        self.micaCard.checkedChanged.connect(self.micaChanged)
+        return (self.personalizationGroup,)
+
+    def _buildUpdate(self):
         self.updateGroup = SettingCardGroup(
             self.tr("Update"), self.scrollWidget)
 
@@ -242,7 +345,6 @@ class SettingInterface(SeraphineInterface):
             self.tr("Current version: {}").format(BETA or VERSION),
             self.updateGroup)
         self._updateIdleText = self.manualCheckUpdateCard.contentLabel.text()
-        self._updateState = None  # last update-progress state shown on the card
         # Minimum, not fixed: the stylesheet's horizontal padding makes the
         # button wider than 100 px, and a fixed width clipped the label
         self.manualCheckUpdateCard.button.setMinimumWidth(100)
@@ -285,66 +387,6 @@ class SettingInterface(SeraphineInterface):
             self.tr('Version') + f" {BETA or VERSION}", self.aboutGroup)
         self.aboutCard.linkButton.setIcon(Icon.GITHUB)
 
-        self.__initWidget()
-
-    def __initWidget(self):
-        self.resize(1000, 800)
-        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.setViewportMargins(0, 90, 0, 20)
-        # self.scrollDelagate.vScrollBar.setContentsMargins(0, 50, 0, 0)
-        self.setWidget(self.scrollWidget)
-        self.setWidgetResizable(True)
-
-        self.micaCard.switchButton.setEnabled(isWin11())
-
-        if not autostart.isAvailable():
-            # running from source (or a copy that cannot register itself)
-            self.autostartCard.switchButton.setEnabled(False)
-            self.autostartCard.setContent(
-                self.tr("Not available: Seraphine is not running from an installed copy"))
-        self.__syncAutostartCard()
-
-        # initialize style sheet
-        self.scrollWidget.setObjectName('scrollWidget')
-        self.settingLabel.setObjectName('settingLabel')
-        StyleSheet.SETTING_INTERFACE.apply(self)
-
-        # initialize layout
-        self.__initLayout()
-        self.__connectSignalToSlot()
-
-    def __initLayout(self):
-        self.settingLabel.move(36, 30)
-
-        # add cards to group
-        self.functionGroup.addSettingCard(self.apiConcurrencyCount)
-        self.functionGroup.addSettingCard(self.careerGamesCount)
-        self.functionGroup.addSettingCard(self.gameInfoFilterCard)
-        self.functionGroup.addSettingCard(self.autoClearGameinfoCard)
-        self.functionGroup.addSettingCard(self.gameInfoShowTierCard)
-
-        self.opggGroup.addSettingCard(self.autoShowOpggCard)
-        self.opggGroup.addSettingCard(self.opggOnTopCard)
-
-        self.generalGroup.addSettingCard(self.lolFolderCard)
-        self.generalGroup.addSettingCard(self.enableStartLolWithApp)
-        self.generalGroup.addSettingCard(self.deleteResourceCard)
-        self.generalGroup.addSettingCard(self.enableCloseToTray)
-        self.generalGroup.addSettingCard(self.silentCard)
-        self.generalGroup.addSettingCard(self.autostartCard)
-
-        self.logGroup.addSettingCard(self.logLevelCard)
-        self.logGroup.addSettingCard(self.viewLogCard)
-
-        self.personalizationGroup.addSettingCard(self.micaCard)
-        self.personalizationGroup.addSettingCard(self.themeCard)
-        self.personalizationGroup.addSettingCard(self.themeColorCard)
-        self.personalizationGroup.addSettingCard(self.gameTabColorSettingCard)
-        self.personalizationGroup.addSettingCard(
-            self.deathNumberColorSettingCard)
-        self.personalizationGroup.addSettingCard(self.zoomCard)
-        self.personalizationGroup.addSettingCard(self.languageCard)
-
         self.updateGroup.addSettingCard(self.checkUpdateCard)
         self.updateGroup.addSettingCard(self.autoDownloadUpdateCard)
         self.updateGroup.addSettingCard(self.manualCheckUpdateCard)
@@ -352,39 +394,11 @@ class SettingInterface(SeraphineInterface):
 
         self.aboutGroup.addSettingCard(self.feedbackCard)
         self.aboutGroup.addSettingCard(self.aboutCard)
-
-        # add setting card group to layout
-        self.expandLayout.setSpacing(30)
-        self.expandLayout.setContentsMargins(36, 0, 36, 0)
-        self.expandLayout.addWidget(self.functionGroup)
-        self.expandLayout.addWidget(self.opggGroup)
-        self.expandLayout.addWidget(self.generalGroup)
-        self.expandLayout.addWidget(self.logGroup)
-        self.expandLayout.addWidget(self.personalizationGroup)
-        self.expandLayout.addWidget(self.updateGroup)
-        self.expandLayout.addWidget(self.aboutGroup)
-
-    def __connectSignalToSlot(self):
-        self.lolFolderCard.clicked.connect(self.__onLolFolderCardClicked)
-
-        self.themeCard.comboBox.currentIndexChanged.connect(
-            lambda: setTheme(cfg.get(cfg.themeMode)))
-
-        cfg.appRestartSig.connect(self.__showRestartToolTip)
-        self.careerGamesCount.pushButton.clicked.connect(
-            self.__showUpdatedSuccessfullyToolTip)
         self.feedbackCard.clicked.connect(
             lambda: QDesktopServices.openUrl(QUrl(FEEDBACK_URL)))
-        self.deleteResourceCard.clicked.connect(self.__showFlyout)
-        self.autostartCard.checkedChanged.connect(self.__onAutostartChanged)
         self.manualCheckUpdateCard.clicked.connect(
             self.__onManualCheckUpdateClicked)
-        signalBus.checkUpdateFinished.connect(self.__onCheckUpdateFinished)
-        signalBus.updateProgressChanged.connect(self.__onUpdateProgressChanged)
-        self.viewLogCard.clicked.connect(
-            lambda: QDesktopServices.openUrl(
-                QUrl.fromLocalFile(os.path.join(os.getcwd(), 'log')))
-        )
+        return self.updateGroup, self.aboutGroup
 
     def __syncAutostartCard(self):
         # show what the system really has registered (it can change outside the app,
@@ -408,7 +422,8 @@ class SettingInterface(SeraphineInterface):
 
     def showEvent(self, e):
         super().showEvent(e)
-        self.__syncAutostartCard()
+        if self.tabs.currentRouteKey() == "general":
+            self.__syncAutostartCard()
 
     def __onManualCheckUpdateClicked(self):
         if self._updateState == 'ready':
@@ -422,7 +437,8 @@ class SettingInterface(SeraphineInterface):
         # a failure stays on the card until the next check has run
         if self._updateState == 'failed':
             self.__showUpdateState({'state': 'idle'})
-        self.manualCheckUpdateCard.button.setEnabled(self._updateState not in self.UPDATE_BUSY)
+        if "update" in self._groups:
+            self.manualCheckUpdateCard.button.setEnabled(self._updateState not in self.UPDATE_BUSY)
 
     UPDATE_BUSY = ('downloading', 'verifying', 'extracting')
 
@@ -435,8 +451,13 @@ class SettingInterface(SeraphineInterface):
     def __showUpdateState(self, payload):
         # subtitle: what the update is doing; bar: how far it is; button: "Check now",
         # disabled while a download runs, or "Restart to update" once it is ready
-        card, state = self.manualCheckUpdateCard, payload['state']
+        state = payload['state']
         self._updateState = None if state == 'idle' else state
+        if "update" not in self._groups:
+            # Progress may arrive before Settings has ever been opened.
+            self._pendingUpdate = dict(payload)
+            return
+        card = self.manualCheckUpdateCard
         if state == 'idle':
             card.setContent(self._updateIdleText)
         else:

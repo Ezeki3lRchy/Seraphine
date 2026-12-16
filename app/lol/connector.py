@@ -492,6 +492,9 @@ class LolClientConnector(QObject):
         self._pendingGameDetails = {}  # gameId -> (shared request, number of callers)
         self.gameSummaries = OrderedDict()
         self._pendingGameSummaries = {}
+        # The row's average rank and its expanded table often ask for the same players.
+        self._displayRanks = OrderedDict()
+        self._pendingDisplayRanks = {}
         self._summarySemaphore = asyncio.Semaphore(8)
         self.port = None
         self.token = None
@@ -1419,6 +1422,14 @@ class LolClientConnector(QObject):
         与 getRankedStatsByPuuid 相同, 但只给可有可无的展示 (对局详情表的段位) 用:
         不走 @retry (失败不重试, 也不弹 lcuApiExceptionRaised), 任何失败返回 None.
         '''
+        cache = self._displayRanks
+        entry = cache.get(puuid)
+        if self.semaphore is not None and entry and time.monotonic() - entry[0] < 60:
+            return entry[1]
+        return await self.__shareGameRequest(
+            self._pendingDisplayRanks, puuid, self.__fetchDisplayRank, cache)
+
+    async def __fetchDisplayRank(self, puuid, cache):
         try:
             async with self.semaphore:
                 res = await self.__get(f"/lol-ranked/v1/ranked-stats/{puuid}")
@@ -1432,7 +1443,14 @@ class LolClientConnector(QObject):
                 f"getRankedStatsByPuuidQuietly failed: {errorSummary(e)}", TAG)
             return None
 
-        return data if isinstance(data, dict) and "errorCode" not in data else None
+        if not isinstance(data, dict) or "errorCode" in data:
+            return None
+        if data and cache is self._displayRanks:
+            cache[puuid] = (time.monotonic(), data)
+            cache.move_to_end(puuid)
+            if len(cache) > 256:
+                cache.popitem(last=False)
+        return data
 
     @retry()
     async def getRankedStatsByPuuid(self, puuid):

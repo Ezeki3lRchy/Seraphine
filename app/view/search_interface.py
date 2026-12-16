@@ -34,7 +34,7 @@ from app.components.search_line_edit import SearchLineEdit
 from app.components.summoner_name_button import SummonerName
 from app.components.color_label import ColorLabel, DeathsLabel
 from app.lol.connector import connector
-from app.lol.tools import (parseGameDetailData, loadGameBuildData)
+from app.lol.tools import fillDetailRanks, parseGameDetailData, loadGameBuildData
 
 
 TAG = "SearchInterface"
@@ -92,13 +92,23 @@ class GameDetailView(QFrame):
             raw = await connector.getGameDetailByGameId(gameId)
         if self.closed:
             return
-        game = await parseGameDetailData(puuid, raw)
+        game = await parseGameDetailData(puuid, raw, overview=True)
         if self.closed:
             return
         self.loading.deleteLater()
         self.titleBar.show()
         self.updateGame(game)
         perf_log.shown(type(self).__name__, 'match-detail')
+        try:
+            await fillDetailRanks(game, self._refreshRanks)
+        except Exception as exc:
+            logger.warning(f"detail ranks unavailable: {type(exc).__name__}", TAG)
+
+    def _refreshRanks(self):
+        if not self.closed:
+            for table in (self.detailTeam1, self.detailTeam2):
+                for row in table.rows:
+                    row.refreshRank()
 
     def cancelLoad(self):
         self.closed = True

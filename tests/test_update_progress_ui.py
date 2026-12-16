@@ -49,6 +49,7 @@ class UiMixin:
 
     def buildPage(self):
         page = SettingInterface()
+        page.tabs.setCurrentItem("update")
         page.resize(1000, 800)
         self.assertEqual(self.app.platformName(), "offscreen")
         page.show()

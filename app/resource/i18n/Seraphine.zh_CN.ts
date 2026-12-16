@@ -568,6 +568,30 @@ If champions set by lane are not available, default settings will be used.</sour
 <context>
     <name>AuxiliaryInterface</name>
     <message>
+        <source>Ready check and champion select</source>
+        <translation>准备确认与英雄选择</translation>
+    </message>
+    <message>
+        <source>Matchmaking and post-game</source>
+        <translation>匹配与赛后操作</translation>
+    </message>
+    <message>
+        <source>Overlays</source>
+        <translation>局内面板</translation>
+    </message>
+    <message>
+        <source>In-game panels</source>
+        <translation>悬浮窗与冷却账本</translation>
+    </message>
+    <message>
+        <source>Profile and chat</source>
+        <translation>个人资料与聊天</translation>
+    </message>
+    <message>
+        <source>Game settings and client tools</source>
+        <translation>游戏设置与客户端工具</translation>
+    </message>
+    <message>
         <location filename="../../view/auxiliary_interface.py" line="81"/>
         <source>Game settings backups</source>
         <translation>游戏设置备份</translation>
@@ -755,7 +779,7 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     </message>
     <message>
         <location filename="../../view/auxiliary_interface.py" line="156"/>
-        <source>Accept match making automatically after the number of seconds you set</source>
+        <source>Accept a match after the delay you choose</source>
         <translation>在你设置的秒数之后自动接受对局匹配</translation>
     </message>
     <message>
@@ -793,7 +817,7 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     </message>
     <message>
         <location filename="../../view/auxiliary_interface.py" line="168"/>
-        <source>Auto select champion when your selection begin</source>
+        <source>Pick your preferred champion when your turn starts</source>
         <translation>在你的选择开始时自动亮起英雄</translation>
     </message>
     <message>
@@ -803,7 +827,7 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     </message>
     <message>
         <location filename="../../view/auxiliary_interface.py" line="180"/>
-        <source>Auto ban champion when your ban section begin</source>
+        <source>Ban your preferred champion when the ban phase starts</source>
         <translation>在你的禁用环节开始时自动禁用英雄</translation>
     </message>
     <message>
@@ -823,12 +847,12 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     </message>
     <message>
         <location filename="../../view/auxiliary_interface.py" line="161"/>
-        <source>Auto accept swaping</source>
+        <source>Auto accept swaps</source>
         <translation>自动接受交换请求</translation>
     </message>
     <message>
         <location filename="../../view/auxiliary_interface.py" line="163"/>
-        <source>Accept ceil or champion swaping requests during B/P</source>
+        <source>Accept pick order swaps or champion trades during champion select</source>
         <translation>自动接受队友的交换楼层或英雄的请求</translation>
     </message>
     <message>

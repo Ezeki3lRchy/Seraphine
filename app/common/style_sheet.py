@@ -2,6 +2,7 @@ from enum import Enum
 
 from PySide6.QtGui import QColor
 from PySide6.QtCore import QTimer
+from shiboken6 import isValid
 from app.common.qfluentwidgets import (StyleSheetBase, Theme, qconfig, isDarkTheme,
                                        themeColor)
 
@@ -66,6 +67,10 @@ class ColorChangeable:
         QTimer.singleShot(0, self.__connectDestroyed)
 
     def __connectDestroyed(self):
+        # A fast page change can destroy the row before this deferred callback.
+        if not isValid(self):
+            colorManager.removeWidget(self)
+            return
         self.destroyed.connect(lambda: colorManager.removeWidget(self))
 
     def getColors(self):

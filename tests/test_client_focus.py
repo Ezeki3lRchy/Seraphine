@@ -368,6 +368,7 @@ class CardRowTest(unittest.TestCase):
         card = AutoAcceptMatchingCard(
             "Auto accept", "", cfg.enableAutoAcceptMatching,
             cfg.autoAcceptMatchingDelay, hideConfigItem=hideItem)
+        card.setExpand(True)
         self.addCleanup(card.deleteLater)
         return card
 

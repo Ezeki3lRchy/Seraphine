@@ -36,7 +36,33 @@ class AutomationSettingsTest(unittest.TestCase):
         self.page.show()
         self.app.processEvents()
 
+    def test_tabs_build_once_and_reset_scroll_without_losing_state(self):
+        page = self.page
+        self.assertFalse(hasattr(page, "autoReplyCard"))
+        page.resize(1024, 460)
+        page.setClientConnected(False)
+        page.tabs.setCurrentItem("profile")
+        self.app.processEvents()
+        self.assertFalse(page.autoReplyCard.isEnabled())
+        self.assertTrue(page.profileGroup.isVisible())
+        self.assertFalse(page.bpGroup.isVisible())
+        reply = page.autoReplyCard
+        scroll = page.verticalScrollBar()
+        self.assertGreater(scroll.maximum(), 0)
+        scroll.setValue(scroll.maximum())
+        page.tabs.setCurrentItem("client")
+        self.app.processEvents()
+        self.assertEqual(scroll.value(), 0)
+        self.assertTrue(page.gameSettingsBackupCard.isEnabled())
+        self.assertFalse(page.restartClientCard.isEnabled())
+        page.tabs.setCurrentItem("profile")
+        self.assertIs(reply, page.autoReplyCard)
+        page.setClientConnected(True)
+        self.assertTrue(reply.isEnabled())
+
     def test_defaults_and_independent_switches(self):
+        self.page.tabs.setCurrentItem("game")
+        self.page.tabs.setCurrentItem("profile")
         for item, default in self.defaults.items():
             self.assertEqual(item.group, "Functions")
             self.assertEqual(item.defaultValue, default, item.key)
@@ -64,12 +90,14 @@ class AutomationSettingsTest(unittest.TestCase):
 
     def test_aram_visibility(self):
         card = self.page.aramTeamSideCard
+        card.setExpand(True)
         self.assertFalse(card.visibleSwitch.isChecked())
         card.visibleSwitch.setChecked(True)
         self.assertTrue(cfg.get(cfg.aramVisibleToTeam))
         self.assertFalse(cfg.get(cfg.autoSendARAMTeamSide))
 
     def test_reply_saved_on_click_or_focus_loss(self):
+        self.page.tabs.setCurrentItem("profile")
         card = self.page.autoReplyCard
         card.setExpand(True)
         card.expandAni.setCurrentTime(card.expandAni.duration())
@@ -87,7 +115,9 @@ class AutomationSettingsTest(unittest.TestCase):
         self.assertEqual(cfg.get(cfg.autoReplyText), "")
 
     def test_matchmaking_options(self):
+        self.page.tabs.setCurrentItem("game")
         card = self.page.autoMatchmakingCard
+        card.setExpand(True)
         self.assertEqual(card.minimumMembers.value(), 1)
         self.assertEqual(card.minimumMembers.maximum(), 99)
         self.assertEqual(card.delay.value(), 5)

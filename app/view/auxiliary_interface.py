@@ -13,6 +13,7 @@ from app.common.config import cfg
 from app.common.icons import Icon
 from app.common.logger import logger
 from app.common.qfluentwidgets import (SettingCardGroup, SwitchSettingCard, ExpandLayout,
+                                       SegmentedWidget,
                                        SettingCard, LineEdit, PlainTextEdit, PushButton, RangeSettingCard,
                                        setCustomStyleSheet, ComboBox, SwitchButton, ConfigItem,
                                        qconfig, IndicatorPosition, InfoBar, InfoBarPosition,
@@ -24,6 +25,8 @@ from app.components.champion_icon_widget import RoundIcon
 from app.components.message_box import MultiChampionSelectMsgBox
 from app.components.multi_champion_select import ChampionSelectFlyout, SplashesFlyout
 from app.components.seraphine_interface import SeraphineInterface
+from app.components.setting_cards import DeferredEditorCard
+from app.lol.batch import fetchIndexed
 from app.lol.connector import connector
 from app.lol.exceptions import SummonerNotFound, SummonerNotInGame
 from app.lol.tools import fixLCUWindowViaExe
@@ -41,48 +44,144 @@ class AuxiliaryInterface(SeraphineInterface):
 
         self.titleLabel = QLabel(self.tr("Auxiliary Functions"), self)
 
-        self.profileGroup = SettingCardGroup(self.tr("Profile"),
-                                             self.scrollWidget)
-        self.gameGroup = SettingCardGroup(self.tr("Game"), self.scrollWidget)
-        self.bpGroup = SettingCardGroup(
-            self.tr("Ban / Pick"), self.scrollWidget)
-        self.clientGroup = SettingCardGroup(
-            self.tr("Client"), self.scrollWidget)
+        self.tabs = SegmentedWidget(self)
+        self._connected = True
+        self._champions = None
+        self._loaded = set()
+        self._sections = {}
+        for key, label, title, build in (
+            ("bp", self.tr("Ban / Pick"), self.tr("Ready check and champion select"), self._buildPick),
+            ("game", self.tr("Game"), self.tr("Matchmaking and post-game"), self._buildGame),
+            ("panels", self.tr("Overlays"), self.tr("In-game panels"), self._buildPanels),
+            ("profile", self.tr("Profile"), self.tr("Profile and chat"), self._buildProfile),
+            ("client", self.tr("Client"), self.tr("Game settings and client tools"), self._buildClient),
+        ):
+            group = SettingCardGroup(title, self.scrollWidget)
+            group.hide()
+            self.expandLayout.addWidget(group)
+            self._sections[key] = (group, build)
+            self.tabs.addItem(key, label)
 
-        self.onlineStatusCard = OnlineStatusCard(
-            title=self.tr("Online status"),
-            content=self.tr("Set your profile online status"),
-            parent=self.profileGroup)
-        self.profileBackgroundCard = ProfileBackgroundCard(
-            self.tr("Profile background"),
-            self.tr("Set your profile background skin"), self.profileGroup)
-        self.profileTierCard = ProfileTierCard(
-            self.tr("Profile tier"),
-            self.tr("Set your tier showed in your profile card"),
-            self.profileGroup)
-        self.onlineAvailabilityCard = OnlineAvailabilityCard(
-            self.tr("Online Availability"),
-            self.tr("Set your online Availability"), self.profileGroup)
-        self.autoReplyCard = AutoReplyCard(self.profileGroup)
-        self.removeTokensCard = RemoveTokensCard(
-            self.tr("Remove challenge tokens"),
-            self.tr("Remove all challenge tokens from your profile"),
-            self.profileGroup)
-        self.removePrestigeCrestCard = RemovePrestigeCrestCard(
-            self.tr("Remove prestige crest"),
-            self.tr(
-                "Remove prestige crest from your profile icon (need your summoner level >= 525)"),
-            self.profileGroup)
+        self.bpGroup = self._sections["bp"][0]
+        self.gameGroup = self._sections["game"][0]
+        self.panelGroup = self._sections["panels"][0]
+        self.profileGroup = self._sections["profile"][0]
+        self.clientGroup = self._sections["client"][0]
+        # MainWindow updates this card as soon as the client connects.
         self.lockConfigCard = LockConfigCard(
             self.tr("Lock config"),
             self.tr("Make your game config unchangeable"),
-            self.gameGroup)
-        self.gameSettingsBackupCard = GameSettingsBackupCard(
-            self.tr("Game settings backups"),
-            self.tr("Save the game's settings (key bindings, smart cast, graphics, sound) and "
-                    "put them back later, e.g. after switching accounts"),
-            self.lockConfigCard.settingsPath, self.gameGroup)
+            self.clientGroup)
+        self.titleLabel.setObjectName("titleLabel")
+        self.scrollWidget.setObjectName("scrollWidget")
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setViewportMargins(0, 132, 0, 20)
+        self.expandLayout.setSpacing(0)
+        self.expandLayout.setContentsMargins(36, 0, 36, 0)
+        self.setWidget(self.scrollWidget)
+        self.setWidgetResizable(True)
+        StyleSheet.AUXILIARY_INTERFACE.apply(self)
+        self.titleLabel.move(36, 18)
+        self.tabs.move(36, 74)
+        self.tabs.adjustSize()
+        self.tabs.currentItemChanged.connect(self._selectSection)
+        self.tabs.setCurrentItem("bp")
+        if not self._loaded:
+            self._selectSection("bp")
 
+    def _selectSection(self, key):
+        group, build = self._sections[key]
+        if key not in self._loaded:
+            build()
+            self._loaded.add(key)
+            self.setClientConnected(self._connected)
+        for other, _ in self._sections.values():
+            other.setVisible(other is group)
+        self.expandLayout.invalidate()
+        self.scrollWidget.updateGeometry()
+        self.verticalScrollBar().setValue(0)
+
+    def _buildPick(self):
+        self.aramTeamSideCard = AramTeamSideCard(self.bpGroup)
+        self.autoAcceptMatchingCard = AutoAcceptMatchingCard(
+            self.tr("Auto accept"),
+            self.tr(
+                "Accept a match after the delay you choose"),
+            cfg.enableAutoAcceptMatching, cfg.autoAcceptMatchingDelay,
+            self.bpGroup,
+            hideConfigItem=cfg.hideClientOnReadyCheck if platform.IS_WINDOWS else None)
+        self.autoAcceptSwapingCard = AutoAcceptSwapingCard(
+            self.tr("Auto accept swaps"),
+            self.tr(
+                "Accept pick order swaps or champion trades during champion select"),
+            cfg.autoAcceptCeilSwap, cfg.autoAcceptChampTrade,
+            self.bpGroup)
+        self.autoSelectChampionCard = AutoSelectChampionCard(
+            self.tr("Auto select champion"),
+            self.tr("Pick your preferred champion when your turn starts"),
+            cfg.enableAutoSelectChampion,
+            cfg.autoSelectChampion,
+            cfg.autoSelectChampionTop,
+            cfg.autoSelectChampionJug,
+            cfg.autoSelectChampionMid,
+            cfg.autoSelectChampionBot,
+            cfg.autoSelectChampionSup,
+            cfg.enableAutoSelectTimeoutCompleted,
+            self.bpGroup)
+        self.autoBanChampionsCard = AutoBanChampionCard(
+            self.tr("Auto ban champion"),
+            self.tr("Ban your preferred champion when the ban phase starts"),
+            cfg.enableAutoBanChampion,
+            cfg.autoBanChampion,
+            cfg.autoBanChampionTop,
+            cfg.autoBanChampionJug,
+            cfg.autoBanChampionMid,
+            cfg.autoBanChampionBot,
+            cfg.autoBanChampionSup,
+            cfg.pretentBan,
+            cfg.autoBanDelay,
+            cfg.enableEmptyBan,
+            self.bpGroup)
+        self.bpGroup.addSettingCard(self.autoAcceptMatchingCard)
+        self.bpGroup.addSettingCard(self.autoAcceptSwapingCard)
+        self.bpGroup.addSettingCard(self.autoSelectChampionCard)
+        self.bpGroup.addSettingCard(self.autoBanChampionsCard)
+        self.bpGroup.addSettingCard(self.aramTeamSideCard)
+
+    def _buildGame(self):
+
+        self.createPracticeLobbyCard = CreatePracticeLobbyCard(
+            self.tr("Create 5v5 practice lobby"),
+            self.tr("Only bots can be added to the lobby"),
+            self.gameGroup)
+        # 自动接受对局
+        self.autoReconnectCard = SwitchSettingCard(
+            Icon.CONNECTION,
+            self.tr("Auto reconnect"),
+            self.tr("Automatically reconnect when disconnected"),
+            cfg.enableAutoReconnect, self.gameGroup)
+        self.autoHonorCard = SwitchSettingCard(
+            Icon.TROPHY, self.tr("Auto honor"),
+            self.tr("Use all honor votes after a match, prioritizing your party"),
+            cfg.autoHonor, self.gameGroup)
+        self.autoPlayAgainCard = SwitchSettingCard(
+            Icon.ARROWREPEAT, self.tr("Auto play again"),
+            self.tr("Return to the lobby after a match. Honor voting may require auto honor."),
+            cfg.autoPlayAgain, self.gameGroup)
+        self.autoMatchmakingCard = AutoMatchmakingCard(self.gameGroup)
+        self.spectateCard = SpectateCard(
+            self.tr("Spectate"),
+            self.tr("Spectate live game of summoner in the same environment"),
+            self.gameGroup
+        )
+        self.gameGroup.addSettingCard(self.autoReconnectCard)
+        self.gameGroup.addSettingCard(self.autoHonorCard)
+        self.gameGroup.addSettingCard(self.autoPlayAgainCard)
+        self.gameGroup.addSettingCard(self.autoMatchmakingCard)
+        self.gameGroup.addSettingCard(self.createPracticeLobbyCard)
+        self.gameGroup.addSettingCard(self.spectateCard)
+
+    def _buildPanels(self):
         self.goldOverlayCard = SwitchSettingCard(
             Icon.DESKTOPRIGHT, self.tr("Item value overlay"),
             self.tr("In game, a small window over the game shows the item value difference "
@@ -111,7 +210,53 @@ class AuxiliaryInterface(SeraphineInterface):
         self.cooldownLedgerScaleCard = RangeSettingCard(
             cfg.cooldownLedgerScale, FluentIcon.ZOOM, self.tr("Cooldown ledger size"),
             self.tr("Size of the cooldown ledger panel, in percent of its normal size"))
+        self.panelGroup.addSettingCard(self.goldOverlayCard)
+        self.panelGroup.addSettingCard(self.goldOverlayOpacityCard)
+        self.panelGroup.addSettingCard(self.goldOverlayLockCard)
+        self.panelGroup.addSettingCard(self.cooldownLedgerCard)
+        self.panelGroup.addSettingCard(self.cooldownLedgerScaleCard)
 
+    def _buildProfile(self):
+        self.onlineStatusCard = OnlineStatusCard(
+            title=self.tr("Online status"),
+            content=self.tr("Set your profile online status"),
+            parent=self.profileGroup)
+        self.profileBackgroundCard = ProfileBackgroundCard(
+            self.tr("Profile background"),
+            self.tr("Set your profile background skin"), self.profileGroup)
+        self.profileTierCard = ProfileTierCard(
+            self.tr("Profile tier"),
+            self.tr("Set your tier showed in your profile card"),
+            self.profileGroup)
+        self.onlineAvailabilityCard = OnlineAvailabilityCard(
+            self.tr("Online Availability"),
+            self.tr("Set your online Availability"), self.profileGroup)
+        self.autoReplyCard = AutoReplyCard(self.profileGroup)
+        self.removeTokensCard = RemoveTokensCard(
+            self.tr("Remove challenge tokens"),
+            self.tr("Remove all challenge tokens from your profile"),
+            self.profileGroup)
+        self.removePrestigeCrestCard = RemovePrestigeCrestCard(
+            self.tr("Remove prestige crest"),
+            self.tr(
+                "Remove prestige crest from your profile icon (need your summoner level >= 525)"),
+            self.profileGroup)
+        if self._champions is not None:
+            self.profileBackgroundCard.champions = self._champions
+        self.profileGroup.addSettingCard(self.onlineStatusCard)
+        self.profileGroup.addSettingCard(self.profileBackgroundCard)
+        self.profileGroup.addSettingCard(self.profileTierCard)
+        self.profileGroup.addSettingCard(self.onlineAvailabilityCard)
+        self.profileGroup.addSettingCard(self.autoReplyCard)
+        self.profileGroup.addSettingCard(self.removeTokensCard)
+        self.profileGroup.addSettingCard(self.removePrestigeCrestCard)
+
+    def _buildClient(self):
+        self.gameSettingsBackupCard = GameSettingsBackupCard(
+            self.tr("Game settings backups"),
+            self.tr("Save the game's settings (key bindings, smart cast, graphics, sound) and "
+                    "put them back later, e.g. after switching accounts"),
+            self.lockConfigCard.settingsPath, self.clientGroup)
         self.fixDpiCard = FixClientDpiCard(
             self.tr("Fix client window"),
             self.tr(
@@ -123,152 +268,33 @@ class AuxiliaryInterface(SeraphineInterface):
             self.tr("Restart the LOL client without re queuing"),
             self.clientGroup
         )
-
-        self.createPracticeLobbyCard = CreatePracticeLobbyCard(
-            self.tr("Create 5v5 practice lobby"),
-            self.tr("Only bots can be added to the lobby"),
-            self.gameGroup)
-        # 自动接受对局
-        self.autoReconnectCard = SwitchSettingCard(
-            Icon.CONNECTION,
-            self.tr("Auto reconnect"),
-            self.tr("Automatically reconnect when disconnected"),
-            cfg.enableAutoReconnect, self.gameGroup)
-        self.autoHonorCard = SwitchSettingCard(
-            Icon.TROPHY, self.tr("Auto honor"),
-            self.tr("Use all honor votes after a match, prioritizing your party"),
-            cfg.autoHonor, self.gameGroup)
-        self.autoPlayAgainCard = SwitchSettingCard(
-            Icon.ARROWREPEAT, self.tr("Auto play again"),
-            self.tr("Return to the lobby after a match. Honor voting may require auto honor."),
-            cfg.autoPlayAgain, self.gameGroup)
-        self.autoMatchmakingCard = AutoMatchmakingCard(self.gameGroup)
-        self.aramTeamSideCard = AramTeamSideCard(self.bpGroup)
-        self.spectateCard = SpectateCard(
-            self.tr("Spectate"),
-            self.tr("Spectate live game of summoner in the same environment"),
-            self.gameGroup
-        )
-
-        self.autoAcceptMatchingCard = AutoAcceptMatchingCard(
-            self.tr("Auto accept"),
-            self.tr(
-                "Accept match making automatically after the number of seconds you set"),
-            cfg.enableAutoAcceptMatching, cfg.autoAcceptMatchingDelay,
-            self.bpGroup,
-            hideConfigItem=cfg.hideClientOnReadyCheck if platform.IS_WINDOWS else None)
-        self.autoAcceptSwapingCard = AutoAcceptSwapingCard(
-            self.tr("Auto accept swaping"),
-            self.tr(
-                "Accept ceil or champion swaping requests during B/P"),
-            cfg.autoAcceptCeilSwap, cfg.autoAcceptChampTrade,
-            self.bpGroup)
-        self.autoSelectChampionCard = AutoSelectChampionCard(
-            self.tr("Auto select champion"),
-            self.tr("Auto select champion when your selection begin"),
-            cfg.enableAutoSelectChampion,
-            cfg.autoSelectChampion,
-            cfg.autoSelectChampionTop,
-            cfg.autoSelectChampionJug,
-            cfg.autoSelectChampionMid,
-            cfg.autoSelectChampionBot,
-            cfg.autoSelectChampionSup,
-            cfg.enableAutoSelectTimeoutCompleted,
-            self.bpGroup)
-        self.autoBanChampionsCard = AutoBanChampionCard(
-            self.tr("Auto ban champion"),
-            self.tr("Auto ban champion when your ban section begin"),
-            cfg.enableAutoBanChampion,
-            cfg.autoBanChampion,
-            cfg.autoBanChampionTop,
-            cfg.autoBanChampionJug,
-            cfg.autoBanChampionMid,
-            cfg.autoBanChampionBot,
-            cfg.autoBanChampionSup,
-            cfg.pretentBan,
-            cfg.autoBanDelay,
-            cfg.enableEmptyBan,
-            self.bpGroup)
-
-        self.__initWidget()
-        self.__initLayout()
-
-    def __initWidget(self):
-        self.titleLabel.setObjectName("titleLabel")
-        self.scrollWidget.setObjectName('scrollWidget')
-
-        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.setViewportMargins(0, 90, 0, 20)
-        self.setWidget(self.scrollWidget)
-        self.setWidgetResizable(True)
-
-        StyleSheet.AUXILIARY_INTERFACE.apply(self)
-
-    def __initLayout(self):
-        self.titleLabel.move(36, 30)
-
-        # 个人主页
-        self.profileGroup.addSettingCard(self.onlineStatusCard)
-        self.profileGroup.addSettingCard(self.profileBackgroundCard)
-        self.profileGroup.addSettingCard(self.profileTierCard)
-        self.profileGroup.addSettingCard(self.onlineAvailabilityCard)
-        self.profileGroup.addSettingCard(self.autoReplyCard)
-        self.profileGroup.addSettingCard(self.removeTokensCard)
-        self.profileGroup.addSettingCard(self.removePrestigeCrestCard)
-
-        # BP
-        self.bpGroup.addSettingCard(self.autoAcceptMatchingCard)
-        self.bpGroup.addSettingCard(self.autoAcceptSwapingCard)
-        self.bpGroup.addSettingCard(self.autoSelectChampionCard)
-        self.bpGroup.addSettingCard(self.autoBanChampionsCard)
-        self.bpGroup.addSettingCard(self.aramTeamSideCard)
-
-        # 游戏
-        self.gameGroup.addSettingCard(self.autoReconnectCard)
-        self.gameGroup.addSettingCard(self.autoHonorCard)
-        self.gameGroup.addSettingCard(self.autoPlayAgainCard)
-        self.gameGroup.addSettingCard(self.autoMatchmakingCard)
-        self.gameGroup.addSettingCard(self.createPracticeLobbyCard)
-        self.gameGroup.addSettingCard(self.spectateCard)
-        self.gameGroup.addSettingCard(self.lockConfigCard)
-        self.gameGroup.addSettingCard(self.gameSettingsBackupCard)
-        self.gameGroup.addSettingCard(self.goldOverlayCard)
-        self.gameGroup.addSettingCard(self.goldOverlayOpacityCard)
-        self.gameGroup.addSettingCard(self.goldOverlayLockCard)
-        self.gameGroup.addSettingCard(self.cooldownLedgerCard)
-        self.gameGroup.addSettingCard(self.cooldownLedgerScaleCard)
-
-        # 客户端修复
+        self.clientGroup.addSettingCard(self.lockConfigCard)
+        self.clientGroup.addSettingCard(self.gameSettingsBackupCard)
         self.clientGroup.addSettingCard(self.fixDpiCard)
         self.clientGroup.addSettingCard(self.restartClientCard)
 
-        self.expandLayout.setSpacing(30)
-        self.expandLayout.setContentsMargins(36, 0, 36, 0)
-        self.expandLayout.addWidget(self.bpGroup)
-        self.expandLayout.addWidget(self.gameGroup)
-        self.expandLayout.addWidget(self.clientGroup)
-        self.expandLayout.addWidget(self.profileGroup)
-
     def setClientConnected(self, connected):
-        """Every card here needs the League client except the in-game panels' cards (item value
-        overlay, cooldown ledger and its size): those panels read the game's Live Client Data
-        API, and the overlay's lock card is the only way to make a locked, click-through
-        overlay clickable again, so they stay usable while no client is connected; so does the
-        game settings backups card, which works from the configured client path"""
-        for widget in (self.profileGroup, self.bpGroup, self.clientGroup, self.autoReconnectCard,
-                       self.autoHonorCard, self.autoPlayAgainCard, self.autoMatchmakingCard,
-                       self.createPracticeLobbyCard, self.spectateCard, self.lockConfigCard):
+        # Overlays and backups remain available even without a running League client.
+        self._connected = connected
+        for widget in (self.profileGroup, self.bpGroup, self.gameGroup, self.lockConfigCard):
             widget.setEnabled(connected)
+        if "client" in self._loaded:
+            self.fixDpiCard.setEnabled(connected)
+            self.restartClientCard.setEnabled(connected)
 
     async def initChampionList(self):
-        champions = await self.autoSelectChampionCard.initChampionList()
+        names = connector.manager.getChampions()
+        icons, = await fetchIndexed((connector.getChampionIcon, (i for i in names if i != -1)))
+        champions = {i: [names[i], icon] for i, icon in icons.items()}
+        self._champions = champions
+        await self.autoSelectChampionCard.initChampionList(champions)
         await self.autoBanChampionsCard.initChampionList(champions)
-        await self.profileBackgroundCard.initChampionList(champions)
-
+        if "profile" in self._loaded:
+            await self.profileBackgroundCard.initChampionList(champions)
         return champions
 
 
-class AutomationCard(ExpandGroupSettingCard):
+class AutomationCard(DeferredEditorCard):
     def __init__(self, icon, title, content, configItem, parent):
         super().__init__(icon, title, content, parent)
         self.switchButton = self.makeSwitch(configItem)
@@ -288,6 +314,8 @@ class AramTeamSideCard(AutomationCard):
         super().__init__(Icon.COMMENT, self.tr("ARAM team side message"),
                          self.tr("Show blue or red side in champion select for ARAM and ARAM: Mayhem"),
                          cfg.autoSendARAMTeamSide, parent)
+
+    def _buildEditor(self):
         self.visibleSwitch = self.makeSwitch(cfg.aramVisibleToTeam)
         self.addGroup(Icon.EYES, self.tr("Visible to team"),
                       self.tr("Send the message to teammates too"), self.visibleSwitch)
@@ -298,6 +326,8 @@ class AutoReplyCard(AutomationCard):
         super().__init__(Icon.COMMENT, self.tr("Auto reply"),
                          self.tr("Reply to chat messages only when your status is Away"),
                          cfg.autoReply, parent)
+
+    def _buildEditor(self):
         self.replyText = PlainTextEdit()
         self.replyText.setFixedSize(340, 84)
         self.replyText.setPlainText(cfg.get(cfg.autoReplyText))
@@ -317,7 +347,7 @@ class AutoReplyCard(AutomationCard):
         row.setMinimumHeight(row.sizeHint().height())
 
     def eventFilter(self, obj, event):
-        if event.type() == QEvent.FocusOut and obj is self.replyText:
+        if self.editorBuilt and event.type() == QEvent.FocusOut and obj is self.replyText:
             self.saveReply()
         return super().eventFilter(obj, event)
 
@@ -331,6 +361,8 @@ class AutoMatchmakingCard(AutomationCard):
         super().__init__(Icon.SEARCH, self.tr("Auto matchmaking"),
                          self.tr("Start matchmaking automatically when available"),
                          cfg.autoMatchmaking, parent)
+
+    def _buildEditor(self):
         self.minimumMembers = self.makeSpinBox(cfg.matchmakingMinimumMembers)
         self.delay = self.makeSpinBox(cfg.matchmakingDelay)
         self.ignoreInvitees = self.makeSwitch(cfg.matchmakingIgnoreInvitees)
@@ -365,10 +397,11 @@ class AutoMatchmakingCard(AutomationCard):
         cfg.set(cfg.rematchStrategy, strategy)
 
 
-class OnlineStatusCard(ExpandGroupSettingCard):
+class OnlineStatusCard(DeferredEditorCard):
     def __init__(self, title, content, parent=None):
         super().__init__(Icon.COMMENT, title, content, parent)
 
+    def _buildEditor(self):
         self.inputWidget = QWidget(self.view)
         self.inputLayout = QHBoxLayout(self.inputWidget)
         self.statusLabel = QLabel(
@@ -417,11 +450,12 @@ class OnlineStatusCard(ExpandGroupSettingCard):
         self.lineEdit.clear()
 
 
-class ProfileBackgroundCard(ExpandGroupSettingCard):
+class ProfileBackgroundCard(DeferredEditorCard):
 
     def __init__(self, title, content, parent):
         super().__init__(Icon.VIDEO_PERSON, title, content, parent)
 
+    def _buildEditor(self):
         self.inputWidget = QWidget(self.view)
         self.inputLayout = QGridLayout(self.inputWidget)
 
@@ -566,10 +600,12 @@ class ProfileBackgroundCard(ExpandGroupSettingCard):
         await connector.setProfileBackground(self.skinId)
 
 
-class ProfileTierCard(ExpandGroupSettingCard):
+class ProfileTierCard(DeferredEditorCard):
 
     def __init__(self, title, content, parent):
         super().__init__(Icon.CERTIFICATE, title, content, parent)
+
+    def _buildEditor(self):
         self.inputWidget = QWidget(self.view)
         self.inputLayout = QGridLayout(self.inputWidget)
 
@@ -763,11 +799,12 @@ class ProfileTierCard(ExpandGroupSettingCard):
         await connector.setTierShowed(queue, tier, division)
 
 
-class OnlineAvailabilityCard(ExpandGroupSettingCard):
+class OnlineAvailabilityCard(DeferredEditorCard):
 
     def __init__(self, title, content, parent):
         super().__init__(Icon.PERSONAVAILABLE, title, content, parent)
 
+    def _buildEditor(self):
         self.inputWidget = QWidget(self.view)
         self.inputLayout = QHBoxLayout(self.inputWidget)
 
@@ -905,11 +942,12 @@ class RestartClientCard(SettingCard):
         await connector.restartClient()
 
 
-class CreatePracticeLobbyCard(ExpandGroupSettingCard):
+class CreatePracticeLobbyCard(DeferredEditorCard):
 
     def __init__(self, title, content, parent):
         super().__init__(Icon.TEXTEDIT, title, content, parent)
 
+    def _buildEditor(self):
         self.inputWidget = QWidget(self.view)
         self.inputLayout = QVBoxLayout(self.inputWidget)
 
@@ -991,10 +1029,11 @@ class CreatePracticeLobbyCard(ExpandGroupSettingCard):
         await connector.create5v5PracticeLobby(name, password)
 
 
-class SpectateCard(ExpandGroupSettingCard):
+class SpectateCard(DeferredEditorCard):
     def __init__(self, title, content=None, parent=None):
         super().__init__(Icon.EYES, title, content, parent)
 
+    def _buildEditor(self):
         self.inputWidget = QWidget(self.view)
         self.inputLayout = QGridLayout(self.inputWidget)
 
@@ -1085,20 +1124,25 @@ class SpectateCard(ExpandGroupSettingCard):
                  self.tr("Please wait"), )
 
 
-class AutoAcceptMatchingCard(ExpandGroupSettingCard):
+class AutoAcceptMatchingCard(DeferredEditorCard):
     def __init__(self, title, content, enableConfigItem: ConfigItem = None,
                  delayConfigItem: ConfigItem = None, parent=None,
                  hideConfigItem: ConfigItem = None):
         super().__init__(Icon.CIRCLEMARK, title, content, parent)
 
-        self.statusLabel = QLabel(self)
+        self.statusLabel = BodyLabel(self)
 
         # Optional row (Windows): minimize the client again when a found match brings it
         # to the front (app/common/client_focus.py). None = no row
         self.hideConfigItem = hideConfigItem
         self.hideWidget = None
         self.hideSwitch = None
+        self.enableConfigItem = enableConfigItem
+        self.delayConfigItem = delayConfigItem
+        self.addWidget(self.statusLabel)
+        self.__setStatusLableText(cfg.get(delayConfigItem), cfg.get(enableConfigItem))
 
+    def _buildEditor(self):
         self.inputWidget = QWidget(self.view)
         self.inputLayout = QHBoxLayout(self.inputWidget)
 
@@ -1110,15 +1154,10 @@ class AutoAcceptMatchingCard(ExpandGroupSettingCard):
 
         self.switchButton = SwitchButton(indicatorPos=IndicatorPosition.RIGHT)
 
-        self.enableConfigItem = enableConfigItem
-        self.delayConfigItem = delayConfigItem
-
         self.__initLayout()
         self.__initWidget()
 
     def __initLayout(self):
-        self.addWidget(self.statusLabel)
-
         self.inputLayout.setSpacing(19)
         self.inputLayout.setAlignment(Qt.AlignTop)
         self.inputLayout.setContentsMargins(48, 18, 44, 18)
@@ -1191,13 +1230,18 @@ class AutoAcceptMatchingCard(ExpandGroupSettingCard):
             self.statusLabel.setText(self.tr("Disabled"))
 
 
-class AutoAcceptSwapingCard(ExpandGroupSettingCard):
+class AutoAcceptSwapingCard(DeferredEditorCard):
     def __init__(self, title, content, enableCeilSwapItem: ConfigItem = None,
                  enableChampSwapItem: ConfigItem = None, parent=None):
         super().__init__(Icon.TEXTCHECK, title, content, parent)
 
-        self.statusLabel = QLabel(self)
+        self.statusLabel = BodyLabel(self)
+        self.enableCeilSwapItem = enableCeilSwapItem
+        self.enableChampSwapItem = enableChampSwapItem
+        self.addWidget(self.statusLabel)
+        self.__setStatusLableText()
 
+    def _buildEditor(self):
         self.switchButtonWidget = QWidget(self.view)
         self.switchButtonLayout = QGridLayout(self.switchButtonWidget)
 
@@ -1208,15 +1252,10 @@ class AutoAcceptSwapingCard(ExpandGroupSettingCard):
         self.switchButton1 = SwitchButton(indicatorPos=IndicatorPosition.RIGHT)
         self.switchButton2 = SwitchButton(indicatorPos=IndicatorPosition.RIGHT)
 
-        self.enableCeilSwapItem = enableCeilSwapItem
-        self.enableChampSwapItem = enableChampSwapItem
-
         self.__initLayout()
         self.__initWidget()
 
     def __initLayout(self):
-        self.addWidget(self.statusLabel)
-
         self.switchButtonLayout.setVerticalSpacing(19)
         self.switchButtonLayout.addWidget(self.label1, 0, 0, Qt.AlignLeft)
         self.switchButtonLayout.addWidget(
@@ -1256,8 +1295,8 @@ class AutoAcceptSwapingCard(ExpandGroupSettingCard):
         self.__setStatusLableText()
 
     def __setStatusLableText(self):
-        ceilSwap = self.switchButton1.isChecked()
-        champTrade = self.switchButton2.isChecked()
+        ceilSwap = cfg.get(cfg.autoAcceptCeilSwap)
+        champTrade = cfg.get(cfg.autoAcceptChampTrade)
 
         if any([ceilSwap, champTrade]):
             self.statusLabel.setText(self.tr("Enabled"))
@@ -1656,7 +1695,7 @@ class FriendRequestCard(ExpandGroupSettingCard):
             info('success', self.tr("Send friend request successfully"))
 
 
-class AutoSelectChampionCard(ExpandGroupSettingCard):
+class AutoSelectChampionCard(DeferredEditorCard):
     def __init__(self, title, content=None,
                  enableConfigItem: ConfigItem = None,
                  championsConfigItem: ConfigItem = None,
@@ -1680,8 +1719,12 @@ class AutoSelectChampionCard(ExpandGroupSettingCard):
         self.supChampionsConfigItem = supChampionsConfigItem
         self.enableTimeoutCompleteCfgItem = enableTimeoutCompleteCfgItem
 
-        self.statusLabel = QLabel()
+        self.statusLabel = BodyLabel()
+        self.addWidget(self.statusLabel)
+        checked = qconfig.get(self.enableConfigItem)
+        self.statusLabel.setText(self.tr("Enabled") if checked else self.tr("Disabled"))
 
+    def _buildEditor(self):
         self.defaultCfgWidget = QWidget(self.view)
         self.defaultCfgLayout = QGridLayout(self.defaultCfgWidget)
         self.defaultHintLabel = QLabel(self.tr("Default Configurations"))
@@ -1725,6 +1768,10 @@ class AutoSelectChampionCard(ExpandGroupSettingCard):
 
         self.__initWidget()
         self.__initLayout()
+        for ty in ['default', 'top', 'jug', 'mid', 'bot', 'sup']:
+            card = getattr(self, f"{ty}Champions")
+            card.clearRequested.connect(lambda t=ty: self.__onChampionsChanged([], t))
+        self._refreshChampions()
 
     def __initWidget(self):
         self.defaultHintLabel.setStyleSheet("font: bold")
@@ -1767,8 +1814,6 @@ class AutoSelectChampionCard(ExpandGroupSettingCard):
         self.__updateStatusLabel()
 
     def __initLayout(self):
-        self.addWidget(self.statusLabel)
-
         self.defaultCfgLayout.setVerticalSpacing(19)
         self.defaultCfgLayout.setContentsMargins(48, 18, 44, 18)
         self.defaultCfgLayout.setSizeConstraint(QHBoxLayout.SetMinimumSize)
@@ -1835,25 +1880,23 @@ class AutoSelectChampionCard(ExpandGroupSettingCard):
                 if i != -1
             }
 
+        # Preserve migration of older, string-based settings even if the editor stays closed.
         for ty in ['default', 'top', 'jug', 'mid', 'bot', 'sup']:
             configItem = getattr(self, f"{ty}ChampionsConfigItem")
-            champions: ChampionsCard = getattr(self, f"{ty}Champions")
             selected = qconfig.get(configItem)
-
-            champions.clearRequested.connect(
-                lambda t=ty: self.__onChampionsChanged([], t))
-
             if not (type(selected) is list and all(type(s) is int for s in selected)):
-                selected = []
-                qconfig.set(configItem, selected)
-
-            if len(selected) == 0:
-                continue
-
-            champions.updateChampions(
-                [self.champions[id][1] for id in selected])
-
+                qconfig.set(configItem, [])
+        if self.editorBuilt:
+            self._refreshChampions()
         return self.champions
+
+    def _refreshChampions(self):
+        for ty in ['default', 'top', 'jug', 'mid', 'bot', 'sup']:
+            card = getattr(self, f"{ty}Champions")
+            selected = qconfig.get(getattr(self, f"{ty}ChampionsConfigItem"))
+            if isinstance(selected, list):
+                card.updateChampions([self.champions[i][1] for i in selected
+                                      if isinstance(i, int) and i in self.champions])
 
     def __onButtonClicked(self, type: str):
         configItem: ConfigItem = getattr(self, f"{type}ChampionsConfigItem")
@@ -1918,7 +1961,7 @@ class AutoSelectChampionCard(ExpandGroupSettingCard):
             self.__onChampionsChanged([], ty)
 
 
-class AutoBanChampionCard(ExpandGroupSettingCard):
+class AutoBanChampionCard(DeferredEditorCard):
     def __init__(self, title, content=None,
                  enableConfigItem: ConfigItem = None,
                  championsConfigItem: ConfigItem = None,
@@ -1946,8 +1989,12 @@ class AutoBanChampionCard(ExpandGroupSettingCard):
         self.delayTimeConfigItem = delayTimeConfigItem
         self.emptyBanConfigItem = emptyBanConfigItem
 
-        self.statusLabel = QLabel()
+        self.statusLabel = BodyLabel()
+        self.addWidget(self.statusLabel)
+        checked = qconfig.get(self.enableConfigItem) or qconfig.get(self.emptyBanConfigItem)
+        self.statusLabel.setText(self.tr("Enabled") if checked else self.tr("Disabled"))
 
+    def _buildEditor(self):
         self.defaultCfgWidget = QWidget(self.view)
         self.defaultCfgLayout = QGridLayout(self.defaultCfgWidget)
         self.defaultHintLabel = QLabel(self.tr("Default Configurations"))
@@ -1998,6 +2045,10 @@ class AutoBanChampionCard(ExpandGroupSettingCard):
 
         self.__initWidget()
         self.__initLayout()
+        for ty in ['default', 'top', 'jug', 'mid', 'bot', 'sup']:
+            card = getattr(self, f"{ty}Champions")
+            card.clearRequested.connect(lambda t=ty: self.__onChampionsChanged([], t))
+        self._refreshChampions()
 
     def __initWidget(self):
         self.defaultHintLabel.setStyleSheet("font: bold")
@@ -2050,8 +2101,6 @@ class AutoBanChampionCard(ExpandGroupSettingCard):
         self.__fixStyleSheetOfSpinBox()
 
     def __initLayout(self):
-        self.addWidget(self.statusLabel)
-
         self.defaultCfgLayout.setVerticalSpacing(19)
         self.defaultCfgLayout.setContentsMargins(48, 18, 44, 18)
         self.defaultCfgLayout.setSizeConstraint(QHBoxLayout.SetMinimumSize)
@@ -2126,28 +2175,23 @@ class AutoBanChampionCard(ExpandGroupSettingCard):
                 if i != -1
             }
 
+        # Preserve migration of older, string-based settings even if the editor stays closed.
         for ty in ['default', 'top', 'jug', 'mid', 'bot', 'sup']:
             configItem = getattr(self, f"{ty}ChampionsConfigItem")
-            champions: ChampionsCard = getattr(self, f"{ty}Champions")
             selected = qconfig.get(configItem)
-
-            champions.clearRequested.connect(
-                lambda t=ty: self.__onChampionsChanged([], t))
-
-            # 原来的配置项里储存字符串，使用 ',' 分隔
-            # 现在储存的是 list 类型，其中是 championId
-            # 为了兼容老版本的配置文件，这里手动对配置文件进行一下验证 / 重置
             if not (type(selected) is list and all(type(s) is int for s in selected)):
-                selected = []
-                qconfig.set(configItem, selected)
-
-            if len(selected) == 0:
-                continue
-
-            champions.updateChampions(
-                [self.champions[id][1] for id in selected])
-
+                qconfig.set(configItem, [])
+        if self.editorBuilt:
+            self._refreshChampions()
         return self.champions
+
+    def _refreshChampions(self):
+        for ty in ['default', 'top', 'jug', 'mid', 'bot', 'sup']:
+            card = getattr(self, f"{ty}Champions")
+            selected = qconfig.get(getattr(self, f"{ty}ChampionsConfigItem"))
+            if isinstance(selected, list):
+                card.updateChampions([self.champions[i][1] for i in selected
+                                      if isinstance(i, int) and i in self.champions])
 
     def __onButtonClicked(self, type: str):
         configItem: ConfigItem = getattr(self, f"{type}ChampionsConfigItem")

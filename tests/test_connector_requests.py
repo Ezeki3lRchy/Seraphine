@@ -21,7 +21,7 @@ import logging
 import os
 import threading
 import unittest
-from collections import deque
+from collections import OrderedDict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
@@ -154,6 +154,8 @@ class _ConnectorCase(unittest.TestCase):
         saved = dict(connector.__dict__)
         self.addCleanup(self._restore, saved)
         connector.callStack = deque(maxlen=10)
+        connector._displayRanks = OrderedDict()
+        connector._pendingDisplayRanks = {}
 
         self.errors = []
         slot = lambda name, exc: self.errors.append((name, exc))  # noqa: E731
@@ -794,6 +796,23 @@ QUIETLY = {
 
 
 class QuietlyVariantsTest(_ConnectorCase):
+    def test_display_rank_reused_only_on_success_and_before_expiry(self):
+        call, path, body, expected, _ = QUIETLY["ranked stats"]
+        self.fake.plan[path] = [("json", 500, {}), ok(body), ok(body)]
+
+        async def scenario():
+            self.assertIsNone(await call())
+            self.assertEqual(await asyncio.gather(call(), call()), [expected, expected])
+            self.assertEqual(await call(), expected)
+            self.assertEqual(len(self.fake.seen), 2)
+            stamp, data = connector._displayRanks["p1"]
+            connector._displayRanks["p1"] = stamp - 61, data
+            self.assertEqual(await call(), expected)
+            self.assertEqual(len(self.fake.seen), 3)
+
+        _, exc = self.run_async(scenario)
+        self.assertIsNone(exc)
+
 
     def each(self):
         for label, spec in QUIETLY.items():

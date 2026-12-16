@@ -6,6 +6,7 @@ import traceback
 
 import asyncio
 
+from .batch import fetchIndexed, gatherOrCancel
 from .exceptions import SummonerRankInfoNotFound
 from .premade import isArena
 from .history_filter import sgpHistoryParticipants
@@ -165,8 +166,7 @@ async def parseSummonerData(summoner, rankTask, gameTask):
             "assists": 0,
             "games": [],
         }
-        for game in gamesInfo["games"]:
-            info = await parseGameData(game)
+        for info in await parseGamesDataConcurrently(gamesInfo["games"]):
             if time.time() - info["timeStamp"] / 1000 > 60 * 60 * 24 * 365:
                 continue
             if not info["remake"] and info["queueId"] != 0:
@@ -350,7 +350,56 @@ def detailRankInfo(rankStats, queueId):
         return None
 
 
-async def parseGameDetailData(puuid, game):
+_BOT_PUUID = '00000000-0000-0000-0000-000000000000'
+
+
+async def _detailResources(game, *, overview=False):
+    """Fetch each resource once per expansion, within the LCU connection limit."""
+    async def optionalRune(key):
+        try:
+            return await connector.getRuneIcon(key)
+        except Exception:
+            return None
+
+    puuids = [p['player']['puuid'] for p in game['participantIdentities']
+              if p['player']['puuid'] != _BOT_PUUID]
+    if overview:
+        # Two-team rows navigate by puuid. Only Arena's name buttons use privacy.
+        puuids = []
+    players = game['participants']
+    bans = [ban['championId'] for team in game['teams'] for ban in team['bans']]
+    return await fetchIndexed(
+        (connector.getSummonerByPuuid, puuids),
+        (connector.getRankedStatsByPuuidQuietly, puuids),
+        (connector.getChampionIcon, bans + [p['championId'] for p in players]),
+        (connector.getSummonerSpellIcon, (p[k] for p in players for k in ('spell1Id', 'spell2Id'))),
+        (connector.getRuneIcon, (p['stats']['perk0'] for p in players)),
+        (optionalRune, (p['stats'].get('perkSubStyle') or 0 for p in players)),
+        (connector.getItemIcon, (p['stats'][f'item{i}'] for p in players for i in range(7))),
+    )
+
+
+async def fillDetailRanks(game, onRank):
+    """Fill optional ranks after the two-team scoreboard is visible."""
+    if not game or game["queueId"] == 1700:
+        return
+    players = [s for team in game["teams"].values() for s in team["summoners"]
+               if s.get("puuid") and s["puuid"] != _BOT_PUUID]
+    if not players:
+        return
+    ranks, = await fetchIndexed((connector.getRankedStatsByPuuidQuietly,
+                                (s["puuid"] for s in players)))
+    for player in players:
+        stats = ranks.get(player["puuid"])
+        rank = detailRankInfo(stats, game["queueId"]) if stats else None
+        if rank:
+            tierKey, tier, division, lp, rankIcon = rank
+            player.update(rankInfo=True, tierKey=tierKey, tier=tier, division=division,
+                          lp=lp, rankIcon=rankIcon)
+    onRank()
+
+
+async def parseGameDetailData(puuid, game, *, overview=False):
     queueId = game['queueId']
     mapId = game['mapId']
 
@@ -396,6 +445,9 @@ async def parseGameDetailData(puuid, game):
 
     cherryResult = None
     win = None
+    overview = overview and queueId != 1700
+    profiles, rankStats, champions, spells, runes, styles, items = await _detailResources(game, overview=overview)
+    ranks = {p: detailRankInfo(r, queueId) for p, r in rankStats.items() if r}
 
     for team in game['teams']:
         teamId = team['teamId']
@@ -405,7 +457,7 @@ async def parseGameDetailData(puuid, game):
 
         teams[teamId]['win'] = team['win']
         teams[teamId]['bans'] = [
-            await connector.getChampionIcon(item['championId'])
+            champions[item['championId']]
             for item in team['bans']
         ]
         teams[teamId]['baronKills'] = team['baronKills']
@@ -415,13 +467,6 @@ async def parseGameDetailData(puuid, game):
         teams[teamId]['towerKills'] = team['towerKills']
         teams[teamId]['inhibitorKills'] = team['inhibitorKills']
 
-    # 详情表的段位: 所有玩家并发取 (安静接口, 失败不重试不弹窗), AI 没有段位
-    rankPuuids = [p['player']['puuid'] for p in game['participantIdentities']
-                  if p['player']['puuid'] != '00000000-0000-0000-0000-000000000000']
-    rankResults = await asyncio.gather(
-        *[connector.getRankedStatsByPuuidQuietly(p) for p in rankPuuids])
-    ranks = {p: detailRankInfo(r, queueId) for p, r in zip(rankPuuids, rankResults) if r}
-
     for participant in game['participantIdentities']:
         participantId = participant['participantId']
         summonerName = participant['player'].get(
@@ -430,11 +475,8 @@ async def parseGameDetailData(puuid, game):
         summonerPuuid = participant['player']['puuid']
         isCurrent = (summonerPuuid == puuid)
 
-        if summonerPuuid == '00000000-0000-0000-0000-000000000000':  # AI
-            isPublic = True
-        else:
-            t = await connector.getSummonerByPuuid(summonerPuuid)
-            isPublic = t.get("privacy") == "PUBLIC"
+        isPublic = summonerPuuid == _BOT_PUUID or (
+            None if overview else profiles[summonerPuuid].get("privacy") == "PUBLIC")
 
         for summoner in game['participants']:
             if summoner['participantId'] == participantId:
@@ -455,12 +497,12 @@ async def parseGameDetailData(puuid, game):
                         cherryResult = subteamPlacement
 
                 championId = summoner['championId']
-                championIcon = await connector.getChampionIcon(championId)
+                championIcon = champions[championId]
 
                 spell1Id = summoner['spell1Id']
-                spell1Icon = await connector.getSummonerSpellIcon(spell1Id)
+                spell1Icon = spells[spell1Id]
                 spell2Id = summoner['spell2Id']
-                spell2Icon = await connector.getSummonerSpellIcon(spell2Id)
+                spell2Icon = spells[spell2Id]
 
                 kills = stats['kills']
                 deaths = stats['deaths']
@@ -475,13 +517,8 @@ async def parseGameDetailData(puuid, game):
                     teams[tid]['assists'] += assists
                     teams[tid]['gold'] += gold
 
-                runeIcon = await connector.getRuneIcon(stats['perk0'])
-
-                # 副系符文 (8000 / 8100 ... 系别图标), 取不到就不显示
-                try:
-                    subStyleIcon = await connector.getRuneIcon(stats.get('perkSubStyle') or 0)
-                except Exception:
-                    subStyleIcon = None
+                runeIcon = runes[stats['perk0']]
+                subStyleIcon = styles[stats.get('perkSubStyle') or 0]
 
                 itemIds = [
                     stats['item0'],
@@ -493,9 +530,7 @@ async def parseGameDetailData(puuid, game):
                     stats['item6'],
                 ]
 
-                itemIcons = [
-                    await connector.getItemIcon(itemId) for itemId in itemIds
-                ]
+                itemIcons = [items[itemId] for itemId in itemIds]
 
                 # 详情表总是显示段位 (段位已在循环前并发取好, 取不到就不显示)
                 rankInfo = ranks.get(summonerPuuid)
@@ -1236,6 +1271,41 @@ async def collectQueueGames(firstPage, fetchPage, key, queueId, step, want=11):
     return games
 
 
+async def _rankOrNone(fetch, puuid):
+    try:
+        return await fetch(puuid)
+    except SummonerRankInfoNotFound:
+        return None
+
+
+async def _playerHistory(puuid, queueId, *, sgp):
+    """Keep an unavailable history local to one player, without swallowing cancellation."""
+    fetch = connector.getSummonerGamesByPuuidViaSGP if sgp else connector.getSummonerGamesByPuuid
+
+    async def page(begin, end):
+        return (await fetch(puuid, begin, end))["games"]
+
+    def key(game):
+        data = game['json'] if sgp else game
+        return data["queueId"], data["gameId"]
+
+    try:
+        games = await page(0, 14)
+        if queueId is not None:
+            games = await collectQueueGames(games, page, key, queueId, 10 if sgp else 5)
+    except (asyncio.CancelledError, KeyboardInterrupt, SystemExit, GeneratorExit):
+        raise
+    except BaseException as e:
+        source = "getSummonerGamesInfoViaSGP" if sgp else "parseSummonerGameInfo"
+        logger.warning(
+            f"{source}: games fetch failed: {type(e).__name__}, status={getattr(e, 'status', None)}", TAG)
+        return [], []
+
+    rows = await gatherOrCancel(*(parseGamesDataFromSGP(game, puuid) if sgp else parseGameData(game)
+                                  for game in games[:11]))
+    return games, rows
+
+
 async def parseSummonerGameInfo(item, queueId, currentSummonerId):
     '''
     @param queueId: 只取这个队列的战绩 (见 historyQueueFilter); None 为不过滤
@@ -1248,49 +1318,21 @@ async def parseSummonerGameInfo(item, queueId, currentSummonerId):
     if summonerId == 0 or summonerId == None:
         return None
 
-    summoner = await connector.getSummonerById(summonerId)
-
     championId = item.get('championId') or 0
-    icon = await connector.getChampionIcon(championId)
+    summoner, icon = await gatherOrCancel(
+        connector.getSummonerById(summonerId), connector.getChampionIcon(championId))
 
     puuid = summoner.get("puuid", None)
 
     if puuid == "00000000-0000-0000-0000-000000000000" or not puuid:
         return None
 
-    # 英雄成就 (熟练度) 与战绩并行拉取, 失败为 {}
-    masteryTask = asyncio.ensure_future(connector.getChampionMasteryQuietly(puuid))
-
-    try:
-        origRankInfo = await connector.getRankedStatsByPuuid(puuid)
-    except SummonerRankInfoNotFound:
-        origRankInfo = None
-
+    mastery, origRankInfo, history = await gatherOrCancel(
+        connector.getChampionMasteryQuietly(puuid),
+        _rankOrNone(connector.getRankedStatsByPuuid, puuid),
+        _playerHistory(puuid, queueId, sgp=False))
     rankInfo = parseRankInfo(origRankInfo)
-
-    try:
-        origGamesInfo = await connector.getSummonerGamesByPuuid(
-            puuid, 0, 14)
-
-        if queueId is not None:
-            def lcuKey(game):
-                return game["queueId"], game["gameId"]
-
-            async def lcuPage(begIdx, endIdx):
-                return (await connector.getSummonerGamesByPuuid(puuid, begIdx, endIdx))["games"]
-
-            origGamesInfo["games"] = await collectQueueGames(
-                origGamesInfo["games"], lcuPage, lcuKey, queueId, 5)
-    except asyncio.CancelledError:
-        raise
-    except BaseException as e:  # the app's own exceptions (app/lol/exceptions.py) subclass BaseException
-        logger.warning(
-            f"parseSummonerGameInfo: games fetch failed: {type(e).__name__}, status={getattr(e, 'status', None)}", TAG)
-        gamesInfo = []
-    else:
-        tasks = [parseGameData(game)
-                 for game in origGamesInfo["games"][:11]]
-        gamesInfo = await asyncio.gather(*tasks)
+    _, gamesInfo = history
 
     # 上一局是不是队友 / 对手 (名字着色) 和各局的 MVP / SVP 都要完整对局, 冷启动时每个请求
     # 要几秒; 先返回基础战绩让面板显示, 由界面在后台补 (attachSummonerScores)
@@ -1327,7 +1369,7 @@ async def parseSummonerGameInfo(item, queueId, currentSummonerId):
         # 最近游戏的英雄 (用于上一局与与同一召唤师游玩之后显示)
         "recentlyChampionName": recentlyChampionName,
         # {championId: {'level', 'points'}}
-        "mastery": await masteryTask,
+        "mastery": mastery,
     }
 
 
@@ -1344,58 +1386,17 @@ async def getSummonerGamesInfoViaSGP(item, queueId, currentSummonerId):
     if puuid == "00000000-0000-0000-0000-000000000000" or not puuid:
         return None
 
-    # 英雄成就 (熟练度) 与战绩并行拉取, 失败为 {}
-    masteryTask = asyncio.ensure_future(connector.getChampionMasteryQuietly(puuid))
-
     championId = item.get('championId') or 0
-    icon = await connector.getChampionIcon(championId)
-    summoner = await connector.getSummonerByPuuidViaSGP(puuid)
-
-    try:
-        origRankInfo = await connector.getRankedStatsByPuuidViaSGP(puuid)
-    except SummonerRankInfoNotFound:
-        origRankInfo = None
-
+    icon, summoner, mastery, origRankInfo, history = await gatherOrCancel(
+        connector.getChampionIcon(championId),
+        connector.getSummonerByPuuidViaSGP(puuid),
+        connector.getChampionMasteryQuietly(puuid),
+        _rankOrNone(connector.getRankedStatsByPuuidViaSGP, puuid),
+        _playerHistory(puuid, queueId, sgp=True))
     rankInfo = parseRankInfoFromSGP(origRankInfo)
-
-    # 默认取 summoner 自身的名字 / tagLine; 若下方能从最近一局解析到更准确的再覆盖.
-    # 也保证 except 分支(SGP 拉取失败)有已定义的 summonerName/tagLine, 避免 NameError
-    summonerName = summoner.get("gameName")
-    tagLine = summoner.get("tagLine")
-
-    try:
-        origGamesInfo = await connector.getSummonerGamesByPuuidViaSGP(puuid, 0, 14)
-
-        if queueId is not None:
-            def sgpKey(game):
-                return game['json']["queueId"], game['json']["gameId"]
-
-            async def sgpPage(begIdx, endIdx):
-                return (await connector.getSummonerGamesByPuuidViaSGP(
-                    puuid, begIdx, endIdx))["games"]
-
-            origGamesInfo["games"] = await collectQueueGames(
-                origGamesInfo["games"], sgpPage, sgpKey, queueId, 10)
-    except asyncio.CancelledError:
-        raise
-    except BaseException as e:  # the app's own exceptions (app/lol/exceptions.py) subclass BaseException
-        logger.warning(
-            f"getSummonerGamesInfoViaSGP: games fetch failed: {type(e).__name__}, status={getattr(e, 'status', None)}", TAG)
-        # SGP 拉取失败: 绑定空 origGamesInfo, 否则下方 teammatesInfo 的
-        # origGamesInfo['games'][:1] 会 UnboundLocalError
-        origGamesInfo = {"games": []}
-        gamesInfo = []
-    else:
-        # 空战绩(新号 / 被过滤为空)时 games[0] 会 IndexError; getNameTagLineFromGame
-        # 也可能返回 None. 两种情况都保留上面的默认名字, 不覆盖
-        games = origGamesInfo['games']
-        nameTag = getNameTagLineFromGame(games[0], puuid) if games else None
-        if nameTag:
-            summonerName, tagLine = nameTag
-
-        tasks = [parseGamesDataFromSGP(game, puuid)
-                 for game in origGamesInfo["games"][:11]]
-        gamesInfo = await asyncio.gather(*tasks)
+    games, gamesInfo = history
+    nameTag = getNameTagLineFromGame(games[0], puuid) if games else None
+    summonerName, tagLine = nameTag or (summoner.get("gameName"), summoner.get("tagLine"))
 
     _, kill, deaths, assists, wins, losses = parseGames(gamesInfo)
 
@@ -1403,7 +1404,7 @@ async def getSummonerGamesInfoViaSGP(item, queueId, currentSummonerId):
         getTeammatesFromSGPGame(
             game,
             puuid
-        ) for game in origGamesInfo['games'][:1]  # 避免空报错, 查上一局的队友(对手)
+        ) for game in games[:1]
     ]
 
     recentlyChampionName = ""
@@ -1470,7 +1471,7 @@ async def getSummonerGamesInfoViaSGP(item, queueId, currentSummonerId):
         # 最近游戏的英雄 (用于上一局与与同一召唤师游玩之后显示)
         "recentlyChampionName": recentlyChampionName,
         # {championId: {'level', 'points'}}
-        "mastery": await masteryTask,
+        "mastery": mastery,
     }
 
 
@@ -1624,13 +1625,19 @@ async def loadGameBuildData(gameId):
     builds = parseGameBuilds(detail, timeline, manager.getPerkStyles() if manager else None,
                              statPerksFromSummary(summary, detail))
 
+    limit = asyncio.Semaphore(8)
     itemIcons = {}
-    for itemId in buildItemIds(builds):
+
+    async def loadIcon(itemId):
         try:
-            itemIcons[itemId] = await connector.getItemIcon(itemId)
+            async with limit:
+                itemIcons[itemId] = await connector.getItemIcon(itemId)
         except Exception as e:
             # debug: connector's retry already reports it; removed items in old matches have no icon
             logger.debug(f"loadGameBuildData: item icon failed: {type(e).__name__}", TAG)
+
+
+    await gatherOrCancel(*(loadIcon(itemId) for itemId in buildItemIds(builds)))
 
     return {'builds': builds, 'itemIcons': itemIcons, 'hasTimeline': hasBuildEvents(timeline),
             'series': series}

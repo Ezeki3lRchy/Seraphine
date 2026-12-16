@@ -45,6 +45,8 @@ class SettingButtonsTest(unittest.TestCase):
         for t in translators:
             self.app.installTranslator(t)
         page = SettingInterface()
+        page.tabs.setCurrentItem("general")
+        page.tabs.setCurrentItem("update")
         for t in translators:
             self.app.removeTranslator(t)
         page.resize(1000, 800)

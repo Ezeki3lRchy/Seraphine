@@ -472,7 +472,7 @@ class CareerSecondStageTest(NetworkTestCase):
                     mock.patch.object(si.connector, 'getGameDetailByGameId') as fetch:
                 page.toggleMatch(str(first.gameId))
                 await page.detailTask
-                parse.assert_awaited_once_with(PUUID, raw)
+                parse.assert_awaited_once_with(PUUID, raw, overview=True)
                 fetch.assert_not_called()
                 self.assertTrue(first.expanded)
                 self.assertIs(page.detailPanel.game, game)

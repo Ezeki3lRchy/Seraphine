@@ -434,9 +434,9 @@ class MainWindow(FluentWindow):
         signalBus.toCareerInterface.connect(self.__switchToCareerInterface)
 
         # From setting_interface
-        self.settingInterface.careerGamesCount.pushButton.clicked.connect(
+        self.settingInterface.careerGamesCount.applied.connect(
             self.__refreshCareerInterface)
-        self.settingInterface.micaCard.checkedChanged.connect(
+        self.settingInterface.micaChanged.connect(
             self.__cascadeSetMicaEffect)
 
         # From main_window

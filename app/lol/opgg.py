@@ -1,6 +1,7 @@
 import aiohttp
 from async_lru import alru_cache
 
+from app.lol.batch import fetchIndexed
 from app.lol.connector import connector
 
 TAG = "opgg"
@@ -100,10 +101,14 @@ class OpggDataParser:
         res = {p: []
                for p in ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT']}
 
+        ids = [item['id'] for item in data]
+        ids.extend(c['champion_id'] for item in data for p in item['positions'] for c in p['counters'])
+        icons, = await fetchIndexed((connector.getChampionIcon, ids))
+
         for item in data:
             championId = item['id']
             name = connector.manager.getChampionNameById(championId)
-            icon = await connector.getChampionIcon(championId)
+            icon = icons[championId]
 
             for p in item['positions']:
                 position = p['name']
@@ -113,7 +118,7 @@ class OpggDataParser:
 
                 counters = [{
                     'championId': c['champion_id'],
-                    'icon': await connector.getChampionIcon(c['champion_id'])
+                    'icon': icons[c['champion_id']]
                 } for c in p['counters']]
 
                 res[position].append({
@@ -145,18 +150,14 @@ class OpggDataParser:
         data = data['data']
         res = []
 
+        data = [item for item in data if (item['average_stats'] or {}).get('rank') is not None]
+        icons, = await fetchIndexed((connector.getChampionIcon, (item['id'] for item in data)))
         for item in data:
             stats = item['average_stats']
 
-            if stats == None:
-                continue
-
-            if stats.get('rank') == None:
-                continue
-
             championId = item['id']
             name = connector.manager.getChampionNameById(championId)
-            icon = await connector.getChampionIcon(championId)
+            icon = icons[championId]
 
             res.append({
                 'championId': championId,
@@ -202,9 +203,15 @@ class OpggDataParser:
 
         trends = data.get('trends') or {}
 
+        spellIds = [key for s in data.get('summoner_spells') or [] for key in s['ids']]
+        runeIds = [key for page in data.get('runes') or []
+                   for key in [page['primary_page_id'], page['secondary_page_id'],
+                               *page['primary_rune_ids'], *page['secondary_rune_ids'], *page['stat_mod_ids']]]
+        spells, runes = await fetchIndexed((connector.getSummonerSpellIcon, spellIds),
+                                           (connector.getRuneIcon, runeIds))
         summonerSpells = []
         for s in data.get('summoner_spells') or []:
-            icons = [await connector.getSummonerSpellIcon(id)
+            icons = [spells[id]
                      for id in s['ids']]
 
             summonerSpells.append({
@@ -221,11 +228,11 @@ class OpggDataParser:
 
         perks = [{
             'primaryId': (mainId := perk['primary_page_id']),
-            "primaryIcon": await connector.getRuneIcon(mainId),
+            "primaryIcon": runes[mainId],
             'secondaryId': (subId := perk['secondary_page_id']),
-            "secondaryIcon": await connector.getRuneIcon(subId),
+            "secondaryIcon": runes[subId],
             'perks': (perkIds := perk['primary_rune_ids']+perk['secondary_rune_ids']+perk['stat_mod_ids']),
-            "icons": [await connector.getRuneIcon(id) for id in perkIds],
+            "icons": [runes[id] for id in perkIds],
             'play': perk['play'],
             'win': perk['win'],
             'pickRate': perk['pick_rate'],
@@ -301,11 +308,13 @@ class OpggDataParser:
 
     @staticmethod
     async def parseItemSets(entries, limit, arena=False):
+        entries = (entries or [])[:limit]
+        icons, = await fetchIndexed((connector.getItemIcon, (key for i in entries for key in i['ids'])))
         res = []
-        for i in (entries or [])[:limit]:
+        for i in entries:
             item = {
                 "ids": i['ids'],
-                "icons": [await connector.getItemIcon(id) for id in i['ids']],
+                "icons": [icons[id] for id in i['ids']],
                 "play": i['play'],
                 "win": i['win'],
                 'pickRate': i['pick_rate'],
@@ -331,10 +340,7 @@ class OpggDataParser:
         startItems = await OpggDataParser.parseItemSets(data.get('starter_items'), 3, arena)
         coreItems = await OpggDataParser.parseItemSets(data.get('core_items'), 5, arena)
 
-        lastItems = []
-        for i in (data.get('last_items') or [])[:16]:
-            lastItems.append(await connector.getItemIcon(i['ids'][0]))
-
+        lastIds = [i['ids'][0] for i in (data.get('last_items') or [])[:16]]
         exclude = set(coreItems[0]['ids']) if coreItems else set()
         for b in data.get('boots') or []:
             exclude.update(b['ids'])
@@ -353,11 +359,15 @@ class OpggDataParser:
 
             lateItems.append({
                 'id': id,
-                'icon': await connector.getItemIcon(id),
                 'play': i['play'],
                 'win': i['win'],
                 'pickRate': i['pick_rate'],
             })
+
+        icons, = await fetchIndexed((connector.getItemIcon, lastIds + [i['id'] for i in lateItems]))
+        lastItems = [icons[key] for key in lastIds]
+        for item in lateItems:
+            item['icon'] = icons[item['id']]
 
         return {
             "boots": boots,
@@ -382,6 +392,7 @@ class OpggDataParser:
         weakAgainst = []
 
         counters = [c for c in counters or [] if c.get('play')]
+        icons, = await fetchIndexed((connector.getChampionIcon, (c['champion_id'] for c in counters)))
         for c in counters:
             rate = c['win'] / c['play']
             arr = strongAgainst if rate >= 0.5 else weakAgainst
@@ -389,7 +400,7 @@ class OpggDataParser:
             arr.append({
                 'championId': (id := c['champion_id']),
                 'name': connector.manager.getChampionNameById(id),
-                'icon': await connector.getChampionIcon(id),
+                'icon': icons[id],
                 'play': c['play'],
                 'win': c['win'],
                 'winRate': rate

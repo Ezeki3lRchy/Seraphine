@@ -58,6 +58,7 @@ class SmoothBarTest(unittest.TestCase):
 
     def test_the_update_card_uses_it(self):
         page = SettingInterface()
+        page.tabs.setCurrentItem("update")
         self.addCleanup(page.deleteLater)
         self.assertIsInstance(page.updateBusyBar, spinners.SmoothIndeterminateProgressBar)
 

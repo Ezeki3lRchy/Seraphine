@@ -132,6 +132,12 @@ class DetailPlayerRow(QWidget):
         self.itemRects, self.nameRect, self.rankRect, self.scoreRect = [], QRect(), QRect(), QRect()
         self._cache = self._cacheKey = None
 
+    def refreshRank(self):
+        if self.s.get("tierKey"):
+            self.emblem = rankMiniPixmap(self.s["tierKey"])
+            self._cacheKey = None
+            self.update()
+
     # ---------------- 交互 ----------------
 
     def event(self, e):

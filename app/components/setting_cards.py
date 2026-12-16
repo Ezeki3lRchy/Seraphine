@@ -2,10 +2,10 @@
 from typing import Union
 
 from app.common.qfluentwidgets import (FluentIconBase, ExpandGroupSettingCard,
-                                       ConfigItem, qconfig, PushButton, SpinBox,
+                                       ConfigItem, qconfig, PushButton, SpinBox, BodyLabel,
                                        ColorDialog, LineEdit, SwitchButton,
                                        IndicatorPosition, SwitchSettingCard, setThemeColor)
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIcon, QColor
 from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QGridLayout)
 
@@ -15,33 +15,54 @@ from app.common.signals import signalBus
 from app.components.animation_frame import ColorAnimationFrame
 
 
-class LineEditSettingCard(ExpandGroupSettingCard):
+class DeferredEditorCard(ExpandGroupSettingCard):
+    """Keep the summary visible and build the controls only on the first expansion."""
+    editorBuilt = False
+
+    def setExpand(self, isExpand):
+        if isExpand and not self.editorBuilt:
+            self._buildEditor()
+            self.editorBuilt = True
+            # Group widgets added after the parent was shown need their size
+            # included in the very first expansion animation.
+            for widget in self.widgets:
+                widget.show()
+        super().setExpand(isExpand)
+
+
+class LineEditSettingCard(DeferredEditorCard):
+    applied = Signal()
 
     def __init__(self, configItem, title, hintContent, step, min,
                  max, icon: Union[str, QIcon, FluentIconBase],
                  content=None, parent=None):
         super().__init__(icon, title, content, parent)
         self.configItem = configItem
+        self._range = step, min, max
+        self._hint = hintContent
+        self.statusLabel = BodyLabel(self)
+        self.__setStatusLabelText(cfg.get(configItem))
+        self.addWidget(self.statusLabel)
 
+    def _buildEditor(self):
         self.inputWidget = QWidget(self.view)
         self.inputLayout = QHBoxLayout(self.inputWidget)
 
-        self.hintLabel = QLabel(hintContent)
+        self.hintLabel = QLabel(self._hint)
         self.lineEdit = SpinBox(self)
 
         self.buttonWidget = QWidget(self.view)
         self.buttonLayout = QHBoxLayout(self.buttonWidget)
         self.pushButton = PushButton(self.tr("Apply"))
 
-        self.statusLabel = QLabel(self)
-
         self.__initLayout()
-        self.__initWidget(step, min, max)
+        self.__initWidget(*self._range)
 
     def __onValueChanged(self):
         value = self.lineEdit.value()
         cfg.set(self.configItem, value)
         self.__setStatusLabelText(value)
+        self.applied.emit()
 
     def __initWidget(self, step, min, max):
         self.lineEdit.setRange(min, max)
@@ -55,8 +76,6 @@ class LineEditSettingCard(ExpandGroupSettingCard):
         self.pushButton.clicked.connect(self.__onValueChanged)
 
     def __initLayout(self):
-        self.addWidget(self.statusLabel)
-
         self.inputLayout.setSpacing(19)
         self.inputLayout.setAlignment(Qt.AlignTop)
         self.inputLayout.setContentsMargins(48, 18, 44, 18)
@@ -79,14 +98,27 @@ class LineEditSettingCard(ExpandGroupSettingCard):
         self.statusLabel.setText(self.tr("Now: ") + str(value))
 
 
-class GameTabColorSettingCard(ExpandGroupSettingCard):
+class GameTabColorSettingCard(DeferredEditorCard):
     def __init__(self, title, content=None, winConfigItem: ConfigItem = None,
                  loseConfigItem: ConfigItem = None, remakeConfigItem: ConfigItem = None,
                  parent=None):
         super().__init__(Icon.BACKGROUNDCOLOR, title, content, parent)
 
-        self.statusLabel = QLabel(self)
+        self.statusLabel = BodyLabel(self)
 
+        self.defaultWinColor = QColor(winConfigItem.defaultValue)
+        self.defaultLoseColor = QColor(loseConfigItem.defaultValue)
+        self.defaultRemakeColor = QColor(remakeConfigItem.defaultValue)
+
+        self.winConfigItem = winConfigItem
+        self.loseConfigItem = loseConfigItem
+        self.remakeConfigItem = remakeConfigItem
+
+        self.addWidget(self.statusLabel)
+        self.resetButton = PushButton(self.tr("Reset"), self.view)
+        self.__setStatusLabel()
+
+    def _buildEditor(self):
         self.inputWidget = QWidget(self.view)
         self.inputLayout = QGridLayout(self.inputWidget)
 
@@ -100,21 +132,11 @@ class GameTabColorSettingCard(ExpandGroupSettingCard):
 
         self.resetWidget = QWidget()
         self.resetLayout = QHBoxLayout(self.resetWidget)
-        self.resetButton = PushButton(self.tr("Reset"))
-
-        self.defaultWinColor = QColor(winConfigItem.defaultValue)
-        self.defaultLoseColor = QColor(loseConfigItem.defaultValue)
-        self.defaultRemakeColor = QColor(remakeConfigItem.defaultValue)
-
-        self.winConfigItem = winConfigItem
-        self.loseConfigItem = loseConfigItem
-        self.remakeConfigItem = remakeConfigItem
 
         self.__initWidget()
         self.__initLayout()
 
     def __initLayout(self):
-        self.addWidget(self.statusLabel)
 
         self.inputLayout.setSpacing(19)
         self.inputLayout.setAlignment(Qt.AlignTop)
@@ -220,13 +242,24 @@ class GameTabColorSettingCard(ExpandGroupSettingCard):
         signalBus.customColorChanged.emit('remake')
 
 
-class DeathsNumberColorSettingCard(ExpandGroupSettingCard):
+class DeathsNumberColorSettingCard(DeferredEditorCard):
     def __init__(self, title, content=None, lightConfigItem: ConfigItem = None,
                  darkConfigItem: ConfigItem = None, parent=None):
         super().__init__(Icon.TEXTCOLOR, title, content, parent)
 
-        self.statusLabel = QLabel(self)
+        self.statusLabel = BodyLabel(self)
 
+        self.defaultLightColor = QColor(lightConfigItem.defaultValue)
+        self.defaultDarkColor = QColor(darkConfigItem.defaultValue)
+
+        self.lightConfigItem = lightConfigItem
+        self.darkConfigItem = darkConfigItem
+
+        self.addWidget(self.statusLabel)
+        self.resetButton = PushButton(self.tr("Reset"), self.view)
+        self.__setStatusLabel()
+
+    def _buildEditor(self):
         self.inputWidget = QWidget(self.view)
         self.inputLayout = QGridLayout(self.inputWidget)
 
@@ -238,19 +271,11 @@ class DeathsNumberColorSettingCard(ExpandGroupSettingCard):
 
         self.resetWidget = QWidget()
         self.resetLayout = QHBoxLayout(self.resetWidget)
-        self.resetButton = PushButton(self.tr("Reset"))
-
-        self.defaultLightColor = QColor(lightConfigItem.defaultValue)
-        self.defaultDarkColor = QColor(darkConfigItem.defaultValue)
-
-        self.lightConfigItem = lightConfigItem
-        self.darkConfigItem = darkConfigItem
 
         self.__initWidget()
         self.__initLayout()
 
     def __initLayout(self):
-        self.addWidget(self.statusLabel)
 
         self.inputLayout.setSpacing(19)
         self.inputLayout.setAlignment(Qt.AlignTop)
@@ -340,14 +365,23 @@ class DeathsNumberColorSettingCard(ExpandGroupSettingCard):
         signalBus.customColorChanged.emit("deaths")
 
 
-class ThemeColorSettingCard(ExpandGroupSettingCard):
+class ThemeColorSettingCard(DeferredEditorCard):
     def __init__(self, title, content=None,
                  colorConfigItem: ConfigItem = None,
                  parent=None):
         super().__init__(Icon.PALETTE, title, content, parent)
 
-        self.statusLabel = QLabel(self)
+        self.statusLabel = BodyLabel(self)
 
+        self.defaultColor = QColor(colorConfigItem.defaultValue)
+
+        self.colorConfigItem = colorConfigItem
+
+        self.addWidget(self.statusLabel)
+        self.resetButton = PushButton(self.tr("Reset"), self.view)
+        self.__setStatusLabel()
+
+    def _buildEditor(self):
         self.inputWidget = QWidget(self.view)
         self.inputLayout = QGridLayout(self.inputWidget)
 
@@ -357,17 +391,11 @@ class ThemeColorSettingCard(ExpandGroupSettingCard):
 
         self.resetWidget = QWidget()
         self.resetLayout = QHBoxLayout(self.resetWidget)
-        self.resetButton = PushButton(self.tr("Reset"))
-
-        self.defaultColor = QColor(colorConfigItem.defaultValue)
-
-        self.colorConfigItem = colorConfigItem
 
         self.__initWidget()
         self.__initLayout()
 
     def __initLayout(self):
-        self.addWidget(self.statusLabel)
 
         self.inputLayout.setSpacing(19)
         self.inputLayout.setAlignment(Qt.AlignTop)
@@ -428,13 +456,20 @@ class ThemeColorSettingCard(ExpandGroupSettingCard):
         setThemeColor(color)
 
 
-class ProxySettingCard(ExpandGroupSettingCard):
+class ProxySettingCard(DeferredEditorCard):
     def __init__(self, title, content, enableConfigItem: ConfigItem = None,
                  addrConfigItem: ConfigItem = None, parent=None):
         super().__init__(Icon.PLANE, title, content, parent)
 
-        self.statusLabel = QLabel(self)
+        self.statusLabel = BodyLabel(self)
 
+        self.enableConfigItem = enableConfigItem
+        self.addrConfigItem = addrConfigItem
+
+        self.addWidget(self.statusLabel)
+        self.__setStatusLableText(cfg.get(self.addrConfigItem), cfg.get(self.enableConfigItem))
+
+    def _buildEditor(self):
         self.inputWidget = QWidget(self.view)
         self.inputLayout = QHBoxLayout(self.inputWidget)
 
@@ -446,14 +481,10 @@ class ProxySettingCard(ExpandGroupSettingCard):
 
         self.switchButton = SwitchButton(indicatorPos=IndicatorPosition.RIGHT)
 
-        self.enableConfigItem = enableConfigItem
-        self.addrConfigItem = addrConfigItem
-
         self.__initLayout()
         self.__initWidget()
 
     def __initLayout(self):
-        self.addWidget(self.statusLabel)
 
         self.inputLayout.setSpacing(19)
         self.inputLayout.setAlignment(Qt.AlignTop)

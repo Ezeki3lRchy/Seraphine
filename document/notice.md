@@ -6,6 +6,12 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.26
+- Career now shows the two-team scoreboard before player ranks arrive. Reopening a match can reuse ranks for up to one minute.
+- Team information, OP.GG recommendations and match builds load independent data together and reuse duplicate icons.
+- Settings and Auxiliary Functions now use tabs and load controls as you open them. Look under **Overlays** for item value and cooldowns, and under **Client** for config locking and backups.
+- Improved status text contrast in dark mode and fixed an error when a page closes before its colors finish initializing.
+
 ### v1.4.25
 - Game info: players who queue together are marked as a premade group (same group label and color). Two players count as premade when they were on the same team in at least 5 of the recent games the page already loads; a party the client reports is always shown. Arena games are not counted.
 - Game info: your note on a saved player now shows on their card when you meet them, in the lobby, in champion select and in game.
