@@ -39,12 +39,12 @@ jobs:
     steps:
       # Full history with tags: every self-updating version's updater script comes
       # from `git show v<x>:app/common/update.py`. Nothing pushes.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -71,13 +71,13 @@ jobs:
           python tools/make_delta.py --fetch-base $versions[-1] (Join-Path $env:RUNNER_TEMP 'prev') --repo $env:GITHUB_REPOSITORY
           if ($LASTEXITCODE -ne 0) { throw "the previous package v$($versions[-1]) does not match its API digest" }
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: Seraphine-win-${{ inputs.version }}
           path: ${{ runner.temp }}/new
 
       - if: inputs.leg == 'delta'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: Seraphine-delta-win-${{ inputs.version }}
           path: ${{ runner.temp }}/delta
