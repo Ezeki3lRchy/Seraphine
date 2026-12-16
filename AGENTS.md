@@ -170,3 +170,9 @@ queries LoL match history via the local LCU API and (for CN servers) the Tencent
   py7zr, pyperclip, async-lru, pywin32 (Windows only)
 
 <!-- MANUAL: Any manually added notes below this line are preserved on regeneration -->
+
+## Coordinating parallel sessions
+
+For shared work, use `git worktree list --porcelain` to locate the first (primary) checkout and read its [manager rules](4_Docs/REPO_LOCAL.md).
+When coordination is active, read `4_Docs/PROJECT_STATE.md` there before editing and report scope changes and handoffs to the manager.
+Only the designated manager updates that local file and its archive.
