@@ -1886,14 +1886,14 @@ class LolClientConnector(QObject):
         用命令行唤起客户端，无需等待
         """
         info = await self.getSummonerByName(summonerName)
-        puuid = info.get('puuid')
+        puuid = info.get('puuid') if isinstance(info, dict) else None
 
         if not puuid:
             raise SummonerNotFound()
 
         info = await self.getSummonerGamingInfoByPuuidViaSgp(puuid)
 
-        credentials = info.get('playerCredentials')
+        credentials = info.get('playerCredentials') if isinstance(info, dict) else None
         if not isinstance(credentials, dict):
             raise SummonerNotInGame()
 
@@ -2103,8 +2103,7 @@ class LolClientConnector(QObject):
         return await res.json()
 
     async def getSummonerGamingInfoByPuuidViaSgp(self, puuid):
-        logger.debug(
-            f"getSummonerGamingInfoByPuuidViaSgp called, {puuid = }", TAG)
+        logger.debug("getSummonerGamingInfoByPuuidViaSgp called", TAG)
 
         url = f"/gsm/v1/ledge/spectator/region/{self.server.lower()}/puuid/{puuid}"
         res = await self.__sgp__get(url)

@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from app.common import platform
 from app.lol import connector as api
-from app.lol.exceptions import SummonerNotInGame
+from app.lol.exceptions import SummonerNotFound, SummonerNotInGame
 from app.view import auxiliary_interface as view
 
 
@@ -35,13 +35,13 @@ class SpectateTest(unittest.IsolatedAsyncioTestCase):
         return await api.LolClientConnector.spectateDirectly(self.client, "sample")
 
     async def test_windows_installs_keep_one_argument_and_set_only_the_child_directory(self):
-        for name in ("", "TCLS", "LeagueClient"):
+        for name in ("", "TCLS", "LeagueClient", "Game"):
             with self.subTest(name=name):
                 root = self.root / (name or "Riot Games") / "英雄联盟"
                 folder = root / name
                 folder.mkdir(parents=True)
                 binary = root / "Game" / "League of Legends.exe"
-                binary.parent.mkdir()
+                binary.parent.mkdir(exist_ok=True)
                 binary.touch()
                 self.folders[:] = [str(folder).replace("/", "\\")]
                 self.assertTrue(await self.spectate())
@@ -60,6 +60,24 @@ class SpectateTest(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(await self.spectate())
                 self.launch.assert_not_called()
                 self.chdir.assert_not_called()
+
+    @unittest.skipUnless(os.name == "nt", "Windows drive-relative paths")
+    def test_rooted_path_without_a_drive_never_uses_the_current_drive(self):
+        with patch.object(Path, "is_file", return_value=True) as exists:
+            self.assertEqual(platform.win_game_exe_path(r"\Games\League"), "")
+            self.assertEqual(platform.win_game_exe_path(r"D:Games\League"), "")
+            exists.assert_not_called()
+
+    async def test_non_object_responses_do_not_launch_or_report_success(self):
+        for value in (None, [], "unexpected"):
+            self.client.getSummonerByName.return_value = value
+            with self.assertRaises(SummonerNotFound):
+                await self.spectate()
+            self.client.getSummonerByName.return_value = {"puuid": "sample"}
+            self.client.getSummonerGamingInfoByPuuidViaSgp.return_value = value
+            with self.assertRaises(SummonerNotInGame):
+                await self.spectate()
+            self.launch.assert_not_called()
 
     async def test_launch_denied_does_not_change_directory_or_log_private_values(self):
         self.folders.append(str(self.root))

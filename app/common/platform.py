@@ -433,15 +433,17 @@ def win_game_exe_path(lol_folder):
     if not lol_folder:
         return ""
 
-    import os
+    from pathlib import Path
 
-    folder = os.path.normpath(str(lol_folder).replace("\\", "/"))
-    if not os.path.isabs(folder):
+    folder = Path(str(lol_folder).replace("\\", "/"))
+    if not folder.is_absolute():
         return ""
-    if os.path.basename(folder).casefold() in ("tcls", "leagueclient"):
-        folder = os.path.dirname(folder)
-    binary = os.path.join(folder, "Game", "League of Legends.exe")
-    return binary if os.path.isfile(binary) else ""
+    if folder.name.casefold() in ("tcls", "leagueclient"):
+        folder = folder.parent
+    if folder.name.casefold() != "game":
+        folder = folder / "Game"
+    binary = folder / "League of Legends.exe"
+    return str(binary) if binary.is_file() else ""
 
 
 def game_settings_candidates(lol_folder):
