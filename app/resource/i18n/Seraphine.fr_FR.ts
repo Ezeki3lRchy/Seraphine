@@ -4954,6 +4954,14 @@ Le chargement pourra prendre plus de temps.</translation>
 <context>
     <name>SpectateCard</name>
     <message>
+        <source>Could not start spectator mode</source>
+        <translation>Impossible de lancer le mode spectateur</translation>
+    </message>
+    <message>
+        <source>Check the League of Legends folder in Settings or try the LCU API.</source>
+        <translation>Vérifiez le dossier de League of Legends dans les paramètres ou essayez l’API LCU.</translation>
+    </message>
+    <message>
         <source>Summoner&apos;s name you want to spectate:</source>
         <translation>Nom et tag de l’invocateur à observer&#xa0;:</translation>
     </message>

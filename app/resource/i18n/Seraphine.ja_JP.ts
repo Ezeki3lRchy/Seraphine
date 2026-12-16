@@ -4954,6 +4954,14 @@ when they are used by Seraphine, which will cost more time</source>
 <context>
     <name>SpectateCard</name>
     <message>
+        <source>Could not start spectator mode</source>
+        <translation>観戦を開始できませんでした</translation>
+    </message>
+    <message>
+        <source>Check the League of Legends folder in Settings or try the LCU API.</source>
+        <translation>設定でリーグ・オブ・レジェンドのフォルダーを確認するか、LCU API をお試しください。</translation>
+    </message>
+    <message>
         <source>Summoner&apos;s name you want to spectate:</source>
         <translation>観戦するサモナー名とタグ：</translation>
     </message>

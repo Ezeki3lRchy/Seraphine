@@ -428,6 +428,22 @@ def mac_game_dir_from_folder(lol_folder):
     return os.path.join(folder, "Game")
 
 
+def win_game_exe_path(lol_folder):
+    """Find the game in the selected Riot root or beside Tencent's client folder."""
+    if not lol_folder:
+        return ""
+
+    import os
+
+    folder = os.path.normpath(str(lol_folder).replace("\\", "/"))
+    if not os.path.isabs(folder):
+        return ""
+    if os.path.basename(folder).casefold() in ("tcls", "leagueclient"):
+        folder = os.path.dirname(folder)
+    binary = os.path.join(folder, "Game", "League of Legends.exe")
+    return binary if os.path.isfile(binary) else ""
+
+
 def game_settings_candidates(lol_folder):
     """Ordered candidate paths of the game's ``PersistedSettings.json``.
 

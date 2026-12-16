@@ -1894,19 +1894,16 @@ class LolClientConnector(QObject):
         info = await self.getSummonerGamingInfoByPuuidViaSgp(puuid)
 
         credentials = info.get('playerCredentials')
-        if credentials is None:
+        if not isinstance(credentials, dict):
             raise SummonerNotInGame()
-
-        credentials = info['playerCredentials']
 
         # 观战参数被拼进单个进程 argv; 远程 SGP 凭据若含空白字符会注入额外命令行
         # token, 这里校验各字段非空且不含空白
         for _k in ('observerServerIp', 'observerServerPort',
                    'observerEncryptionKey', 'gameId'):
-            _v = str(credentials.get(_k, ''))
-            if not _v or any(c.isspace() for c in _v):
-                logger.error(
-                    f"invalid spectator credential {_k}: {_v!r}", TAG)
+            value = credentials.get(_k)
+            if not value or any(c.isspace() or c == '\0' for c in str(value)):
+                logger.error(f"invalid spectator credential {_k}", TAG)
                 raise SummonerNotInGame()
 
         params = (f"spectator {credentials['observerServerIp']}"
@@ -1915,33 +1912,26 @@ class LolClientConnector(QObject):
                   f" {credentials['gameId']}"
                   f" {self.server}")
 
-        lolFolder = cfg.get(cfg.lolFolder)[0]
-
-        if not platform.IS_WINDOWS:
-            # macOS: 用绝对路径唤起 bundle 内的 Game 主程序 (无 .exe, 无 ../Game,
-            # 不做 os.chdir). 失败不向上抛出 (handler 仅捕获 SummonerNotFound/
-            # SummonerNotInGame) —— 改为记录日志 + 通过 signalBus 弹错误提示.
-            # 见 plan Stage-3 "Windows-binary launch paths".
-            try:
+        folders = cfg.get(cfg.lolFolder)
+        lolFolder = folders[0] if isinstance(folders, (list, tuple)) and folders else ""
+        try:
+            if platform.IS_WINDOWS:
+                gameBinary = platform.win_game_exe_path(lolFolder)
+                if not gameBinary:
+                    raise FileNotFoundError()
+                # The game needs this working directory, but the Qt process must keep its own.
+                subprocess.Popen([gameBinary, params], cwd=os.path.dirname(gameBinary))
+            else:
                 appPath = platform.mac_lol_app_path(lolFolder)
                 gameDir = platform.mac_game_dir_from_folder(appPath or lolFolder)
                 gameBinary = os.path.join(gameDir, "League of Legends")
-                if not os.path.exists(gameBinary):
-                    raise FileNotFoundError(gameBinary)
-                # params 作为单个 argv (与 Windows 行为一致); 不切换工作目录.
-                subprocess.Popen([gameBinary, f'{params}'])
-            except Exception as e:
-                logger.error(
-                    f"macOS spectateDirectly launch failed: {errorSummary(e)}", TAG)
-                signalBus.lcuApiExceptionRaised.emit(
-                    "Spectate via CMD is unavailable on macOS, "
-                    "please use the LCU API mode", e)
-            return
-
-        pwd = os.getcwd()
-        os.chdir(f"{lolFolder}/../Game")
-        subprocess.Popen(['League of Legends.exe', f'{params}'])
-        os.chdir(pwd)
+                if not os.path.isabs(gameBinary) or not os.path.isfile(gameBinary):
+                    raise FileNotFoundError()
+                subprocess.Popen([gameBinary, params])
+        except (OSError, ValueError) as e:
+            logger.error(f"spectateDirectly launch failed: {errorSummary(e)}", TAG)
+            return False
+        return True
 
     async def dodge(self):
         data = {

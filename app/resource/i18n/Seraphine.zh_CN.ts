@@ -6431,6 +6431,16 @@ when they are used by Seraphine, which will cost more time</source>
 <context>
     <name>SpectateCard</name>
     <message>
+        <location filename="../../view/auxiliary_interface.py" line="1115"/>
+        <source>Could not start spectator mode</source>
+        <translation>无法启动观战</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="1116"/>
+        <source>Check the League of Legends folder in Settings or try the LCU API.</source>
+        <translation>请在设置中检查英雄联盟客户端目录，或尝试使用 LCU API。</translation>
+    </message>
+    <message>
         <location filename="../../view/auxiliary_interface.py" line="1010"/>
         <source>Spectate</source>
         <translation>观战</translation>
