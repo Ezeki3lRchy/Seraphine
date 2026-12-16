@@ -59,6 +59,48 @@ def parseArena(raw):
         return asyncio.run(OpggDataParser.parseArenaChampionBuild(raw))
 
 
+class TierListCacheTest(unittest.IsolatedAsyncioTestCase):
+    async def test_cancelled_lookup_keeps_the_replacement_tier_list(self):
+        started, closing, release, closed = (asyncio.Event() for _ in range(4))
+        api = opggModule.Opgg()
+
+        async def fetch(url, params):
+            if not started.is_set():
+                try:
+                    started.set()
+                    await asyncio.Future()
+                finally:
+                    closing.set()
+                    await release.wait()
+                    closed.set()
+            return {"data": [
+                {"id": 2, "positions": [{"name": "MID"}]},
+                {"id": 3, "positions": [{"name": "TOP"}]},
+            ]}
+
+        api._Opgg__get = mock.AsyncMock(side_effect=fetch)
+
+        async def positions(champion):
+            # Different champions share the same ranked tier list.
+            return await api.getChampionPositions("global", champion, "platinum_plus")
+
+        async with asyncio.timeout(5):
+            first = asyncio.create_task(positions(1))
+            try:
+                await started.wait()
+                first.cancel()
+                await closing.wait()
+                self.assertEqual(await positions(2), ["MID"])
+            finally:
+                release.set()
+            with self.assertRaises(asyncio.CancelledError):
+                await first
+            await closed.wait()
+            await asyncio.sleep(0)  # Let the old request's cache callback run.
+            self.assertEqual(await positions(3), ["TOP"])
+            self.assertEqual(api._Opgg__get.await_count, 2)
+
+
 class RankedBuildTest(unittest.TestCase):
 
     @classmethod

@@ -57,7 +57,9 @@ Go to the [**latest release page**](https://github.com/Ezeki3lRchy/Seraphine/rel
 > **Builds are not code-signed.** On Windows, SmartScreen or your antivirus may warn about `Seraphine.exe` (an unrecognised publisher); that is expected for an unsigned build. The in-app updater trusts this repository's GitHub Releases, which it reads over HTTPS, and checks the SHA-256 digest GitHub reports for the file it downloaded. That protects against a corrupted or tampered download; it does not protect against a compromised repository or release.
 
 ### Or run from source
-Works on Windows / macOS / Linux. Requires **Python 3.9 or newer** (PySide6 6.9 no longer supports 3.8).
+Works on Windows, macOS and Linux.
+The pinned dependencies require **Python 3.11 or later**.
+Release builds use Python 3.12.
 
 ```shell
 git clone https://github.com/Ezeki3lRchy/Seraphine.git
@@ -283,7 +285,8 @@ We suspect the client can't handle certain HTTP requests (it shatters at a touch
 ## Building it yourself 📂
 
 ### Windows (`.7z`)
-PySide6 6.9.3 needs **PyInstaller 6.x** (no longer the old 5.13.2). Create a PySide6 virtual environment (Python 3.9+, the repo uses 3.12):
+Use Python 3.12 to create a virtual environment for the build.
+The build requirements pin PySide6 6.12.0 and PyInstaller 6.x.
 ```powershell
 python -m venv .build-venv-win
 .build-venv-win\Scripts\activate

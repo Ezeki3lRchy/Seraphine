@@ -6,6 +6,10 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.32
+- Fixed a duplicate OP.GG tier list request when switching pages during a lookup.
+  If you return before the cancelled request finishes closing, Seraphine now keeps the newer result in the cache.
+
 ### v1.4.31
 - In **Settings → Functions → OBS recordings**, choose **Set up OBS** to use the recording folder and connection settings from OBS.
   If WebSocket is off, close OBS first.

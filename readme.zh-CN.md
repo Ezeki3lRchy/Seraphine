@@ -57,7 +57,9 @@
 > **构建未做代码签名。** 在 Windows 上，SmartScreen 或杀毒软件可能对 `Seraphine.exe` 给出警告（无法识别的发布者），对未签名的构建来说这是正常现象。应用内更新器信任本仓库的 GitHub Releases（通过 HTTPS 读取），并校验 GitHub 为所下载文件给出的 SHA-256 摘要。这能防范下载损坏或被篡改，但不能防范仓库或发布本身被攻陷。
 
 ### 或从源码运行
-适用于 Windows / macOS / Linux。需要 **Python 3.9 或更新版本**（PySide6 6.9 不再支持 3.8）。
+适用于 Windows、macOS 和 Linux。
+当前依赖要求 **Python 3.11 或更高版本**。
+正式版使用 Python 3.12 构建。
 
 ```shell
 git clone https://github.com/Ezeki3lRchy/Seraphine.git
@@ -279,7 +281,8 @@ Seraphine 不扫描录像目录，不覆盖已有视频，也不改写视频内�
 ## 自己打包可执行文件 📂
 
 ### Windows（`.7z`）
-PySide6 6.9.3 需要 **PyInstaller 6.x**（不再是过去的 5.13.2）。建一个 PySide6 虚拟环境（Python 3.9+，仓库使用 3.12）：
+请用 Python 3.12 创建打包用的虚拟环境。
+构建依赖文件已指定 PySide6 6.12.0 和 PyInstaller 6.x 的版本。
 ```powershell
 python -m venv .build-venv-win
 .build-venv-win\Scripts\activate

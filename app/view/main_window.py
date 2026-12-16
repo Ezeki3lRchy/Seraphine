@@ -244,9 +244,9 @@ class MainWindow(FluentWindow):
         task.add_done_callback(self._ledgerTasks.discard)
 
     async def __cancelLedgerRefresh(self):
-        """Cancel the running ledger refresh tasks and wait until they have ended (the client
-        ended, or shutdown). An OP.GG GET already in flight is not cancelled with them: the
-        build fetch is shielded by its alru_cache"""
+        """Stop ledger refreshes on disconnect or shutdown.
+        A shared OP.GG fetch continues while another caller is waiting for it.
+        """
         tasks = list(self._ledgerTasks)
         for task in tasks:
             task.cancel()
