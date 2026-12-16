@@ -13,16 +13,16 @@ if __name__ == '__main__' and len(sys.argv) == 2 and sys.argv[1] in ['--version'
 
 def _selftest():
     """Release smoke test (hidden --selftest): import the whole app graph, create a
-    QApplication, load the zh_CN translator and check bundled resources. Builds no
+    QApplication, load all shipped translations and check bundled resources. Builds no
     window, starts no thread/timer/event loop, makes no request, writes no config.
     Exit code 0 on success, 1 on any failure (traceback printed)."""
     try:
         os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
-        from PySide6.QtCore import QLocale, QTranslator
+        from PySide6.QtCore import QTranslator
         import qasync
         from qasync import QApplication
         from app.common.qfluentwidgets import FluentTranslator
-        from app.common.config import VERSION, BETA
+        from app.common.config import VERSION, BETA, Language
         from app.common import platform
         from app.view.main_window import MainWindow  # noqa: F401
         from app.common import smooth_scroll  # noqa: F401  (imported lazily by main())
@@ -49,15 +49,18 @@ def _selftest():
 
         app = QApplication([sys.argv[0]])
 
-        locale = QLocale(QLocale.Chinese, QLocale.China)
-        translator = QTranslator()
-        if not translator.load(locale, "Seraphine", ".", "./app/resource/i18n"):
-            raise RuntimeError('could not load the zh_CN translation '
-                               '(app/resource/i18n/Seraphine.zh_CN.qm)')
-        FluentTranslator(locale)
+        for language in Language:
+            if language in (Language.ENGLISH, Language.AUTO):
+                continue
+            locale = language.locale()
+            translator = QTranslator()
+            if not translator.load(locale, "Seraphine", ".", "./app/resource/i18n"):
+                raise RuntimeError(f'could not load Seraphine.{language.code}.qm')
+            if translator.language() != language.code or not translator.translate("MainWindow", "Settings"):
+                raise RuntimeError(f'invalid translation in Seraphine.{language.code}.qm')
+            FluentTranslator(locale)
 
         resources = [
-            'app/resource/i18n/Seraphine.zh_CN.qm',
             'app/resource/i18n/gamemodes.json',
             'app/resource/images/logo.png',
             'app/resource/images/game.png',
@@ -91,7 +94,7 @@ if __name__ == '__main__' and len(sys.argv) == 2 and sys.argv[1] == '--selftest'
     _selftest()
 
 from PySide6.QtGui import QFont
-from PySide6.QtCore import Qt, QTranslator
+from PySide6.QtCore import QLocale, Qt, QTranslator
 from app.common.qfluentwidgets import FluentTranslator
 
 # Ensure qasync bound to PySide6 (qfluentwidgets.py transiently sets
@@ -152,10 +155,13 @@ def main():
     appCloseEvent = asyncio.Event()
     app.aboutToQuit.connect(appCloseEvent.set)
 
-    locale = cfg.get(cfg.language).value
+    locale = cfg.get(cfg.language).locale()
     fluentTranslator = FluentTranslator(locale)
     seraphineTranslator = QTranslator()
-    seraphineTranslator.load(locale, "Seraphine", ".", "./app/resource/i18n")
+    if locale.language() != QLocale.English and not seraphineTranslator.load(
+            locale, "Seraphine", ".", "./app/resource/i18n"):
+        from app.common.logger import logger
+        logger.error(f"Could not load Seraphine.{locale.name()}.qm, using English", "main")
 
     app.installTranslator(fluentTranslator)
     app.installTranslator(seraphineTranslator)

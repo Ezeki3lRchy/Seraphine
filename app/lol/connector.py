@@ -14,7 +14,7 @@ from urllib.parse import quote
 
 import aiohttp
 import requests
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QCoreApplication, QObject
 
 from app.common.config import cfg, isChineseText
 from app.common.logger import logger
@@ -2214,6 +2214,8 @@ class JsonManager:
         self.champRoles = {item["id"]: item.get("roles") or [] for item in champions}
 
         self.champions = {item: {"skins": {}} for item in self.champs.values()}
+        with open("app/resource/i18n/gamemodes.json", encoding="utf-8") as f:
+            self.queueNames = json.load(f)
         self.queues = {
             item["id"]: {"mapId": item["mapId"], "name": item["name"]}
             for item in queueData
@@ -2306,31 +2308,21 @@ class JsonManager:
             30: ("斗魂竞技场", "Arena"),
         }
 
-        key = mapId if mapId in maps else -1
-        index = 0 if isChineseText() else 1
-
-        return maps[key][index]
+        chinese, source = maps.get(mapId, maps[-1])
+        return chinese if isChineseText() else QCoreApplication.translate("GameMode", source)
 
     def getNameMapByQueueId(self, queueId):
-        if queueId == 0:
-            return {
-                "name": "自定义" if isChineseText() else "Custom"
-            }
-
-        data = self.queues[queueId]
-        mapId = data["mapId"]
-        name = data["name"]
-
+        # Custom games get their map from the match, not the queue.
+        name = "自定义" if queueId == 0 else self.queues[queueId]["name"]
         if not isChineseText():
-            with open("app/resource/i18n/gamemodes.json", encoding="utf-8") as f:
-                translate = json.loads(f.read())
+            # Normalize the CN client's labels to the catalog's English keys.
+            source = self.queueNames.get(name, name)
+            name = QCoreApplication.translate("GameMode", source)
 
-                if name in translate:
-                    name = translate[name]
-
-        map = self.getMapNameById(mapId)
-
-        return {"map": map, "name": name}
+        result = {"name": name}
+        if queueId != 0:
+            result["map"] = self.getMapNameById(self.queues[queueId]["mapId"])
+        return result
 
     def getMapIconByMapId(self, mapId, win):
         result = "victory" if win else "defeat"

@@ -13,17 +13,39 @@ from app.common import platform
 
 
 class Language(Enum):
-    CHINESE_SIMPLIFIED = QLocale(QLocale.Chinese, QLocale.China)
-    ENGLISH = QLocale(QLocale.English)
-    AUTO = QLocale()
+    # Stable config codes and native names, in picker order. Auto is a separate
+    # choice even when the system locale matches one of the installed catalogs.
+    ENGLISH = "en_US", "English"
+    CHINESE_SIMPLIFIED = "zh_CN", "简体中文"
+    JAPANESE = "ja_JP", "日本語"
+    KOREAN = "ko_KR", "한국어"
+    FRENCH = "fr_FR", "Français"
+    AUTO = "Auto", None
+
+    def __init__(self, code, label):
+        self.code = code
+        self.label = label
+
+    def locale(self) -> QLocale:
+        if self != Language.AUTO:
+            return QLocale(self.code)
+
+        # Use the shipped catalog for regional variants such as fr_CA.
+        system = QLocale().language()
+        for language in Language:
+            if language != Language.AUTO:
+                locale = QLocale(language.code)
+                if locale.language() == system:
+                    return locale
+        return Language.ENGLISH.locale()
 
 
 class LanguageSerializer(ConfigSerializer):
     def serialize(self, language: Language):
-        return language.value.name() if language != Language.AUTO else "Auto"
+        return language.code
 
     def deserialize(self, value: str):
-        return Language(QLocale(value)) if value != 'Auto' else Language.AUTO
+        return next((language for language in Language if language.code == value), Language.ENGLISH)
 
 
 class QSizeSerializer(ConfigSerializer):
@@ -247,7 +269,7 @@ class Config(QConfig):
 
 YEAR = 2023
 AUTHOR = "Ezeki3lRchy"
-VERSION = "1.4.26"
+VERSION = "1.4.27"
 BETA = None
 FEEDBACK_URL = "https://github.com/Ezeki3lRchy/Seraphine/issues?q=is%3Aissue"
 GITHUB_URL = "https://github.com/Ezeki3lRchy/Seraphine"
@@ -265,9 +287,4 @@ qconfig.load(os.path.join(LOCAL_PATH, "config.json"), cfg)
 
 
 def isChineseText() -> bool:
-    """是否应使用中文文案: 显式中文, 或 AUTO 且系统 locale 为中文。
-    显式英文 / AUTO+非中文系统 -> 英文。"""
-    lang = cfg.language.value
-    if lang == Language.AUTO:
-        return QLocale().language() == QLocale.Chinese
-    return lang == Language.CHINESE_SIMPLIFIED
+    return cfg.language.value.locale().language() == QLocale.Chinese

@@ -39,7 +39,7 @@ QUEUE_SHORT_NAMES = {
 def queueShortName(queueId, name):
     name = name or ""
     if not any('一' <= ch <= '鿿' for ch in name) and queueId in QUEUE_SHORT_NAMES:
-        return QUEUE_SHORT_NAMES[queueId]
+        return QCoreApplication.translate("GameMode", QUEUE_SHORT_NAMES[queueId])
     return name.replace("排位赛 ", "").replace("Ranked ", "")
 
 

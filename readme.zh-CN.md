@@ -76,6 +76,14 @@ python main.py
 
 > `python main.py --version` 可在不启动客户端的情况下打印版本号，用于冒烟测试。完整功能需要登录中的英雄联盟客户端（LCU）；国服战绩还额外依赖 CN 客户端会话（SGP token）。
 
+### 选择界面语言
+
+首次使用 Seraphine 时，界面默认为英文，更新时会保留已保存的语言设置。
+在 **Settings → Personalization → Language**（设置 → 个性化 → 语言）中选择 **English**、**简体中文**、**日本語**、**한국어** 或 **Français**，然后重启 Seraphine。
+选择「跟随系统设置」后，如果当前系统语言不受支持，界面会显示英文。
+
+英雄名称等由英雄联盟客户端提供的文字可能仍以客户端的语言显示。
+
 ### 卸载 Seraphine 😑
 删除程序文件夹，并删除对应平台的配置目录：
 
@@ -152,7 +160,7 @@ python main.py
 - **排到对局不抢前台**（Windows，默认关闭）：找到对局时，英雄联盟客户端会自己把窗口弹到前台，外部程序无法阻止。打开 *自动接受对局* 卡片（*其他功能 → 英雄选择*）上的开关后，Seraphine 会在它弹出后立刻把它最小化，焦点回到你原来使用的窗口；客户端仍会闪现一下。进入英雄选择时，或者自动接受失败时，客户端会重新显示；你本来就在看客户端时，不会被最小化。
 - **重新设计的悬浮提示**：装备、符文、评分、图表等悬浮提示改用跟随浅色 / 深色主题的卡片样式，不再是系统原生提示框。
 - **更快的启动与浏览**：已缓存的图标不再排队请求，连接器并行初始化，对局详情只获取一次并复用。
-- **完整的中文界面**：本分支新增的内容（生涯页各视图、对局详情、OP.GG 出装页、装备价值、冷却账本、更新提示）均已翻译为简体中文；段位、相对时间、对局时长以及多杀 / 名次标签会跟随界面语言，不再固定显示英文。
+- **五种界面语言**覆盖设置、历史战绩、OP.GG 出装、悬浮窗和更新提示，段位名称与相对时间也会跟随界面语言。
 - **出错后继续运行**：遇到意外错误时只弹出带“复制详情”的提示，不再直接退出；连接游戏客户端失败时回到等待界面并自动重试；英雄选择阶段始终以最新的事件为准。
 
 ## 常见问题 FAQ 🧐
@@ -208,12 +216,11 @@ pip install -r requirements-build.txt
 ```
 脚本使用 [`Seraphine.spec`](Seraphine.spec) 打出 `Seraphine.app`，并制作带 `/Applications` 拖拽目标的 `dist/Seraphine.dmg`（未签名）。
 
-### 更新中文翻译
-新增或修改界面文字后，先从所有代码文件中收集这些文字到翻译文件，再用 Qt Linguist（`pyside6-linguist`）填写中文，最后生成 app 实际加载的 `.qm` 文件：
-```shell
-pyside6-lupdate $(git ls-files 'app/*.py') -ts app/resource/i18n/Seraphine.zh_CN.ts
-pyside6-lrelease app/resource/i18n/Seraphine.zh_CN.ts
-```
+### 更新界面翻译
+
+运行 `python tools/update_translations.py` 更新 Qt 翻译文件，包括游戏模式和通用控件的文字。
+用 Qt Linguist（`pyside6-linguist`）编辑 `app/resource/i18n` 下的 `.ts` 文件，保留 `%1` 和 `{version}` 等占位符。
+运行 `python tools/update_translations.py --compile` 编译翻译，并同时提交修改过的 `.ts` 源文件和生成的 `.qm` 文件。
 
 ### 一键发布 macOS 版本（维护者）
 [`release_mac.sh`](release_mac.sh) 自动完成：升 `VERSION` → 打 `.dmg` → 校验冻结产物版本号 → 用本地 `gh` 登录发布到本仓库的 Releases（`Ezeki3lRchy/Seraphine`，应用内更新器从这里读取）。必须带 `--push`：发布的 tag 指向升版本的提交，因此会在创建 Release 前先推送：

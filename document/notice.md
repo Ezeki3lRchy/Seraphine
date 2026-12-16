@@ -6,6 +6,10 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.27
+- Seraphine now supports Japanese, Korean and French alongside English and Simplified Chinese.
+- Choose **Settings → Personalization → Language**, then restart Seraphine. New installations start in English. Updates keep your saved language.
+
 ### v1.4.26
 - Career now shows the two-team scoreboard before player ranks arrive. Reopening a match can reuse ranks for up to one minute.
 - Team information, OP.GG recommendations and match builds load independent data together and reuse duplicate icons.

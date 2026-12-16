@@ -1,5 +1,5 @@
 """Item value overlay lane rows (app/components/gold_overlay.py) and the in-app panel's
-difference texts: card size, column fit at real font metrics (English first, Chinese too),
+difference texts: card size, column fit at real font metrics in all supported languages,
 the full-or-compact number rule, no "Even" anywhere, and a lane with a missing side.
 Offscreen only: nothing is shown, the widgets are painted into images."""
 import os
@@ -18,7 +18,8 @@ from app.lol import live_client as L
 I18N = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     "app", "resource", "i18n")
 FONT_DIR = r"C:\Windows\Fonts"
-FONT_FILES = ("bahnschrift.ttf", "segoeui.ttf", "segoeuib.ttf", "msyh.ttc", "msyhbd.ttc")
+FONT_FILES = ("bahnschrift.ttf", "segoeui.ttf", "segoeuib.ttf", "msyh.ttc", "msyhbd.ttc",
+              "malgun.ttf", "malgunbd.ttf", "YuGothR.ttc", "YuGothB.ttc")
 
 # fonts the column widths were measured with; elsewhere (macOS: DIN Alternate / PingFang SC)
 # the strict fit check is skipped, the full-or-compact rule is still checked
@@ -272,6 +273,17 @@ class GoldOverlayLaneTest(unittest.TestCase):
             self.checkAllInputs()
         finally:
             self.app.removeTranslator(translator)
+
+    def test_cells_fit_other_languages(self):
+        for code in ("ja_JP", "ko_KR", "fr_FR"):
+            with self.subTest(locale=code):
+                translator = QTranslator()
+                self.assertTrue(translator.load("Seraphine." + code, I18N))
+                self.app.installTranslator(translator)
+                try:
+                    self.checkAllInputs()
+                finally:
+                    self.app.removeTranslator(translator)
 
     # ---------------- number format ----------------
 

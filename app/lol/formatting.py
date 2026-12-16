@@ -3,7 +3,7 @@ tier / position translation and time formatters. The only Qt dependency of the f
 ``tools`` helpers lives here."""
 import time
 
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QCoreApplication, QObject
 
 from ..common.config import isChineseText
 
@@ -66,7 +66,10 @@ def translateTier(orig: str, short=False) -> str:
 
     index = 1 if short else 0
 
-    return maps[orig.capitalize()][index] if isChineseText() else orig.capitalize()
+    name = orig.capitalize()
+    if isChineseText() and name in maps:
+        return maps[name][index]
+    return QCoreApplication.translate("RankTier", name)
 
 
 def timeStampToStr(stamp):

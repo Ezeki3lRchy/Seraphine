@@ -1,0 +1,5461 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ja_JP" sourcelanguage="en_US">
+<context>
+    <name>AramFlyoutView</name>
+    <message>
+        <source>Damage Dealt: </source>
+        <translation>与ダメージ：</translation>
+    </message>
+    <message>
+        <source>Damage Received: </source>
+        <translation>被ダメージ：</translation>
+    </message>
+    <message>
+        <source>Healing Increase: </source>
+        <translation>回復効果：</translation>
+    </message>
+    <message>
+        <source>Shield Increase: </source>
+        <translation>シールド効果：</translation>
+    </message>
+    <message>
+        <source>Ability Haste: </source>
+        <translation>スキルヘイスト：</translation>
+    </message>
+    <message>
+        <source>Tenacity: </source>
+        <translation>行動妨害耐性：</translation>
+    </message>
+    <message>
+        <source>Powered by: jddld.com</source>
+        <translation>データ提供：jddld.com</translation>
+    </message>
+</context>
+<context>
+    <name>AramTeamSideCard</name>
+    <message>
+        <source>ARAM team side message</source>
+        <translation>ARAMの陣営通知</translation>
+    </message>
+    <message>
+        <source>Show blue or red side in champion select for ARAM and ARAM: Mayhem</source>
+        <translation>ARAMとランダムミッド：メイヘムのチャンピオン選択時に、自分の陣営（青・赤）を表示します</translation>
+    </message>
+    <message>
+        <source>Visible to team</source>
+        <translation>チームに表示</translation>
+    </message>
+    <message>
+        <source>Send the message to teammates too</source>
+        <translation>チームメイトにもメッセージを送信します</translation>
+    </message>
+</context>
+<context>
+    <name>AugmentsCard</name>
+    <message>
+        <source>Augments</source>
+        <translation>オーグメント</translation>
+    </message>
+    <message>
+        <source>First place rate, games</source>
+        <translation>1位率、試合数</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>シルバー</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>ゴールド</translation>
+    </message>
+    <message>
+        <source>Prismatic</source>
+        <translation>プリズム</translation>
+    </message>
+    <message>
+        <source>First place: %1</source>
+        <translation>1位率：%1</translation>
+    </message>
+    <message>
+        <source>Average place: %1</source>
+        <translation>平均順位：%1</translation>
+    </message>
+</context>
+<context>
+    <name>AutoAcceptMatchingCard</name>
+    <message>
+        <source>Delay seconds after match made:</source>
+        <translation>マッチ成立から承諾までの秒数：</translation>
+    </message>
+    <message>
+        <source>Minimize the client again when a found match brings it to the front (it shows for a moment):</source>
+        <translation>マッチ成立時に一瞬手前に表示されるクライアントを再び最小化する：</translation>
+    </message>
+    <message>
+        <source>Enabled, delay: </source>
+        <translation>オン、待機時間：</translation>
+    </message>
+    <message>
+        <source> seconds</source>
+        <translation> 秒</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>オフ</translation>
+    </message>
+</context>
+<context>
+    <name>AutoAcceptSwapingCard</name>
+    <message>
+        <source>Enable auto accept cail swap request:</source>
+        <translation>ピック順の交換を自動承諾：</translation>
+    </message>
+    <message>
+        <source>Enable auto accept champion trade request:</source>
+        <translation>チャンピオンの交換を自動承諾：</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>オン</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>オフ</translation>
+    </message>
+</context>
+<context>
+    <name>AutoBanChampionCard</name>
+    <message>
+        <source>Default Configurations</source>
+        <translation>デフォルト設定</translation>
+    </message>
+    <message>
+        <source>Default champions: </source>
+        <translation>デフォルトのBAN候補：</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>選択</translation>
+    </message>
+    <message>
+        <source>Rank Configurations</source>
+        <translation>ポジション別設定</translation>
+    </message>
+    <message>
+        <source>Top: </source>
+        <translation>トップ：</translation>
+    </message>
+    <message>
+        <source>Juggle: </source>
+        <translation>ジャングル：</translation>
+    </message>
+    <message>
+        <source>Mid: </source>
+        <translation>ミッド：</translation>
+    </message>
+    <message>
+        <source>Bottom: </source>
+        <translation>ボット：</translation>
+    </message>
+    <message>
+        <source>Support: </source>
+        <translation>サポート：</translation>
+    </message>
+    <message>
+        <source>Ban after a delay of seconds:</source>
+        <translation>BANフェーズ開始からの待機秒数：</translation>
+    </message>
+    <message>
+        <source>Enable:</source>
+        <translation>自動BANを有効化：</translation>
+    </message>
+    <message>
+        <source>Prevent banning champions picked by teammates:</source>
+        <translation>味方が選択予定のチャンピオンはBANしない：</translation>
+    </message>
+    <message>
+        <source>Empty ban (ban no champion):</source>
+        <translation>BANをスキップする：</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>リセット</translation>
+    </message>
+    <message>
+        <source>Default settings must be set.
+
+If champions set by lane are not available, default settings will be used.</source>
+        <translation>デフォルトのチャンピオンを設定してください。
+
+ポジション別の候補が使えない場合は、デフォルトの設定が使われます。</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>オン</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>オフ</translation>
+    </message>
+</context>
+<context>
+    <name>AutoMatchmakingCard</name>
+    <message>
+        <source>Auto matchmaking</source>
+        <translation>自動マッチメイキング</translation>
+    </message>
+    <message>
+        <source>Start matchmaking automatically when available</source>
+        <translation>マッチを検索できるようになったら自動で検索を開始します</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>しない</translation>
+    </message>
+    <message>
+        <source>Fixed duration</source>
+        <translation>指定した時間</translation>
+    </message>
+    <message>
+        <source>Estimated queue time</source>
+        <translation>推定待ち時間</translation>
+    </message>
+    <message>
+        <source>Minimum party size</source>
+        <translation>パーティーの最少人数</translation>
+    </message>
+    <message>
+        <source>Delay before matchmaking (seconds)</source>
+        <translation>マッチ検索開始までの時間（秒）</translation>
+    </message>
+    <message>
+        <source>Start without waiting for invitees</source>
+        <translation>招待したプレイヤーを待たずに開始</translation>
+    </message>
+    <message>
+        <source>Stop matchmaking automatically</source>
+        <translation>マッチ検索を自動で停止</translation>
+    </message>
+    <message>
+        <source>With auto matchmaking on, the search will restart.</source>
+        <translation>自動マッチメイキングが有効な場合、検索が再開されます。</translation>
+    </message>
+    <message>
+        <source>Fixed duration (seconds)</source>
+        <translation>指定時間（秒）</translation>
+    </message>
+</context>
+<context>
+    <name>AutoReplyCard</name>
+    <message>
+        <source>Auto reply</source>
+        <translation>自動返信</translation>
+    </message>
+    <message>
+        <source>Reply to chat messages only when your status is Away</source>
+        <translation>ステータスが離席中のときだけチャットに返信します</translation>
+    </message>
+    <message>
+        <source>Enter a reply</source>
+        <translation>返信内容を入力</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Reply text</source>
+        <translation>返信メッセージ</translation>
+    </message>
+</context>
+<context>
+    <name>AutoSelectChampionCard</name>
+    <message>
+        <source>Default Configurations</source>
+        <translation>デフォルト設定</translation>
+    </message>
+    <message>
+        <source>Default champions: </source>
+        <translation>デフォルトの候補：</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>選択</translation>
+    </message>
+    <message>
+        <source>Rank Configurations</source>
+        <translation>ポジション別設定</translation>
+    </message>
+    <message>
+        <source>Top: </source>
+        <translation>トップ：</translation>
+    </message>
+    <message>
+        <source>Juggle: </source>
+        <translation>ジャングル：</translation>
+    </message>
+    <message>
+        <source>Mid: </source>
+        <translation>ミッド：</translation>
+    </message>
+    <message>
+        <source>Bottom: </source>
+        <translation>ボット：</translation>
+    </message>
+    <message>
+        <source>Support: </source>
+        <translation>サポート：</translation>
+    </message>
+    <message>
+        <source>Enable:</source>
+        <translation>自動仮選択を有効化：</translation>
+    </message>
+    <message>
+        <source>Completed before timeout:</source>
+        <translation>時間切れ直前に確定：</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>リセット</translation>
+    </message>
+    <message>
+        <source>Default settings must be set.
+
+If champions set by lane are not available, default settings will be used.</source>
+        <translation>デフォルトのチャンピオンを設定してください。
+
+ポジション別の候補が使えない場合は、デフォルトの設定が使われます。</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>オン</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>オフ</translation>
+    </message>
+</context>
+<context>
+    <name>AutomationController</name>
+    <message>
+        <source>Auto matchmaking in {seconds} seconds</source>
+        <translation>{seconds}秒後にマッチ検索を自動で開始します</translation>
+    </message>
+    <message>
+        <source>Auto matchmaking canceled, waiting for invitees</source>
+        <translation>招待中のプレイヤーを待つため、自動マッチメイキングを中止しました</translation>
+    </message>
+    <message>
+        <source>Auto matchmaking canceled, you are not the room leader</source>
+        <translation>ロビーのリーダーではないため、自動マッチメイキングを中止しました</translation>
+    </message>
+    <message>
+        <source>Auto matchmaking canceled, waiting for penalty timer</source>
+        <translation>ペナルティの終了を待つため、自動マッチメイキングを中止しました</translation>
+    </message>
+    <message>
+        <source>Auto matchmaking canceled</source>
+        <translation>自動マッチメイキングを中止しました</translation>
+    </message>
+    <message>
+        <source>Your team is in 🟦blue (↙️ left bottom)</source>
+        <translation>味方は🟦ブルーサイド（↙️ 左下）です</translation>
+    </message>
+    <message>
+        <source>Your team is in 🟥red (↗️ right top)</source>
+        <translation>味方は🟥レッドサイド（↗️ 右上）です</translation>
+    </message>
+</context>
+<context>
+    <name>AuxiliaryInterface</name>
+    <message>
+        <source>Auxiliary Functions</source>
+        <translation>便利機能</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>プロフィール</translation>
+    </message>
+    <message>
+        <source>Game</source>
+        <translation>ゲーム</translation>
+    </message>
+    <message>
+        <source>Ban / Pick</source>
+        <translation>チャンピオン選択</translation>
+    </message>
+    <message>
+        <source>Ready check and champion select</source>
+        <translation>マッチの承諾とチャンピオン選択</translation>
+    </message>
+    <message>
+        <source>Matchmaking and post-game</source>
+        <translation>マッチ検索と試合後の操作</translation>
+    </message>
+    <message>
+        <source>Overlays</source>
+        <translation>オーバーレイ</translation>
+    </message>
+    <message>
+        <source>In-game panels</source>
+        <translation>ゲーム内パネル</translation>
+    </message>
+    <message>
+        <source>Profile and chat</source>
+        <translation>プロフィールとチャット</translation>
+    </message>
+    <message>
+        <source>Client</source>
+        <translation>クライアント</translation>
+    </message>
+    <message>
+        <source>Game settings and client tools</source>
+        <translation>ゲーム設定とクライアントツール</translation>
+    </message>
+    <message>
+        <source>Accept a match after the delay you choose</source>
+        <translation>指定した時間が経過するとマッチを承諾します</translation>
+    </message>
+    <message>
+        <source>Auto accept swaps</source>
+        <translation>交換の自動承諾</translation>
+    </message>
+    <message>
+        <source>Accept pick order swaps or champion trades during champion select</source>
+        <translation>チャンピオン選択時にピック順やチャンピオンの交換を承諾します</translation>
+    </message>
+    <message>
+        <source>Pick your preferred champion when your turn starts</source>
+        <translation>自分の番になったら希望のチャンピオンを選択します</translation>
+    </message>
+    <message>
+        <source>Ban your preferred champion when the ban phase starts</source>
+        <translation>BANフェーズが始まったら指定したチャンピオンをBANします</translation>
+    </message>
+    <message>
+        <source>Auto honor</source>
+        <translation>名誉の自動投票</translation>
+    </message>
+    <message>
+        <source>Use all honor votes after a match, prioritizing your party</source>
+        <translation>試合後にパーティーメンバーを優先して名誉の票をすべて使います</translation>
+    </message>
+    <message>
+        <source>Auto play again</source>
+        <translation>自動で再プレイ</translation>
+    </message>
+    <message>
+        <source>Return to the lobby after a match. Honor voting may require auto honor.</source>
+        <translation>試合後にロビーに戻ります。名誉投票がある場合は自動投票が必要なことがあります。</translation>
+    </message>
+    <message>
+        <source>Item value overlay</source>
+        <translation>アイテム価値オーバーレイ</translation>
+    </message>
+    <message>
+        <source>In game, a small window over the game shows the item value difference (total cost of held items); borderless or windowed mode only</source>
+        <translation>試合中に所持アイテムの合計価格の差を小さなウィンドウで表示します。ボーダーレスまたはウィンドウモードでのみ使用できます</translation>
+    </message>
+    <message>
+        <source>Item value overlay opacity</source>
+        <translation>オーバーレイの不透明度</translation>
+    </message>
+    <message>
+        <source>Opacity of the item value overlay, in percent</source>
+        <translation>アイテム価値オーバーレイの不透明度（%）</translation>
+    </message>
+    <message>
+        <source>Lock item value overlay</source>
+        <translation>オーバーレイの位置を固定</translation>
+    </message>
+    <message>
+        <source>Lock the overlay&apos;s position and let clicks pass through it to the game</source>
+        <translation>位置を固定し、オーバーレイ越しにゲームをクリックできるようにします</translation>
+    </message>
+    <message>
+        <source>Cooldown ledger</source>
+        <translation>クールダウン管理</translation>
+    </message>
+    <message>
+        <source>On Summoner&apos;s Rift, shows one row per enemy. Click an ability, summoner spell or item you see used to time its usual cooldown.
+You start every timer yourself; nothing is detected. Times are approximate: they use the level and items you last saw.</source>
+        <translation>サモナーズリフトで敵ごとに1行表示。使用されたスキル、サモナースペル、アイテムをクリックして計測します。
+自動検出はなく、タイマーは手動です。通常のクールダウンは最後に見たレベルとアイテムから推定します。</translation>
+    </message>
+    <message>
+        <source>Cooldown ledger size</source>
+        <translation>クールダウン管理のサイズ</translation>
+    </message>
+    <message>
+        <source>Size of the cooldown ledger panel, in percent of its normal size</source>
+        <translation>クールダウン管理パネルのサイズを標準サイズに対する割合で指定します</translation>
+    </message>
+    <message>
+        <source>Online status</source>
+        <translation>ステータスメッセージ</translation>
+    </message>
+    <message>
+        <source>Set your profile online status</source>
+        <translation>プロフィールのステータスメッセージを変更します</translation>
+    </message>
+    <message>
+        <source>Profile background</source>
+        <translation>プロフィール背景</translation>
+    </message>
+    <message>
+        <source>Set your profile background skin</source>
+        <translation>プロフィールの背景に使うスキンを選びます</translation>
+    </message>
+    <message>
+        <source>Profile tier</source>
+        <translation>表示ランク</translation>
+    </message>
+    <message>
+        <source>Set your tier showed in your profile card</source>
+        <translation>プロフィールカードに表示するランクを設定します</translation>
+    </message>
+    <message>
+        <source>Online Availability</source>
+        <translation>オンライン状態</translation>
+    </message>
+    <message>
+        <source>Set your online Availability</source>
+        <translation>オンライン状態を変更します</translation>
+    </message>
+    <message>
+        <source>Remove challenge tokens</source>
+        <translation>チャレンジトークンを外す</translation>
+    </message>
+    <message>
+        <source>Remove all challenge tokens from your profile</source>
+        <translation>プロフィールのチャレンジトークンをすべて外します</translation>
+    </message>
+    <message>
+        <source>Remove prestige crest</source>
+        <translation>アイコンの枠を外す</translation>
+    </message>
+    <message>
+        <source>Remove prestige crest from your profile icon (need your summoner level &gt;= 525)</source>
+        <translation>サモナーアイコンの枠を外します（サモナーレベル525以上）</translation>
+    </message>
+    <message>
+        <source>Lock config</source>
+        <translation>ゲーム設定をロック</translation>
+    </message>
+    <message>
+        <source>Make your game config unchangeable</source>
+        <translation>アカウントを切り替えてもゲーム設定を維持します</translation>
+    </message>
+    <message>
+        <source>Game settings backups</source>
+        <translation>ゲーム設定のバックアップ</translation>
+    </message>
+    <message>
+        <source>Save the game&apos;s settings (key bindings, smart cast, graphics, sound) and put them back later, e.g. after switching accounts</source>
+        <translation>キー割り当て、クイックキャスト、映像、音声などの設定を保存し、アカウント切り替え後などに復元できます</translation>
+    </message>
+    <message>
+        <source>Fix client window</source>
+        <translation>ウィンドウサイズを修復</translation>
+    </message>
+    <message>
+        <source>Fix incorrect client window size caused by DirectX 9 (need UAC)</source>
+        <translation>DirectX 9 によるウィンドウサイズの不具合を修復します（管理者権限が必要）</translation>
+    </message>
+    <message>
+        <source>Restart client</source>
+        <translation>クライアントを再起動</translation>
+    </message>
+    <message>
+        <source>Restart the LOL client without re queuing</source>
+        <translation>待ち列に並び直さずに LoL クライアントを再起動します</translation>
+    </message>
+    <message>
+        <source>Create 5v5 practice lobby</source>
+        <translation>5対5の練習ロビーを作成</translation>
+    </message>
+    <message>
+        <source>Only bots can be added to the lobby</source>
+        <translation>ロビーにはボットのみ追加できます</translation>
+    </message>
+    <message>
+        <source>Auto reconnect</source>
+        <translation>自動再接続</translation>
+    </message>
+    <message>
+        <source>Automatically reconnect when disconnected</source>
+        <translation>切断されたときに自動で再接続します</translation>
+    </message>
+    <message>
+        <source>Spectate</source>
+        <translation>観戦</translation>
+    </message>
+    <message>
+        <source>Spectate live game of summoner in the same environment</source>
+        <translation>同じサーバーのプレイヤーの試合を観戦します</translation>
+    </message>
+    <message>
+        <source>Auto accept</source>
+        <translation>マッチの自動承諾</translation>
+    </message>
+    <message>
+        <source>Auto select champion</source>
+        <translation>チャンピオンの自動仮選択</translation>
+    </message>
+    <message>
+        <source>Auto ban champion</source>
+        <translation>チャンピオンの自動BAN</translation>
+    </message>
+</context>
+<context>
+    <name>BackupNameMessageBox</name>
+    <message>
+        <source>Back up game settings</source>
+        <translation>ゲーム設定をバックアップ</translation>
+    </message>
+    <message>
+        <source>Backup name</source>
+        <translation>バックアップ名</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+</context>
+<context>
+    <name>BuildInterface</name>
+    <message>
+        <source>OP.GG has no build data for this mode yet</source>
+        <translation>このモードのビルド情報はまだOP.GGにありません</translation>
+    </message>
+    <message>
+        <source>Starter items</source>
+        <translation>初期アイテム</translation>
+    </message>
+    <message>
+        <source>Boots</source>
+        <translation>ブーツ</translation>
+    </message>
+    <message>
+        <source>Core builds</source>
+        <translation>コアビルド</translation>
+    </message>
+</context>
+<context>
+    <name>CareerGameRow</name>
+    <message>
+        <source>Remake</source>
+        <translation>リメイク</translation>
+    </message>
+    <message>
+        <source>Victory</source>
+        <translation>勝利</translation>
+    </message>
+    <message>
+        <source>Defeat</source>
+        <translation>敗北</translation>
+    </message>
+    <message>
+        <source>Seraphine score: %1</source>
+        <translation>Seraphineスコア：%1</translation>
+    </message>
+    <message>
+        <source>0-10 rating of kill participation, damage, KDA, damage taken, gold and vision vs. everyone in the game; an average game is about 5.5.</source>
+        <translation>キル関与率、ダメージ、KDA、被ダメージ、ゴールド、視界を全プレイヤーと比較した10点満点の評価です。平均は約5.5です。</translation>
+    </message>
+    <message>
+        <source>MVP: best score on the winning team, SVP: best on the losing team</source>
+        <translation>MVPは勝利チーム、SVPは敗北チームの最高スコアです</translation>
+    </message>
+    <message>
+        <source>Damage: %1</source>
+        <translation>ダメージ：%1</translation>
+    </message>
+    <message>
+        <source>Vision: %1</source>
+        <translation>視界：%1</translation>
+    </message>
+    <message>
+        <source>Laning: %1</source>
+        <translation>レーン戦：%1</translation>
+    </message>
+    <message>
+        <source>Laning score: your lane advantage over the opponent in the same position during the first 14 minutes.</source>
+        <translation>レーン戦スコアは、開始14分間の同じポジションの相手に対する優位度です。</translation>
+    </message>
+    <message>
+        <source>Your share of the two players&apos; gold (50%), XP (30%) and CS (20%) at 14:00; supports: gold 60%, XP 40%.</source>
+        <translation>14分時点での対面との合計に占める自分の割合をゴールド50%、経験値30%、CS20%で加重します。サポートはゴールド60%、経験値40%です。</translation>
+    </message>
+    <message>
+        <source>Average rank of the players at the time of the game, from OP.GG.</source>
+        <translation>OP.GGによる試合当時のプレイヤーの平均ランクです。</translation>
+    </message>
+    <message>
+        <source>Average of the ranks Seraphine recorded when the game started (%1 of %2 players ranked).</source>
+        <translation>Seraphineが試合開始時に記録したランクの平均です（%2人中%1人にランクあり）。</translation>
+    </message>
+    <message>
+        <source>Estimate from the players&apos; current ranks (%1 of %2 players ranked): no rank from the time of the game is available for this game.</source>
+        <translation>試合当時のランクが不明なため、現在のランクから推定しています（%2人中%1人にランクあり）。</translation>
+    </message>
+    <message>
+        <source>Flex games use flex ranks, all other queues solo/duo ranks; unranked players are left out.</source>
+        <translation>フレックスではフレックス、それ以外ではソロ／デュオのランクを使用します。ランク未確定のプレイヤーは除きます。</translation>
+    </message>
+    <message>
+        <source>Average rank: %1</source>
+        <translation>平均ランク：%1</translation>
+    </message>
+    <message>
+        <source>KP</source>
+        <translation>キル関与</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>ゴールド</translation>
+    </message>
+    <message>
+        <source>Laning</source>
+        <translation>レーン戦</translation>
+    </message>
+</context>
+<context>
+    <name>CareerInterface</name>
+    <message>
+        <source>Connecting...</source>
+        <translation>接続中…</translation>
+    </message>
+    <message>
+        <source>Back to me</source>
+        <translation>自分の戦績へ</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>Load more</source>
+        <translation>さらに読み込む</translation>
+    </message>
+    <message>
+        <source>Ranked Solo/Duo</source>
+        <translation>ソロ／デュオ</translation>
+    </message>
+    <message>
+        <source>Ranked Flex</source>
+        <translation>フレックス</translation>
+    </message>
+    <message>
+        <source>Ranked 5s</source>
+        <translation>5人ランク</translation>
+    </message>
+    <message>
+        <source>Recent matches</source>
+        <translation>最近の試合</translation>
+    </message>
+    <message>
+        <source>(Last</source>
+        <translation>（直近</translation>
+    </message>
+    <message>
+        <source>games)</source>
+        <translation>試合）</translation>
+    </message>
+    <message>
+        <source>Wins:</source>
+        <translation>勝利：</translation>
+    </message>
+    <message>
+        <source>Losses:</source>
+        <translation>敗北：</translation>
+    </message>
+    <message>
+        <source>KDA:</source>
+        <translation>KDA：</translation>
+    </message>
+    <message>
+        <source>(</source>
+        <translation>（</translation>
+    </message>
+    <message>
+        <source>)</source>
+        <translation>）</translation>
+    </message>
+    <message>
+        <source>Recent teammates</source>
+        <translation>最近の味方</translation>
+    </message>
+    <message>
+        <source>Copy summoner name to ClipBoard</source>
+        <translation>サモナー名とタグをコピー</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>概要</translation>
+    </message>
+    <message>
+        <source>Play style</source>
+        <translation>プレイスタイル</translation>
+    </message>
+    <message>
+        <source>Champions</source>
+        <translation>チャンピオン</translation>
+    </message>
+    <message>
+        <source>Game Type</source>
+        <translation>モード</translation>
+    </message>
+    <message>
+        <source>Total</source>
+        <translation>合計</translation>
+    </message>
+    <message>
+        <source>Win Rate</source>
+        <translation>勝率</translation>
+    </message>
+    <message>
+        <source>Wins</source>
+        <translation>勝利数</translation>
+    </message>
+    <message>
+        <source>Losses</source>
+        <translation>敗北数</translation>
+    </message>
+    <message>
+        <source>Tier</source>
+        <translation>ランク</translation>
+    </message>
+    <message>
+        <source>LP</source>
+        <translation>LP</translation>
+    </message>
+    <message>
+        <source>Highest tier</source>
+        <translation>最高ランク</translation>
+    </message>
+    <message>
+        <source>Previous end tier</source>
+        <translation>前シーズン終了時</translation>
+    </message>
+    <message>
+        <source>Ranked Solo</source>
+        <translation>ソロ／デュオ</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>ソロ／デュオ</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>ノーマル</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>フレックス</translation>
+    </message>
+    <message>
+        <source>ARAM</source>
+        <translation>ARAM</translation>
+    </message>
+    <message>
+        <source>ARAM: Mayhem</source>
+        <translation>ランダムミッド：メイヘム</translation>
+    </message>
+    <message>
+        <source>Arena</source>
+        <translation>アリーナ</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>No matches in this mode</source>
+        <translation>このモードの試合はありません</translation>
+    </message>
+    <message>
+        <source>No matches fit these filters</source>
+        <translation>条件に一致する試合はありません</translation>
+    </message>
+    <message>
+        <source>Remakes or Customs do not count in statistics</source>
+        <translation>リメイクとカスタムは集計に含まれません</translation>
+    </message>
+    <message>
+        <source>Get summoner infomation error</source>
+        <translation>サモナー情報の取得に失敗しました</translation>
+    </message>
+    <message>
+        <source>The server returned abnormal content.</source>
+        <translation>サーバーから予期しない応答がありました。</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionHeaderCard</name>
+    <message>
+        <source>Games</source>
+        <translation>試合数</translation>
+    </message>
+    <message>
+        <source>Tier %1</source>
+        <translation>ティア%1</translation>
+    </message>
+    <message>
+        <source>Rank %1 of %2</source>
+        <translation>%2人中%1位</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionPerksWidget</name>
+    <message>
+        <source>Set Rune Page</source>
+        <translation>ルーンページを適用</translation>
+    </message>
+    <message>
+        <source>Runes</source>
+        <translation>ルーン</translation>
+    </message>
+    <message>
+        <source>: </source>
+        <translation>：</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionStatRow</name>
+    <message>
+        <source>Mastery %1, %2 pts</source>
+        <translation>マスタリー%1、%2ポイント</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionStatsView</name>
+    <message>
+        <source>Matchups, score, lane details and kill participation are not available for this account right now.</source>
+        <translation>このアカウントでは現在、対面別成績、スコア、レーン戦の詳細、キル関与率を取得できません。</translation>
+    </message>
+    <message>
+        <source>only the newest %1</source>
+        <translation>直近%1試合のみ</translation>
+    </message>
+    <message>
+        <source>+%1 columns hidden</source>
+        <translation>ほか%1列を非表示</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>ソロ／デュオ</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>フレックス</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1試合</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1試合</translation>
+    </message>
+    <message>
+        <source>Champion</source>
+        <translation>チャンピオン</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>試合数</translation>
+    </message>
+    <message>
+        <source>Win rate</source>
+        <translation>勝率</translation>
+    </message>
+    <message>
+        <source>KDA</source>
+        <translation>KDA</translation>
+    </message>
+    <message>
+        <source>KP</source>
+        <translation>キル関与</translation>
+    </message>
+    <message>
+        <source>Score</source>
+        <translation>スコア</translation>
+    </message>
+    <message>
+        <source>Lane lead</source>
+        <translation>レーン優勢</translation>
+    </message>
+    <message>
+        <source>Damage</source>
+        <translation>ダメージ</translation>
+    </message>
+    <message>
+        <source>Vision</source>
+        <translation>視界</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>ゴールド</translation>
+    </message>
+    <message>
+        <source>Multi-kills</source>
+        <translation>マルチキル</translation>
+    </message>
+    <message>
+        <source>/min · team</source>
+        <translation>分間・割合</translation>
+    </message>
+    <message>
+        <source>per min</source>
+        <translation>毎分</translation>
+    </message>
+    <message>
+        <source>K / D / A</source>
+        <translation>K / D / A</translation>
+    </message>
+    <message>
+        <source>wards P · D · C</source>
+        <translation>設置・破壊・購入</translation>
+    </message>
+    <message>
+        <source>game · min</source>
+        <translation>試合・分</translation>
+    </message>
+    <message>
+        <source>Click to sort. Sorting by this column lists champions with fewer than %1 games after the others.</source>
+        <translation>クリックで並べ替えます。この列では%1試合未満のチャンピオンが最後に表示されます。</translation>
+    </message>
+    <message>
+        <source>Summoner&apos;s Rift games only.</source>
+        <translation>サモナーズリフトの試合のみ。</translation>
+    </message>
+    <message>
+        <source>Champions played this season, most played first. Click a champion to see its record against each lane opponent. Champions and matchups with fewer than %1 games are faded.</source>
+        <translation>今シーズン使用したチャンピオンを試合数順に表示します。クリックで対面別の戦績を確認できます。%1試合未満のチャンピオンと対面は薄く表示されます。</translation>
+    </message>
+    <message>
+        <source>Click to sort by name.</source>
+        <translation>クリックで名前順に並べ替えます。</translation>
+    </message>
+    <message>
+        <source>Games played, wins and losses. Remakes, custom games and Arena are not counted.</source>
+        <translation>試合数と勝敗。リメイク、カスタム、アリーナは除きます。</translation>
+    </message>
+    <message>
+        <source>Click to sort.</source>
+        <translation>クリックで並べ替えます。</translation>
+    </message>
+    <message>
+        <source>Share of the games won. Below: wins (left) against losses.</source>
+        <translation>勝利した試合の割合。下段は勝利数（左）と敗北数の比較です。</translation>
+    </message>
+    <message>
+        <source>(Kills + assists) / deaths over all the games. Below: average kills / deaths / assists per game.</source>
+        <translation>全試合の（キル＋アシスト）÷デス。下段は1試合あたりの平均キル／デス／アシストです。</translation>
+    </message>
+    <message>
+        <source>Kill participation: (kills + assists) / your team&apos;s kills, averaged over the games.</source>
+        <translation>キル関与率は、各試合の（キル＋アシスト）÷チームのキル数の平均です。</translation>
+    </message>
+    <message>
+        <source>Average 0-10 game score in ranked games (Solo/Duo and Flex), computed from the full game data.</source>
+        <translation>試合の全データから算出したランク戦（ソロ／デュオとフレックス）の平均スコア（0～10）。</translation>
+    </message>
+    <message>
+        <source>Lane lead: share of games ahead in gold and XP after laning (not a laning score). From Riot&apos;s end-of-game statistics.</source>
+        <translation>レーン戦終了時にゴールドと経験値の両方でリードしていた試合の割合です。レーン戦スコアとは異なり、Riotの試合終了時の統計を使用します。</translation>
+    </message>
+    <message>
+        <source>Damage per minute · share of team damage: damage to champions per minute, and your average share of your team&apos;s damage to champions.</source>
+        <translation>毎分の対チャンピオンダメージと、チームの対チャンピオンダメージに占める自分の平均割合です。</translation>
+    </message>
+    <message>
+        <source>Vision score per game. Below: wards placed · destroyed · control wards bought, per game.</source>
+        <translation>1試合あたりの視界スコア。下段は試合ごとのワード設置数・破壊数・コントロールワード購入数です。</translation>
+    </message>
+    <message>
+        <source>Minions and monsters killed: per game · per minute.</source>
+        <translation>ミニオンとモンスターの討伐数（1試合あたり・毎分）。</translation>
+    </message>
+    <message>
+        <source>Gold earned: per game · per minute.</source>
+        <translation>獲得ゴールド（1試合あたり・毎分）。</translation>
+    </message>
+    <message>
+        <source>Double, triple, quadra and penta kills, added up over the games.</source>
+        <translation>全試合のダブル、トリプル、クアドラ、ペンタキルの合計です。</translation>
+    </message>
+    <message>
+        <source>Not enough room for: %1. Widen the window to see them; a champion&apos;s tooltip also lists them.</source>
+        <translation>表示幅が足りない項目：%1。ウィンドウを広げるか、チャンピオンにカーソルを合わせると確認できます。</translation>
+    </message>
+    <message>
+        <source>over %1</source>
+        <translation>対象：%1</translation>
+    </message>
+    <message>
+        <source>over %1 of %2 games</source>
+        <translation>%2試合中%1試合が対象</translation>
+    </message>
+    <message>
+        <source>%1 win rate</source>
+        <translation>勝率%1</translation>
+    </message>
+    <message>
+        <source>Small sample: fewer than %1 games, the numbers say little.</source>
+        <translation>%1試合未満のため、数値は参考程度にご覧ください。</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>全チャンピオン</translation>
+    </message>
+    <message>
+        <source>%1 vs %2</source>
+        <translation>%1 対 %2</translation>
+    </message>
+    <message>
+        <source>%1/min</source>
+        <translation>%1/分</translation>
+    </message>
+    <message>
+        <source>KDA %1  ·  %2 per game</source>
+        <translation>KDA %1  ·  平均 %2</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
+    </message>
+    <message>
+        <source>not known for these games</source>
+        <translation>これらの試合では不明</translation>
+    </message>
+    <message>
+        <source>Kill participation: %1</source>
+        <translation>キル関与率：%1</translation>
+    </message>
+    <message>
+        <source>Damage per minute: %1</source>
+        <translation>毎分ダメージ：%1</translation>
+    </message>
+    <message>
+        <source>Share of team damage: %1 (%2)</source>
+        <translation>チーム内ダメージ割合：%1（%2）</translation>
+    </message>
+    <message>
+        <source>Vision score: %1 per game</source>
+        <translation>視界スコア：平均%1</translation>
+    </message>
+    <message>
+        <source>Wards placed %1, destroyed %2, control wards bought %3 per game</source>
+        <translation>試合平均ワード設置%1、破壊%2、コントロールワード購入%3</translation>
+    </message>
+    <message>
+        <source>CS: %1 per game, %2</source>
+        <translation>CS：平均%1、%2</translation>
+    </message>
+    <message>
+        <source>Gold: %1 per game, %2</source>
+        <translation>ゴールド：平均%1、%2</translation>
+    </message>
+    <message>
+        <source>Double %1  ·  Triple %2  ·  Quadra %3  ·  Penta %4</source>
+        <translation>ダブル %1  ·  トリプル %2  ·  クアドラ %3  ·  ペンタ %4</translation>
+    </message>
+    <message>
+        <source>Ahead in gold and XP after laning: %1</source>
+        <translation>レーン戦後のゴールド・経験値優勢率：%1</translation>
+    </message>
+    <message>
+        <source>Show fewer matchups</source>
+        <translation>対面を折りたたむ</translation>
+    </message>
+    <message>
+        <source>Show all %1 matchups</source>
+        <translation>対面を全%1件表示</translation>
+    </message>
+    <message>
+        <source>Games without a known lane opponent (no position, e.g. ARAM) are counted in the champion&apos;s row only.</source>
+        <translation>対面が不明な試合（ポジションのないARAMなど）はチャンピオンの行にのみ集計されます。</translation>
+    </message>
+    <message>
+        <source>Click to hide the matchups</source>
+        <translation>クリックで対面を非表示</translation>
+    </message>
+    <message>
+        <source>Click to show the matchups</source>
+        <translation>クリックで対面を表示</translation>
+    </message>
+    <message>
+        <source>Season %1</source>
+        <translation>シーズン%1</translation>
+    </message>
+    <message>
+        <source>%1 of %2 games</source>
+        <translation>%2試合中%1試合</translation>
+    </message>
+    <message>
+        <source>Loading the season sample...</source>
+        <translation>シーズンデータを読み込み中…</translation>
+    </message>
+    <message>
+        <source>No season games to show here.</source>
+        <translation>表示できるシーズンの試合はありません。</translation>
+    </message>
+    <message>
+        <source>Remakes, custom games and Arena are not counted in this view.</source>
+        <translation>ここではリメイク、カスタム、アリーナは集計されません。</translation>
+    </message>
+    <message>
+        <source>No season games yet.</source>
+        <translation>今シーズンの試合はまだありません。</translation>
+    </message>
+    <message>
+        <source>Games played since January 1 on the current patch show up here.</source>
+        <translation>1月1日以降に現行パッチでプレイした試合が表示されます。</translation>
+    </message>
+    <message>
+        <source>%1 champions</source>
+        <translation>%1体</translation>
+    </message>
+    <message>
+        <source>%1 matchups</source>
+        <translation>対面%1件</translation>
+    </message>
+    <message>
+        <source>1 matchup</source>
+        <translation>対面1件</translation>
+    </message>
+    <message>
+        <source>vs</source>
+        <translation>対</translation>
+    </message>
+    <message>
+        <source>Show fewer</source>
+        <translation>折りたたむ</translation>
+    </message>
+    <message>
+        <source>Show %1 more</source>
+        <translation>さらに%1件表示</translation>
+    </message>
+    <message>
+        <source>%1 without a known lane opponent, counted in the champion row</source>
+        <translation>%1は対面不明のためチャンピオンの行にのみ集計</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionTitleBar</name>
+    <message>
+        <source>Win Rate</source>
+        <translation>勝率</translation>
+    </message>
+    <message>
+        <source>Pick Rate</source>
+        <translation>ピック率</translation>
+    </message>
+    <message>
+        <source>Ban Rate</source>
+        <translation>BAN率</translation>
+    </message>
+    <message>
+        <source>First Rate</source>
+        <translation>1位率</translation>
+    </message>
+    <message>
+        <source>Average Place</source>
+        <translation>平均順位</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionsCard</name>
+    <message>
+        <source>Total: </source>
+        <translation>合計：</translation>
+    </message>
+    <message>
+        <source>Wins: </source>
+        <translation>勝利：</translation>
+    </message>
+    <message>
+        <source>Losses: </source>
+        <translation>敗北：</translation>
+    </message>
+    <message>
+        <source>Win Rate: </source>
+        <translation>勝率：</translation>
+    </message>
+</context>
+<context>
+    <name>ChangeClientMessageBox</name>
+    <message>
+        <source>Reconnect</source>
+        <translation>再接続</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Change client</source>
+        <translation>クライアントを切り替え</translation>
+    </message>
+    <message>
+        <source>Please select the target LOL client:</source>
+        <translation>接続するLoLクライアントを選択してください：</translation>
+    </message>
+    <message>
+        <source>PID: </source>
+        <translation>PID：</translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>(current)</source>
+        <translation>（接続中）</translation>
+    </message>
+</context>
+<context>
+    <name>ChangeDpiMessageBox</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Window is too big!</source>
+        <translation>ウィンドウが大きすぎます</translation>
+    </message>
+    <message>
+        <source>We will reset your window size, please restart Seraphine.</source>
+        <translation>ウィンドウサイズをリセットします。Seraphineを再起動してください。</translation>
+    </message>
+</context>
+<context>
+    <name>ChoiceList</name>
+    <message>
+        <source>Search</source>
+        <translation>検索</translation>
+    </message>
+</context>
+<context>
+    <name>ColorDialog</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Edit Color</source>
+        <translation>色を編集</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>赤</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>緑</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>青</translation>
+    </message>
+    <message>
+        <source>Opacity</source>
+        <translation>不透明度</translation>
+    </message>
+</context>
+<context>
+    <name>ColorPickerButton</name>
+    <message>
+        <source>Choose </source>
+        <translation>選択：</translation>
+    </message>
+</context>
+<context>
+    <name>CountersCard</name>
+    <message>
+        <source>Counters</source>
+        <translation>相性</translation>
+    </message>
+    <message>
+        <source>Lane opponents with %1+ games</source>
+        <translation>%1試合以上対戦した相手</translation>
+    </message>
+    <message>
+        <source>Strong against</source>
+        <translation>有利</translation>
+    </message>
+    <message>
+        <source>Weak against</source>
+        <translation>不利</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>勝率</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>試合数</translation>
+    </message>
+    <message>
+        <source>Not enough games</source>
+        <translation>試合数が不足しています</translation>
+    </message>
+</context>
+<context>
+    <name>CreatePracticeLobbyCard</name>
+    <message>
+        <source>Lobby&apos;s name: (cannot be empty)</source>
+        <translation>ロビー名（必須）</translation>
+    </message>
+    <message>
+        <source>Password: (password will NOT be set if it&apos;s empty)</source>
+        <translation>パスワード（空欄の場合は設定なし）</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>作成</translation>
+    </message>
+    <message>
+        <source>Please input lobby&apos;s name</source>
+        <translation>ロビー名を入力</translation>
+    </message>
+    <message>
+        <source>Please input password</source>
+        <translation>パスワードを入力</translation>
+    </message>
+</context>
+<context>
+    <name>DeathsNumberColorSettingCard</name>
+    <message>
+        <source>Color in Light theme:</source>
+        <translation>ライトテーマの色：</translation>
+    </message>
+    <message>
+        <source>Color in Dark theme:</source>
+        <translation>ダークテーマの色：</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>リセット</translation>
+    </message>
+    <message>
+        <source>Default color</source>
+        <translation>デフォルトの色</translation>
+    </message>
+    <message>
+        <source>Custom color</source>
+        <translation>カスタムカラー</translation>
+    </message>
+    <message>
+        <source>Choose color</source>
+        <translation>色を選択</translation>
+    </message>
+</context>
+<context>
+    <name>DetailModeBar</name>
+    <message>
+        <source>Overview</source>
+        <translation>概要</translation>
+    </message>
+    <message>
+        <source>Build</source>
+        <translation>ビルド</translation>
+    </message>
+    <message>
+        <source>Graphs</source>
+        <translation>グラフ</translation>
+    </message>
+</context>
+<context>
+    <name>DetailPlayerRow</name>
+    <message>
+        <source>Seraphine score: %1</source>
+        <translation>Seraphineスコア：%1</translation>
+    </message>
+    <message>
+        <source>Seraphine score (0-10): kill participation, damage, KDA, damage taken, gold and vision vs. the other 9 players.
+MVP: best on the winning team, SVP: best on the losing team</source>
+        <translation>Seraphineスコア（0～10）はキル関与率、ダメージ、KDA、被ダメージ、ゴールド、視界を他の9人と比較します。
+MVPは勝利チーム、SVPは敗北チームの最高スコアです</translation>
+    </message>
+</context>
+<context>
+    <name>DetailTeamHeader</name>
+    <message>
+        <source>Victory</source>
+        <translation>勝利</translation>
+    </message>
+    <message>
+        <source>Defeat</source>
+        <translation>敗北</translation>
+    </message>
+    <message>
+        <source>Remake</source>
+        <translation>リメイク</translation>
+    </message>
+    <message>
+        <source>Score</source>
+        <translation>スコア</translation>
+    </message>
+    <message>
+        <source>Damage</source>
+        <translation>ダメージ</translation>
+    </message>
+    <message>
+        <source>Wards</source>
+        <translation>ワード</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Items</source>
+        <translation>アイテム</translation>
+    </message>
+</context>
+<context>
+    <name>DodgeCard</name>
+    <message>
+        <source>Dodge</source>
+        <translation>ドッジ</translation>
+    </message>
+</context>
+<context>
+    <name>DuoPartnersCard</name>
+    <message>
+        <source>Common duo partners</source>
+        <translation>よく組むデュオ相手</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>試合数</translation>
+    </message>
+</context>
+<context>
+    <name>EditMenu</name>
+    <message>
+        <source>Cut</source>
+        <translation>切り取り</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>コピー</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>貼り付け</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>すべて選択</translation>
+    </message>
+</context>
+<context>
+    <name>ErrorInterface</name>
+    <message>
+        <source>Fetch data failed 😭</source>
+        <translation>データを取得できませんでした 😭</translation>
+    </message>
+    <message>
+        <source>Please wait and try again</source>
+        <translation>しばらくしてからもう一度お試しください</translation>
+    </message>
+</context>
+<context>
+    <name>ExceptionMessageBox</name>
+    <message>
+        <source>Copy to clipboard and exit</source>
+        <translation>エラーをコピーして終了</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>終了</translation>
+    </message>
+</context>
+<context>
+    <name>FixClientDpiCard</name>
+    <message>
+        <source>Fix</source>
+        <translation>修復</translation>
+    </message>
+</context>
+<context>
+    <name>FriendRequestCard</name>
+    <message>
+        <source>Summoners&apos;s name you want to send friend request to:</source>
+        <translation>フレンド申請を送るサモナー名：</translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation>送信</translation>
+    </message>
+    <message>
+        <source>Please input summoner&apos;s name</source>
+        <translation>サモナー名とタグを入力</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>サモナーが見つかりません</translation>
+    </message>
+    <message>
+        <source>Please check the summoner&apos;s name and retry</source>
+        <translation>サモナー名を確認してもう一度お試しください</translation>
+    </message>
+    <message>
+        <source>Send friend request successfully</source>
+        <translation>フレンド申請を送信しました</translation>
+    </message>
+</context>
+<context>
+    <name>GameDetailView</name>
+    <message>
+        <source>Get game infomation failed</source>
+        <translation>試合の詳細を取得できませんでした</translation>
+    </message>
+    <message>
+        <source>The server returned abnormal content.</source>
+        <translation>サーバーから予期しない応答がありました。</translation>
+    </message>
+    <message>
+        <source>Blue team</source>
+        <translation>ブルーチーム</translation>
+    </message>
+    <message>
+        <source>Red team</source>
+        <translation>レッドチーム</translation>
+    </message>
+    <message>
+        <source>1st</source>
+        <translation>1位</translation>
+    </message>
+    <message>
+        <source>2nd</source>
+        <translation>2位</translation>
+    </message>
+    <message>
+        <source>3rd</source>
+        <translation>3位</translation>
+    </message>
+    <message>
+        <source>4th</source>
+        <translation>4位</translation>
+    </message>
+    <message>
+        <source>5th</source>
+        <translation>5位</translation>
+    </message>
+    <message>
+        <source>6th</source>
+        <translation>6位</translation>
+    </message>
+    <message>
+        <source>7th</source>
+        <translation>7位</translation>
+    </message>
+    <message>
+        <source>8th</source>
+        <translation>8位</translation>
+    </message>
+    <message>
+        <source>Victory</source>
+        <translation>勝利</translation>
+    </message>
+    <message>
+        <source>Defeat</source>
+        <translation>敗北</translation>
+    </message>
+</context>
+<context>
+    <name>GameInfoInterface</name>
+    <message>
+        <source>Ally</source>
+        <translation>味方</translation>
+    </message>
+    <message>
+        <source>Enemy</source>
+        <translation>敵</translation>
+    </message>
+</context>
+<context>
+    <name>GameMode</name>
+    <message>
+        <source>Custom</source>
+        <translation>カスタム</translation>
+    </message>
+    <message>
+        <source>4v4</source>
+        <translation>4v4</translation>
+    </message>
+    <message>
+        <source>Odyssey (Intro)</source>
+        <translation>オデッセイ（入門）</translation>
+    </message>
+    <message>
+        <source>Odyssey Intro 1v0</source>
+        <translation>オデッセイ 入門 1v0</translation>
+    </message>
+    <message>
+        <source>Odyssey Intro 3v0</source>
+        <translation>オデッセイ 入門 3v0</translation>
+    </message>
+    <message>
+        <source>Odyssey (Cadet)</source>
+        <translation>オデッセイ（訓練生）</translation>
+    </message>
+    <message>
+        <source>Odyssey Easy 1v0</source>
+        <translation>オデッセイ 初級 1v0</translation>
+    </message>
+    <message>
+        <source>Nexus Blitz</source>
+        <translation>ネクサスブリッツ</translation>
+    </message>
+    <message>
+        <source>1v1</source>
+        <translation>1v1</translation>
+    </message>
+    <message>
+        <source>2v2</source>
+        <translation>2v2</translation>
+    </message>
+    <message>
+        <source>3v3</source>
+        <translation>3v3</translation>
+    </message>
+    <message>
+        <source>Odyssey (Crewmember)</source>
+        <translation>オデッセイ（乗組員）</translation>
+    </message>
+    <message>
+        <source>Odyssey Medium 1v0</source>
+        <translation>オデッセイ 中級 1v0</translation>
+    </message>
+    <message>
+        <source>Intermediate</source>
+        <translation>中級</translation>
+    </message>
+    <message>
+        <source>Co-op vs. AI</source>
+        <translation>AI戦</translation>
+    </message>
+    <message>
+        <source>Odyssey (Captain)</source>
+        <translation>オデッセイ（船長）</translation>
+    </message>
+    <message>
+        <source>Odyssey Hard 1v0</source>
+        <translation>オデッセイ 上級 1v0</translation>
+    </message>
+    <message>
+        <source>Intro</source>
+        <translation>入門</translation>
+    </message>
+    <message>
+        <source>Odyssey (Onslaught)</source>
+        <translation>オデッセイ（猛攻）</translation>
+    </message>
+    <message>
+        <source>Odyssey Uber 1v0</source>
+        <translation>オデッセイ 超級 1v0</translation>
+    </message>
+    <message>
+        <source>Beginner</source>
+        <translation>初級</translation>
+    </message>
+    <message>
+        <source>Bots Intro 3v3</source>
+        <translation>AI戦 入門 3v3</translation>
+    </message>
+    <message>
+        <source>Bots Intro 1v1</source>
+        <translation>AI戦 入門 1v1</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Normal)</source>
+        <translation>TFT（ノーマル）</translation>
+    </message>
+    <message>
+        <source>1v0</source>
+        <translation>1v0</translation>
+    </message>
+    <message>
+        <source>2v0</source>
+        <translation>2v0</translation>
+    </message>
+    <message>
+        <source>3v0</source>
+        <translation>3v0</translation>
+    </message>
+    <message>
+        <source>4v0</source>
+        <translation>4v0</translation>
+    </message>
+    <message>
+        <source>Bots Easy 3v3</source>
+        <translation>AI戦 初級 3v3</translation>
+    </message>
+    <message>
+        <source>Bots Easy 1v1</source>
+        <translation>AI戦 初級 1v1</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Ranked)</source>
+        <translation>TFT（ランク）</translation>
+    </message>
+    <message>
+        <source>1v0 (Ranked)</source>
+        <translation>1v0（ランク）</translation>
+    </message>
+    <message>
+        <source>2v0 (Ranked)</source>
+        <translation>2v0（ランク）</translation>
+    </message>
+    <message>
+        <source>Bots Medium 3v3</source>
+        <translation>AI戦 中級 3v3</translation>
+    </message>
+    <message>
+        <source>Bots Medium 1v1</source>
+        <translation>AI戦 中級 1v1</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Tutorial)</source>
+        <translation>TFT（チュートリアル）</translation>
+    </message>
+    <message>
+        <source>TFT Simulation       </source>
+        <translation>TFTシミュレーション</translation>
+    </message>
+    <message>
+        <source>Blood Moon</source>
+        <translation>ブラッドムーン</translation>
+    </message>
+    <message>
+        <source>ARAM 5v5 Bots</source>
+        <translation>ARAM AI戦 5v5</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Normal Hyper Roll)</source>
+        <translation>TFT（通常ハイパーロール）</translation>
+    </message>
+    <message>
+        <source>1v0 (Normal Hyper Roll)</source>
+        <translation>1v0（通常ハイパーロール）</translation>
+    </message>
+    <message>
+        <source>Dark Star: Singularity</source>
+        <translation>ダークスター：シンギュラリティ</translation>
+    </message>
+    <message>
+        <source>2v0 (Normal Hyper Roll)</source>
+        <translation>2v0（通常ハイパーロール）</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Hyper Roll)</source>
+        <translation>TFT（ハイパーロール）</translation>
+    </message>
+    <message>
+        <source>1v0 (Hyper Roll)</source>
+        <translation>1v0（ハイパーロール）</translation>
+    </message>
+    <message>
+        <source>Ultra Rapid Fire</source>
+        <translation>URF</translation>
+    </message>
+    <message>
+        <source>2v0 (Hyper Roll)</source>
+        <translation>2v0（ハイパーロール）</translation>
+    </message>
+    <message>
+        <source>URF 1v1</source>
+        <translation>URF 1v1</translation>
+    </message>
+    <message>
+        <source>URF 2v2</source>
+        <translation>URF 2v2</translation>
+    </message>
+    <message>
+        <source>URF 3v3</source>
+        <translation>URF 3v3</translation>
+    </message>
+    <message>
+        <source>URF 4v4</source>
+        <translation>URF 4v4</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Normal Double Up)</source>
+        <translation>TFT（通常ダブルアップ）</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Double Up 1v7 Bots)</source>
+        <translation>TFT（ダブルアップ AI戦 1v7）</translation>
+    </message>
+    <message>
+        <source>2v0 (Normal Double Up)</source>
+        <translation>2v0（通常ダブルアップ）</translation>
+    </message>
+    <message>
+        <source>4v0 (Normal Double Up)</source>
+        <translation>4v0（通常ダブルアップ）</translation>
+    </message>
+    <message>
+        <source>Ultimate Spellbook</source>
+        <translation>アルティメットスペルブック</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Double Up Workshop)</source>
+        <translation>TFT（ダブルアップ ラボ）</translation>
+    </message>
+    <message>
+        <source>2v0 (Double Up)</source>
+        <translation>2v0（ダブルアップ）</translation>
+    </message>
+    <message>
+        <source>4v0 (Double Up)</source>
+        <translation>4v0（ダブルアップ）</translation>
+    </message>
+    <message>
+        <source>AR Ultra Rapid Fire</source>
+        <translation>ランダムURF</translation>
+    </message>
+    <message>
+        <source>ARURF 1v1</source>
+        <translation>ARURF 1v1</translation>
+    </message>
+    <message>
+        <source>ARURF 2v2</source>
+        <translation>ARURF 2v2</translation>
+    </message>
+    <message>
+        <source>ARURF 3v3</source>
+        <translation>ARURF 3v3</translation>
+    </message>
+    <message>
+        <source>ARURF 4v4</source>
+        <translation>ARURF 4v4</translation>
+    </message>
+    <message>
+        <source>Ascension</source>
+        <translation>アセンション</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>ノーマル</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Fortune&apos;s Favor)</source>
+        <translation>TFT（フォーチュンフェイバー）</translation>
+    </message>
+    <message>
+        <source>1v0 (Fortune&apos;s Favor)</source>
+        <translation>1v0（フォーチュンフェイバー）</translation>
+    </message>
+    <message>
+        <source>2v0 (Fortune&apos;s Favor)</source>
+        <translation>2v0（フォーチュンフェイバー）</translation>
+    </message>
+    <message>
+        <source>1v7 Bots (Fortune&apos;s Favor)</source>
+        <translation>1v7 AI戦（フォーチュンフェイバー）</translation>
+    </message>
+    <message>
+        <source>Legend of the Poro King</source>
+        <translation>ポロキングの伝説</translation>
+    </message>
+    <message>
+        <source>Ranked</source>
+        <translation>ランク</translation>
+    </message>
+    <message>
+        <source>ARAM</source>
+        <translation>ARAM</translation>
+    </message>
+    <message>
+        <source>Ranked Solo/Duo</source>
+        <translation>ソロ／デュオ</translation>
+    </message>
+    <message>
+        <source>Nexus Siege</source>
+        <translation>ネクサスシージ</translation>
+    </message>
+    <message>
+        <source>Level 100 Gauntlet</source>
+        <translation>レベル100チャレンジ</translation>
+    </message>
+    <message>
+        <source>TFT Custom</source>
+        <translation>TFT カスタム</translation>
+    </message>
+    <message>
+        <source>Ranked Flex</source>
+        <translation>フレックス</translation>
+    </message>
+    <message>
+        <source>Clash</source>
+        <translation>Clash</translation>
+    </message>
+    <message>
+        <source>The Teemoing</source>
+        <translation>ティーモ襲来</translation>
+    </message>
+    <message>
+        <source>TFT Hyper Roll Custom</source>
+        <translation>TFT ハイパーロール カスタム</translation>
+    </message>
+    <message>
+        <source>Hexakill</source>
+        <translation>ヘキサキル</translation>
+    </message>
+    <message>
+        <source>Hexakill 1v1</source>
+        <translation>ヘキサキル 1v1</translation>
+    </message>
+    <message>
+        <source>Twisted Treeline 1v1</source>
+        <translation>ツイステッドツリーライン 1v1</translation>
+    </message>
+    <message>
+        <source>Tutorial Part 1</source>
+        <translation>チュートリアル 1</translation>
+    </message>
+    <message>
+        <source>Invasion (Normal)</source>
+        <translation>侵攻（ノーマル）</translation>
+    </message>
+    <message>
+        <source>Tutorial Part 2</source>
+        <translation>チュートリアル 2</translation>
+    </message>
+    <message>
+        <source>Invasion (Onslaught)</source>
+        <translation>侵攻（猛攻）</translation>
+    </message>
+    <message>
+        <source>Tutorial Part 3</source>
+        <translation>チュートリアル 3</translation>
+    </message>
+    <message>
+        <source>Overcharge</source>
+        <translation>オーバーチャージ</translation>
+    </message>
+    <message>
+        <source>Snow Battle ARURF</source>
+        <translation>雪合戦ARURF</translation>
+    </message>
+    <message>
+        <source>One For All</source>
+        <translation>ワン・フォー・オール</translation>
+    </message>
+    <message>
+        <source>Arena</source>
+        <translation>アリーナ</translation>
+    </message>
+    <message>
+        <source>Special map</source>
+        <translation>特殊マップ</translation>
+    </message>
+    <message>
+        <source>Summoner&apos;s Rift</source>
+        <translation>サモナーズリフト</translation>
+    </message>
+    <message>
+        <source>Howling Abyss</source>
+        <translation>ハウリングアビス</translation>
+    </message>
+    <message>
+        <source>Draft</source>
+        <translation>ドラフト</translation>
+    </message>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>ソロ／デュオ</translation>
+    </message>
+    <message>
+        <source>Blind</source>
+        <translation>ブラインド</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>フレックス</translation>
+    </message>
+    <message>
+        <source>Swiftplay</source>
+        <translation>スイフトプレイ</translation>
+    </message>
+    <message>
+        <source>Quickplay</source>
+        <translation>クイックプレイ</translation>
+    </message>
+    <message>
+        <source>Ranked 5s</source>
+        <translation>5人ランク</translation>
+    </message>
+    <message>
+        <source>ARAM Clash</source>
+        <translation>ARAM Clash</translation>
+    </message>
+    <message>
+        <source>ARURF</source>
+        <translation>ARURF</translation>
+    </message>
+    <message>
+        <source>URF</source>
+        <translation>URF</translation>
+    </message>
+    <message>
+        <source>Practice</source>
+        <translation>練習</translation>
+    </message>
+</context>
+<context>
+    <name>GameRow</name>
+    <message>
+        <source>Solo</source>
+        <translation>ソロ</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>フレックス</translation>
+    </message>
+    <message>
+        <source>Queue %1</source>
+        <translation>キュー%1</translation>
+    </message>
+    <message>
+        <source>%1 CS</source>
+        <translation>%1 CS</translation>
+    </message>
+    <message>
+        <source>%1m</source>
+        <translation>%1分</translation>
+    </message>
+    <message>
+        <source>KP %1</source>
+        <translation>キル関与 %1</translation>
+    </message>
+    <message>
+        <source>Position: %1</source>
+        <translation>ポジション：%1</translation>
+    </message>
+    <message>
+        <source>Duration: %1</source>
+        <translation>試合時間：%1</translation>
+    </message>
+    <message>
+        <source>Level: %1</source>
+        <translation>レベル：%1</translation>
+    </message>
+    <message>
+        <source>Damage: %1</source>
+        <translation>ダメージ：%1</translation>
+    </message>
+    <message>
+        <source>Gold: %1</source>
+        <translation>ゴールド：%1</translation>
+    </message>
+    <message>
+        <source>Vision: %1</source>
+        <translation>視界：%1</translation>
+    </message>
+    <message>
+        <source>Seraphine score: %1</source>
+        <translation>Seraphineスコア：%1</translation>
+    </message>
+    <message>
+        <source>MVP: best score on the winning team, SVP: best on the losing team</source>
+        <translation>MVPは勝利チーム、SVPは敗北チームの最高スコアです</translation>
+    </message>
+</context>
+<context>
+    <name>GameSettingsBackupCard</name>
+    <message>
+        <source>Back up now</source>
+        <translation>今すぐバックアップ</translation>
+    </message>
+    <message>
+        <source>No backups yet. Imports only work while the game is not running; the settings you had before an import are kept as &quot;Before last import&quot;.</source>
+        <translation>バックアップはまだありません。インポートはゲーム終了後に行ってください。現在の設定は「前回のインポート前」として保存されます。</translation>
+    </message>
+    <message>
+        <source>Before last import</source>
+        <translation>前回のインポート前</translation>
+    </message>
+    <message>
+        <source>The game&apos;s settings file was not found. Set the client path in Settings, or start the client once.</source>
+        <translation>ゲーム設定ファイルが見つかりません。設定でクライアントのパスを指定するか、クライアントを一度起動してください。</translation>
+    </message>
+    <message>
+        <source>This is not a game settings file.</source>
+        <translation>このファイルはゲーム設定ファイルではありません。</translation>
+    </message>
+    <message>
+        <source>Close the game first: it saves its own settings when it ends.</source>
+        <translation>ゲーム終了時に設定が保存されるため、先にゲームを終了してください。</translation>
+    </message>
+    <message>
+        <source>The file could not be read or written.</source>
+        <translation>ファイルの読み取りまたは書き込みができませんでした。</translation>
+    </message>
+    <message>
+        <source>Backup failed</source>
+        <translation>バックアップに失敗しました</translation>
+    </message>
+    <message>
+        <source>Replace backup?</source>
+        <translation>バックアップを上書きしますか？</translation>
+    </message>
+    <message>
+        <source>A backup named &quot;{0}&quot; already exists. Replace it?</source>
+        <translation>「{0}」というバックアップがすでにあります。上書きしますか？</translation>
+    </message>
+    <message>
+        <source>Game settings saved as &quot;{0}&quot;</source>
+        <translation>ゲーム設定を「{0}」として保存しました</translation>
+    </message>
+    <message>
+        <source>Import failed</source>
+        <translation>インポートに失敗しました</translation>
+    </message>
+    <message>
+        <source>Import game settings?</source>
+        <translation>ゲーム設定をインポートしますか？</translation>
+    </message>
+    <message>
+        <source>The game&apos;s current settings will be replaced by &quot;{0}&quot;. They are kept as &quot;{1}&quot;, so this can be undone.</source>
+        <translation>現在のゲーム設定を「{0}」で置き換えます。元の設定は「{1}」として保存されるため、後から元に戻せます。</translation>
+    </message>
+    <message>
+        <source>Game settings imported</source>
+        <translation>ゲーム設定をインポートしました</translation>
+    </message>
+    <message>
+        <source>The file stays locked.</source>
+        <translation>ファイルのロックは維持されます。</translation>
+    </message>
+    <message>
+        <source>Turn on &quot;Lock config&quot; to keep them when you switch accounts.</source>
+        <translation>アカウント切り替え後も設定を維持するには「ゲーム設定をロック」を有効にしてください。</translation>
+    </message>
+    <message>
+        <source>Delete backup?</source>
+        <translation>バックアップを削除しますか？</translation>
+    </message>
+    <message>
+        <source>&quot;{0}&quot; will be deleted.</source>
+        <translation>「{0}」を削除します。</translation>
+    </message>
+    <message>
+        <source>Delete failed</source>
+        <translation>削除に失敗しました</translation>
+    </message>
+</context>
+<context>
+    <name>GameSettingsBackupRow</name>
+    <message>
+        <source>Import</source>
+        <translation>インポート</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>削除</translation>
+    </message>
+</context>
+<context>
+    <name>GameTabColorSettingCard</name>
+    <message>
+        <source>Color of wins:</source>
+        <translation>勝利の色：</translation>
+    </message>
+    <message>
+        <source>Color of losses:</source>
+        <translation>敗北の色：</translation>
+    </message>
+    <message>
+        <source>Color of remakes:</source>
+        <translation>リメイクの色：</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>リセット</translation>
+    </message>
+    <message>
+        <source>Default color</source>
+        <translation>デフォルトの色</translation>
+    </message>
+    <message>
+        <source>Custom color</source>
+        <translation>カスタムカラー</translation>
+    </message>
+    <message>
+        <source>Choose color</source>
+        <translation>色を選択</translation>
+    </message>
+</context>
+<context>
+    <name>GameTags</name>
+    <message>
+        <source>Double kill</source>
+        <translation>ダブルキル</translation>
+    </message>
+    <message>
+        <source>Triple kill</source>
+        <translation>トリプルキル</translation>
+    </message>
+    <message>
+        <source>Quadra kill</source>
+        <translation>クアドラキル</translation>
+    </message>
+    <message>
+        <source>Penta kill</source>
+        <translation>ペンタキル</translation>
+    </message>
+    <message>
+        <source>%1st</source>
+        <translation>%1位</translation>
+    </message>
+    <message>
+        <source>%1nd</source>
+        <translation>%1位</translation>
+    </message>
+    <message>
+        <source>%1rd</source>
+        <translation>%1位</translation>
+    </message>
+    <message>
+        <source>%1th</source>
+        <translation>%1位</translation>
+    </message>
+</context>
+<context>
+    <name>GameTitleBar</name>
+    <message>
+        <source>Copy game ID</source>
+        <translation>試合IDをコピー</translation>
+    </message>
+    <message>
+        <source>Remake</source>
+        <translation>リメイク</translation>
+    </message>
+    <message>
+        <source>Victory</source>
+        <translation>勝利</translation>
+    </message>
+    <message>
+        <source>Defeat</source>
+        <translation>敗北</translation>
+    </message>
+    <message>
+        <source>1st</source>
+        <translation>1位</translation>
+    </message>
+    <message>
+        <source>2nd</source>
+        <translation>2位</translation>
+    </message>
+    <message>
+        <source>3rd</source>
+        <translation>3位</translation>
+    </message>
+    <message>
+        <source>4rd</source>
+        <translation>4位</translation>
+    </message>
+    <message>
+        <source>5rd</source>
+        <translation>5位</translation>
+    </message>
+    <message>
+        <source>6rd</source>
+        <translation>6位</translation>
+    </message>
+    <message>
+        <source>7rd</source>
+        <translation>7位</translation>
+    </message>
+    <message>
+        <source>8th</source>
+        <translation>8位</translation>
+    </message>
+    <message>
+        <source>Game ID</source>
+        <translation>試合ID</translation>
+    </message>
+    <message>
+        <source>Duration</source>
+        <translation>試合時間</translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation>プレイ日時</translation>
+    </message>
+</context>
+<context>
+    <name>GoldOverlay</name>
+    <message>
+        <source>Item value</source>
+        <translation>アイテム価値</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>味方</translation>
+    </message>
+    <message>
+        <source>Enemy</source>
+        <translation>敵</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>青</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>赤</translation>
+    </message>
+</context>
+<context>
+    <name>GraphCard</name>
+    <message>
+        <source>Gold earned</source>
+        <translation>獲得ゴールド</translation>
+    </message>
+    <message>
+        <source>Experience</source>
+        <translation>経験値</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Damage to champions</source>
+        <translation>対チャンピオンダメージ</translation>
+    </message>
+    <message>
+        <source>Pick champions above to compare them.</source>
+        <translation>上のチャンピオンを選んで比較します。</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryFilters</name>
+    <message>
+        <source>All results</source>
+        <translation>すべての結果</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>勝利</translation>
+    </message>
+    <message>
+        <source>Loss</source>
+        <translation>敗北</translation>
+    </message>
+    <message>
+        <source>All time</source>
+        <translation>全期間</translation>
+    </message>
+    <message>
+        <source>Last 3 hours</source>
+        <translation>過去3時間</translation>
+    </message>
+    <message>
+        <source>Last 12 hours</source>
+        <translation>過去12時間</translation>
+    </message>
+    <message>
+        <source>Last 24 hours</source>
+        <translation>過去24時間</translation>
+    </message>
+    <message>
+        <source>Last 3 days</source>
+        <translation>過去3日間</translation>
+    </message>
+    <message>
+        <source>Last 7 days</source>
+        <translation>過去7日間</translation>
+    </message>
+    <message>
+        <source>Last 30 days</source>
+        <translation>過去30日間</translation>
+    </message>
+    <message>
+        <source>Champions</source>
+        <translation>チャンピオン</translation>
+    </message>
+    <message>
+        <source>Played with</source>
+        <translation>一緒にプレイした人</translation>
+    </message>
+    <message>
+        <source>Positions</source>
+        <translation>ポジション</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>トップ</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>ジャングル</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>ミッド</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>ボット</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>サポート</translation>
+    </message>
+    <message>
+        <source>Clean samples</source>
+        <translation>集計向きの試合</translation>
+    </message>
+    <message>
+        <source>Matched games of at least 10 minutes, excluding remakes, aborted games and PvE</source>
+        <translation>10分以上のマッチメイキング試合に限定し、リメイク、中断試合、PvEを除外します</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>クリア</translation>
+    </message>
+</context>
+<context>
+    <name>HomeInterface</name>
+    <message>
+        <source>Waiting for LOL Client</source>
+        <translation>LoLクライアントを待機中</translation>
+    </message>
+</context>
+<context>
+    <name>ItemBuildCard</name>
+    <message>
+        <source>Item build</source>
+        <translation>購入順</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1分</translation>
+    </message>
+    <message>
+        <source>No purchases recorded.</source>
+        <translation>購入記録はありません。</translation>
+    </message>
+</context>
+<context>
+    <name>ItemGoldContent</name>
+    <message>
+        <source>Item value</source>
+        <translation>アイテム価値</translation>
+    </message>
+    <message>
+        <source>Your team</source>
+        <translation>味方チーム</translation>
+    </message>
+    <message>
+        <source>Enemy team</source>
+        <translation>敵チーム</translation>
+    </message>
+    <message>
+        <source>Blue team</source>
+        <translation>ブルーチーム</translation>
+    </message>
+    <message>
+        <source>Red team</source>
+        <translation>レッドチーム</translation>
+    </message>
+    <message>
+        <source>Item value: total cost of the items each player holds (not gold earned).</source>
+        <translation>各プレイヤーが所持するアイテムの合計価格です。獲得ゴールドとは異なります。</translation>
+    </message>
+    <message>
+        <source>Enemy items are what the scoreboard shows (last seen). Unspent gold of other players is not available.</source>
+        <translation>敵のアイテムはスコアボードで最後に確認できた内容です。他のプレイヤーの未使用ゴールドは取得できません。</translation>
+    </message>
+    <message>
+        <source>Your unspent gold: {0}</source>
+        <translation>未使用ゴールド：{0}</translation>
+    </message>
+    <message>
+        <source>You are not on either team (spectating?): the difference is blue minus red.</source>
+        <translation>どちらのチームにも所属していないため（観戦中など）、青から赤を引いた差を表示します。</translation>
+    </message>
+    <message>
+        <source>vs</source>
+        <translation>対</translation>
+    </message>
+    <message>
+        <source>No lanes in this mode</source>
+        <translation>このモードにはレーンがありません</translation>
+    </message>
+    <message>
+        <source>Players sorted by item value</source>
+        <translation>アイテム価値順に表示</translation>
+    </message>
+    <message>
+        <source>{0} is dead (dimmed)</source>
+        <translation>{0}はデス中（暗く表示）</translation>
+    </message>
+</context>
+<context>
+    <name>ItemsWidget</name>
+    <message>
+        <source>Games</source>
+        <translation>試合</translation>
+    </message>
+</context>
+<context>
+    <name>JungleSection</name>
+    <message>
+        <source>From this player&apos;s recent jungle games: the first camp is the camp nearest to the player at 1:00; the map share counts the position each minute and takedowns in the first 14 minutes; a level 3 gank is 12-19 CS at level 3 with a takedown (or champion damage) by 3:00. Method from League Akari</source>
+        <translation>このプレイヤーの直近のジャングル戦を集計します。最初のキャンプは1:00時点で最も近いキャンプです。エリア別の割合は最初の14分間の毎分の位置とキル関与から算出します。レベル3ガンクは3:00までにレベル3、12～19 CSでキルに関与するか、敵チャンピオンにダメージを与えた場合です。集計方法はLeague Akariに基づきます。</translation>
+    </message>
+    <message>
+        <source>Red buff</source>
+        <translation>赤バフ</translation>
+    </message>
+    <message>
+        <source>Blue buff</source>
+        <translation>青バフ</translation>
+    </message>
+    <message>
+        <source>Wolves</source>
+        <translation>ウルフ</translation>
+    </message>
+    <message>
+        <source>Raptors</source>
+        <translation>ラプター</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>ジャングル</translation>
+    </message>
+    <message>
+        <source>No timeline of a recent jungle game</source>
+        <translation>最近のジャングル戦のタイムラインがありません</translation>
+    </message>
+    <message>
+        <source>%1, %2 games</source>
+        <translation>%1、%2試合</translation>
+    </message>
+    <message>
+        <source>all champions, %1 games</source>
+        <translation>全チャンピオン、%1試合</translation>
+    </message>
+    <message>
+        <source>Jungle · %1</source>
+        <translation>ジャングル · %1</translation>
+    </message>
+    <message>
+        <source>Blue side start (%1):</source>
+        <translation>ブルー側の初手（%1試合）：</translation>
+    </message>
+    <message>
+        <source>Red side start (%1):</source>
+        <translation>レッド側の初手（%1試合）：</translation>
+    </message>
+    <message>
+        <source>invade %1</source>
+        <translation>インベード %1</translation>
+    </message>
+    <message>
+        <source>First 14 min:</source>
+        <translation>最初の14分：</translation>
+    </message>
+    <message>
+        <source>top %1</source>
+        <translation>トップ %1</translation>
+    </message>
+    <message>
+        <source>mid %1</source>
+        <translation>ミッド %1</translation>
+    </message>
+    <message>
+        <source>bot %1</source>
+        <translation>ボット %1</translation>
+    </message>
+    <message>
+        <source>Ganks:</source>
+        <translation>ガンク：</translation>
+    </message>
+    <message>
+        <source>level 3 %1/%2</source>
+        <translation>レベル3 %1/%2</translation>
+    </message>
+    <message>
+        <source>level 4 %1/%2</source>
+        <translation>レベル4 %1/%2</translation>
+    </message>
+    <message>
+        <source>First dragon</source>
+        <translation>最初のドラゴン</translation>
+    </message>
+</context>
+<context>
+    <name>LabelContextMenu</name>
+    <message>
+        <source>Copy</source>
+        <translation>コピー</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>すべて選択</translation>
+    </message>
+</context>
+<context>
+    <name>LateItemsCard</name>
+    <message>
+        <source>Late-game items</source>
+        <translation>終盤のアイテム</translation>
+    </message>
+    <message>
+        <source>Other items in final builds</source>
+        <translation>最終ビルドのその他のアイテム</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>採用率</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>勝率</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>試合数</translation>
+    </message>
+</context>
+<context>
+    <name>LedgerPanel</name>
+    <message>
+        <source>Cooldown ledger</source>
+        <translation>クールダウン管理</translation>
+    </message>
+</context>
+<context>
+    <name>LineEditSettingCard</name>
+    <message>
+        <source>Apply</source>
+        <translation>適用</translation>
+    </message>
+    <message>
+        <source>Now: </source>
+        <translation>現在：</translation>
+    </message>
+</context>
+<context>
+    <name>ListTitleBar</name>
+    <message>
+        <source>Champion</source>
+        <translation>チャンピオン</translation>
+    </message>
+    <message>
+        <source>Tier</source>
+        <translation>ティア</translation>
+    </message>
+    <message>
+        <source>Win Rate</source>
+        <translation>勝率</translation>
+    </message>
+    <message>
+        <source>Pick Rate</source>
+        <translation>ピック率</translation>
+    </message>
+    <message>
+        <source>Ban Rate</source>
+        <translation>BAN率</translation>
+    </message>
+    <message>
+        <source>Counters</source>
+        <translation>苦手な相手</translation>
+    </message>
+</context>
+<context>
+    <name>LockConfigCard</name>
+    <message>
+        <source>Error</source>
+        <translation>エラー</translation>
+    </message>
+    <message>
+        <source>Failed to set file permissions</source>
+        <translation>ファイルのアクセス権を設定できませんでした</translation>
+    </message>
+</context>
+<context>
+    <name>LooseSwitchSettingCard</name>
+    <message>
+        <source>On</source>
+        <translation>オン</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindow</name>
+    <message>
+        <source>Start</source>
+        <translation>スタート</translation>
+    </message>
+    <message>
+        <source>Career</source>
+        <translation>戦績</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>検索</translation>
+    </message>
+    <message>
+        <source>Saved players</source>
+        <translation>保存したプレイヤー</translation>
+    </message>
+    <message>
+        <source>Game Information</source>
+        <translation>試合情報</translation>
+    </message>
+    <message>
+        <source>Auxiliary Functions</source>
+        <translation>便利機能</translation>
+    </message>
+    <message>
+        <source>Back to Lobby</source>
+        <translation>ロビーに戻る</translation>
+    </message>
+    <message>
+        <source>Notice</source>
+        <translation>お知らせ</translation>
+    </message>
+    <message>
+        <source>Start LOL</source>
+        <translation>LoLを起動</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <source>The server returned abnormal content, which may be under maintenance.</source>
+        <translation>サーバーの応答が異常です。メンテナンス中の可能性があります。</translation>
+    </message>
+    <message>
+        <source>Exceeded maximum retry attempts.</source>
+        <translation>再試行回数の上限に達しました。</translation>
+    </message>
+    <message>
+        <source>LCU request error</source>
+        <translation>LCUリクエストエラー</translation>
+    </message>
+    <message>
+        <source>Connect API</source>
+        <translation>API接続</translation>
+    </message>
+    <message>
+        <source>Check Update Failed</source>
+        <translation>更新の確認に失敗しました</translation>
+    </message>
+    <message>
+        <source>Failed to check for updates, possibly unable to connect to Github.</source>
+        <translation>更新を確認できませんでした。GitHubへの接続をご確認ください。</translation>
+    </message>
+    <message>
+        <source>Up to Date</source>
+        <translation>最新版です</translation>
+    </message>
+    <message>
+        <source>You are using the latest version ({}).</source>
+        <translation>最新バージョン（{}）を使用しています。</translation>
+    </message>
+    <message>
+        <source>Fetch notice Failed</source>
+        <translation>お知らせを取得できませんでした</translation>
+    </message>
+    <message>
+        <source>Failed to fetch notice, possibly unable to connect to Github.</source>
+        <translation>お知らせを取得できませんでした。GitHubへの接続をご確認ください。</translation>
+    </message>
+    <message>
+        <source>Update paused</source>
+        <translation>更新を一時停止中</translation>
+    </message>
+    <message>
+        <source>Downloading update</source>
+        <translation>更新をダウンロード中</translation>
+    </message>
+    <message>
+        <source>Update failed</source>
+        <translation>更新に失敗しました</translation>
+    </message>
+    <message>
+        <source>Update ready</source>
+        <translation>更新の準備完了</translation>
+    </message>
+    <message>
+        <source>Restart after the game to finish updating.</source>
+        <translation>試合終了後に再起動して更新を完了してください。</translation>
+    </message>
+    <message>
+        <source>Restart once the client is ready to finish updating.</source>
+        <translation>クライアントの準備ができたら再起動して更新を完了してください。</translation>
+    </message>
+    <message>
+        <source>This update is no longer available; please check for updates again.</source>
+        <translation>この更新は利用できなくなりました。もう一度更新を確認してください。</translation>
+    </message>
+    <message>
+        <source>Update did not complete</source>
+        <translation>更新が完了しませんでした</translation>
+    </message>
+    <message>
+        <source>This update does not match your install and could not be applied. Please download the latest release manually. See the log: {}</source>
+        <translation>インストール内容と一致しないため更新できませんでした。最新版を手動でダウンロードしてください。ログ：{}</translation>
+    </message>
+    <message>
+        <source>Seraphine could not repair a failed update. Please download the latest release manually. See the log: {}</source>
+        <translation>更新の失敗を修復できませんでした。最新版を手動でダウンロードしてください。ログ：{}</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>ダウンロード</translation>
+    </message>
+    <message>
+        <source>Updating to v{} failed and could not be fully rolled back. See the log: {}</source>
+        <translation>v{}への更新に失敗し、完全には元に戻せませんでした。ログ：{}</translation>
+    </message>
+    <message>
+        <source>Updating to v{} failed; the previous version was kept. See the log: {}</source>
+        <translation>v{}への更新に失敗しました。以前のバージョンを保持しています。ログ：{}</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>再試行</translation>
+    </message>
+    <message>
+        <source>Seraphine v{} is ready. Restart to finish updating.</source>
+        <translation>Seraphine v{}の準備ができました。再起動して更新を完了してください。</translation>
+    </message>
+    <message>
+        <source>Restart now</source>
+        <translation>今すぐ再起動</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>後で</translation>
+    </message>
+    <message>
+        <source>Starting the updater...</source>
+        <translation>更新プログラムを起動中…</translation>
+    </message>
+    <message>
+        <source>An update is still being downloaded; you will be asked again when it is ready.</source>
+        <translation>更新をダウンロード中です。準備ができたら再度お知らせします。</translation>
+    </message>
+    <message>
+        <source>Could not start the updater. See the log: {}</source>
+        <translation>更新プログラムを起動できませんでした。ログ：{}</translation>
+    </message>
+    <message>
+        <source>Get cmdline error</source>
+        <translation>起動引数を取得できませんでした</translation>
+    </message>
+    <message>
+        <source>Try running Seraphine as an administrator</source>
+        <translation>Seraphineを管理者として実行してみてください</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation>終了</translation>
+    </message>
+    <message>
+        <source> (</source>
+        <translation>（</translation>
+    </message>
+    <message>
+        <source>)</source>
+        <translation>）</translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>Start LOL successfully</source>
+        <translation>LoLを起動しました</translation>
+    </message>
+    <message>
+        <source>Invalid path</source>
+        <translation>無効なパス</translation>
+    </message>
+    <message>
+        <source>Please set the correct directory of the LOL client in the setting page</source>
+        <translation>設定で正しいLoLクライアントのフォルダーを指定してください</translation>
+    </message>
+    <message>
+        <source>Do you wish to exit?</source>
+        <translation>終了しますか？</translation>
+    </message>
+    <message>
+        <source>Choose action for close button (you can modify it at any time in the settings page)</source>
+        <translation>閉じるボタンの動作を選んでください（後で設定から変更できます）</translation>
+    </message>
+    <message>
+        <source>Minimize</source>
+        <translation>最小化</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>終了</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>ホーム</translation>
+    </message>
+    <message>
+        <source>Selecting Champions</source>
+        <translation>チャンピオン選択中</translation>
+    </message>
+    <message>
+        <source>Blue Team</source>
+        <translation>ブルーチーム</translation>
+    </message>
+    <message>
+        <source>Red Team</source>
+        <translation>レッドチーム</translation>
+    </message>
+    <message>
+        <source>Gaming</source>
+        <translation>試合中</translation>
+    </message>
+    <message>
+        <source>Waiting for status</source>
+        <translation>結果待ち</translation>
+    </message>
+    <message>
+        <source>End of game</source>
+        <translation>試合終了</translation>
+    </message>
+    <message>
+        <source>Lobby</source>
+        <translation>ロビー</translation>
+    </message>
+    <message>
+        <source>Ready check</source>
+        <translation>マッチ確認中</translation>
+    </message>
+    <message>
+        <source>Match making</source>
+        <translation>マッチ検索中</translation>
+    </message>
+    <message>
+        <source>Waiting reconnect</source>
+        <translation>再接続待ち</translation>
+    </message>
+    <message>
+        <source>Exception occurred 😥</source>
+        <translation>エラーが発生しました 😥</translation>
+    </message>
+    <message>
+        <source>Seraphine is still running. Details are in the log.</source>
+        <translation>Seraphineは引き続き動作しています。詳細はログをご覧ください。</translation>
+    </message>
+    <message>
+        <source>Copy details</source>
+        <translation>詳細をコピー</translation>
+    </message>
+    <message>
+        <source>Copied</source>
+        <translation>コピーしました</translation>
+    </message>
+</context>
+<context>
+    <name>MatchBuildView</name>
+    <message>
+        <source>Loading build data...</source>
+        <translation>ビルドを読み込み中…</translation>
+    </message>
+    <message>
+        <source>The client&apos;s match timeline has no item purchases or skill level-ups.</source>
+        <translation>試合のタイムラインにアイテム購入やスキル取得の記録がありません。</translation>
+    </message>
+    <message>
+        <source>Build data isn&apos;t available for this game.</source>
+        <translation>この試合のビルド情報はありません。</translation>
+    </message>
+</context>
+<context>
+    <name>MatchGraphView</name>
+    <message>
+        <source>Loading graphs...</source>
+        <translation>グラフを読み込み中…</translation>
+    </message>
+    <message>
+        <source>Graphs aren&apos;t available for this game.</source>
+        <translation>この試合のグラフはありません。</translation>
+    </message>
+    <message>
+        <source>The match timeline has no per-minute data.</source>
+        <translation>試合のタイムラインに分単位のデータがありません。</translation>
+    </message>
+</context>
+<context>
+    <name>MessageBox</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+</context>
+<context>
+    <name>MessageBoxBase</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+</context>
+<context>
+    <name>MultiChampionSelectMsgBox</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Choose Champions</source>
+        <translation>チャンピオンを選択</translation>
+    </message>
+</context>
+<context>
+    <name>MultiPathSettingMsgBox</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Set LOL Client path</source>
+        <translation>LoLクライアントのパスを設定</translation>
+    </message>
+</context>
+<context>
+    <name>NavigationPanel</name>
+    <message>
+        <source>Back</source>
+        <translation>戻る</translation>
+    </message>
+    <message>
+        <source>Close Navigation</source>
+        <translation>ナビゲーションを閉じる</translation>
+    </message>
+    <message>
+        <source>Open Navigation</source>
+        <translation>ナビゲーションを開く</translation>
+    </message>
+</context>
+<context>
+    <name>NoticeMessageBox</name>
+    <message>
+        <source>Notice</source>
+        <translation>お知らせ</translation>
+    </message>
+    <message>
+        <source>Ok</source>
+        <translation>了解</translation>
+    </message>
+</context>
+<context>
+    <name>OnlineAvailabilityCard</name>
+    <message>
+        <source>Your online availability will be shown:</source>
+        <translation>表示するオンライン状態：</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>適用</translation>
+    </message>
+    <message>
+        <source>chat</source>
+        <translation>オンライン</translation>
+    </message>
+    <message>
+        <source>away</source>
+        <translation>離席中</translation>
+    </message>
+    <message>
+        <source>offline</source>
+        <translation>オフライン</translation>
+    </message>
+    <message>
+        <source>Availability</source>
+        <translation>オンライン状態</translation>
+    </message>
+</context>
+<context>
+    <name>OnlineStatusCard</name>
+    <message>
+        <source>Online status you want to change to:</source>
+        <translation>新しいステータスメッセージ：</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>適用</translation>
+    </message>
+    <message>
+        <source>Please input your status</source>
+        <translation>メッセージを入力</translation>
+    </message>
+</context>
+<context>
+    <name>OpggWindow</name>
+    <message>
+        <source>Top</source>
+        <translation>トップ</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>ジャングル</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>ミッド</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>ボット</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>サポート</translation>
+    </message>
+    <message>
+        <source>Show Tier / Build</source>
+        <translation>ティア／ビルドを表示</translation>
+    </message>
+    <message>
+        <source>Ranked</source>
+        <translation>ランク</translation>
+    </message>
+    <message>
+        <source>Aram</source>
+        <translation>ARAM</translation>
+    </message>
+    <message>
+        <source>Arena</source>
+        <translation>アリーナ</translation>
+    </message>
+    <message>
+        <source>Urf</source>
+        <translation>URF</translation>
+    </message>
+    <message>
+        <source>Nexus Blitz</source>
+        <translation>ネクサスブリッツ</translation>
+    </message>
+    <message>
+        <source>All regions</source>
+        <translation>全地域</translation>
+    </message>
+    <message>
+        <source>Korea</source>
+        <translation>韓国</translation>
+    </message>
+    <message>
+        <source>North America</source>
+        <translation>北米</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>Gold -</source>
+        <translation>ゴールド以下</translation>
+    </message>
+    <message>
+        <source>Gold +</source>
+        <translation>ゴールド以上</translation>
+    </message>
+    <message>
+        <source>Platinum +</source>
+        <translation>プラチナ以上</translation>
+    </message>
+    <message>
+        <source>Emerald +</source>
+        <translation>エメラルド以上</translation>
+    </message>
+    <message>
+        <source>Diamond +</source>
+        <translation>ダイヤモンド以上</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>マスター</translation>
+    </message>
+    <message>
+        <source>Master +</source>
+        <translation>マスター以上</translation>
+    </message>
+    <message>
+        <source>Grandmaster</source>
+        <translation>グランドマスター</translation>
+    </message>
+    <message>
+        <source>Challenger</source>
+        <translation>チャレンジャー</translation>
+    </message>
+    <message>
+        <source>Version: </source>
+        <translation>バージョン：</translation>
+    </message>
+</context>
+<context>
+    <name>OptionTableCard</name>
+    <message>
+        <source>Games</source>
+        <translation>試合数</translation>
+    </message>
+</context>
+<context>
+    <name>PathDraggableWidget</name>
+    <message>
+        <source>Choose folder</source>
+        <translation>フォルダーを選択</translation>
+    </message>
+    <message>
+        <source>Editing failed</source>
+        <translation>変更できませんでした</translation>
+    </message>
+    <message>
+        <source>Path &quot;</source>
+        <translation>パス「</translation>
+    </message>
+    <message>
+        <source>&quot; already exists</source>
+        <translation>」は既に存在します</translation>
+    </message>
+</context>
+<context>
+    <name>PathTabItem</name>
+    <message>
+        <source>Delete</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>編集</translation>
+    </message>
+</context>
+<context>
+    <name>PerformancePanel</name>
+    <message>
+        <source>Recent %1 games</source>
+        <translation>直近%1試合</translation>
+    </message>
+    <message>
+        <source>loading season...</source>
+        <translation>シーズンを読み込み中…</translation>
+    </message>
+    <message>
+        <source>vs season %1 ranked games</source>
+        <translation>今季のランク戦%1試合と比較</translation>
+    </message>
+    <message>
+        <source>vs the newest %1 season games</source>
+        <translation>今季の直近%1試合と比較</translation>
+    </message>
+    <message>
+        <source>vs season %1 games</source>
+        <translation>今季%1試合と比較</translation>
+    </message>
+    <message>
+        <source>Season</source>
+        <translation>今シーズン</translation>
+    </message>
+    <message>
+        <source>Kill participation: (kills + assists) / your team&apos;s kills, averaged over games.</source>
+        <translation>各試合の（キル＋アシスト）÷チームのキル数を平均したキル関与率です。</translation>
+    </message>
+    <message>
+        <source>Season value from %1 games with full team data.</source>
+        <translation>シーズン値はチームデータが揃った%1試合から算出しています。</translation>
+    </message>
+    <message>
+        <source>Share of games won. Remakes are not counted.</source>
+        <translation>リメイクを除いた試合の勝率です。</translation>
+    </message>
+    <message>
+        <source>Season value: Ranked Solo/Duo + Flex record.</source>
+        <translation>シーズン値はソロ／デュオとフレックスのランク戦の合計です。</translation>
+    </message>
+    <message>
+        <source>Win rate</source>
+        <translation>勝率</translation>
+    </message>
+    <message>
+        <source>Avg. KDA</source>
+        <translation>平均KDA</translation>
+    </message>
+    <message>
+        <source>(Kills + Assists) / Deaths, summed over the games.</source>
+        <translation>全試合の合計（キル＋アシスト）÷デス。</translation>
+    </message>
+    <message>
+        <source>Kill participation</source>
+        <translation>キル関与率</translation>
+    </message>
+    <message>
+        <source>Avg. game length</source>
+        <translation>平均試合時間</translation>
+    </message>
+    <message>
+        <source>Average game duration, remakes excluded. Neither longer nor shorter is better, so the change is shown in a neutral color.</source>
+        <translation>リメイクを除く平均試合時間です。長短による優劣はないため、変化は中立色で表示します。</translation>
+    </message>
+    <message>
+        <source>Performance</source>
+        <translation>パフォーマンス</translation>
+    </message>
+</context>
+<context>
+    <name>PipsPager</name>
+    <message>
+        <source>Next Page</source>
+        <translation>次のページ</translation>
+    </message>
+    <message>
+        <source>Previous Page</source>
+        <translation>前のページ</translation>
+    </message>
+</context>
+<context>
+    <name>PlayStyleView</name>
+    <message>
+        <source>%1h %2m</source>
+        <translation>%1時間%2分</translation>
+    </message>
+    <message>
+        <source>%1m</source>
+        <translation>%1分</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>ソロ／デュオ</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>フレックス</translation>
+    </message>
+    <message>
+        <source>Season %1</source>
+        <translation>シーズン%1</translation>
+    </message>
+    <message>
+        <source>%1 of %2 games</source>
+        <translation>%2試合中%1試合</translation>
+    </message>
+    <message>
+        <source>Season sample: games since January 1 on the current major patch, newest first. Remakes and custom games (practice tool, custom lobbies) are not counted, so the count can be lower than the Performance panel&apos;s season games.</source>
+        <translation>1月1日以降の現行メジャーパッチの試合を新しい順に集計します。リメイクとカスタム（プラクティスツール、カスタムロビー）を除くため、パフォーマンス欄より試合数が少ないことがあります。</translation>
+    </message>
+    <message>
+        <source>The sample stops at the newest %1 games, so older season games are not included.</source>
+        <translation>直近%1試合までが対象で、それ以前の試合は含まれません。</translation>
+    </message>
+    <message>
+        <source>The filter only re-groups this sample by queue.</source>
+        <translation>フィルターはこのデータをキュー別にまとめ直します。</translation>
+    </message>
+    <message>
+        <source>Summary of the clearest patterns: the main position and class when they cover at least half of the games, and the most played champion with its share of the games. Parts that are not clear-cut are left out.</source>
+        <translation>半数以上の試合で使ったポジションとクラス、最もよく使うチャンピオンとその使用割合を表示します。明確な傾向のない項目は省略します。</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>トップ</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>ジャングル</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>ミッド</translation>
+    </message>
+    <message>
+        <source>Bot</source>
+        <translation>ボット</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>サポート</translation>
+    </message>
+    <message>
+        <source>Marksman</source>
+        <translation>マークスマン</translation>
+    </message>
+    <message>
+        <source>Mage</source>
+        <translation>メイジ</translation>
+    </message>
+    <message>
+        <source>Fighter</source>
+        <translation>ファイター</translation>
+    </message>
+    <message>
+        <source>Tank</source>
+        <translation>タンク</translation>
+    </message>
+    <message>
+        <source>Assassin</source>
+        <translation>アサシン</translation>
+    </message>
+    <message>
+        <source>Mon</source>
+        <translation>月</translation>
+    </message>
+    <message>
+        <source>Tue</source>
+        <translation>火</translation>
+    </message>
+    <message>
+        <source>Wed</source>
+        <translation>水</translation>
+    </message>
+    <message>
+        <source>Thu</source>
+        <translation>木</translation>
+    </message>
+    <message>
+        <source>Fri</source>
+        <translation>金</translation>
+    </message>
+    <message>
+        <source>Sat</source>
+        <translation>土</translation>
+    </message>
+    <message>
+        <source>Sun</source>
+        <translation>日</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1試合</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1試合</translation>
+    </message>
+    <message>
+        <source>%1 win rate</source>
+        <translation>勝率%1</translation>
+    </message>
+    <message>
+        <source>Small sample: fewer than %1 games, the win rate says little.</source>
+        <translation>%1試合未満のため、勝率は参考程度にご覧ください。</translation>
+    </message>
+    <message>
+        <source>capped at the newest %1</source>
+        <translation>直近%1試合まで</translation>
+    </message>
+    <message>
+        <source>Loading the season sample...</source>
+        <translation>シーズンデータを読み込み中…</translation>
+    </message>
+    <message>
+        <source>No season games to analyse yet.</source>
+        <translation>分析できる今シーズンの試合がありません。</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>試合数</translation>
+    </message>
+    <message>
+        <source>Games in the sample. Remakes and custom games (practice tool, custom lobbies) are not counted, so this can be lower than the Performance panel&apos;s season games.</source>
+        <translation>集計対象の試合数です。リメイクとカスタム（プラクティスツール、カスタムロビー）を除くため、パフォーマンス欄より少ないことがあります。</translation>
+    </message>
+    <message>
+        <source>Win rate</source>
+        <translation>勝率</translation>
+    </message>
+    <message>
+        <source>Share of the sample&apos;s games won.</source>
+        <translation>集計対象の試合の勝率です。</translation>
+    </message>
+    <message>
+        <source>KDA</source>
+        <translation>KDA</translation>
+    </message>
+    <message>
+        <source>(Kills + Assists) / Deaths, summed over the games. Below: average kills / deaths / assists per game.</source>
+        <translation>全試合の（キル＋アシスト）÷デス。下段は1試合あたりの平均キル／デス／アシストです。</translation>
+    </message>
+    <message>
+        <source>Play time</source>
+        <translation>プレイ時間</translation>
+    </message>
+    <message>
+        <source>Total time in the sample&apos;s games. Below: average game length.</source>
+        <translation>集計対象の合計プレイ時間。下段は平均試合時間です。</translation>
+    </message>
+    <message>
+        <source>avg. %1</source>
+        <translation>平均%1</translation>
+    </message>
+    <message>
+        <source>Champion pool</source>
+        <translation>使用チャンピオン</translation>
+    </message>
+    <message>
+        <source>Distinct champions played in the sample, and how many games each got on average.</source>
+        <translation>使用したチャンピオンの種類数と1体あたりの平均試合数です。</translation>
+    </message>
+    <message>
+        <source>%1 games each on average</source>
+        <translation>1体あたり平均%1試合</translation>
+    </message>
+    <message>
+        <source>%1 per game</source>
+        <translation>試合平均%1</translation>
+    </message>
+    <message>
+        <source>Arena games are not counted.</source>
+        <translation>アリーナの試合は含みません。</translation>
+    </message>
+    <message>
+        <source>Kill participation</source>
+        <translation>キル関与率</translation>
+    </message>
+    <message>
+        <source>(Kills + assists) / your team&apos;s kills, averaged over the games that have full team data (%1 of %2 games). The match list of this server only has your own stats, so the rest is not known.</source>
+        <translation>チームデータが揃った試合（%2試合中%1試合）の（キル＋アシスト）÷チームのキル数の平均です。このサーバーの対戦履歴には自分の成績しかないため、他の試合は不明です。</translation>
+    </message>
+    <message>
+        <source>(Kills + assists) / your team&apos;s kills, averaged over %1 games.</source>
+        <translation>%1試合の（キル＋アシスト）÷チームのキル数の平均です。</translation>
+    </message>
+    <message>
+        <source>%1 games with team data</source>
+        <translation>チームデータあり：%1試合</translation>
+    </message>
+    <message>
+        <source>Damage / min</source>
+        <translation>毎分ダメージ</translation>
+    </message>
+    <message>
+        <source>Damage dealt to champions per minute: total damage / total minutes. Below: average per game over the same games.</source>
+        <translation>チャンピオンへの総ダメージを合計時間（分）で割った値です。下段は同じ試合の1試合あたりの平均です。</translation>
+    </message>
+    <message>
+        <source>CS / min</source>
+        <translation>毎分CS</translation>
+    </message>
+    <message>
+        <source>Minions + monsters killed per minute.</source>
+        <translation>毎分倒したミニオンとモンスターの数です。</translation>
+    </message>
+    <message>
+        <source>Gold / min</source>
+        <translation>毎分ゴールド</translation>
+    </message>
+    <message>
+        <source>Gold earned per minute.</source>
+        <translation>毎分の獲得ゴールドです。</translation>
+    </message>
+    <message>
+        <source>Vision / min</source>
+        <translation>毎分視界スコア</translation>
+    </message>
+    <message>
+        <source>Vision score per minute: wards placed and destroyed and the time they reveal. Supports usually have 1.5-3, other roles 0.5-1.2.</source>
+        <translation>毎分の視界スコアはワードの設置・破壊と視界を確保した時間で決まります。目安はサポート1.5～3、その他0.5～1.2です。</translation>
+    </message>
+    <message>
+        <source>Team damage share</source>
+        <translation>ダメージ割合</translation>
+    </message>
+    <message>
+        <source>Your damage to champions / your team&apos;s, averaged over %1 games.</source>
+        <translation>対チャンピオンダメージの自分の割合（自分÷チーム）を%1試合で平均した値です。</translation>
+    </message>
+    <message>
+        <source>sample: %1 games</source>
+        <translation>対象：%1試合</translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation>割合</translation>
+    </message>
+    <message>
+        <source>Share of games per position, out of the games whose position is known.</source>
+        <translation>ポジションが判明した試合における各ポジションの割合です。</translation>
+    </message>
+    <message>
+        <source>On this server the match list only tells the position in Summoner&apos;s Rift Draft / Ranked games (lobby order); other games are left out.</source>
+        <translation>このサーバーではサモナーズリフトのドラフトとランク戦のみ、ロビーの並び順からポジションを判定できます。他の試合は除きます。</translation>
+    </message>
+    <message>
+        <source>Positions</source>
+        <translation>ポジション</translation>
+    </message>
+    <message>
+        <source>%1 of the games with a known position</source>
+        <translation>ポジション判明分の%1</translation>
+    </message>
+    <message>
+        <source>How concentrated the champion pool is: share of games on the most played champion, and on the 3 / 5 most played together (each figure includes the ones before it).</source>
+        <translation>よく使うチャンピオン上位1体、3体、5体の試合数が占める割合です。各項目には上位のチャンピオンも含まれます。</translation>
+    </message>
+    <message>
+        <source>Champion focus</source>
+        <translation>使用集中度</translation>
+    </message>
+    <message>
+        <source>%1 champions</source>
+        <translation>%1体</translation>
+    </message>
+    <message>
+        <source>Main</source>
+        <translation>メイン</translation>
+    </message>
+    <message>
+        <source>the most played champion</source>
+        <translation>最もよく使うチャンピオン</translation>
+    </message>
+    <message>
+        <source>Top 3</source>
+        <translation>上位3体</translation>
+    </message>
+    <message>
+        <source>the 3 most played champions</source>
+        <translation>使用頻度上位3体</translation>
+    </message>
+    <message>
+        <source>Top 5</source>
+        <translation>上位5体</translation>
+    </message>
+    <message>
+        <source>the 5 most played champions</source>
+        <translation>使用頻度上位5体</translation>
+    </message>
+    <message>
+        <source>%1 of the games were on %2</source>
+        <translation>%2が試合の%1を占めます</translation>
+    </message>
+    <message>
+        <source>%1 of the sample&apos;s games</source>
+        <translation>集計対象の%1</translation>
+    </message>
+    <message>
+        <source>Blue +%1 pts</source>
+        <translation>青 +%1pt</translation>
+    </message>
+    <message>
+        <source>Red +%1 pts</source>
+        <translation>赤 +%1pt</translation>
+    </message>
+    <message>
+        <source>Even</source>
+        <translation>同率</translation>
+    </message>
+    <message>
+        <source>Top bar: share of games played on each side. Big numbers: win rate on that side. The corner compares the two win rates in percentage points. Arena has no sides and is not counted.</source>
+        <translation>上のバーは各サイドの試合割合、大きな数字は勝率、隅の数値は勝率差（ポイント）です。サイドのないアリーナは除きます。</translation>
+    </message>
+    <message>
+        <source>Sides</source>
+        <translation>サイド</translation>
+    </message>
+    <message>
+        <source>Blue %1 of games</source>
+        <translation>ブルー側が%1</translation>
+    </message>
+    <message>
+        <source>Red %1 of games</source>
+        <translation>レッド側が%1</translation>
+    </message>
+    <message>
+        <source>Share of games: blue %1, red %2</source>
+        <translation>試合割合：青%1、赤%2</translation>
+    </message>
+    <message>
+        <source>win rate</source>
+        <translation>勝率</translation>
+    </message>
+    <message>
+        <source>Blue side</source>
+        <translation>ブルー側</translation>
+    </message>
+    <message>
+        <source>Red side</source>
+        <translation>レッド側</translation>
+    </message>
+    <message>
+        <source>Each game counts toward its champion&apos;s primary class (from the client&apos;s champion data).</source>
+        <translation>各試合はクライアントのデータにある使用チャンピオンのメインクラスに集計されます。</translation>
+    </message>
+    <message>
+        <source>Classes</source>
+        <translation>クラス</translation>
+    </message>
+    <message>
+        <source>From the recent games listed on Overview (not the season sample): the 0-10 game score of each game, MVP (best score of the winning team) and SVP (best score of the losing team).</source>
+        <translation>「概要」の最近の試合に基づくスコア（0～10）、MVP（勝利チーム最高点）、SVP（敗北チーム最高点）です。シーズン集計とは異なります。</translation>
+    </message>
+    <message>
+        <source>Recent score</source>
+        <translation>最近のスコア</translation>
+    </message>
+    <message>
+        <source>last %1 games</source>
+        <translation>直近%1試合</translation>
+    </message>
+    <message>
+        <source>avg.</source>
+        <translation>平均</translation>
+    </message>
+    <message>
+        <source>best</source>
+        <translation>最高</translation>
+    </message>
+    <message>
+        <source>worst</source>
+        <translation>最低</translation>
+    </message>
+    <message>
+        <source>MVP: best score of the winning team. SVP: best score of the losing team.</source>
+        <translation>MVPは勝利チーム、SVPは敗北チームの最高スコアです。</translation>
+    </message>
+    <message>
+        <source>oldest → newest</source>
+        <translation>過去 → 最新</translation>
+    </message>
+    <message>
+        <source>Score of each recent game, oldest on the left. The line marks 5 / 10.</source>
+        <translation>最近の各試合のスコアを古い順に左から表示します。横線は5点（10点満点）です。</translation>
+    </message>
+    <message>
+        <source>Games and win rate by weekday and by hour of day, in this computer&apos;s local time of the game start. Hover a bar for its exact record.</source>
+        <translation>試合開始時刻（このPCの現地時間）を基に曜日・時間帯別の試合数と勝率を表示します。バーにカーソルを合わせると戦績を確認できます。</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>プレイ時間帯</translation>
+    </message>
+    <message>
+        <source>Height = games, colour = win rate:</source>
+        <translation>高さは試合数、色は勝率</translation>
+    </message>
+    <message>
+        <source>won more</source>
+        <translation>勝ち越し</translation>
+    </message>
+    <message>
+        <source>lost more</source>
+        <translation>負け越し</translation>
+    </message>
+    <message>
+        <source>fainter = nearer 50%</source>
+        <translation>薄いほど50%に近い</translation>
+    </message>
+    <message>
+        <source>hollow = fewer than %1 games</source>
+        <translation>白抜きは%1試合未満</translation>
+    </message>
+    <message>
+        <source>Monday</source>
+        <translation>月曜日</translation>
+    </message>
+    <message>
+        <source>Tuesday</source>
+        <translation>火曜日</translation>
+    </message>
+    <message>
+        <source>Wednesday</source>
+        <translation>水曜日</translation>
+    </message>
+    <message>
+        <source>Thursday</source>
+        <translation>木曜日</translation>
+    </message>
+    <message>
+        <source>Friday</source>
+        <translation>金曜日</translation>
+    </message>
+    <message>
+        <source>Saturday</source>
+        <translation>土曜日</translation>
+    </message>
+    <message>
+        <source>Sunday</source>
+        <translation>日曜日</translation>
+    </message>
+    <message>
+        <source>By weekday</source>
+        <translation>曜日別</translation>
+    </message>
+    <message>
+        <source>By hour of day (local time)</source>
+        <translation>時間帯別（現地時間）</translation>
+    </message>
+    <message>
+        <source>no games</source>
+        <translation>試合なし</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerColumn</name>
+    <message>
+        <source>Recent games</source>
+        <translation>最近の試合</translation>
+    </message>
+    <message>
+        <source>Recent champions</source>
+        <translation>最近のチャンピオン</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerHeader</name>
+    <message>
+        <source>Mastery %1, %2 pts</source>
+        <translation>マスタリー%1、%2ポイント</translation>
+    </message>
+    <message>
+        <source>Team %1</source>
+        <translation>チーム%1</translation>
+    </message>
+    <message>
+        <source>Premade team %1</source>
+        <translation>プリメイドチーム%1</translation>
+    </message>
+    <message>
+        <source>Ranked Solo / Duo</source>
+        <translation>ソロ／デュオ</translation>
+    </message>
+    <message>
+        <source>Unranked</source>
+        <translation>ランクなし</translation>
+    </message>
+    <message>
+        <source>this season</source>
+        <translation>今季</translation>
+    </message>
+    <message>
+        <source>Peak</source>
+        <translation>最高</translation>
+    </message>
+    <message>
+        <source>Last season</source>
+        <translation>前シーズン</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>フレックス</translation>
+    </message>
+    <message>
+        <source>Ranked Flex</source>
+        <translation>フレックス</translation>
+    </message>
+    <message>
+        <source>Recent</source>
+        <translation>直近</translation>
+    </message>
+    <message>
+        <source>Recent games (remakes excluded)</source>
+        <translation>最近の試合（リメイクを除く）</translation>
+    </message>
+    <message>
+        <source>Main champion</source>
+        <translation>メインチャンピオン</translation>
+    </message>
+    <message>
+        <source>Highest mastery: %1 pts</source>
+        <translation>最高マスタリー：%1ポイント</translation>
+    </message>
+    <message>
+        <source>%1 of the last %2 games</source>
+        <translation>直近%2試合中%1試合</translation>
+    </message>
+    <message>
+        <source>Main</source>
+        <translation>メイン</translation>
+    </message>
+    <message>
+        <source>%1W streak</source>
+        <translation>%1連勝</translation>
+    </message>
+    <message>
+        <source>%1L streak</source>
+        <translation>%1連敗</translation>
+    </message>
+    <message>
+        <source>Won the last %1 games</source>
+        <translation>直近%1試合で連勝</translation>
+    </message>
+    <message>
+        <source>Lost the last %1 games</source>
+        <translation>直近%1試合で連敗</translation>
+    </message>
+    <message>
+        <source>%1 remake</source>
+        <translation>リメイク%1試合</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>今回</translation>
+    </message>
+    <message>
+        <source>%1G</source>
+        <translation>%1試合</translation>
+    </message>
+    <message>
+        <source>no recent games</source>
+        <translation>最近の試合なし</translation>
+    </message>
+</context>
+<context>
+    <name>ProfileBackgroundCard</name>
+    <message>
+        <source>Champion&apos;s name: </source>
+        <translation>チャンピオン：</translation>
+    </message>
+    <message>
+        <source>Select champion</source>
+        <translation>チャンピオンを選択</translation>
+    </message>
+    <message>
+        <source>Skin&apos;s name: </source>
+        <translation>スキン：</translation>
+    </message>
+    <message>
+        <source>Select Skin</source>
+        <translation>スキンを選択</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>適用</translation>
+    </message>
+    <message>
+        <source>This skin has a Signed Version</source>
+        <translation>このスキンにはサイン入り版があります</translation>
+    </message>
+    <message>
+        <source>Setting to the signed version will restart the client.</source>
+        <translation>サイン入り版を選択するとクライアントが再起動します。</translation>
+    </message>
+    <message>
+        <source>Signed Version</source>
+        <translation>サイン入り</translation>
+    </message>
+    <message>
+        <source>Unsigned Version</source>
+        <translation>サインなし</translation>
+    </message>
+    <message>
+        <source>Successfully</source>
+        <translation>完了</translation>
+    </message>
+</context>
+<context>
+    <name>ProfileTierCard</name>
+    <message>
+        <source>Game mode:</source>
+        <translation>ゲームモード：</translation>
+    </message>
+    <message>
+        <source>Tier:</source>
+        <translation>ランク：</translation>
+    </message>
+    <message>
+        <source>Division:</source>
+        <translation>ディビジョン：</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>適用</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics</source>
+        <translation>チームファイト タクティクス</translation>
+    </message>
+    <message>
+        <source>Ranked solo</source>
+        <translation>ソロ／デュオ</translation>
+    </message>
+    <message>
+        <source>Ranked flex</source>
+        <translation>フレックス</translation>
+    </message>
+    <message>
+        <source>Na</source>
+        <translation>ランクなし</translation>
+    </message>
+    <message>
+        <source>Iron</source>
+        <translation>アイアン</translation>
+    </message>
+    <message>
+        <source>Bronze</source>
+        <translation>ブロンズ</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>シルバー</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>ゴールド</translation>
+    </message>
+    <message>
+        <source>Platinum</source>
+        <translation>プラチナ</translation>
+    </message>
+    <message>
+        <source>Emerald</source>
+        <translation>エメラルド</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>ダイヤモンド</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>マスター</translation>
+    </message>
+    <message>
+        <source>Grandmaster</source>
+        <translation>グランドマスター</translation>
+    </message>
+    <message>
+        <source>Challenger</source>
+        <translation>チャレンジャー</translation>
+    </message>
+    <message>
+        <source>Please select game mode</source>
+        <translation>ゲームモードを選択</translation>
+    </message>
+    <message>
+        <source>Please select Tier</source>
+        <translation>ランクを選択</translation>
+    </message>
+    <message>
+        <source>Please select Division</source>
+        <translation>ディビジョンを選択</translation>
+    </message>
+    <message>
+        <source>Game mode</source>
+        <translation>ゲームモード</translation>
+    </message>
+    <message>
+        <source>Tier</source>
+        <translation>ランク</translation>
+    </message>
+    <message>
+        <source>Division</source>
+        <translation>ディビジョン</translation>
+    </message>
+</context>
+<context>
+    <name>ProxySettingCard</name>
+    <message>
+        <source>HTTP proxy:</source>
+        <translation>HTTPプロキシ：</translation>
+    </message>
+    <message>
+        <source>Enabled, proxy: </source>
+        <translation>オン、プロキシ：</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>オフ</translation>
+    </message>
+</context>
+<context>
+    <name>RankCard</name>
+    <message>
+        <source>Unranked</source>
+        <translation>ランクなし</translation>
+    </message>
+    <message>
+        <source>Peak</source>
+        <translation>最高</translation>
+    </message>
+    <message>
+        <source>Last season</source>
+        <translation>前シーズン</translation>
+    </message>
+</context>
+<context>
+    <name>RankTier</name>
+    <message>
+        <source>Iron</source>
+        <translation>アイアン</translation>
+    </message>
+    <message>
+        <source>Bronze</source>
+        <translation>ブロンズ</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>シルバー</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>ゴールド</translation>
+    </message>
+    <message>
+        <source>Platinum</source>
+        <translation>プラチナ</translation>
+    </message>
+    <message>
+        <source>Emerald</source>
+        <translation>エメラルド</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>ダイヤモンド</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>マスター</translation>
+    </message>
+    <message>
+        <source>Grandmaster</source>
+        <translation>グランドマスター</translation>
+    </message>
+    <message>
+        <source>Challenger</source>
+        <translation>チャレンジャー</translation>
+    </message>
+</context>
+<context>
+    <name>RecentSummaryCard</name>
+    <message>
+        <source>Mon</source>
+        <translation>月</translation>
+    </message>
+    <message>
+        <source>Tue</source>
+        <translation>火</translation>
+    </message>
+    <message>
+        <source>Wed</source>
+        <translation>水</translation>
+    </message>
+    <message>
+        <source>Thu</source>
+        <translation>木</translation>
+    </message>
+    <message>
+        <source>Fri</source>
+        <translation>金</translation>
+    </message>
+    <message>
+        <source>Sat</source>
+        <translation>土</translation>
+    </message>
+    <message>
+        <source>Sun</source>
+        <translation>日</translation>
+    </message>
+    <message>
+        <source>%1 game</source>
+        <translation>%1試合</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1試合</translation>
+    </message>
+    <message>
+        <source>%1 game, %2 win rate</source>
+        <translation>%1試合、勝率%2</translation>
+    </message>
+    <message>
+        <source>%1 games, %2 win rate</source>
+        <translation>%1試合、勝率%2</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>トップ</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>ジャングル</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>ミッド</translation>
+    </message>
+    <message>
+        <source>Bot</source>
+        <translation>ボット</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>サポート</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
+    </message>
+    <message>
+        <source>Last %1 games</source>
+        <translation>直近%1試合</translation>
+    </message>
+    <message>
+        <source>KP</source>
+        <translation>キル関与</translation>
+    </message>
+    <message>
+        <source>Most played</source>
+        <translation>よく使うチャンピオン</translation>
+    </message>
+    <message>
+        <source>Roles (ranked)</source>
+        <translation>ポジション（ランク）</translation>
+    </message>
+    <message>
+        <source>Recent form</source>
+        <translation>最近の調子</translation>
+    </message>
+    <message>
+        <source>Newest first</source>
+        <translation>新しい順</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>プレイ時間帯</translation>
+    </message>
+    <message>
+        <source>AM</source>
+        <translation>午前</translation>
+    </message>
+    <message>
+        <source>PM</source>
+        <translation>午後</translation>
+    </message>
+</context>
+<context>
+    <name>RemovePrestigeCrestCard</name>
+    <message>
+        <source>Remove</source>
+        <translation>外す</translation>
+    </message>
+</context>
+<context>
+    <name>RemoveTokensCard</name>
+    <message>
+        <source>Remove</source>
+        <translation>外す</translation>
+    </message>
+</context>
+<context>
+    <name>RestartClientCard</name>
+    <message>
+        <source>Restart</source>
+        <translation>再起動</translation>
+    </message>
+</context>
+<context>
+    <name>RunePageTable</name>
+    <message>
+        <source>Games</source>
+        <translation>試合数</translation>
+    </message>
+</context>
+<context>
+    <name>RuneTreeView</name>
+    <message>
+        <source>Shards</source>
+        <translation>ステータスのかけら</translation>
+    </message>
+</context>
+<context>
+    <name>RunesCard</name>
+    <message>
+        <source>Runes</source>
+        <translation>ルーン</translation>
+    </message>
+    <message>
+        <source>Shards</source>
+        <translation>ステータスのかけら</translation>
+    </message>
+</context>
+<context>
+    <name>SaveStarButton</name>
+    <message>
+        <source>Remove from saved players</source>
+        <translation>保存したプレイヤーから削除</translation>
+    </message>
+    <message>
+        <source>Save player</source>
+        <translation>プレイヤーを保存</translation>
+    </message>
+    <message>
+        <source>Saved players list is full</source>
+        <translation>保存できる人数の上限に達しました</translation>
+    </message>
+    <message>
+        <source>Remove someone from Saved players first (at most %1).</source>
+        <translation>先に保存したプレイヤーを削除してください（最大%1人）。</translation>
+    </message>
+</context>
+<context>
+    <name>SavedPlayerRow</name>
+    <message>
+        <source>Unranked</source>
+        <translation>ランクなし</translation>
+    </message>
+    <message>
+        <source>%1 (cached name)</source>
+        <translation>%1（保存済みの名前）</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load from this server</source>
+        <translation>このサーバーから読み込めませんでした</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>%1に保存</translation>
+    </message>
+    <message>
+        <source>Drag to reorder</source>
+        <translation>ドラッグして並べ替え</translation>
+    </message>
+    <message>
+        <source>Edit note</source>
+        <translation>メモを編集</translation>
+    </message>
+    <message>
+        <source>duo, smurf?, toxic...</source>
+        <translation>デュオ、サブ垢かも、暴言あり…</translation>
+    </message>
+    <message>
+        <source>Remove from saved players</source>
+        <translation>保存したプレイヤーから削除</translation>
+    </message>
+    <message>
+        <source>Add note</source>
+        <translation>メモを追加</translation>
+    </message>
+</context>
+<context>
+    <name>SavedPlayersInterface</name>
+    <message>
+        <source>Saved players</source>
+        <translation>保存したプレイヤー</translation>
+    </message>
+    <message>
+        <source>Click a row to open their career · drag to reorder · click the tag to edit the note</source>
+        <translation>行をクリックして戦績を表示 · ドラッグで並べ替え · タグをクリックしてメモを編集</translation>
+    </message>
+    <message>
+        <source>Filter by name or note</source>
+        <translation>名前やメモで絞り込む</translation>
+    </message>
+    <message>
+        <source>No saved players yet. Use the star next to a player&apos;s name on the Career or Search page to save them.</source>
+        <translation>保存したプレイヤーはいません。戦績または検索ページでプレイヤー名の横にある星をクリックすると保存できます。</translation>
+    </message>
+    <message>
+        <source>No saved player matches the filter.</source>
+        <translation>条件に一致するプレイヤーはいません。</translation>
+    </message>
+    <message>
+        <source>LoL client not connected</source>
+        <translation>LoLクライアント未接続</translation>
+    </message>
+    <message>
+        <source>Start the LoL client to open a saved player&apos;s career.</source>
+        <translation>保存したプレイヤーの戦績を見るには、LoLクライアントを起動してください。</translation>
+    </message>
+</context>
+<context>
+    <name>SearchInterface</name>
+    <message>
+        <source>Please input summoner name</source>
+        <translation>同じサーバーのサモナー名とタグを入力</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>サモナーが見つかりません</translation>
+    </message>
+    <message>
+        <source>Please check the summoner&apos;s name and retry</source>
+        <translation>サモナー名を確認してもう一度お試しください</translation>
+    </message>
+</context>
+<context>
+    <name>SearchLineEditFlyout</name>
+    <message>
+        <source>Search champions</source>
+        <translation>チャンピオンを検索</translation>
+    </message>
+</context>
+<context>
+    <name>SettingInterface</name>
+    <message>
+        <source>Settings</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <source>Functions</source>
+        <translation>機能</translation>
+    </message>
+    <message>
+        <source>LCU API concurrency number</source>
+        <translation>LCU APIの同時リクエスト数</translation>
+    </message>
+    <message>
+        <source>Number of concurrency:</source>
+        <translation>同時リクエスト数：</translation>
+    </message>
+    <message>
+        <source>Setting the maximum number of API concurrency.</source>
+        <translation>APIへの同時リクエスト数の上限を設定します。</translation>
+    </message>
+    <message>
+        <source>Default games number</source>
+        <translation>表示する試合数</translation>
+    </message>
+    <message>
+        <source>Number of games:</source>
+        <translation>試合数：</translation>
+    </message>
+    <message>
+        <source>Setting the maximum number of games shows in the career interface</source>
+        <translation>戦績に表示する試合の上限を設定します</translation>
+    </message>
+    <message>
+        <source>Filter history by mode</source>
+        <translation>モードで履歴を絞り込む</translation>
+    </message>
+    <message>
+        <source>On the Game Information interface, only show games of the mode you are in (Solo/Duo, Flex, ARAM, ...)</source>
+        <translation>試合情報には現在のモードの履歴のみ表示します（ソロ／デュオ、フレックス、ARAMなど）</translation>
+    </message>
+    <message>
+        <source>Show tier in game information</source>
+        <translation>試合情報にランクを表示</translation>
+    </message>
+    <message>
+        <source>Show tier icon in game information interface. Enabling this option affects APP&apos;s performance</source>
+        <translation>試合情報にランクアイコンを表示します。読み込みが遅くなる場合があります</translation>
+    </message>
+    <message>
+        <source>Reserve Game Information interface</source>
+        <translation>試合情報を保持</translation>
+    </message>
+    <message>
+        <source>Reserve Game Information interface until the next champion selection starts</source>
+        <translation>次のチャンピオン選択開始まで前の試合情報を保持します</translation>
+    </message>
+    <message>
+        <source>OP.GG</source>
+        <translation>OP.GG</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window automatically</source>
+        <translation>OP.GGを自動表示</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window automatically when champion selection starts</source>
+        <translation>チャンピオン選択開始時にOP.GGを自動で表示します</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window on top</source>
+        <translation>OP.GGを最前面に表示</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window in front of other windows while selecting champions</source>
+        <translation>チャンピオン選択中はOP.GGを他のウィンドウの手前に表示します</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>全般</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>フォルダーを選択</translation>
+    </message>
+    <message>
+        <source>Client Path</source>
+        <translation>クライアントのパス</translation>
+    </message>
+    <message>
+        <source>Set client path and order</source>
+        <translation>クライアントのパスと順序を設定</translation>
+    </message>
+    <message>
+        <source>Silently start</source>
+        <translation>最小化して起動</translation>
+    </message>
+    <message>
+        <source>Show Seraphine window minimized when it starts</source>
+        <translation>Seraphineの起動時にウィンドウを最小化します</translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation>ログ</translation>
+    </message>
+    <message>
+        <source>Log Level</source>
+        <translation>ログレベル</translation>
+    </message>
+    <message>
+        <source>The level of logging for Seraphine (take effect after restart)</source>
+        <translation>Seraphineのログ出力レベル（再起動後に反映）</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>開く</translation>
+    </message>
+    <message>
+        <source>Log file</source>
+        <translation>ログファイル</translation>
+    </message>
+    <message>
+        <source>Open log directory</source>
+        <translation>ログフォルダーを開きます</translation>
+    </message>
+    <message>
+        <source>Auto-start LOL</source>
+        <translation>LoLの自動起動</translation>
+    </message>
+    <message>
+        <source>Launch LOL client upon opening Seraphine automatically</source>
+        <translation>Seraphineの起動時にLoLクライアントを起動します</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Delete cache</source>
+        <translation>キャッシュを削除</translation>
+    </message>
+    <message>
+        <source>Delete all game resources (Apply it when game resources update)</source>
+        <translation>ゲームのリソース更新時に、保存済みのゲームデータをすべて削除します</translation>
+    </message>
+    <message>
+        <source>Minimize to tray on close</source>
+        <translation>閉じるときにトレイに最小化</translation>
+    </message>
+    <message>
+        <source>Minimize to system tray when clicking close</source>
+        <translation>閉じるボタンを押すとシステムトレイに最小化します</translation>
+    </message>
+    <message>
+        <source>Personalization</source>
+        <translation>個人設定</translation>
+    </message>
+    <message>
+        <source>Mica effect</source>
+        <translation>マイカ効果</translation>
+    </message>
+    <message>
+        <source>Apply semi transparent to windows and surfaces (only available on Win11)</source>
+        <translation>ウィンドウと背景を半透明にします（Windows 11のみ）</translation>
+    </message>
+    <message>
+        <source>Application theme</source>
+        <translation>アプリのテーマ</translation>
+    </message>
+    <message>
+        <source>Change the appearance of Seraphine</source>
+        <translation>Seraphineの外観を変更します</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>ライト</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>ダーク</translation>
+    </message>
+    <message>
+        <source>Use system setting</source>
+        <translation>システム設定に従う</translation>
+    </message>
+    <message>
+        <source>Theme color</source>
+        <translation>テーマカラー</translation>
+    </message>
+    <message>
+        <source>Change the theme color of Seraphine</source>
+        <translation>Seraphineのテーマカラーを変更します</translation>
+    </message>
+    <message>
+        <source>Game tabs color</source>
+        <translation>試合カードの色</translation>
+    </message>
+    <message>
+        <source>Change the color of game tabs</source>
+        <translation>勝敗ごとのカードの色を変更します</translation>
+    </message>
+    <message>
+        <source>Deaths number color</source>
+        <translation>デス数の色</translation>
+    </message>
+    <message>
+        <source>Change the color of Deaths number of KDA</source>
+        <translation>KDAのデス数の文字色を変更します</translation>
+    </message>
+    <message>
+        <source>Interface zoom</source>
+        <translation>表示倍率</translation>
+    </message>
+    <message>
+        <source>Change the size of widgets and fonts</source>
+        <translation>ウィジェットや文字の大きさを変更します</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>言語</translation>
+    </message>
+    <message>
+        <source>Set your preferred language for Seraphine</source>
+        <translation>Seraphineの表示言語を選択します</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>Launch at startup</source>
+        <translation>ログイン時に起動</translation>
+    </message>
+    <message>
+        <source>Start Seraphine when you sign in to this computer</source>
+        <translation>このコンピューターへのログイン時にSeraphineを起動します</translation>
+    </message>
+    <message>
+        <source>Not available: Seraphine is not running from an installed copy</source>
+        <translation>インストール版のSeraphineでのみ利用できます</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>更新を確認</translation>
+    </message>
+    <message>
+        <source>Automatically check for updates when software starts</source>
+        <translation>起動時に自動で更新を確認します</translation>
+    </message>
+    <message>
+        <source>Download updates automatically</source>
+        <translation>更新の自動ダウンロード</translation>
+    </message>
+    <message>
+        <source>Download new versions in the background, then only ask to restart</source>
+        <translation>バックグラウンドで最新版をダウンロードし、再起動時に更新します</translation>
+    </message>
+    <message>
+        <source>Check now</source>
+        <translation>今すぐ確認</translation>
+    </message>
+    <message>
+        <source>Check for updates now</source>
+        <translation>今すぐ更新を確認</translation>
+    </message>
+    <message>
+        <source>Current version: {}</source>
+        <translation>現在のバージョン：{}</translation>
+    </message>
+    <message>
+        <source>HTTP proxy</source>
+        <translation>HTTPプロキシ</translation>
+    </message>
+    <message>
+        <source>Using a proxy when connecting to GitHub</source>
+        <translation>GitHubへの接続にプロキシを使用します</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>このアプリについて</translation>
+    </message>
+    <message>
+        <source>Provide feedback</source>
+        <translation>フィードバックを送信</translation>
+    </message>
+    <message>
+        <source>Help us improve Seraphine by providing feedback</source>
+        <translation>Seraphineの改善にご協力ください</translation>
+    </message>
+    <message>
+        <source>View GitHub</source>
+        <translation>GitHubを開く</translation>
+    </message>
+    <message>
+        <source>Copyright</source>
+        <translation>著作権</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>バージョン</translation>
+    </message>
+    <message>
+        <source>Could not change the startup setting</source>
+        <translation>自動起動の設定を変更できませんでした</translation>
+    </message>
+    <message>
+        <source>Restart to update</source>
+        <translation>再起動して更新</translation>
+    </message>
+    <message>
+        <source>Updated successfully</source>
+        <translation>更新しました</translation>
+    </message>
+    <message>
+        <source>Configuration takes effect after restart</source>
+        <translation>設定は再起動後に反映されます</translation>
+    </message>
+    <message>
+        <source>Settings have been applied</source>
+        <translation>設定を適用しました</translation>
+    </message>
+    <message>
+        <source>Really?</source>
+        <translation>削除しますか？</translation>
+    </message>
+    <message>
+        <source>Game resources will be downloaded again
+when they are used by Seraphine, which will cost more time</source>
+        <translation>次回使用時にゲームリソースを再ダウンロードするため、
+読み込みに時間がかかる場合があります</translation>
+    </message>
+    <message>
+        <source>Confirm delete</source>
+        <translation>削除する</translation>
+    </message>
+</context>
+<context>
+    <name>SkillOrderCard</name>
+    <message>
+        <source>Skill order</source>
+        <translation>スキル取得順</translation>
+    </message>
+    <message>
+        <source>No skill level-ups recorded.</source>
+        <translation>スキルレベルの記録がありません。</translation>
+    </message>
+</context>
+<context>
+    <name>SkillsCard</name>
+    <message>
+        <source>Skill order</source>
+        <translation>スキル取得順</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>試合数</translation>
+    </message>
+    <message>
+        <source>Most common sequence: %1, %2 win rate</source>
+        <translation>最多の取得順：%1、勝率%2</translation>
+    </message>
+</context>
+<context>
+    <name>SpectateCard</name>
+    <message>
+        <source>Summoner&apos;s name you want to spectate:</source>
+        <translation>観戦するサモナー名とタグ：</translation>
+    </message>
+    <message>
+        <source>Method:</source>
+        <translation>起動方法：</translation>
+    </message>
+    <message>
+        <source>Spectate</source>
+        <translation>観戦</translation>
+    </message>
+    <message>
+        <source>Please input summoner&apos;s name</source>
+        <translation>サモナー名を入力</translation>
+    </message>
+    <message>
+        <source>CMD</source>
+        <translation>コマンドライン</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>サモナーが見つかりません</translation>
+    </message>
+    <message>
+        <source>Please check the summoner&apos;s name and retry</source>
+        <translation>サモナー名を確認してもう一度お試しください</translation>
+    </message>
+    <message>
+        <source>Summoner isn&apos;t in game</source>
+        <translation>サモナーは試合中ではありません</translation>
+    </message>
+    <message>
+        <source>Spectate successfully</source>
+        <translation>観戦を開始しました</translation>
+    </message>
+    <message>
+        <source>Please wait</source>
+        <translation>しばらくお待ちください</translation>
+    </message>
+</context>
+<context>
+    <name>SplashesSelectWidget</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+</context>
+<context>
+    <name>StartInterface</name>
+    <message>
+        <source>LOL Client connected</source>
+        <translation>LoLクライアントに接続しました</translation>
+    </message>
+    <message>
+        <source>Change client connected</source>
+        <translation>接続先を変更</translation>
+    </message>
+    <message>
+        <source>Connecting to LOL Client...</source>
+        <translation>LoLクライアントに接続中…</translation>
+    </message>
+    <message>
+        <source>LOL client folder: </source>
+        <translation>LoLクライアントのフォルダー：</translation>
+    </message>
+    <message>
+        <source>(You can launch LOL by other means)</source>
+        <translation>（他の方法でLoLを起動することもできます）</translation>
+    </message>
+    <message>
+        <source>Start LOL Client</source>
+        <translation>LoLクライアントを起動</translation>
+    </message>
+    <message>
+        <source>Can&apos;t change LOL Client</source>
+        <translation>クライアントを変更できません</translation>
+    </message>
+    <message>
+        <source>Only one client is running</source>
+        <translation>起動中のクライアントは1つだけです</translation>
+    </message>
+    <message>
+        <source>Start LOL successfully</source>
+        <translation>LoLを起動しました</translation>
+    </message>
+    <message>
+        <source>Invalid path</source>
+        <translation>無効なパス</translation>
+    </message>
+    <message>
+        <source>Please set the correct directory of the LOL client in the setting page</source>
+        <translation>設定で正しいLoLクライアントのフォルダーを指定してください</translation>
+    </message>
+</context>
+<context>
+    <name>SummonerInfoBar</name>
+    <message>
+        <source>Unranked</source>
+        <translation>ランクなし</translation>
+    </message>
+</context>
+<context>
+    <name>SummonerSpellsWidget</name>
+    <message>
+        <source>Summoner Spells</source>
+        <translation>サモナースペル</translation>
+    </message>
+</context>
+<context>
+    <name>SwitchButton</name>
+    <message>
+        <source>On</source>
+        <translation>オン</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
+    </message>
+</context>
+<context>
+    <name>SwitchSettingCard</name>
+    <message>
+        <source>On</source>
+        <translation>オン</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
+    </message>
+</context>
+<context>
+    <name>TeamCompareBar</name>
+    <message>
+        <source>Total kills</source>
+        <translation>合計キル</translation>
+    </message>
+    <message>
+        <source>Total gold</source>
+        <translation>合計ゴールド</translation>
+    </message>
+</context>
+<context>
+    <name>TeamView</name>
+    <message>
+        <source>Bans</source>
+        <translation>BAN</translation>
+    </message>
+    <message>
+        <source>Tower destroyed</source>
+        <translation>タワー破壊</translation>
+    </message>
+    <message>
+        <source>Inhibitor destroyed</source>
+        <translation>インヒビター破壊</translation>
+    </message>
+    <message>
+        <source>Baron Nashor killed</source>
+        <translation>バロン討伐</translation>
+    </message>
+    <message>
+        <source>Dragon killed</source>
+        <translation>ドラゴン討伐</translation>
+    </message>
+    <message>
+        <source>Rift Herald / Horde killed</source>
+        <translation>ヘラルド／ヴォイドグラブ討伐</translation>
+    </message>
+    <message>
+        <source>Minions killed</source>
+        <translation>ミニオン・モンスター討伐</translation>
+    </message>
+    <message>
+        <source>Gold earned</source>
+        <translation>獲得ゴールド</translation>
+    </message>
+    <message>
+        <source>Damage dealed to champions</source>
+        <translation>対チャンピオンダメージ</translation>
+    </message>
+    <message>
+        <source>Winner</source>
+        <translation>勝利</translation>
+    </message>
+    <message>
+        <source>Loser</source>
+        <translation>敗北</translation>
+    </message>
+</context>
+<context>
+    <name>TeammateInfoBar</name>
+    <message>
+        <source>Total: </source>
+        <translation>合計：</translation>
+    </message>
+    <message>
+        <source>Wins: </source>
+        <translation>勝利：</translation>
+    </message>
+    <message>
+        <source>Losses: </source>
+        <translation>敗北：</translation>
+    </message>
+</context>
+<context>
+    <name>ThemeColorSettingCard</name>
+    <message>
+        <source>Theme color:</source>
+        <translation>テーマカラー：</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>リセット</translation>
+    </message>
+    <message>
+        <source>Default color</source>
+        <translation>デフォルトの色</translation>
+    </message>
+    <message>
+        <source>Custom color</source>
+        <translation>カスタムカラー</translation>
+    </message>
+    <message>
+        <source>Choose color</source>
+        <translation>色を選択</translation>
+    </message>
+</context>
+<context>
+    <name>TierGraphCard</name>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>ソロ／デュオ</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>フレックス</translation>
+    </message>
+    <message>
+        <source>Daily</source>
+        <translation>日別</translation>
+    </message>
+    <message>
+        <source>Weekly</source>
+        <translation>週別</translation>
+    </message>
+    <message>
+        <source>Monthly</source>
+        <translation>月別</translation>
+    </message>
+    <message>
+        <source>Tier graph</source>
+        <translation>ランク推移</translation>
+    </message>
+    <message>
+        <source>Not enough history yet</source>
+        <translation>履歴が不足しています</translation>
+    </message>
+    <message>
+        <source>Seraphine records your rank each time you view it.</source>
+        <translation>Seraphineはランクを表示するたびに記録します。</translation>
+    </message>
+</context>
+<context>
+    <name>TimeText</name>
+    <message>
+        <source>%1 day ago</source>
+        <translation>%1日前</translation>
+    </message>
+    <message>
+        <source>%1 days ago</source>
+        <translation>%1日前</translation>
+    </message>
+    <message>
+        <source>%1 hour ago</source>
+        <translation>%1時間前</translation>
+    </message>
+    <message>
+        <source>%1 hours ago</source>
+        <translation>%1時間前</translation>
+    </message>
+    <message>
+        <source>%1 minute ago</source>
+        <translation>%1分前</translation>
+    </message>
+    <message>
+        <source>%1 minutes ago</source>
+        <translation>%1分前</translation>
+    </message>
+    <message>
+        <source>just now</source>
+        <translation>たった今</translation>
+    </message>
+    <message>
+        <source>%1d</source>
+        <translation>%1日前</translation>
+    </message>
+    <message>
+        <source>%1h</source>
+        <translation>%1時間前</translation>
+    </message>
+    <message>
+        <source>%1m</source>
+        <translation>%1分前</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>今</translation>
+    </message>
+    <message>
+        <source>%1m %2s</source>
+        <translation>%1分%2秒</translation>
+    </message>
+</context>
+<context>
+    <name>ToolsTranslator</name>
+    <message>
+        <source>TOP</source>
+        <translation>TOP</translation>
+    </message>
+    <message>
+        <source>JUG</source>
+        <translation>JG</translation>
+    </message>
+    <message>
+        <source>MID</source>
+        <translation>MID</translation>
+    </message>
+    <message>
+        <source>BOT</source>
+        <translation>BOT</translation>
+    </message>
+    <message>
+        <source>SUP</source>
+        <translation>SUP</translation>
+    </message>
+    <message>
+        <source>Ranked Solo</source>
+        <translation>ソロ／デュオ</translation>
+    </message>
+    <message>
+        <source>Ranked Flex</source>
+        <translation>フレックス</translation>
+    </message>
+    <message>
+        <source>Unranked</source>
+        <translation>ランクなし</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>不明</translation>
+    </message>
+</context>
+<context>
+    <name>TrendsCard</name>
+    <message>
+        <source>Trends</source>
+        <translation>トレンド</translation>
+    </message>
+    <message>
+        <source>Win rate by game length (min)</source>
+        <translation>試合時間別の勝率（分）</translation>
+    </message>
+    <message>
+        <source>%1 min: %2 win rate</source>
+        <translation>%1分：勝率%2</translation>
+    </message>
+    <message>
+        <source>Rank %1 at this game length</source>
+        <translation>この試合時間で%1位</translation>
+    </message>
+    <message>
+        <source>By patch</source>
+        <translation>パッチ別</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateMessageBox</name>
+    <message>
+        <source>Update and Restart</source>
+        <translation>更新して再起動</translation>
+    </message>
+    <message>
+        <source>Ok</source>
+        <translation>了解</translation>
+    </message>
+    <message>
+        <source>Manually Download</source>
+        <translation>手動ダウンロード</translation>
+    </message>
+    <message>
+        <source>Update detected</source>
+        <translation>新しいバージョンがあります</translation>
+    </message>
+    <message>
+        <source>current: v</source>
+        <translation>現在：v</translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>new: v</source>
+        <translation>最新：v</translation>
+    </message>
+    <message>
+        <source>Updating is only available on releases version</source>
+        <translation>自動更新はリリース版でのみ利用できます</translation>
+    </message>
+    <message>
+        <source>Seraphine cannot write to its install folder; please use Manually Download</source>
+        <translation>インストール先に書き込めません。「手動ダウンロード」を選択してください</translation>
+    </message>
+    <message>
+        <source>No macOS build (.dmg) in this release</source>
+        <translation>このリリースにはmacOS版（.dmg）がありません</translation>
+    </message>
+    <message>
+        <source>No Windows build (.7z) in this release</source>
+        <translation>このリリースにはWindows版（.7z）がありません</translation>
+    </message>
+    <message>
+        <source>Update verification failed, aborting: </source>
+        <translation>検証に失敗したため更新を中止しました：</translation>
+    </message>
+    <message>
+        <source>Update download failed: </source>
+        <translation>更新のダウンロードに失敗しました：</translation>
+    </message>
+    <message>
+        <source>Starting the updater...</source>
+        <translation>更新プログラムを起動中…</translation>
+    </message>
+    <message>
+        <source>Could not start the updater.</source>
+        <translation>更新プログラムを起動できませんでした。</translation>
+    </message>
+    <message>
+        <source>Verifying download...</source>
+        <translation>ダウンロード内容を検証中…</translation>
+    </message>
+    <message>
+        <source>Downloading finished, decompressing...</source>
+        <translation>ダウンロード完了、展開中…</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateProgress</name>
+    <message>
+        <source>Couldn&apos;t reach GitHub</source>
+        <translation>GitHubに接続できません</translation>
+    </message>
+    <message>
+        <source>GitHub returned an error</source>
+        <translation>GitHubからエラーが返されました</translation>
+    </message>
+    <message>
+        <source>The download was damaged</source>
+        <translation>ダウンロードしたファイルが破損しています</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save the update files</source>
+        <translation>更新ファイルを保存できませんでした</translation>
+    </message>
+    <message>
+        <source>Another update is already in progress</source>
+        <translation>別の更新が進行中です</translation>
+    </message>
+    <message>
+        <source>Something went wrong</source>
+        <translation>エラーが発生しました</translation>
+    </message>
+    <message>
+        <source>Free up disk space, then press Check now.</source>
+        <translation>ディスクの空き容量を増やし、「今すぐ確認」を押してください。</translation>
+    </message>
+    <message>
+        <source>Try again after it finishes.</source>
+        <translation>完了後にもう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>Press Check now to try again.</source>
+        <translation>「今すぐ確認」を押して再試行してください。</translation>
+    </message>
+    <message>
+        <source>Downloading {version} - {percent}% ({cur} of {total} MB)</source>
+        <translation>{version}をダウンロード中 - {percent}%（{cur} / {total} MB）</translation>
+    </message>
+    <message>
+        <source>Downloading {version} - {cur} MB</source>
+        <translation>{version}をダウンロード中 - {cur} MB</translation>
+    </message>
+    <message>
+        <source> (changes only)</source>
+        <translation>（変更分のみ）</translation>
+    </message>
+    <message>
+        <source>Verifying {version}...</source>
+        <translation>{version}を検証中…</translation>
+    </message>
+    <message>
+        <source>Unpacking {version}...</source>
+        <translation>{version}を展開中…</translation>
+    </message>
+    <message>
+        <source>Update {version} paused while you&apos;re in a game ({percent}%); it resumes afterwards</source>
+        <translation>試合中のため{version}への更新を一時停止中（{percent}%）。試合後に再開します</translation>
+    </message>
+    <message>
+        <source>Update {version} paused while you&apos;re in a game; it resumes afterwards</source>
+        <translation>試合中のため{version}への更新を一時停止中です。試合後に再開します</translation>
+    </message>
+    <message>
+        <source>Update {version} is ready; restart to install it</source>
+        <translation>{version}の準備完了。再起動してインストールしてください</translation>
+    </message>
+    <message>
+        <source>Update {version} failed: {reason}. {next}</source>
+        <translation>{version}への更新に失敗しました：{reason}。{next}</translation>
+    </message>
+    <message>
+        <source>Update {version} failed. Press Check now to try again.</source>
+        <translation>{version}への更新に失敗しました。「今すぐ確認」を押して再試行してください。</translation>
+    </message>
+</context>
+<context>
+    <name>WaitingForLolMessageBox</name>
+    <message>
+        <source>Connect To Client</source>
+        <translation>クライアントに接続</translation>
+    </message>
+    <message>
+        <source>Exit Seraphine</source>
+        <translation>Seraphineを終了</translation>
+    </message>
+    <message>
+        <source>Tasklist is not available</source>
+        <translation>クライアントを自動検出できません</translation>
+    </message>
+    <message>
+        <source>Please clicked &quot;Connect To Client&quot; button manually when LOL launched completely</source>
+        <translation>LoLの起動が完了したら「クライアントに接続」を押してください</translation>
+    </message>
+</context>
+</TS>

@@ -1,0 +1,5461 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="fr_FR" sourcelanguage="en_US">
+<context>
+    <name>AramFlyoutView</name>
+    <message>
+        <source>Damage Dealt: </source>
+        <translation>Dégâts infligés&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Damage Received: </source>
+        <translation>Dégâts subis&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Healing Increase: </source>
+        <translation>Soins supplémentaires&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Shield Increase: </source>
+        <translation>Bonus de bouclier&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Ability Haste: </source>
+        <translation>Accélération de compétence&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Tenacity: </source>
+        <translation>Ténacité&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Powered by: jddld.com</source>
+        <translation>Données de jddld.com</translation>
+    </message>
+</context>
+<context>
+    <name>AramTeamSideCard</name>
+    <message>
+        <source>ARAM team side message</source>
+        <translation>Camp de l’équipe en ARAM</translation>
+    </message>
+    <message>
+        <source>Show blue or red side in champion select for ARAM and ARAM: Mayhem</source>
+        <translation>Afficher le camp bleu ou rouge lors de la sélection des champions en ARAM et en ARAM du chaos</translation>
+    </message>
+    <message>
+        <source>Visible to team</source>
+        <translation>Visible par l’équipe</translation>
+    </message>
+    <message>
+        <source>Send the message to teammates too</source>
+        <translation>Envoyer aussi le message à vos coéquipiers</translation>
+    </message>
+</context>
+<context>
+    <name>AugmentsCard</name>
+    <message>
+        <source>Augments</source>
+        <translation>Optimisations</translation>
+    </message>
+    <message>
+        <source>First place rate, games</source>
+        <translation>Taux de 1re place, parties</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>Argent</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>Or</translation>
+    </message>
+    <message>
+        <source>Prismatic</source>
+        <translation>Prismatique</translation>
+    </message>
+    <message>
+        <source>First place: %1</source>
+        <translation>1re place&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Average place: %1</source>
+        <translation>Place moyenne&#xa0;: %1</translation>
+    </message>
+</context>
+<context>
+    <name>AutoAcceptMatchingCard</name>
+    <message>
+        <source>Delay seconds after match made:</source>
+        <translation>Délai avant acceptation du match&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Minimize the client again when a found match brings it to the front (it shows for a moment):</source>
+        <translation>Réduire le client après son bref passage au premier plan quand une partie est trouvée&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Enabled, delay: </source>
+        <translation>Activé, délai&#xa0;: </translation>
+    </message>
+    <message>
+        <source> seconds</source>
+        <translation>&#xa0;s</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Désactivé</translation>
+    </message>
+</context>
+<context>
+    <name>AutoAcceptSwapingCard</name>
+    <message>
+        <source>Enable auto accept cail swap request:</source>
+        <translation>Accepter les échanges d’ordre de sélection&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Enable auto accept champion trade request:</source>
+        <translation>Accepter les échanges de champions&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Désactivé</translation>
+    </message>
+</context>
+<context>
+    <name>AutoBanChampionCard</name>
+    <message>
+        <source>Default Configurations</source>
+        <translation>Paramètres par défaut</translation>
+    </message>
+    <message>
+        <source>Default champions: </source>
+        <translation>Champions à bannir par défaut&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>Choisir</translation>
+    </message>
+    <message>
+        <source>Rank Configurations</source>
+        <translation>Par poste</translation>
+    </message>
+    <message>
+        <source>Top: </source>
+        <translation>Haut&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Juggle: </source>
+        <translation>Jungle&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Mid: </source>
+        <translation>Milieu&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Bottom: </source>
+        <translation>Bas&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Support: </source>
+        <translation>Support&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Ban after a delay of seconds:</source>
+        <translation>Délai avant le bannissement (s)&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Enable:</source>
+        <translation>Activer le bannissement auto&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Prevent banning champions picked by teammates:</source>
+        <translation>Épargner les champions présélectionnés par les alliés&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Empty ban (ban no champion):</source>
+        <translation>Ne bannir aucun champion&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Rétablir</translation>
+    </message>
+    <message>
+        <source>Default settings must be set.
+
+If champions set by lane are not available, default settings will be used.</source>
+        <translation>Choisissez des champions par défaut.
+
+Ils seront utilisés si les champions de votre poste sont indisponibles.</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Désactivé</translation>
+    </message>
+</context>
+<context>
+    <name>AutoMatchmakingCard</name>
+    <message>
+        <source>Auto matchmaking</source>
+        <translation>Recherche automatique</translation>
+    </message>
+    <message>
+        <source>Start matchmaking automatically when available</source>
+        <translation>Lancer la recherche de partie dès que possible</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Jamais</translation>
+    </message>
+    <message>
+        <source>Fixed duration</source>
+        <translation>Durée fixe</translation>
+    </message>
+    <message>
+        <source>Estimated queue time</source>
+        <translation>Temps d’attente estimé</translation>
+    </message>
+    <message>
+        <source>Minimum party size</source>
+        <translation>Taille minimale du groupe</translation>
+    </message>
+    <message>
+        <source>Delay before matchmaking (seconds)</source>
+        <translation>Délai avant la recherche (s)</translation>
+    </message>
+    <message>
+        <source>Start without waiting for invitees</source>
+        <translation>Démarrer sans attendre les invités</translation>
+    </message>
+    <message>
+        <source>Stop matchmaking automatically</source>
+        <translation>Arrêter la recherche automatiquement</translation>
+    </message>
+    <message>
+        <source>With auto matchmaking on, the search will restart.</source>
+        <translation>Si la recherche automatique est activée, elle reprendra.</translation>
+    </message>
+    <message>
+        <source>Fixed duration (seconds)</source>
+        <translation>Durée fixe (s)</translation>
+    </message>
+</context>
+<context>
+    <name>AutoReplyCard</name>
+    <message>
+        <source>Auto reply</source>
+        <translation>Réponse automatique</translation>
+    </message>
+    <message>
+        <source>Reply to chat messages only when your status is Away</source>
+        <translation>Répondre aux messages uniquement en cas d’absence</translation>
+    </message>
+    <message>
+        <source>Enter a reply</source>
+        <translation>Saisir une réponse</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Reply text</source>
+        <translation>Texte de la réponse</translation>
+    </message>
+</context>
+<context>
+    <name>AutoSelectChampionCard</name>
+    <message>
+        <source>Default Configurations</source>
+        <translation>Paramètres par défaut</translation>
+    </message>
+    <message>
+        <source>Default champions: </source>
+        <translation>Champions par défaut&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>Choisir</translation>
+    </message>
+    <message>
+        <source>Rank Configurations</source>
+        <translation>Par poste</translation>
+    </message>
+    <message>
+        <source>Top: </source>
+        <translation>Haut&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Juggle: </source>
+        <translation>Jungle&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Mid: </source>
+        <translation>Milieu&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Bottom: </source>
+        <translation>Bas&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Support: </source>
+        <translation>Support&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Enable:</source>
+        <translation>Activer la présélection&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Completed before timeout:</source>
+        <translation>Verrouiller avant la fin du délai&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Rétablir</translation>
+    </message>
+    <message>
+        <source>Default settings must be set.
+
+If champions set by lane are not available, default settings will be used.</source>
+        <translation>Choisissez des champions par défaut.
+
+Ils seront utilisés si les champions de votre poste sont indisponibles.</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Désactivé</translation>
+    </message>
+</context>
+<context>
+    <name>AutomationController</name>
+    <message>
+        <source>Auto matchmaking in {seconds} seconds</source>
+        <translation>Recherche automatique dans {seconds}&#xa0;s</translation>
+    </message>
+    <message>
+        <source>Auto matchmaking canceled, waiting for invitees</source>
+        <translation>Recherche automatique annulée en attendant les invités</translation>
+    </message>
+    <message>
+        <source>Auto matchmaking canceled, you are not the room leader</source>
+        <translation>Recherche automatique annulée car vous ne dirigez pas le salon</translation>
+    </message>
+    <message>
+        <source>Auto matchmaking canceled, waiting for penalty timer</source>
+        <translation>Recherche automatique annulée en attendant la fin de la pénalité</translation>
+    </message>
+    <message>
+        <source>Auto matchmaking canceled</source>
+        <translation>Recherche automatique annulée</translation>
+    </message>
+    <message>
+        <source>Your team is in 🟦blue (↙️ left bottom)</source>
+        <translation>Votre équipe est du côté 🟦bleu (↙️ en bas à gauche)</translation>
+    </message>
+    <message>
+        <source>Your team is in 🟥red (↗️ right top)</source>
+        <translation>Votre équipe est du côté 🟥rouge (↗️ en haut à droite)</translation>
+    </message>
+</context>
+<context>
+    <name>AuxiliaryInterface</name>
+    <message>
+        <source>Auxiliary Functions</source>
+        <translation>Outils</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
+        <source>Game</source>
+        <translation>Jeu</translation>
+    </message>
+    <message>
+        <source>Ban / Pick</source>
+        <translation>Sélection des champions</translation>
+    </message>
+    <message>
+        <source>Ready check and champion select</source>
+        <translation>Acceptation et sélection des champions</translation>
+    </message>
+    <message>
+        <source>Matchmaking and post-game</source>
+        <translation>Recherche et fin de partie</translation>
+    </message>
+    <message>
+        <source>Overlays</source>
+        <translation>Superpositions</translation>
+    </message>
+    <message>
+        <source>In-game panels</source>
+        <translation>Panneaux en jeu</translation>
+    </message>
+    <message>
+        <source>Profile and chat</source>
+        <translation>Profil et messagerie</translation>
+    </message>
+    <message>
+        <source>Client</source>
+        <translation>Client</translation>
+    </message>
+    <message>
+        <source>Game settings and client tools</source>
+        <translation>Paramètres du jeu et outils du client</translation>
+    </message>
+    <message>
+        <source>Accept a match after the delay you choose</source>
+        <translation>Accepter la partie après le délai choisi</translation>
+    </message>
+    <message>
+        <source>Auto accept swaps</source>
+        <translation>Échanges automatiques</translation>
+    </message>
+    <message>
+        <source>Accept pick order swaps or champion trades during champion select</source>
+        <translation>Accepter les échanges d’ordre de sélection ou de champions pendant la sélection</translation>
+    </message>
+    <message>
+        <source>Pick your preferred champion when your turn starts</source>
+        <translation>Choisir votre champion préféré dès votre tour</translation>
+    </message>
+    <message>
+        <source>Ban your preferred champion when the ban phase starts</source>
+        <translation>Bannir le champion choisi dès le début de la phase de bannissement</translation>
+    </message>
+    <message>
+        <source>Auto honor</source>
+        <translation>Honneurs automatiques</translation>
+    </message>
+    <message>
+        <source>Use all honor votes after a match, prioritizing your party</source>
+        <translation>Attribuer tous les honneurs après la partie en privilégiant votre groupe</translation>
+    </message>
+    <message>
+        <source>Auto play again</source>
+        <translation>Rejouer automatiquement</translation>
+    </message>
+    <message>
+        <source>Return to the lobby after a match. Honor voting may require auto honor.</source>
+        <translation>Revenir au salon après la partie. Il peut être nécessaire d’activer les honneurs automatiques.</translation>
+    </message>
+    <message>
+        <source>Item value overlay</source>
+        <translation>Valeur des objets en jeu</translation>
+    </message>
+    <message>
+        <source>In game, a small window over the game shows the item value difference (total cost of held items); borderless or windowed mode only</source>
+        <translation>Afficher en jeu l’écart de valeur totale des objets possédés dans une petite fenêtre. Mode fenêtré ou sans bordures uniquement.</translation>
+    </message>
+    <message>
+        <source>Item value overlay opacity</source>
+        <translation>Opacité de la fenêtre en jeu</translation>
+    </message>
+    <message>
+        <source>Opacity of the item value overlay, in percent</source>
+        <translation>Opacité de la fenêtre de valeur des objets en pourcentage</translation>
+    </message>
+    <message>
+        <source>Lock item value overlay</source>
+        <translation>Verrouiller la fenêtre en jeu</translation>
+    </message>
+    <message>
+        <source>Lock the overlay&apos;s position and let clicks pass through it to the game</source>
+        <translation>Fixer la fenêtre et transmettre les clics au jeu</translation>
+    </message>
+    <message>
+        <source>Cooldown ledger</source>
+        <translation>Délais de récupération</translation>
+    </message>
+    <message>
+        <source>On Summoner&apos;s Rift, shows one row per enemy. Click an ability, summoner spell or item you see used to time its usual cooldown.
+You start every timer yourself; nothing is detected. Times are approximate: they use the level and items you last saw.</source>
+        <translation>Sur la Faille, une ligne par ennemi. Cliquez sur la compétence, le sort ou l’objet utilisé pour suivre sa récupération.
+Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et les derniers objets observés.</translation>
+    </message>
+    <message>
+        <source>Cooldown ledger size</source>
+        <translation>Taille du panneau des délais</translation>
+    </message>
+    <message>
+        <source>Size of the cooldown ledger panel, in percent of its normal size</source>
+        <translation>Taille du panneau des délais de récupération en pourcentage de sa taille normale</translation>
+    </message>
+    <message>
+        <source>Online status</source>
+        <translation>Message de statut</translation>
+    </message>
+    <message>
+        <source>Set your profile online status</source>
+        <translation>Modifier le message affiché sur votre profil</translation>
+    </message>
+    <message>
+        <source>Profile background</source>
+        <translation>Arrière-plan du profil</translation>
+    </message>
+    <message>
+        <source>Set your profile background skin</source>
+        <translation>Choisir un skin comme arrière-plan</translation>
+    </message>
+    <message>
+        <source>Profile tier</source>
+        <translation>Rang affiché</translation>
+    </message>
+    <message>
+        <source>Set your tier showed in your profile card</source>
+        <translation>Choisir le rang affiché sur votre profil</translation>
+    </message>
+    <message>
+        <source>Online Availability</source>
+        <translation>Disponibilité</translation>
+    </message>
+    <message>
+        <source>Set your online Availability</source>
+        <translation>Changer votre statut de connexion</translation>
+    </message>
+    <message>
+        <source>Remove challenge tokens</source>
+        <translation>Retirer les jetons de défi</translation>
+    </message>
+    <message>
+        <source>Remove all challenge tokens from your profile</source>
+        <translation>Retirer tous les jetons de défi de votre profil</translation>
+    </message>
+    <message>
+        <source>Remove prestige crest</source>
+        <translation>Retirer la bordure de prestige</translation>
+    </message>
+    <message>
+        <source>Remove prestige crest from your profile icon (need your summoner level &gt;= 525)</source>
+        <translation>Retirer la bordure de l’icône d’invocateur (niveau 525 minimum)</translation>
+    </message>
+    <message>
+        <source>Lock config</source>
+        <translation>Verrouiller les paramètres</translation>
+    </message>
+    <message>
+        <source>Make your game config unchangeable</source>
+        <translation>Conserver les paramètres de jeu en changeant de compte</translation>
+    </message>
+    <message>
+        <source>Game settings backups</source>
+        <translation>Sauvegardes des paramètres du jeu</translation>
+    </message>
+    <message>
+        <source>Save the game&apos;s settings (key bindings, smart cast, graphics, sound) and put them back later, e.g. after switching accounts</source>
+        <translation>Sauvegarder les raccourcis, le lancement rapide, les graphismes et le son pour les restaurer après un changement de compte</translation>
+    </message>
+    <message>
+        <source>Fix client window</source>
+        <translation>Restaurer la fenêtre</translation>
+    </message>
+    <message>
+        <source>Fix incorrect client window size caused by DirectX 9 (need UAC)</source>
+        <translation>Corriger la taille de la fenêtre après utilisation de DirectX 9 (droits administrateur requis)</translation>
+    </message>
+    <message>
+        <source>Restart client</source>
+        <translation>Redémarrer le client</translation>
+    </message>
+    <message>
+        <source>Restart the LOL client without re queuing</source>
+        <translation>Redémarrer le client LoL sans perdre votre place dans la file</translation>
+    </message>
+    <message>
+        <source>Create 5v5 practice lobby</source>
+        <translation>Créer un salon d’entraînement 5c5</translation>
+    </message>
+    <message>
+        <source>Only bots can be added to the lobby</source>
+        <translation>Seuls des bots peuvent être ajoutés au salon</translation>
+    </message>
+    <message>
+        <source>Auto reconnect</source>
+        <translation>Reconnexion auto</translation>
+    </message>
+    <message>
+        <source>Automatically reconnect when disconnected</source>
+        <translation>Se reconnecter en cas de déconnexion</translation>
+    </message>
+    <message>
+        <source>Spectate</source>
+        <translation>Observer</translation>
+    </message>
+    <message>
+        <source>Spectate live game of summoner in the same environment</source>
+        <translation>Observer une partie en cours sur le même serveur</translation>
+    </message>
+    <message>
+        <source>Auto accept</source>
+        <translation>Acceptation auto</translation>
+    </message>
+    <message>
+        <source>Auto select champion</source>
+        <translation>Présélection automatique</translation>
+    </message>
+    <message>
+        <source>Auto ban champion</source>
+        <translation>Bannissement automatique</translation>
+    </message>
+</context>
+<context>
+    <name>BackupNameMessageBox</name>
+    <message>
+        <source>Back up game settings</source>
+        <translation>Sauvegarder les paramètres du jeu</translation>
+    </message>
+    <message>
+        <source>Backup name</source>
+        <translation>Nom de la sauvegarde</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+</context>
+<context>
+    <name>BuildInterface</name>
+    <message>
+        <source>OP.GG has no build data for this mode yet</source>
+        <translation>OP.GG ne propose pas encore de build pour ce mode</translation>
+    </message>
+    <message>
+        <source>Starter items</source>
+        <translation>Objets de départ</translation>
+    </message>
+    <message>
+        <source>Boots</source>
+        <translation>Bottes</translation>
+    </message>
+    <message>
+        <source>Core builds</source>
+        <translation>Objets essentiels</translation>
+    </message>
+</context>
+<context>
+    <name>CareerGameRow</name>
+    <message>
+        <source>Remake</source>
+        <translation>Refaire</translation>
+    </message>
+    <message>
+        <source>Victory</source>
+        <translation>Victoire</translation>
+    </message>
+    <message>
+        <source>Defeat</source>
+        <translation>Défaite</translation>
+    </message>
+    <message>
+        <source>Seraphine score: %1</source>
+        <translation>Score Seraphine&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>0-10 rating of kill participation, damage, KDA, damage taken, gold and vision vs. everyone in the game; an average game is about 5.5.</source>
+        <translation>Note de 0 à 10 comparant participation aux éliminations, dégâts infligés et subis, KDA, or et vision de tous les joueurs. La moyenne est d’environ 5,5.</translation>
+    </message>
+    <message>
+        <source>MVP: best score on the winning team, SVP: best on the losing team</source>
+        <translation>Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équipe perdante</translation>
+    </message>
+    <message>
+        <source>Damage: %1</source>
+        <translation>Dégâts&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Vision: %1</source>
+        <translation>Vision&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Laning: %1</source>
+        <translation>Phase de lane&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Laning score: your lane advantage over the opponent in the same position during the first 14 minutes.</source>
+        <translation>Ce score mesure votre avantage sur votre adversaire direct pendant les 14 premières minutes.</translation>
+    </message>
+    <message>
+        <source>Your share of the two players&apos; gold (50%), XP (30%) and CS (20%) at 14:00; supports: gold 60%, XP 40%.</source>
+        <translation>Votre part du total des deux joueurs à 14:00, pondérée selon l’or (50&#xa0;%), l’XP (30&#xa0;%) et les CS (20&#xa0;%). Pour les supports, l’or compte pour 60&#xa0;% et l’XP pour 40&#xa0;%.</translation>
+    </message>
+    <message>
+        <source>Average rank of the players at the time of the game, from OP.GG.</source>
+        <translation>Rang moyen des joueurs au moment de la partie, d’après OP.GG.</translation>
+    </message>
+    <message>
+        <source>Average of the ranks Seraphine recorded when the game started (%1 of %2 players ranked).</source>
+        <translation>Moyenne des rangs enregistrés par Seraphine au début de la partie (%1 joueurs classés sur %2).</translation>
+    </message>
+    <message>
+        <source>Estimate from the players&apos; current ranks (%1 of %2 players ranked): no rank from the time of the game is available for this game.</source>
+        <translation>Estimation d’après les rangs actuels (%1 joueurs classés sur %2). Les rangs au moment de la partie sont indisponibles.</translation>
+    </message>
+    <message>
+        <source>Flex games use flex ranks, all other queues solo/duo ranks; unranked players are left out.</source>
+        <translation>Les parties Flex utilisent le rang Flex, les autres le rang Solo/Duo. Les joueurs non classés sont exclus.</translation>
+    </message>
+    <message>
+        <source>Average rank: %1</source>
+        <translation>Rang moyen&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>KP</source>
+        <translation>KP</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>Or</translation>
+    </message>
+    <message>
+        <source>Laning</source>
+        <translation>Lane</translation>
+    </message>
+</context>
+<context>
+    <name>CareerInterface</name>
+    <message>
+        <source>Connecting...</source>
+        <translation>Connexion…</translation>
+    </message>
+    <message>
+        <source>Back to me</source>
+        <translation>Mon profil</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Actualiser</translation>
+    </message>
+    <message>
+        <source>Load more</source>
+        <translation>Voir plus</translation>
+    </message>
+    <message>
+        <source>Ranked Solo/Duo</source>
+        <translation>Solo/Duo</translation>
+    </message>
+    <message>
+        <source>Ranked Flex</source>
+        <translation>Flex</translation>
+    </message>
+    <message>
+        <source>Ranked 5s</source>
+        <translation>Classé à 5</translation>
+    </message>
+    <message>
+        <source>Recent matches</source>
+        <translation>Parties récentes</translation>
+    </message>
+    <message>
+        <source>(Last</source>
+        <translation>(sur</translation>
+    </message>
+    <message>
+        <source>games)</source>
+        <translation>parties)</translation>
+    </message>
+    <message>
+        <source>Wins:</source>
+        <translation>Victoires&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Losses:</source>
+        <translation>Défaites&#xa0;:</translation>
+    </message>
+    <message>
+        <source>KDA:</source>
+        <translation>KDA&#xa0;:</translation>
+    </message>
+    <message>
+        <source>(</source>
+        <translation>(</translation>
+    </message>
+    <message>
+        <source>)</source>
+        <translation>)</translation>
+    </message>
+    <message>
+        <source>Recent teammates</source>
+        <translation>Alliés récents</translation>
+    </message>
+    <message>
+        <source>Copy summoner name to ClipBoard</source>
+        <translation>Copier le nom et le tag de l’invocateur</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>Aperçu</translation>
+    </message>
+    <message>
+        <source>Play style</source>
+        <translation>Style de jeu</translation>
+    </message>
+    <message>
+        <source>Champions</source>
+        <translation>Champions</translation>
+    </message>
+    <message>
+        <source>Game Type</source>
+        <translation>Mode</translation>
+    </message>
+    <message>
+        <source>Total</source>
+        <translation>Total</translation>
+    </message>
+    <message>
+        <source>Win Rate</source>
+        <translation>Victoires (%)</translation>
+    </message>
+    <message>
+        <source>Wins</source>
+        <translation>Victoires</translation>
+    </message>
+    <message>
+        <source>Losses</source>
+        <translation>Défaites</translation>
+    </message>
+    <message>
+        <source>Tier</source>
+        <translation>Rang</translation>
+    </message>
+    <message>
+        <source>LP</source>
+        <translation>PL</translation>
+    </message>
+    <message>
+        <source>Highest tier</source>
+        <translation>Meilleur rang</translation>
+    </message>
+    <message>
+        <source>Previous end tier</source>
+        <translation>Fin de saison préc.</translation>
+    </message>
+    <message>
+        <source>Ranked Solo</source>
+        <translation>Solo/Duo</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tout</translation>
+    </message>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>Solo/Duo</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normale</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>Flex</translation>
+    </message>
+    <message>
+        <source>ARAM</source>
+        <translation>ARAM</translation>
+    </message>
+    <message>
+        <source>ARAM: Mayhem</source>
+        <translation>ARAM du chaos</translation>
+    </message>
+    <message>
+        <source>Arena</source>
+        <translation>Arena</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>No matches in this mode</source>
+        <translation>Aucune partie dans ce mode</translation>
+    </message>
+    <message>
+        <source>No matches fit these filters</source>
+        <translation>Aucune partie ne correspond aux filtres</translation>
+    </message>
+    <message>
+        <source>Remakes or Customs do not count in statistics</source>
+        <translation>Les parties relancées ou personnalisées sont exclues</translation>
+    </message>
+    <message>
+        <source>Get summoner infomation error</source>
+        <translation>Impossible de charger le profil</translation>
+    </message>
+    <message>
+        <source>The server returned abnormal content.</source>
+        <translation>Le serveur a renvoyé une réponse inattendue.</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionHeaderCard</name>
+    <message>
+        <source>Games</source>
+        <translation>Parties</translation>
+    </message>
+    <message>
+        <source>Tier %1</source>
+        <translation>Palier %1</translation>
+    </message>
+    <message>
+        <source>Rank %1 of %2</source>
+        <translation>Rang %1 sur %2</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionPerksWidget</name>
+    <message>
+        <source>Set Rune Page</source>
+        <translation>Appliquer les runes</translation>
+    </message>
+    <message>
+        <source>Runes</source>
+        <translation>Runes</translation>
+    </message>
+    <message>
+        <source>: </source>
+        <translation>&#xa0;: </translation>
+    </message>
+</context>
+<context>
+    <name>ChampionStatRow</name>
+    <message>
+        <source>Mastery %1, %2 pts</source>
+        <translation>Maîtrise %1, %2 pts</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionStatsView</name>
+    <message>
+        <source>Matchups, score, lane details and kill participation are not available for this account right now.</source>
+        <translation>Les duels, scores, détails de lane et participations aux éliminations sont indisponibles pour ce compte.</translation>
+    </message>
+    <message>
+        <source>only the newest %1</source>
+        <translation>%1 dernières seulement</translation>
+    </message>
+    <message>
+        <source>+%1 columns hidden</source>
+        <translation>+%1 colonnes masquées</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tout</translation>
+    </message>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>Solo/Duo</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>Flex</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1 partie</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1 parties</translation>
+    </message>
+    <message>
+        <source>Champion</source>
+        <translation>Champion</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>Parties</translation>
+    </message>
+    <message>
+        <source>Win rate</source>
+        <translation>Victoires (%)</translation>
+    </message>
+    <message>
+        <source>KDA</source>
+        <translation>KDA</translation>
+    </message>
+    <message>
+        <source>KP</source>
+        <translation>KP</translation>
+    </message>
+    <message>
+        <source>Score</source>
+        <translation>Score</translation>
+    </message>
+    <message>
+        <source>Lane lead</source>
+        <translation>Avance</translation>
+    </message>
+    <message>
+        <source>Damage</source>
+        <translation>Dégâts</translation>
+    </message>
+    <message>
+        <source>Vision</source>
+        <translation>Vision</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>Or</translation>
+    </message>
+    <message>
+        <source>Multi-kills</source>
+        <translation>Multikills</translation>
+    </message>
+    <message>
+        <source>/min · team</source>
+        <translation>/min · part</translation>
+    </message>
+    <message>
+        <source>per min</source>
+        <translation>/min</translation>
+    </message>
+    <message>
+        <source>K / D / A</source>
+        <translation>K / D / A</translation>
+    </message>
+    <message>
+        <source>wards P · D · C</source>
+        <translation>Pos. · Dét. · Ctrl</translation>
+    </message>
+    <message>
+        <source>game · min</source>
+        <translation>Partie · min</translation>
+    </message>
+    <message>
+        <source>Click to sort. Sorting by this column lists champions with fewer than %1 games after the others.</source>
+        <translation>Cliquez pour trier. Les champions joués moins de %1 fois apparaissent en dernier dans ce tri.</translation>
+    </message>
+    <message>
+        <source>Summoner&apos;s Rift games only.</source>
+        <translation>Uniquement les parties sur la Faille de l’invocateur.</translation>
+    </message>
+    <message>
+        <source>Champions played this season, most played first. Click a champion to see its record against each lane opponent. Champions and matchups with fewer than %1 games are faded.</source>
+        <translation>Les champions joués cette saison sont triés par nombre de parties. Cliquez sur un champion pour voir ses résultats par adversaire. Les champions et duels avec moins de %1 parties sont grisés.</translation>
+    </message>
+    <message>
+        <source>Click to sort by name.</source>
+        <translation>Cliquez pour trier par nom.</translation>
+    </message>
+    <message>
+        <source>Games played, wins and losses. Remakes, custom games and Arena are not counted.</source>
+        <translation>Parties jouées, victoires et défaites. Les parties relancées, personnalisées et en Arena sont exclues.</translation>
+    </message>
+    <message>
+        <source>Click to sort.</source>
+        <translation>Cliquez pour trier.</translation>
+    </message>
+    <message>
+        <source>Share of the games won. Below: wins (left) against losses.</source>
+        <translation>Proportion de victoires. En dessous, les victoires à gauche et les défaites à droite.</translation>
+    </message>
+    <message>
+        <source>(Kills + assists) / deaths over all the games. Below: average kills / deaths / assists per game.</source>
+        <translation>(Éliminations + assistances) / morts sur toutes les parties. En dessous, moyennes par partie des éliminations, morts et assistances.</translation>
+    </message>
+    <message>
+        <source>Kill participation: (kills + assists) / your team&apos;s kills, averaged over the games.</source>
+        <translation>Participation moyenne aux éliminations par partie, calculée par (éliminations + assistances) / éliminations de l’équipe.</translation>
+    </message>
+    <message>
+        <source>Average 0-10 game score in ranked games (Solo/Duo and Flex), computed from the full game data.</source>
+        <translation>Score moyen sur 10 en parties classées (Solo/Duo et Flex), calculé à partir des données complètes.</translation>
+    </message>
+    <message>
+        <source>Lane lead: share of games ahead in gold and XP after laning (not a laning score). From Riot&apos;s end-of-game statistics.</source>
+        <translation>Proportion des parties où vous aviez l’avantage en or et en XP en fin de phase de lane. Cet indicateur est distinct du score de lane et provient des statistiques de fin de partie de Riot.</translation>
+    </message>
+    <message>
+        <source>Damage per minute · share of team damage: damage to champions per minute, and your average share of your team&apos;s damage to champions.</source>
+        <translation>Dégâts infligés aux champions par minute et votre part moyenne des dégâts de l’équipe contre les champions.</translation>
+    </message>
+    <message>
+        <source>Vision score per game. Below: wards placed · destroyed · control wards bought, per game.</source>
+        <translation>Score de vision par partie. En dessous, balises posées, détruites et balises de contrôle achetées par partie.</translation>
+    </message>
+    <message>
+        <source>Minions and monsters killed: per game · per minute.</source>
+        <translation>Sbires et monstres tués par partie et par minute.</translation>
+    </message>
+    <message>
+        <source>Gold earned: per game · per minute.</source>
+        <translation>Or gagné par partie et par minute.</translation>
+    </message>
+    <message>
+        <source>Double, triple, quadra and penta kills, added up over the games.</source>
+        <translation>Total des doublés, triplés, quadruplés et quintuplés sur l’ensemble des parties.</translation>
+    </message>
+    <message>
+        <source>Not enough room for: %1. Widen the window to see them; a champion&apos;s tooltip also lists them.</source>
+        <translation>Espace insuffisant pour %1. Agrandissez la fenêtre ou survolez un champion pour voir ces données.</translation>
+    </message>
+    <message>
+        <source>over %1</source>
+        <translation>sur %1</translation>
+    </message>
+    <message>
+        <source>over %1 of %2 games</source>
+        <translation>sur %1 parties sur %2</translation>
+    </message>
+    <message>
+        <source>%1 win rate</source>
+        <translation>%1 de victoires</translation>
+    </message>
+    <message>
+        <source>Small sample: fewer than %1 games, the numbers say little.</source>
+        <translation>Moins de %1 parties. Ces chiffres sont peu représentatifs.</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>Tous les champions</translation>
+    </message>
+    <message>
+        <source>%1 vs %2</source>
+        <translation>%1 contre %2</translation>
+    </message>
+    <message>
+        <source>%1/min</source>
+        <translation>%1/min</translation>
+    </message>
+    <message>
+        <source>KDA %1  ·  %2 per game</source>
+        <translation>KDA %1  ·  %2 par partie</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1&#xa0;: %2</translation>
+    </message>
+    <message>
+        <source>not known for these games</source>
+        <translation>données indisponibles pour ces parties</translation>
+    </message>
+    <message>
+        <source>Kill participation: %1</source>
+        <translation>Participation&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Damage per minute: %1</source>
+        <translation>Dégâts par minute&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Share of team damage: %1 (%2)</source>
+        <translation>Part des dégâts de l’équipe&#xa0;: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Vision score: %1 per game</source>
+        <translation>Vision&#xa0;: %1 par partie</translation>
+    </message>
+    <message>
+        <source>Wards placed %1, destroyed %2, control wards bought %3 per game</source>
+        <translation>Par partie, %1 balises posées, %2 détruites et %3 balises de contrôle achetées</translation>
+    </message>
+    <message>
+        <source>CS: %1 per game, %2</source>
+        <translation>CS&#xa0;: %1 par partie, %2</translation>
+    </message>
+    <message>
+        <source>Gold: %1 per game, %2</source>
+        <translation>Or&#xa0;: %1 par partie, %2</translation>
+    </message>
+    <message>
+        <source>Double %1  ·  Triple %2  ·  Quadra %3  ·  Penta %4</source>
+        <translation>Doublés %1  ·  Triplés %2  ·  Quadruplés %3  ·  Quintuplés %4</translation>
+    </message>
+    <message>
+        <source>Ahead in gold and XP after laning: %1</source>
+        <translation>Avance en or et en XP en fin de lane&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Show fewer matchups</source>
+        <translation>Réduire les duels</translation>
+    </message>
+    <message>
+        <source>Show all %1 matchups</source>
+        <translation>Voir les %1 duels</translation>
+    </message>
+    <message>
+        <source>Games without a known lane opponent (no position, e.g. ARAM) are counted in the champion&apos;s row only.</source>
+        <translation>Les parties sans adversaire direct connu (sans poste, par exemple en ARAM) comptent uniquement dans la ligne du champion.</translation>
+    </message>
+    <message>
+        <source>Click to hide the matchups</source>
+        <translation>Cliquer pour masquer les duels</translation>
+    </message>
+    <message>
+        <source>Click to show the matchups</source>
+        <translation>Cliquer pour afficher les duels</translation>
+    </message>
+    <message>
+        <source>Season %1</source>
+        <translation>Saison %1</translation>
+    </message>
+    <message>
+        <source>%1 of %2 games</source>
+        <translation>%1 parties sur %2</translation>
+    </message>
+    <message>
+        <source>Loading the season sample...</source>
+        <translation>Chargement de la saison…</translation>
+    </message>
+    <message>
+        <source>No season games to show here.</source>
+        <translation>Aucune partie de cette saison à afficher ici.</translation>
+    </message>
+    <message>
+        <source>Remakes, custom games and Arena are not counted in this view.</source>
+        <translation>Les parties relancées, personnalisées et en Arena sont exclues de cette vue.</translation>
+    </message>
+    <message>
+        <source>No season games yet.</source>
+        <translation>Aucune partie cette saison.</translation>
+    </message>
+    <message>
+        <source>Games played since January 1 on the current patch show up here.</source>
+        <translation>Les parties jouées depuis le 1er janvier sur le patch actuel s’affichent ici.</translation>
+    </message>
+    <message>
+        <source>%1 champions</source>
+        <translation>%1 champions</translation>
+    </message>
+    <message>
+        <source>%1 matchups</source>
+        <translation>%1 duels</translation>
+    </message>
+    <message>
+        <source>1 matchup</source>
+        <translation>1 duel</translation>
+    </message>
+    <message>
+        <source>vs</source>
+        <translation>vs</translation>
+    </message>
+    <message>
+        <source>Show fewer</source>
+        <translation>Voir moins</translation>
+    </message>
+    <message>
+        <source>Show %1 more</source>
+        <translation>Voir %1 de plus</translation>
+    </message>
+    <message>
+        <source>%1 without a known lane opponent, counted in the champion row</source>
+        <translation>%1 sans adversaire connu, inclus dans la ligne du champion</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionTitleBar</name>
+    <message>
+        <source>Win Rate</source>
+        <translation>Victoires (%)</translation>
+    </message>
+    <message>
+        <source>Pick Rate</source>
+        <translation>Sélection</translation>
+    </message>
+    <message>
+        <source>Ban Rate</source>
+        <translation>Bannissement</translation>
+    </message>
+    <message>
+        <source>First Rate</source>
+        <translation>1re place</translation>
+    </message>
+    <message>
+        <source>Average Place</source>
+        <translation>Place moyenne</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionsCard</name>
+    <message>
+        <source>Total: </source>
+        <translation>Total&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Wins: </source>
+        <translation>Victoires&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Losses: </source>
+        <translation>Défaites&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Win Rate: </source>
+        <translation>Taux de victoire&#xa0;: </translation>
+    </message>
+</context>
+<context>
+    <name>ChangeClientMessageBox</name>
+    <message>
+        <source>Reconnect</source>
+        <translation>Reconnecter</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Change client</source>
+        <translation>Changer de client</translation>
+    </message>
+    <message>
+        <source>Please select the target LOL client:</source>
+        <translation>Sélectionnez le client LoL à utiliser&#xa0;:</translation>
+    </message>
+    <message>
+        <source>PID: </source>
+        <translation>PID&#xa0;: </translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation>, </translation>
+    </message>
+    <message>
+        <source>(current)</source>
+        <translation>(actuel)</translation>
+    </message>
+</context>
+<context>
+    <name>ChangeDpiMessageBox</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Window is too big!</source>
+        <translation>Fenêtre trop grande&#xa0;!</translation>
+    </message>
+    <message>
+        <source>We will reset your window size, please restart Seraphine.</source>
+        <translation>La taille de la fenêtre va être réinitialisée. Redémarrez Seraphine.</translation>
+    </message>
+</context>
+<context>
+    <name>ChoiceList</name>
+    <message>
+        <source>Search</source>
+        <translation>Rechercher</translation>
+    </message>
+</context>
+<context>
+    <name>ColorDialog</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Edit Color</source>
+        <translation>Modifier la couleur</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Rouge</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Vert</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Bleu</translation>
+    </message>
+    <message>
+        <source>Opacity</source>
+        <translation>Opacité</translation>
+    </message>
+</context>
+<context>
+    <name>ColorPickerButton</name>
+    <message>
+        <source>Choose </source>
+        <translation>Choisir </translation>
+    </message>
+</context>
+<context>
+    <name>CountersCard</name>
+    <message>
+        <source>Counters</source>
+        <translation>Duels</translation>
+    </message>
+    <message>
+        <source>Lane opponents with %1+ games</source>
+        <translation>Adversaires rencontrés au moins %1 fois</translation>
+    </message>
+    <message>
+        <source>Strong against</source>
+        <translation>Fort contre</translation>
+    </message>
+    <message>
+        <source>Weak against</source>
+        <translation>Faible contre</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>Vict. (%)</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>Parties</translation>
+    </message>
+    <message>
+        <source>Not enough games</source>
+        <translation>Trop peu de parties</translation>
+    </message>
+</context>
+<context>
+    <name>CreatePracticeLobbyCard</name>
+    <message>
+        <source>Lobby&apos;s name: (cannot be empty)</source>
+        <translation>Nom du salon (obligatoire)</translation>
+    </message>
+    <message>
+        <source>Password: (password will NOT be set if it&apos;s empty)</source>
+        <translation>Mot de passe (facultatif)</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Créer</translation>
+    </message>
+    <message>
+        <source>Please input lobby&apos;s name</source>
+        <translation>Saisir le nom du salon</translation>
+    </message>
+    <message>
+        <source>Please input password</source>
+        <translation>Saisir le mot de passe</translation>
+    </message>
+</context>
+<context>
+    <name>DeathsNumberColorSettingCard</name>
+    <message>
+        <source>Color in Light theme:</source>
+        <translation>Couleur du thème clair&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Color in Dark theme:</source>
+        <translation>Couleur du thème sombre&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Rétablir</translation>
+    </message>
+    <message>
+        <source>Default color</source>
+        <translation>Couleur par défaut</translation>
+    </message>
+    <message>
+        <source>Custom color</source>
+        <translation>Couleur personnalisée</translation>
+    </message>
+    <message>
+        <source>Choose color</source>
+        <translation>Choisir la couleur</translation>
+    </message>
+</context>
+<context>
+    <name>DetailModeBar</name>
+    <message>
+        <source>Overview</source>
+        <translation>Aperçu</translation>
+    </message>
+    <message>
+        <source>Build</source>
+        <translation>Build</translation>
+    </message>
+    <message>
+        <source>Graphs</source>
+        <translation>Graphiques</translation>
+    </message>
+</context>
+<context>
+    <name>DetailPlayerRow</name>
+    <message>
+        <source>Seraphine score: %1</source>
+        <translation>Score Seraphine&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Seraphine score (0-10): kill participation, damage, KDA, damage taken, gold and vision vs. the other 9 players.
+MVP: best on the winning team, SVP: best on the losing team</source>
+        <translation>Le score Seraphine (0 à 10) compare votre participation, vos dégâts infligés et subis, votre KDA, votre or et votre vision aux 9 autres joueurs.
+Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équipe perdante</translation>
+    </message>
+</context>
+<context>
+    <name>DetailTeamHeader</name>
+    <message>
+        <source>Victory</source>
+        <translation>Victoire</translation>
+    </message>
+    <message>
+        <source>Defeat</source>
+        <translation>Défaite</translation>
+    </message>
+    <message>
+        <source>Remake</source>
+        <translation>Refaire</translation>
+    </message>
+    <message>
+        <source>Score</source>
+        <translation>Score</translation>
+    </message>
+    <message>
+        <source>Damage</source>
+        <translation>Dégâts</translation>
+    </message>
+    <message>
+        <source>Wards</source>
+        <translation>Balises</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Items</source>
+        <translation>Objets</translation>
+    </message>
+</context>
+<context>
+    <name>DodgeCard</name>
+    <message>
+        <source>Dodge</source>
+        <translation>Esquiver</translation>
+    </message>
+</context>
+<context>
+    <name>DuoPartnersCard</name>
+    <message>
+        <source>Common duo partners</source>
+        <translation>Duos fréquents</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>Parties</translation>
+    </message>
+</context>
+<context>
+    <name>EditMenu</name>
+    <message>
+        <source>Cut</source>
+        <translation>Couper</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copier</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Coller</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Tout sélectionner</translation>
+    </message>
+</context>
+<context>
+    <name>ErrorInterface</name>
+    <message>
+        <source>Fetch data failed 😭</source>
+        <translation>Échec du chargement 😭</translation>
+    </message>
+    <message>
+        <source>Please wait and try again</source>
+        <translation>Patientez et réessayez</translation>
+    </message>
+</context>
+<context>
+    <name>ExceptionMessageBox</name>
+    <message>
+        <source>Copy to clipboard and exit</source>
+        <translation>Copier l’erreur et quitter</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>Quitter</translation>
+    </message>
+</context>
+<context>
+    <name>FixClientDpiCard</name>
+    <message>
+        <source>Fix</source>
+        <translation>Réparer</translation>
+    </message>
+</context>
+<context>
+    <name>FriendRequestCard</name>
+    <message>
+        <source>Summoners&apos;s name you want to send friend request to:</source>
+        <translation>Nom de l’invocateur à ajouter&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation>Envoyer</translation>
+    </message>
+    <message>
+        <source>Please input summoner&apos;s name</source>
+        <translation>Nom et tag de l’invocateur</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>Invocateur introuvable</translation>
+    </message>
+    <message>
+        <source>Please check the summoner&apos;s name and retry</source>
+        <translation>Vérifiez le nom de l’invocateur et réessayez</translation>
+    </message>
+    <message>
+        <source>Send friend request successfully</source>
+        <translation>Demande d’ami envoyée</translation>
+    </message>
+</context>
+<context>
+    <name>GameDetailView</name>
+    <message>
+        <source>Get game infomation failed</source>
+        <translation>Impossible de charger les détails de la partie</translation>
+    </message>
+    <message>
+        <source>The server returned abnormal content.</source>
+        <translation>Le serveur a renvoyé une réponse inattendue.</translation>
+    </message>
+    <message>
+        <source>Blue team</source>
+        <translation>Équipe bleue</translation>
+    </message>
+    <message>
+        <source>Red team</source>
+        <translation>Équipe rouge</translation>
+    </message>
+    <message>
+        <source>1st</source>
+        <translation>1er</translation>
+    </message>
+    <message>
+        <source>2nd</source>
+        <translation>2e</translation>
+    </message>
+    <message>
+        <source>3rd</source>
+        <translation>3e</translation>
+    </message>
+    <message>
+        <source>4th</source>
+        <translation>4e</translation>
+    </message>
+    <message>
+        <source>5th</source>
+        <translation>5e</translation>
+    </message>
+    <message>
+        <source>6th</source>
+        <translation>6e</translation>
+    </message>
+    <message>
+        <source>7th</source>
+        <translation>7e</translation>
+    </message>
+    <message>
+        <source>8th</source>
+        <translation>8e</translation>
+    </message>
+    <message>
+        <source>Victory</source>
+        <translation>Victoire</translation>
+    </message>
+    <message>
+        <source>Defeat</source>
+        <translation>Défaite</translation>
+    </message>
+</context>
+<context>
+    <name>GameInfoInterface</name>
+    <message>
+        <source>Ally</source>
+        <translation>Alliés</translation>
+    </message>
+    <message>
+        <source>Enemy</source>
+        <translation>Ennemis</translation>
+    </message>
+</context>
+<context>
+    <name>GameMode</name>
+    <message>
+        <source>Custom</source>
+        <translation>Personnalisée</translation>
+    </message>
+    <message>
+        <source>4v4</source>
+        <translation>4c4</translation>
+    </message>
+    <message>
+        <source>Odyssey (Intro)</source>
+        <translation>Odyssée (intro)</translation>
+    </message>
+    <message>
+        <source>Odyssey Intro 1v0</source>
+        <translation>Odyssée intro 1c0</translation>
+    </message>
+    <message>
+        <source>Odyssey Intro 3v0</source>
+        <translation>Odyssée intro 3c0</translation>
+    </message>
+    <message>
+        <source>Odyssey (Cadet)</source>
+        <translation>Odyssée (cadet)</translation>
+    </message>
+    <message>
+        <source>Odyssey Easy 1v0</source>
+        <translation>Odyssée facile 1c0</translation>
+    </message>
+    <message>
+        <source>Nexus Blitz</source>
+        <translation>Raid du Nexus</translation>
+    </message>
+    <message>
+        <source>1v1</source>
+        <translation>1c1</translation>
+    </message>
+    <message>
+        <source>2v2</source>
+        <translation>2c2</translation>
+    </message>
+    <message>
+        <source>3v3</source>
+        <translation>3c3</translation>
+    </message>
+    <message>
+        <source>Odyssey (Crewmember)</source>
+        <translation>Odyssée (équipier)</translation>
+    </message>
+    <message>
+        <source>Odyssey Medium 1v0</source>
+        <translation>Odyssée intermédiaire 1c0</translation>
+    </message>
+    <message>
+        <source>Intermediate</source>
+        <translation>Intermédiaire</translation>
+    </message>
+    <message>
+        <source>Co-op vs. AI</source>
+        <translation>Coop vs IA</translation>
+    </message>
+    <message>
+        <source>Odyssey (Captain)</source>
+        <translation>Odyssée (capitaine)</translation>
+    </message>
+    <message>
+        <source>Odyssey Hard 1v0</source>
+        <translation>Odyssée difficile 1c0</translation>
+    </message>
+    <message>
+        <source>Intro</source>
+        <translation>Intro</translation>
+    </message>
+    <message>
+        <source>Odyssey (Onslaught)</source>
+        <translation>Odyssée (assaut)</translation>
+    </message>
+    <message>
+        <source>Odyssey Uber 1v0</source>
+        <translation>Odyssée extrême 1c0</translation>
+    </message>
+    <message>
+        <source>Beginner</source>
+        <translation>Débutant</translation>
+    </message>
+    <message>
+        <source>Bots Intro 3v3</source>
+        <translation>IA intro 3c3</translation>
+    </message>
+    <message>
+        <source>Bots Intro 1v1</source>
+        <translation>IA intro 1c1</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Normal)</source>
+        <translation>TFT (normale)</translation>
+    </message>
+    <message>
+        <source>1v0</source>
+        <translation>1c0</translation>
+    </message>
+    <message>
+        <source>2v0</source>
+        <translation>2c0</translation>
+    </message>
+    <message>
+        <source>3v0</source>
+        <translation>3c0</translation>
+    </message>
+    <message>
+        <source>4v0</source>
+        <translation>4c0</translation>
+    </message>
+    <message>
+        <source>Bots Easy 3v3</source>
+        <translation>IA facile 3c3</translation>
+    </message>
+    <message>
+        <source>Bots Easy 1v1</source>
+        <translation>IA facile 1c1</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Ranked)</source>
+        <translation>TFT (classée)</translation>
+    </message>
+    <message>
+        <source>1v0 (Ranked)</source>
+        <translation>1c0 (classée)</translation>
+    </message>
+    <message>
+        <source>2v0 (Ranked)</source>
+        <translation>2c0 (classée)</translation>
+    </message>
+    <message>
+        <source>Bots Medium 3v3</source>
+        <translation>IA intermédiaire 3c3</translation>
+    </message>
+    <message>
+        <source>Bots Medium 1v1</source>
+        <translation>IA intermédiaire 1c1</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Tutorial)</source>
+        <translation>TFT (didacticiel)</translation>
+    </message>
+    <message>
+        <source>TFT Simulation       </source>
+        <translation>Simulation TFT</translation>
+    </message>
+    <message>
+        <source>Blood Moon</source>
+        <translation>Lune de sang</translation>
+    </message>
+    <message>
+        <source>ARAM 5v5 Bots</source>
+        <translation>ARAM 5c5 IA</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Normal Hyper Roll)</source>
+        <translation>TFT (Hyper Roll normal)</translation>
+    </message>
+    <message>
+        <source>1v0 (Normal Hyper Roll)</source>
+        <translation>1c0 (Hyper Roll normal)</translation>
+    </message>
+    <message>
+        <source>Dark Star: Singularity</source>
+        <translation>Pulsar sombre&#xa0;: Singularité</translation>
+    </message>
+    <message>
+        <source>2v0 (Normal Hyper Roll)</source>
+        <translation>2c0 (Hyper Roll normal)</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Hyper Roll)</source>
+        <translation>TFT (Hyper Roll)</translation>
+    </message>
+    <message>
+        <source>1v0 (Hyper Roll)</source>
+        <translation>1c0 (Hyper Roll)</translation>
+    </message>
+    <message>
+        <source>Ultra Rapid Fire</source>
+        <translation>URF</translation>
+    </message>
+    <message>
+        <source>2v0 (Hyper Roll)</source>
+        <translation>2c0 (Hyper Roll)</translation>
+    </message>
+    <message>
+        <source>URF 1v1</source>
+        <translation>URF 1c1</translation>
+    </message>
+    <message>
+        <source>URF 2v2</source>
+        <translation>URF 2c2</translation>
+    </message>
+    <message>
+        <source>URF 3v3</source>
+        <translation>URF 3c3</translation>
+    </message>
+    <message>
+        <source>URF 4v4</source>
+        <translation>URF 4c4</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Normal Double Up)</source>
+        <translation>TFT (Double Up normal)</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Double Up 1v7 Bots)</source>
+        <translation>TFT (Double Up IA 1c7)</translation>
+    </message>
+    <message>
+        <source>2v0 (Normal Double Up)</source>
+        <translation>2c0 (Double Up normal)</translation>
+    </message>
+    <message>
+        <source>4v0 (Normal Double Up)</source>
+        <translation>4c0 (Double Up normal)</translation>
+    </message>
+    <message>
+        <source>Ultimate Spellbook</source>
+        <translation>Grimoire ultime</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Double Up Workshop)</source>
+        <translation>TFT (atelier Double Up)</translation>
+    </message>
+    <message>
+        <source>2v0 (Double Up)</source>
+        <translation>2c0 (Double Up)</translation>
+    </message>
+    <message>
+        <source>4v0 (Double Up)</source>
+        <translation>4c0 (Double Up)</translation>
+    </message>
+    <message>
+        <source>AR Ultra Rapid Fire</source>
+        <translation>URF aléatoire</translation>
+    </message>
+    <message>
+        <source>ARURF 1v1</source>
+        <translation>ARURF 1c1</translation>
+    </message>
+    <message>
+        <source>ARURF 2v2</source>
+        <translation>ARURF 2c2</translation>
+    </message>
+    <message>
+        <source>ARURF 3v3</source>
+        <translation>ARURF 3c3</translation>
+    </message>
+    <message>
+        <source>ARURF 4v4</source>
+        <translation>ARURF 4c4</translation>
+    </message>
+    <message>
+        <source>Ascension</source>
+        <translation>Ascension</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normale</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Fortune&apos;s Favor)</source>
+        <translation>TFT (Faveur de la fortune)</translation>
+    </message>
+    <message>
+        <source>1v0 (Fortune&apos;s Favor)</source>
+        <translation>1c0 (Faveur de la fortune)</translation>
+    </message>
+    <message>
+        <source>2v0 (Fortune&apos;s Favor)</source>
+        <translation>2c0 (Faveur de la fortune)</translation>
+    </message>
+    <message>
+        <source>1v7 Bots (Fortune&apos;s Favor)</source>
+        <translation>1c7 IA (Faveur de la fortune)</translation>
+    </message>
+    <message>
+        <source>Legend of the Poro King</source>
+        <translation>Légende du roi Poro</translation>
+    </message>
+    <message>
+        <source>Ranked</source>
+        <translation>Classée</translation>
+    </message>
+    <message>
+        <source>ARAM</source>
+        <translation>ARAM</translation>
+    </message>
+    <message>
+        <source>Ranked Solo/Duo</source>
+        <translation>Solo/Duo</translation>
+    </message>
+    <message>
+        <source>Nexus Siege</source>
+        <translation>Siège du Nexus</translation>
+    </message>
+    <message>
+        <source>Level 100 Gauntlet</source>
+        <translation>Défi niveau 100</translation>
+    </message>
+    <message>
+        <source>TFT Custom</source>
+        <translation>TFT personnalisée</translation>
+    </message>
+    <message>
+        <source>Ranked Flex</source>
+        <translation>Flex</translation>
+    </message>
+    <message>
+        <source>Clash</source>
+        <translation>Clash</translation>
+    </message>
+    <message>
+        <source>The Teemoing</source>
+        <translation>Le règne de Teemo</translation>
+    </message>
+    <message>
+        <source>TFT Hyper Roll Custom</source>
+        <translation>TFT Hyper Roll personnalisé</translation>
+    </message>
+    <message>
+        <source>Hexakill</source>
+        <translation>Hexakill</translation>
+    </message>
+    <message>
+        <source>Hexakill 1v1</source>
+        <translation>Hexakill 1c1</translation>
+    </message>
+    <message>
+        <source>Twisted Treeline 1v1</source>
+        <translation>Forêt torturée 1c1</translation>
+    </message>
+    <message>
+        <source>Tutorial Part 1</source>
+        <translation>Didacticiel 1</translation>
+    </message>
+    <message>
+        <source>Invasion (Normal)</source>
+        <translation>Invasion (normale)</translation>
+    </message>
+    <message>
+        <source>Tutorial Part 2</source>
+        <translation>Didacticiel 2</translation>
+    </message>
+    <message>
+        <source>Invasion (Onslaught)</source>
+        <translation>Invasion (assaut)</translation>
+    </message>
+    <message>
+        <source>Tutorial Part 3</source>
+        <translation>Didacticiel 3</translation>
+    </message>
+    <message>
+        <source>Overcharge</source>
+        <translation>Surcharge</translation>
+    </message>
+    <message>
+        <source>Snow Battle ARURF</source>
+        <translation>ARURF des neiges</translation>
+    </message>
+    <message>
+        <source>One For All</source>
+        <translation>Un pour tous</translation>
+    </message>
+    <message>
+        <source>Arena</source>
+        <translation>Arena</translation>
+    </message>
+    <message>
+        <source>Special map</source>
+        <translation>Carte spéciale</translation>
+    </message>
+    <message>
+        <source>Summoner&apos;s Rift</source>
+        <translation>Faille de l’invocateur</translation>
+    </message>
+    <message>
+        <source>Howling Abyss</source>
+        <translation>Abîme hurlant</translation>
+    </message>
+    <message>
+        <source>Draft</source>
+        <translation>Draft</translation>
+    </message>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>Solo/Duo</translation>
+    </message>
+    <message>
+        <source>Blind</source>
+        <translation>Aveugle</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>Flex</translation>
+    </message>
+    <message>
+        <source>Swiftplay</source>
+        <translation>Partie accélérée</translation>
+    </message>
+    <message>
+        <source>Quickplay</source>
+        <translation>Partie rapide</translation>
+    </message>
+    <message>
+        <source>Ranked 5s</source>
+        <translation>Classée à 5</translation>
+    </message>
+    <message>
+        <source>ARAM Clash</source>
+        <translation>Clash ARAM</translation>
+    </message>
+    <message>
+        <source>ARURF</source>
+        <translation>ARURF</translation>
+    </message>
+    <message>
+        <source>URF</source>
+        <translation>URF</translation>
+    </message>
+    <message>
+        <source>Practice</source>
+        <translation>Entraînement</translation>
+    </message>
+</context>
+<context>
+    <name>GameRow</name>
+    <message>
+        <source>Solo</source>
+        <translation>Solo</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>Flex</translation>
+    </message>
+    <message>
+        <source>Queue %1</source>
+        <translation>File %1</translation>
+    </message>
+    <message>
+        <source>%1 CS</source>
+        <translation>%1 CS</translation>
+    </message>
+    <message>
+        <source>%1m</source>
+        <translation>%1&#xa0;min</translation>
+    </message>
+    <message>
+        <source>KP %1</source>
+        <translation>KP %1</translation>
+    </message>
+    <message>
+        <source>Position: %1</source>
+        <translation>Poste&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Duration: %1</source>
+        <translation>Durée&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Level: %1</source>
+        <translation>Niveau&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Damage: %1</source>
+        <translation>Dégâts&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Gold: %1</source>
+        <translation>Or&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Vision: %1</source>
+        <translation>Vision&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Seraphine score: %1</source>
+        <translation>Score Seraphine&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>MVP: best score on the winning team, SVP: best on the losing team</source>
+        <translation>Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équipe perdante</translation>
+    </message>
+</context>
+<context>
+    <name>GameSettingsBackupCard</name>
+    <message>
+        <source>Back up now</source>
+        <translation>Sauvegarder</translation>
+    </message>
+    <message>
+        <source>No backups yet. Imports only work while the game is not running; the settings you had before an import are kept as &quot;Before last import&quot;.</source>
+        <translation>Aucune sauvegarde. Fermez le jeu avant d’importer. Vos paramètres actuels seront conservés sous «&#xa0;Avant le dernier import&#xa0;».</translation>
+    </message>
+    <message>
+        <source>Before last import</source>
+        <translation>Avant le dernier import</translation>
+    </message>
+    <message>
+        <source>The game&apos;s settings file was not found. Set the client path in Settings, or start the client once.</source>
+        <translation>Fichier de paramètres introuvable. Indiquez le chemin du client dans les paramètres ou lancez le client une fois.</translation>
+    </message>
+    <message>
+        <source>This is not a game settings file.</source>
+        <translation>Ce fichier ne contient pas de paramètres de jeu.</translation>
+    </message>
+    <message>
+        <source>Close the game first: it saves its own settings when it ends.</source>
+        <translation>Fermez d’abord le jeu. Il enregistre ses paramètres en quittant.</translation>
+    </message>
+    <message>
+        <source>The file could not be read or written.</source>
+        <translation>Impossible de lire ou d’écrire le fichier.</translation>
+    </message>
+    <message>
+        <source>Backup failed</source>
+        <translation>Échec de la sauvegarde</translation>
+    </message>
+    <message>
+        <source>Replace backup?</source>
+        <translation>Remplacer la sauvegarde&#xa0;?</translation>
+    </message>
+    <message>
+        <source>A backup named &quot;{0}&quot; already exists. Replace it?</source>
+        <translation>La sauvegarde «&#xa0;{0}&#xa0;» existe déjà. La remplacer&#xa0;?</translation>
+    </message>
+    <message>
+        <source>Game settings saved as &quot;{0}&quot;</source>
+        <translation>Paramètres du jeu enregistrés sous «&#xa0;{0}&#xa0;»</translation>
+    </message>
+    <message>
+        <source>Import failed</source>
+        <translation>Échec de l’import</translation>
+    </message>
+    <message>
+        <source>Import game settings?</source>
+        <translation>Importer les paramètres du jeu&#xa0;?</translation>
+    </message>
+    <message>
+        <source>The game&apos;s current settings will be replaced by &quot;{0}&quot;. They are kept as &quot;{1}&quot;, so this can be undone.</source>
+        <translation>«&#xa0;{0}&#xa0;» remplacera vos paramètres actuels. Vous pourrez les restaurer à partir de «&#xa0;{1}&#xa0;».</translation>
+    </message>
+    <message>
+        <source>Game settings imported</source>
+        <translation>Paramètres du jeu importés</translation>
+    </message>
+    <message>
+        <source>The file stays locked.</source>
+        <translation>Le fichier reste verrouillé.</translation>
+    </message>
+    <message>
+        <source>Turn on &quot;Lock config&quot; to keep them when you switch accounts.</source>
+        <translation>Activez «&#xa0;Verrouiller les paramètres&#xa0;» pour les conserver en changeant de compte.</translation>
+    </message>
+    <message>
+        <source>Delete backup?</source>
+        <translation>Supprimer la sauvegarde&#xa0;?</translation>
+    </message>
+    <message>
+        <source>&quot;{0}&quot; will be deleted.</source>
+        <translation>«&#xa0;{0}&#xa0;» sera supprimé.</translation>
+    </message>
+    <message>
+        <source>Delete failed</source>
+        <translation>Échec de la suppression</translation>
+    </message>
+</context>
+<context>
+    <name>GameSettingsBackupRow</name>
+    <message>
+        <source>Import</source>
+        <translation>Importer</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+</context>
+<context>
+    <name>GameTabColorSettingCard</name>
+    <message>
+        <source>Color of wins:</source>
+        <translation>Victoires&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Color of losses:</source>
+        <translation>Défaites&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Color of remakes:</source>
+        <translation>Parties relancées&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Rétablir</translation>
+    </message>
+    <message>
+        <source>Default color</source>
+        <translation>Couleur par défaut</translation>
+    </message>
+    <message>
+        <source>Custom color</source>
+        <translation>Couleur personnalisée</translation>
+    </message>
+    <message>
+        <source>Choose color</source>
+        <translation>Choisir la couleur</translation>
+    </message>
+</context>
+<context>
+    <name>GameTags</name>
+    <message>
+        <source>Double kill</source>
+        <translation>Doublé</translation>
+    </message>
+    <message>
+        <source>Triple kill</source>
+        <translation>Triplé</translation>
+    </message>
+    <message>
+        <source>Quadra kill</source>
+        <translation>Quadruplé</translation>
+    </message>
+    <message>
+        <source>Penta kill</source>
+        <translation>Quintuplé</translation>
+    </message>
+    <message>
+        <source>%1st</source>
+        <translation>%1er</translation>
+    </message>
+    <message>
+        <source>%1nd</source>
+        <translation>%1e</translation>
+    </message>
+    <message>
+        <source>%1rd</source>
+        <translation>%1e</translation>
+    </message>
+    <message>
+        <source>%1th</source>
+        <translation>%1e</translation>
+    </message>
+</context>
+<context>
+    <name>GameTitleBar</name>
+    <message>
+        <source>Copy game ID</source>
+        <translation>Copier l’ID de partie</translation>
+    </message>
+    <message>
+        <source>Remake</source>
+        <translation>Refaire</translation>
+    </message>
+    <message>
+        <source>Victory</source>
+        <translation>Victoire</translation>
+    </message>
+    <message>
+        <source>Defeat</source>
+        <translation>Défaite</translation>
+    </message>
+    <message>
+        <source>1st</source>
+        <translation>1er</translation>
+    </message>
+    <message>
+        <source>2nd</source>
+        <translation>2e</translation>
+    </message>
+    <message>
+        <source>3rd</source>
+        <translation>3e</translation>
+    </message>
+    <message>
+        <source>4rd</source>
+        <translation>4e</translation>
+    </message>
+    <message>
+        <source>5rd</source>
+        <translation>5e</translation>
+    </message>
+    <message>
+        <source>6rd</source>
+        <translation>6e</translation>
+    </message>
+    <message>
+        <source>7rd</source>
+        <translation>7e</translation>
+    </message>
+    <message>
+        <source>8th</source>
+        <translation>8e</translation>
+    </message>
+    <message>
+        <source>Game ID</source>
+        <translation>ID de partie</translation>
+    </message>
+    <message>
+        <source>Duration</source>
+        <translation>Durée</translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation>Date</translation>
+    </message>
+</context>
+<context>
+    <name>GoldOverlay</name>
+    <message>
+        <source>Item value</source>
+        <translation>Valeur des objets</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>Vous</translation>
+    </message>
+    <message>
+        <source>Enemy</source>
+        <translation>Ennemis</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Bleu</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Rouge</translation>
+    </message>
+</context>
+<context>
+    <name>GraphCard</name>
+    <message>
+        <source>Gold earned</source>
+        <translation>Or gagné</translation>
+    </message>
+    <message>
+        <source>Experience</source>
+        <translation>Expérience</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Damage to champions</source>
+        <translation>Dégâts aux champions</translation>
+    </message>
+    <message>
+        <source>Pick champions above to compare them.</source>
+        <translation>Sélectionnez les champions à comparer ci-dessus.</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryFilters</name>
+    <message>
+        <source>All results</source>
+        <translation>Tous les résultats</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>Victoire</translation>
+    </message>
+    <message>
+        <source>Loss</source>
+        <translation>Défaite</translation>
+    </message>
+    <message>
+        <source>All time</source>
+        <translation>Toute la période</translation>
+    </message>
+    <message>
+        <source>Last 3 hours</source>
+        <translation>3 dernières heures</translation>
+    </message>
+    <message>
+        <source>Last 12 hours</source>
+        <translation>12 dernières heures</translation>
+    </message>
+    <message>
+        <source>Last 24 hours</source>
+        <translation>24 dernières heures</translation>
+    </message>
+    <message>
+        <source>Last 3 days</source>
+        <translation>3 derniers jours</translation>
+    </message>
+    <message>
+        <source>Last 7 days</source>
+        <translation>7 derniers jours</translation>
+    </message>
+    <message>
+        <source>Last 30 days</source>
+        <translation>30 derniers jours</translation>
+    </message>
+    <message>
+        <source>Champions</source>
+        <translation>Champions</translation>
+    </message>
+    <message>
+        <source>Played with</source>
+        <translation>Parties avec</translation>
+    </message>
+    <message>
+        <source>Positions</source>
+        <translation>Postes</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Haut</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>Jungle</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>Milieu</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>Bas</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>Support</translation>
+    </message>
+    <message>
+        <source>Clean samples</source>
+        <translation>Parties valides</translation>
+    </message>
+    <message>
+        <source>Matched games of at least 10 minutes, excluding remakes, aborted games and PvE</source>
+        <translation>Parties en file d’au moins 10&#xa0;minutes, hors parties relancées, interrompues ou en JcE</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Effacer</translation>
+    </message>
+</context>
+<context>
+    <name>HomeInterface</name>
+    <message>
+        <source>Waiting for LOL Client</source>
+        <translation>En attente du client LoL</translation>
+    </message>
+</context>
+<context>
+    <name>ItemBuildCard</name>
+    <message>
+        <source>Item build</source>
+        <translation>Ordre d’achat</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1&#xa0;min</translation>
+    </message>
+    <message>
+        <source>No purchases recorded.</source>
+        <translation>Aucun achat enregistré.</translation>
+    </message>
+</context>
+<context>
+    <name>ItemGoldContent</name>
+    <message>
+        <source>Item value</source>
+        <translation>Valeur des objets</translation>
+    </message>
+    <message>
+        <source>Your team</source>
+        <translation>Votre équipe</translation>
+    </message>
+    <message>
+        <source>Enemy team</source>
+        <translation>Équipe adverse</translation>
+    </message>
+    <message>
+        <source>Blue team</source>
+        <translation>Équipe bleue</translation>
+    </message>
+    <message>
+        <source>Red team</source>
+        <translation>Équipe rouge</translation>
+    </message>
+    <message>
+        <source>Item value: total cost of the items each player holds (not gold earned).</source>
+        <translation>Valeur totale des objets détenus par chaque joueur, indépendamment de l’or gagné.</translation>
+    </message>
+    <message>
+        <source>Enemy items are what the scoreboard shows (last seen). Unspent gold of other players is not available.</source>
+        <translation>Les objets ennemis sont ceux du tableau des scores à la dernière apparition. Le solde d’or des autres joueurs est inconnu.</translation>
+    </message>
+    <message>
+        <source>Your unspent gold: {0}</source>
+        <translation>Votre or disponible&#xa0;: {0}</translation>
+    </message>
+    <message>
+        <source>You are not on either team (spectating?): the difference is blue minus red.</source>
+        <translation>Vous n’êtes dans aucune équipe (en observation&#xa0;?). L’écart correspond au total bleu moins le total rouge.</translation>
+    </message>
+    <message>
+        <source>vs</source>
+        <translation>vs</translation>
+    </message>
+    <message>
+        <source>No lanes in this mode</source>
+        <translation>Ce mode n’a pas de voies</translation>
+    </message>
+    <message>
+        <source>Players sorted by item value</source>
+        <translation>Joueurs triés par valeur d’objets</translation>
+    </message>
+    <message>
+        <source>{0} is dead (dimmed)</source>
+        <translation>{0} est mort (grisé)</translation>
+    </message>
+</context>
+<context>
+    <name>ItemsWidget</name>
+    <message>
+        <source>Games</source>
+        <translation>parties</translation>
+    </message>
+</context>
+<context>
+    <name>JungleSection</name>
+    <message>
+        <source>From this player&apos;s recent jungle games: the first camp is the camp nearest to the player at 1:00; the map share counts the position each minute and takedowns in the first 14 minutes; a level 3 gank is 12-19 CS at level 3 with a takedown (or champion damage) by 3:00. Method from League Akari</source>
+        <translation>Sur les dernières parties en jungle de ce joueur, le premier camp est le plus proche à 1:00. La répartition sur la carte tient compte de la position à chaque minute et des participations aux éliminations pendant les 14 premières minutes. Un gank de niveau 3 correspond à une élimination, une assistance ou des dégâts à un champion avant 3:00 au niveau 3 avec 12 à 19&#xa0;CS. Méthode de League Akari.</translation>
+    </message>
+    <message>
+        <source>Red buff</source>
+        <translation>Buff rouge</translation>
+    </message>
+    <message>
+        <source>Blue buff</source>
+        <translation>Buff bleu</translation>
+    </message>
+    <message>
+        <source>Wolves</source>
+        <translation>Loups</translation>
+    </message>
+    <message>
+        <source>Raptors</source>
+        <translation>Corbins</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>Jungle</translation>
+    </message>
+    <message>
+        <source>No timeline of a recent jungle game</source>
+        <translation>Aucune chronologie récente en jungle</translation>
+    </message>
+    <message>
+        <source>%1, %2 games</source>
+        <translation>%1, %2 parties</translation>
+    </message>
+    <message>
+        <source>all champions, %1 games</source>
+        <translation>tous les champions, %1 parties</translation>
+    </message>
+    <message>
+        <source>Jungle · %1</source>
+        <translation>Jungle · %1</translation>
+    </message>
+    <message>
+        <source>Blue side start (%1):</source>
+        <translation>Départ côté bleu (%1)&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Red side start (%1):</source>
+        <translation>Départ côté rouge (%1)&#xa0;:</translation>
+    </message>
+    <message>
+        <source>invade %1</source>
+        <translation>invasion %1</translation>
+    </message>
+    <message>
+        <source>First 14 min:</source>
+        <translation>14 premières min&#xa0;:</translation>
+    </message>
+    <message>
+        <source>top %1</source>
+        <translation>haut %1</translation>
+    </message>
+    <message>
+        <source>mid %1</source>
+        <translation>milieu %1</translation>
+    </message>
+    <message>
+        <source>bot %1</source>
+        <translation>bas %1</translation>
+    </message>
+    <message>
+        <source>Ganks:</source>
+        <translation>Ganks&#xa0;:</translation>
+    </message>
+    <message>
+        <source>level 3 %1/%2</source>
+        <translation>niv. 3 %1/%2</translation>
+    </message>
+    <message>
+        <source>level 4 %1/%2</source>
+        <translation>niv. 4 %1/%2</translation>
+    </message>
+    <message>
+        <source>First dragon</source>
+        <translation>Premier dragon</translation>
+    </message>
+</context>
+<context>
+    <name>LabelContextMenu</name>
+    <message>
+        <source>Copy</source>
+        <translation>Copier</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Tout sélectionner</translation>
+    </message>
+</context>
+<context>
+    <name>LateItemsCard</name>
+    <message>
+        <source>Late-game items</source>
+        <translation>Objets de fin de partie</translation>
+    </message>
+    <message>
+        <source>Other items in final builds</source>
+        <translation>Autres objets du build final</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>Choix</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>Vict. (%)</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>Parties</translation>
+    </message>
+</context>
+<context>
+    <name>LedgerPanel</name>
+    <message>
+        <source>Cooldown ledger</source>
+        <translation>Délais de récupération</translation>
+    </message>
+</context>
+<context>
+    <name>LineEditSettingCard</name>
+    <message>
+        <source>Apply</source>
+        <translation>Appliquer</translation>
+    </message>
+    <message>
+        <source>Now: </source>
+        <translation>Actuel&#xa0;: </translation>
+    </message>
+</context>
+<context>
+    <name>ListTitleBar</name>
+    <message>
+        <source>Champion</source>
+        <translation>Champion</translation>
+    </message>
+    <message>
+        <source>Tier</source>
+        <translation>Palier</translation>
+    </message>
+    <message>
+        <source>Win Rate</source>
+        <translation>Victoires (%)</translation>
+    </message>
+    <message>
+        <source>Pick Rate</source>
+        <translation>Sélection</translation>
+    </message>
+    <message>
+        <source>Ban Rate</source>
+        <translation>Bannissement</translation>
+    </message>
+    <message>
+        <source>Counters</source>
+        <translation>Contres</translation>
+    </message>
+</context>
+<context>
+    <name>LockConfigCard</name>
+    <message>
+        <source>Error</source>
+        <translation>Erreur</translation>
+    </message>
+    <message>
+        <source>Failed to set file permissions</source>
+        <translation>Impossible de modifier les droits du fichier</translation>
+    </message>
+</context>
+<context>
+    <name>LooseSwitchSettingCard</name>
+    <message>
+        <source>On</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Désactivé</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindow</name>
+    <message>
+        <source>Start</source>
+        <translation>Démarrage</translation>
+    </message>
+    <message>
+        <source>Career</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Rechercher</translation>
+    </message>
+    <message>
+        <source>Saved players</source>
+        <translation>Joueurs enregistrés</translation>
+    </message>
+    <message>
+        <source>Game Information</source>
+        <translation>Partie en cours</translation>
+    </message>
+    <message>
+        <source>Auxiliary Functions</source>
+        <translation>Outils</translation>
+    </message>
+    <message>
+        <source>Back to Lobby</source>
+        <translation>Retour au salon</translation>
+    </message>
+    <message>
+        <source>Notice</source>
+        <translation>Annonces</translation>
+    </message>
+    <message>
+        <source>Start LOL</source>
+        <translation>Lancer LoL</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Paramètres</translation>
+    </message>
+    <message>
+        <source>The server returned abnormal content, which may be under maintenance.</source>
+        <translation>Réponse inattendue du serveur. Une maintenance est peut-être en cours.</translation>
+    </message>
+    <message>
+        <source>Exceeded maximum retry attempts.</source>
+        <translation>Nombre maximal de tentatives atteint.</translation>
+    </message>
+    <message>
+        <source>LCU request error</source>
+        <translation>Erreur de requête LCU</translation>
+    </message>
+    <message>
+        <source>Connect API</source>
+        <translation>Connexion à l’API</translation>
+    </message>
+    <message>
+        <source>Check Update Failed</source>
+        <translation>Échec de la recherche de mises à jour</translation>
+    </message>
+    <message>
+        <source>Failed to check for updates, possibly unable to connect to Github.</source>
+        <translation>Impossible de rechercher les mises à jour. Vérifiez votre connexion à GitHub.</translation>
+    </message>
+    <message>
+        <source>Up to Date</source>
+        <translation>À jour</translation>
+    </message>
+    <message>
+        <source>You are using the latest version ({}).</source>
+        <translation>Vous utilisez la dernière version ({}).</translation>
+    </message>
+    <message>
+        <source>Fetch notice Failed</source>
+        <translation>Échec du chargement des annonces</translation>
+    </message>
+    <message>
+        <source>Failed to fetch notice, possibly unable to connect to Github.</source>
+        <translation>Impossible de charger les annonces. Vérifiez votre connexion à GitHub.</translation>
+    </message>
+    <message>
+        <source>Update paused</source>
+        <translation>Mise à jour en pause</translation>
+    </message>
+    <message>
+        <source>Downloading update</source>
+        <translation>Téléchargement de la mise à jour</translation>
+    </message>
+    <message>
+        <source>Update failed</source>
+        <translation>Échec de la mise à jour</translation>
+    </message>
+    <message>
+        <source>Update ready</source>
+        <translation>Mise à jour prête</translation>
+    </message>
+    <message>
+        <source>Restart after the game to finish updating.</source>
+        <translation>Redémarrez après la partie pour terminer la mise à jour.</translation>
+    </message>
+    <message>
+        <source>Restart once the client is ready to finish updating.</source>
+        <translation>Redémarrez dès que le client est prêt pour terminer la mise à jour.</translation>
+    </message>
+    <message>
+        <source>This update is no longer available; please check for updates again.</source>
+        <translation>Cette mise à jour n’est plus disponible. Relancez la recherche.</translation>
+    </message>
+    <message>
+        <source>Update did not complete</source>
+        <translation>Mise à jour inachevée</translation>
+    </message>
+    <message>
+        <source>This update does not match your install and could not be applied. Please download the latest release manually. See the log: {}</source>
+        <translation>Cette mise à jour ne correspond pas à votre installation et n’a pas été appliquée. Téléchargez la dernière version manuellement. Journal&#xa0;: {}</translation>
+    </message>
+    <message>
+        <source>Seraphine could not repair a failed update. Please download the latest release manually. See the log: {}</source>
+        <translation>Seraphine n’a pas pu réparer la mise à jour. Téléchargez la dernière version manuellement. Journal&#xa0;: {}</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Télécharger</translation>
+    </message>
+    <message>
+        <source>Updating to v{} failed and could not be fully rolled back. See the log: {}</source>
+        <translation>Échec de la mise à jour vers la v{}. La restauration est incomplète. Journal&#xa0;: {}</translation>
+    </message>
+    <message>
+        <source>Updating to v{} failed; the previous version was kept. See the log: {}</source>
+        <translation>Échec de la mise à jour vers la v{}. La version précédente a été conservée. Journal&#xa0;: {}</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Réessayer</translation>
+    </message>
+    <message>
+        <source>Seraphine v{} is ready. Restart to finish updating.</source>
+        <translation>Seraphine v{} est prêt. Redémarrez pour terminer la mise à jour.</translation>
+    </message>
+    <message>
+        <source>Restart now</source>
+        <translation>Redémarrer</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Plus tard</translation>
+    </message>
+    <message>
+        <source>Starting the updater...</source>
+        <translation>Lancement de la mise à jour…</translation>
+    </message>
+    <message>
+        <source>An update is still being downloaded; you will be asked again when it is ready.</source>
+        <translation>Le téléchargement est en cours. Vous serez averti dès qu’il sera terminé.</translation>
+    </message>
+    <message>
+        <source>Could not start the updater. See the log: {}</source>
+        <translation>Impossible de lancer la mise à jour. Journal&#xa0;: {}</translation>
+    </message>
+    <message>
+        <source>Get cmdline error</source>
+        <translation>Paramètres de lancement introuvables</translation>
+    </message>
+    <message>
+        <source>Try running Seraphine as an administrator</source>
+        <translation>Essayez de lancer Seraphine en tant qu’administrateur</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation>Quitter</translation>
+    </message>
+    <message>
+        <source> (</source>
+        <translation> (</translation>
+    </message>
+    <message>
+        <source>)</source>
+        <translation>)</translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation>, </translation>
+    </message>
+    <message>
+        <source>Start LOL successfully</source>
+        <translation>LoL lancé</translation>
+    </message>
+    <message>
+        <source>Invalid path</source>
+        <translation>Chemin incorrect</translation>
+    </message>
+    <message>
+        <source>Please set the correct directory of the LOL client in the setting page</source>
+        <translation>Indiquez le dossier du client LoL dans les paramètres</translation>
+    </message>
+    <message>
+        <source>Do you wish to exit?</source>
+        <translation>Quitter Seraphine&#xa0;?</translation>
+    </message>
+    <message>
+        <source>Choose action for close button (you can modify it at any time in the settings page)</source>
+        <translation>Choisissez l’action du bouton de fermeture. Vous pourrez la modifier dans les paramètres.</translation>
+    </message>
+    <message>
+        <source>Minimize</source>
+        <translation>Réduire</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>Quitter</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>Accueil</translation>
+    </message>
+    <message>
+        <source>Selecting Champions</source>
+        <translation>Sélection des champions</translation>
+    </message>
+    <message>
+        <source>Blue Team</source>
+        <translation>Équipe bleue</translation>
+    </message>
+    <message>
+        <source>Red Team</source>
+        <translation>Équipe rouge</translation>
+    </message>
+    <message>
+        <source>Gaming</source>
+        <translation>En partie</translation>
+    </message>
+    <message>
+        <source>Waiting for status</source>
+        <translation>En attente du résultat</translation>
+    </message>
+    <message>
+        <source>End of game</source>
+        <translation>Fin de partie</translation>
+    </message>
+    <message>
+        <source>Lobby</source>
+        <translation>Salon</translation>
+    </message>
+    <message>
+        <source>Ready check</source>
+        <translation>Confirmation</translation>
+    </message>
+    <message>
+        <source>Match making</source>
+        <translation>Recherche de partie</translation>
+    </message>
+    <message>
+        <source>Waiting reconnect</source>
+        <translation>En attente de reconnexion</translation>
+    </message>
+    <message>
+        <source>Exception occurred 😥</source>
+        <translation>Une erreur est survenue 😥</translation>
+    </message>
+    <message>
+        <source>Seraphine is still running. Details are in the log.</source>
+        <translation>Seraphine fonctionne toujours. Consultez le journal pour plus de détails.</translation>
+    </message>
+    <message>
+        <source>Copy details</source>
+        <translation>Copier les détails</translation>
+    </message>
+    <message>
+        <source>Copied</source>
+        <translation>Copié</translation>
+    </message>
+</context>
+<context>
+    <name>MatchBuildView</name>
+    <message>
+        <source>Loading build data...</source>
+        <translation>Chargement du build…</translation>
+    </message>
+    <message>
+        <source>The client&apos;s match timeline has no item purchases or skill level-ups.</source>
+        <translation>La chronologie du client ne contient aucun achat d’objet ni amélioration de compétence.</translation>
+    </message>
+    <message>
+        <source>Build data isn&apos;t available for this game.</source>
+        <translation>Le build de cette partie est indisponible.</translation>
+    </message>
+</context>
+<context>
+    <name>MatchGraphView</name>
+    <message>
+        <source>Loading graphs...</source>
+        <translation>Chargement des graphiques…</translation>
+    </message>
+    <message>
+        <source>Graphs aren&apos;t available for this game.</source>
+        <translation>Les graphiques de cette partie sont indisponibles.</translation>
+    </message>
+    <message>
+        <source>The match timeline has no per-minute data.</source>
+        <translation>La chronologie ne contient aucune donnée par minute.</translation>
+    </message>
+</context>
+<context>
+    <name>MessageBox</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+</context>
+<context>
+    <name>MessageBoxBase</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+</context>
+<context>
+    <name>MultiChampionSelectMsgBox</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Choose Champions</source>
+        <translation>Choisir des champions</translation>
+    </message>
+</context>
+<context>
+    <name>MultiPathSettingMsgBox</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Set LOL Client path</source>
+        <translation>Dossier du client LoL</translation>
+    </message>
+</context>
+<context>
+    <name>NavigationPanel</name>
+    <message>
+        <source>Back</source>
+        <translation>Retour</translation>
+    </message>
+    <message>
+        <source>Close Navigation</source>
+        <translation>Fermer le menu</translation>
+    </message>
+    <message>
+        <source>Open Navigation</source>
+        <translation>Ouvrir le menu</translation>
+    </message>
+</context>
+<context>
+    <name>NoticeMessageBox</name>
+    <message>
+        <source>Notice</source>
+        <translation>Annonces</translation>
+    </message>
+    <message>
+        <source>Ok</source>
+        <translation>Compris</translation>
+    </message>
+</context>
+<context>
+    <name>OnlineAvailabilityCard</name>
+    <message>
+        <source>Your online availability will be shown:</source>
+        <translation>Statut à afficher&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Appliquer</translation>
+    </message>
+    <message>
+        <source>chat</source>
+        <translation>En ligne</translation>
+    </message>
+    <message>
+        <source>away</source>
+        <translation>Absent</translation>
+    </message>
+    <message>
+        <source>offline</source>
+        <translation>Hors ligne</translation>
+    </message>
+    <message>
+        <source>Availability</source>
+        <translation>Disponibilité</translation>
+    </message>
+</context>
+<context>
+    <name>OnlineStatusCard</name>
+    <message>
+        <source>Online status you want to change to:</source>
+        <translation>Nouveau message de statut&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Appliquer</translation>
+    </message>
+    <message>
+        <source>Please input your status</source>
+        <translation>Saisir un message</translation>
+    </message>
+</context>
+<context>
+    <name>OpggWindow</name>
+    <message>
+        <source>Top</source>
+        <translation>Haut</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>Jungle</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>Milieu</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>Bas</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>Support</translation>
+    </message>
+    <message>
+        <source>Show Tier / Build</source>
+        <translation>Classement / Build</translation>
+    </message>
+    <message>
+        <source>Ranked</source>
+        <translation>Classée</translation>
+    </message>
+    <message>
+        <source>Aram</source>
+        <translation>ARAM</translation>
+    </message>
+    <message>
+        <source>Arena</source>
+        <translation>Arena</translation>
+    </message>
+    <message>
+        <source>Urf</source>
+        <translation>URF</translation>
+    </message>
+    <message>
+        <source>Nexus Blitz</source>
+        <translation>Raid du Nexus</translation>
+    </message>
+    <message>
+        <source>All regions</source>
+        <translation>Monde</translation>
+    </message>
+    <message>
+        <source>Korea</source>
+        <translation>Corée</translation>
+    </message>
+    <message>
+        <source>North America</source>
+        <translation>Amérique du Nord</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tout</translation>
+    </message>
+    <message>
+        <source>Gold -</source>
+        <translation>Or et moins</translation>
+    </message>
+    <message>
+        <source>Gold +</source>
+        <translation>Or +</translation>
+    </message>
+    <message>
+        <source>Platinum +</source>
+        <translation>Platine +</translation>
+    </message>
+    <message>
+        <source>Emerald +</source>
+        <translation>Émeraude +</translation>
+    </message>
+    <message>
+        <source>Diamond +</source>
+        <translation>Diamant +</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Maître</translation>
+    </message>
+    <message>
+        <source>Master +</source>
+        <translation>Maître +</translation>
+    </message>
+    <message>
+        <source>Grandmaster</source>
+        <translation>Grand maître</translation>
+    </message>
+    <message>
+        <source>Challenger</source>
+        <translation>Challenger</translation>
+    </message>
+    <message>
+        <source>Version: </source>
+        <translation>Version&#xa0;: </translation>
+    </message>
+</context>
+<context>
+    <name>OptionTableCard</name>
+    <message>
+        <source>Games</source>
+        <translation>Parties</translation>
+    </message>
+</context>
+<context>
+    <name>PathDraggableWidget</name>
+    <message>
+        <source>Choose folder</source>
+        <translation>Choisir un dossier</translation>
+    </message>
+    <message>
+        <source>Editing failed</source>
+        <translation>Échec de la modification</translation>
+    </message>
+    <message>
+        <source>Path &quot;</source>
+        <translation>Le chemin «&#xa0;</translation>
+    </message>
+    <message>
+        <source>&quot; already exists</source>
+        <translation>&#xa0;» existe déjà</translation>
+    </message>
+</context>
+<context>
+    <name>PathTabItem</name>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Modifier</translation>
+    </message>
+</context>
+<context>
+    <name>PerformancePanel</name>
+    <message>
+        <source>Recent %1 games</source>
+        <translation>%1 dernières parties</translation>
+    </message>
+    <message>
+        <source>loading season...</source>
+        <translation>Chargement de la saison…</translation>
+    </message>
+    <message>
+        <source>vs season %1 ranked games</source>
+        <translation>vs %1 classées cette saison</translation>
+    </message>
+    <message>
+        <source>vs the newest %1 season games</source>
+        <translation>vs %1 dernières de la saison</translation>
+    </message>
+    <message>
+        <source>vs season %1 games</source>
+        <translation>vs %1 parties cette saison</translation>
+    </message>
+    <message>
+        <source>Season</source>
+        <translation>Saison</translation>
+    </message>
+    <message>
+        <source>Kill participation: (kills + assists) / your team&apos;s kills, averaged over games.</source>
+        <translation>Moyenne par partie du rapport (éliminations + assistances) / éliminations de l’équipe.</translation>
+    </message>
+    <message>
+        <source>Season value from %1 games with full team data.</source>
+        <translation>La valeur de saison porte sur %1 parties avec des données d’équipe complètes.</translation>
+    </message>
+    <message>
+        <source>Share of games won. Remakes are not counted.</source>
+        <translation>Proportion de parties gagnées, hors parties relancées.</translation>
+    </message>
+    <message>
+        <source>Season value: Ranked Solo/Duo + Flex record.</source>
+        <translation>Le bilan de la saison regroupe les classées Solo/Duo et Flex.</translation>
+    </message>
+    <message>
+        <source>Win rate</source>
+        <translation>Victoires (%)</translation>
+    </message>
+    <message>
+        <source>Avg. KDA</source>
+        <translation>KDA moyen</translation>
+    </message>
+    <message>
+        <source>(Kills + Assists) / Deaths, summed over the games.</source>
+        <translation>(Éliminations + assistances) / morts sur l’ensemble des parties.</translation>
+    </message>
+    <message>
+        <source>Kill participation</source>
+        <translation>Participation</translation>
+    </message>
+    <message>
+        <source>Avg. game length</source>
+        <translation>Durée moyenne</translation>
+    </message>
+    <message>
+        <source>Average game duration, remakes excluded. Neither longer nor shorter is better, so the change is shown in a neutral color.</source>
+        <translation>Durée moyenne hors parties relancées. La variation est en couleur neutre car la durée ne traduit pas la qualité d’une partie.</translation>
+    </message>
+    <message>
+        <source>Performance</source>
+        <translation>Performances</translation>
+    </message>
+</context>
+<context>
+    <name>PipsPager</name>
+    <message>
+        <source>Next Page</source>
+        <translation>Page suivante</translation>
+    </message>
+    <message>
+        <source>Previous Page</source>
+        <translation>Page précédente</translation>
+    </message>
+</context>
+<context>
+    <name>PlayStyleView</name>
+    <message>
+        <source>%1h %2m</source>
+        <translation>%1&#xa0;h %2&#xa0;min</translation>
+    </message>
+    <message>
+        <source>%1m</source>
+        <translation>%1&#xa0;min</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tout</translation>
+    </message>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>Solo/Duo</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>Flex</translation>
+    </message>
+    <message>
+        <source>Season %1</source>
+        <translation>Saison %1</translation>
+    </message>
+    <message>
+        <source>%1 of %2 games</source>
+        <translation>%1 parties sur %2</translation>
+    </message>
+    <message>
+        <source>Season sample: games since January 1 on the current major patch, newest first. Remakes and custom games (practice tool, custom lobbies) are not counted, so the count can be lower than the Performance panel&apos;s season games.</source>
+        <translation>L’échantillon couvre les parties du patch majeur actuel depuis le 1er janvier, des plus récentes aux plus anciennes. Les parties relancées ou personnalisées (entraînement, salons privés) sont exclues, ce qui peut réduire le total par rapport aux performances.</translation>
+    </message>
+    <message>
+        <source>The sample stops at the newest %1 games, so older season games are not included.</source>
+        <translation>Seules les %1 parties les plus récentes de la saison sont prises en compte.</translation>
+    </message>
+    <message>
+        <source>The filter only re-groups this sample by queue.</source>
+        <translation>Le filtre regroupe simplement cet échantillon par file.</translation>
+    </message>
+    <message>
+        <source>Summary of the clearest patterns: the main position and class when they cover at least half of the games, and the most played champion with its share of the games. Parts that are not clear-cut are left out.</source>
+        <translation>Ce résumé indique le poste et la classe joués dans au moins la moitié des parties, ainsi que le champion le plus joué et sa part des parties. Les tendances peu marquées sont omises.</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Haut</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>Jungle</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>Milieu</translation>
+    </message>
+    <message>
+        <source>Bot</source>
+        <translation>Bas</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>Support</translation>
+    </message>
+    <message>
+        <source>Marksman</source>
+        <translation>Tireur</translation>
+    </message>
+    <message>
+        <source>Mage</source>
+        <translation>Mage</translation>
+    </message>
+    <message>
+        <source>Fighter</source>
+        <translation>Combattant</translation>
+    </message>
+    <message>
+        <source>Tank</source>
+        <translation>Tank</translation>
+    </message>
+    <message>
+        <source>Assassin</source>
+        <translation>Assassin</translation>
+    </message>
+    <message>
+        <source>Mon</source>
+        <translation>Lun</translation>
+    </message>
+    <message>
+        <source>Tue</source>
+        <translation>Mar</translation>
+    </message>
+    <message>
+        <source>Wed</source>
+        <translation>Mer</translation>
+    </message>
+    <message>
+        <source>Thu</source>
+        <translation>Jeu</translation>
+    </message>
+    <message>
+        <source>Fri</source>
+        <translation>Ven</translation>
+    </message>
+    <message>
+        <source>Sat</source>
+        <translation>Sam</translation>
+    </message>
+    <message>
+        <source>Sun</source>
+        <translation>Dim</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1 partie</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1 parties</translation>
+    </message>
+    <message>
+        <source>%1 win rate</source>
+        <translation>%1 de victoires</translation>
+    </message>
+    <message>
+        <source>Small sample: fewer than %1 games, the win rate says little.</source>
+        <translation>Moins de %1 parties. Le taux de victoire est peu représentatif.</translation>
+    </message>
+    <message>
+        <source>capped at the newest %1</source>
+        <translation>limité aux %1 dernières</translation>
+    </message>
+    <message>
+        <source>Loading the season sample...</source>
+        <translation>Chargement de la saison…</translation>
+    </message>
+    <message>
+        <source>No season games to analyse yet.</source>
+        <translation>Aucune partie à analyser cette saison.</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>Parties</translation>
+    </message>
+    <message>
+        <source>Games in the sample. Remakes and custom games (practice tool, custom lobbies) are not counted, so this can be lower than the Performance panel&apos;s season games.</source>
+        <translation>Nombre de parties de l’échantillon. Les parties relancées ou personnalisées (entraînement, salons privés) sont exclues. Ce total peut donc être inférieur à celui des performances.</translation>
+    </message>
+    <message>
+        <source>Win rate</source>
+        <translation>Victoires (%)</translation>
+    </message>
+    <message>
+        <source>Share of the sample&apos;s games won.</source>
+        <translation>Proportion de victoires dans l’échantillon.</translation>
+    </message>
+    <message>
+        <source>KDA</source>
+        <translation>KDA</translation>
+    </message>
+    <message>
+        <source>(Kills + Assists) / Deaths, summed over the games. Below: average kills / deaths / assists per game.</source>
+        <translation>(Éliminations + assistances) / morts sur toutes les parties. En dessous, moyennes par partie des éliminations, morts et assistances.</translation>
+    </message>
+    <message>
+        <source>Play time</source>
+        <translation>Temps de jeu</translation>
+    </message>
+    <message>
+        <source>Total time in the sample&apos;s games. Below: average game length.</source>
+        <translation>Durée cumulée des parties de l’échantillon. En dessous, durée moyenne d’une partie.</translation>
+    </message>
+    <message>
+        <source>avg. %1</source>
+        <translation>moy. %1</translation>
+    </message>
+    <message>
+        <source>Champion pool</source>
+        <translation>Champions joués</translation>
+    </message>
+    <message>
+        <source>Distinct champions played in the sample, and how many games each got on average.</source>
+        <translation>Nombre de champions distincts joués dans l’échantillon et moyenne de parties par champion.</translation>
+    </message>
+    <message>
+        <source>%1 games each on average</source>
+        <translation>%1 parties en moyenne</translation>
+    </message>
+    <message>
+        <source>%1 per game</source>
+        <translation>%1 par partie</translation>
+    </message>
+    <message>
+        <source>Arena games are not counted.</source>
+        <translation>Les parties en Arena sont exclues.</translation>
+    </message>
+    <message>
+        <source>Kill participation</source>
+        <translation>Participation</translation>
+    </message>
+    <message>
+        <source>(Kills + assists) / your team&apos;s kills, averaged over the games that have full team data (%1 of %2 games). The match list of this server only has your own stats, so the rest is not known.</source>
+        <translation>Moyenne de (éliminations + assistances) / éliminations de l’équipe sur les parties avec données d’équipe complètes (%1 sur %2). Sur ce serveur, l’historique ne fournit que vos statistiques pour les autres parties.</translation>
+    </message>
+    <message>
+        <source>(Kills + assists) / your team&apos;s kills, averaged over %1 games.</source>
+        <translation>Moyenne de (éliminations + assistances) / éliminations de l’équipe sur %1 parties.</translation>
+    </message>
+    <message>
+        <source>%1 games with team data</source>
+        <translation>%1 parties avec données d’équipe</translation>
+    </message>
+    <message>
+        <source>Damage / min</source>
+        <translation>Dégâts/min</translation>
+    </message>
+    <message>
+        <source>Damage dealt to champions per minute: total damage / total minutes. Below: average per game over the same games.</source>
+        <translation>Dégâts totaux infligés aux champions divisés par le nombre de minutes jouées. En dessous, moyenne par partie sur les mêmes matchs.</translation>
+    </message>
+    <message>
+        <source>CS / min</source>
+        <translation>CS/min</translation>
+    </message>
+    <message>
+        <source>Minions + monsters killed per minute.</source>
+        <translation>Sbires et monstres tués par minute.</translation>
+    </message>
+    <message>
+        <source>Gold / min</source>
+        <translation>Or/min</translation>
+    </message>
+    <message>
+        <source>Gold earned per minute.</source>
+        <translation>Or gagné par minute.</translation>
+    </message>
+    <message>
+        <source>Vision / min</source>
+        <translation>Vision/min</translation>
+    </message>
+    <message>
+        <source>Vision score per minute: wards placed and destroyed and the time they reveal. Supports usually have 1.5-3, other roles 0.5-1.2.</source>
+        <translation>Score de vision par minute selon les balises posées, détruites et le temps de vision fourni. Comptez en général 1,5 à 3 en support et 0,5 à 1,2 ailleurs.</translation>
+    </message>
+    <message>
+        <source>Team damage share</source>
+        <translation>Part des dégâts</translation>
+    </message>
+    <message>
+        <source>Your damage to champions / your team&apos;s, averaged over %1 games.</source>
+        <translation>Votre part des dégâts infligés aux champions par l’équipe, en moyenne sur %1 parties.</translation>
+    </message>
+    <message>
+        <source>sample: %1 games</source>
+        <translation>échantillon de %1 parties</translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation>Part</translation>
+    </message>
+    <message>
+        <source>Share of games per position, out of the games whose position is known.</source>
+        <translation>Proportion des parties par poste, parmi les parties où le poste est connu.</translation>
+    </message>
+    <message>
+        <source>On this server the match list only tells the position in Summoner&apos;s Rift Draft / Ranked games (lobby order); other games are left out.</source>
+        <translation>Sur ce serveur, seul l’ordre du salon en sélection alternée ou classée sur la Faille de l’invocateur permet de déduire le poste. Les autres parties sont exclues.</translation>
+    </message>
+    <message>
+        <source>Positions</source>
+        <translation>Postes</translation>
+    </message>
+    <message>
+        <source>%1 of the games with a known position</source>
+        <translation>%1 des parties avec poste connu</translation>
+    </message>
+    <message>
+        <source>How concentrated the champion pool is: share of games on the most played champion, and on the 3 / 5 most played together (each figure includes the ones before it).</source>
+        <translation>Proportion des parties avec votre champion favori, puis avec vos 3 et 5 champions les plus joués. Chaque valeur inclut les précédentes.</translation>
+    </message>
+    <message>
+        <source>Champion focus</source>
+        <translation>Répartition par champion</translation>
+    </message>
+    <message>
+        <source>%1 champions</source>
+        <translation>%1 champions</translation>
+    </message>
+    <message>
+        <source>Main</source>
+        <translation>Favori</translation>
+    </message>
+    <message>
+        <source>the most played champion</source>
+        <translation>le champion le plus joué</translation>
+    </message>
+    <message>
+        <source>Top 3</source>
+        <translation>Top 3</translation>
+    </message>
+    <message>
+        <source>the 3 most played champions</source>
+        <translation>les 3 champions les plus joués</translation>
+    </message>
+    <message>
+        <source>Top 5</source>
+        <translation>Top 5</translation>
+    </message>
+    <message>
+        <source>the 5 most played champions</source>
+        <translation>les 5 champions les plus joués</translation>
+    </message>
+    <message>
+        <source>%1 of the games were on %2</source>
+        <translation>%1 des parties avec %2</translation>
+    </message>
+    <message>
+        <source>%1 of the sample&apos;s games</source>
+        <translation>%1 des parties de l’échantillon</translation>
+    </message>
+    <message>
+        <source>Blue +%1 pts</source>
+        <translation>Bleu +%1 pts</translation>
+    </message>
+    <message>
+        <source>Red +%1 pts</source>
+        <translation>Rouge +%1 pts</translation>
+    </message>
+    <message>
+        <source>Even</source>
+        <translation>Égalité</translation>
+    </message>
+    <message>
+        <source>Top bar: share of games played on each side. Big numbers: win rate on that side. The corner compares the two win rates in percentage points. Arena has no sides and is not counted.</source>
+        <translation>La barre du haut indique la part des parties de chaque côté. Les grands chiffres donnent les taux de victoire et le coin indique leur écart en points. L’Arena, sans côtés, est exclue.</translation>
+    </message>
+    <message>
+        <source>Sides</source>
+        <translation>Côtés</translation>
+    </message>
+    <message>
+        <source>Blue %1 of games</source>
+        <translation>Bleu sur %1 des parties</translation>
+    </message>
+    <message>
+        <source>Red %1 of games</source>
+        <translation>Rouge sur %1 des parties</translation>
+    </message>
+    <message>
+        <source>Share of games: blue %1, red %2</source>
+        <translation>Parties côté bleu %1, côté rouge %2</translation>
+    </message>
+    <message>
+        <source>win rate</source>
+        <translation>victoires</translation>
+    </message>
+    <message>
+        <source>Blue side</source>
+        <translation>Côté bleu</translation>
+    </message>
+    <message>
+        <source>Red side</source>
+        <translation>Côté rouge</translation>
+    </message>
+    <message>
+        <source>Each game counts toward its champion&apos;s primary class (from the client&apos;s champion data).</source>
+        <translation>Chaque partie est comptée dans la classe principale du champion, selon les données du client.</translation>
+    </message>
+    <message>
+        <source>Classes</source>
+        <translation>Classes</translation>
+    </message>
+    <message>
+        <source>From the recent games listed on Overview (not the season sample): the 0-10 game score of each game, MVP (best score of the winning team) and SVP (best score of the losing team).</source>
+        <translation>Les notes sur 10, MVP (meilleur score des vainqueurs) et SVP (meilleur score des perdants) proviennent des parties récentes de l’aperçu, hors échantillon de saison.</translation>
+    </message>
+    <message>
+        <source>Recent score</source>
+        <translation>Scores récents</translation>
+    </message>
+    <message>
+        <source>last %1 games</source>
+        <translation>%1 dernières parties</translation>
+    </message>
+    <message>
+        <source>avg.</source>
+        <translation>moy.</translation>
+    </message>
+    <message>
+        <source>best</source>
+        <translation>max.</translation>
+    </message>
+    <message>
+        <source>worst</source>
+        <translation>min.</translation>
+    </message>
+    <message>
+        <source>MVP: best score of the winning team. SVP: best score of the losing team.</source>
+        <translation>Le MVP a le meilleur score de l’équipe gagnante. Le SVP a celui de l’équipe perdante.</translation>
+    </message>
+    <message>
+        <source>oldest → newest</source>
+        <translation>ancien → récent</translation>
+    </message>
+    <message>
+        <source>Score of each recent game, oldest on the left. The line marks 5 / 10.</source>
+        <translation>Scores récents, du plus ancien à gauche au plus récent. La ligne indique 5 sur 10.</translation>
+    </message>
+    <message>
+        <source>Games and win rate by weekday and by hour of day, in this computer&apos;s local time of the game start. Hover a bar for its exact record.</source>
+        <translation>Parties et taux de victoire par jour et par heure, selon l’heure locale de début sur cet ordinateur. Survolez une barre pour voir le bilan précis.</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>Activité</translation>
+    </message>
+    <message>
+        <source>Height = games, colour = win rate:</source>
+        <translation>Hauteur = parties, couleur = victoires</translation>
+    </message>
+    <message>
+        <source>won more</source>
+        <translation>plus de victoires</translation>
+    </message>
+    <message>
+        <source>lost more</source>
+        <translation>plus de défaites</translation>
+    </message>
+    <message>
+        <source>fainter = nearer 50%</source>
+        <translation>pâle ≈ 50&#xa0;%</translation>
+    </message>
+    <message>
+        <source>hollow = fewer than %1 games</source>
+        <translation>vide = moins de %1 parties</translation>
+    </message>
+    <message>
+        <source>Monday</source>
+        <translation>Lundi</translation>
+    </message>
+    <message>
+        <source>Tuesday</source>
+        <translation>Mardi</translation>
+    </message>
+    <message>
+        <source>Wednesday</source>
+        <translation>Mercredi</translation>
+    </message>
+    <message>
+        <source>Thursday</source>
+        <translation>Jeudi</translation>
+    </message>
+    <message>
+        <source>Friday</source>
+        <translation>Vendredi</translation>
+    </message>
+    <message>
+        <source>Saturday</source>
+        <translation>Samedi</translation>
+    </message>
+    <message>
+        <source>Sunday</source>
+        <translation>Dimanche</translation>
+    </message>
+    <message>
+        <source>By weekday</source>
+        <translation>Par jour</translation>
+    </message>
+    <message>
+        <source>By hour of day (local time)</source>
+        <translation>Par heure locale</translation>
+    </message>
+    <message>
+        <source>no games</source>
+        <translation>aucune partie</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerColumn</name>
+    <message>
+        <source>Recent games</source>
+        <translation>Parties récentes</translation>
+    </message>
+    <message>
+        <source>Recent champions</source>
+        <translation>Champions récents</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerHeader</name>
+    <message>
+        <source>Mastery %1, %2 pts</source>
+        <translation>Maîtrise %1, %2 pts</translation>
+    </message>
+    <message>
+        <source>Team %1</source>
+        <translation>Équipe %1</translation>
+    </message>
+    <message>
+        <source>Premade team %1</source>
+        <translation>Groupe prémonté %1</translation>
+    </message>
+    <message>
+        <source>Ranked Solo / Duo</source>
+        <translation>Solo/Duo</translation>
+    </message>
+    <message>
+        <source>Unranked</source>
+        <translation>Non classé</translation>
+    </message>
+    <message>
+        <source>this season</source>
+        <translation>cette saison</translation>
+    </message>
+    <message>
+        <source>Peak</source>
+        <translation>Record</translation>
+    </message>
+    <message>
+        <source>Last season</source>
+        <translation>Saison passée</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>Flex</translation>
+    </message>
+    <message>
+        <source>Ranked Flex</source>
+        <translation>Flex</translation>
+    </message>
+    <message>
+        <source>Recent</source>
+        <translation>Récent</translation>
+    </message>
+    <message>
+        <source>Recent games (remakes excluded)</source>
+        <translation>Parties récentes hors relances</translation>
+    </message>
+    <message>
+        <source>Main champion</source>
+        <translation>Champion favori</translation>
+    </message>
+    <message>
+        <source>Highest mastery: %1 pts</source>
+        <translation>Maîtrise maximale&#xa0;: %1 pts</translation>
+    </message>
+    <message>
+        <source>%1 of the last %2 games</source>
+        <translation>%1 des %2 dernières parties</translation>
+    </message>
+    <message>
+        <source>Main</source>
+        <translation>Favori</translation>
+    </message>
+    <message>
+        <source>%1W streak</source>
+        <translation>%1 V de suite</translation>
+    </message>
+    <message>
+        <source>%1L streak</source>
+        <translation>%1 D de suite</translation>
+    </message>
+    <message>
+        <source>Won the last %1 games</source>
+        <translation>%1 victoires consécutives</translation>
+    </message>
+    <message>
+        <source>Lost the last %1 games</source>
+        <translation>%1 défaites consécutives</translation>
+    </message>
+    <message>
+        <source>%1 remake</source>
+        <translation>%1 relance</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>Ce match</translation>
+    </message>
+    <message>
+        <source>%1G</source>
+        <translation>%1&#xa0;P</translation>
+    </message>
+    <message>
+        <source>no recent games</source>
+        <translation>aucune partie récente</translation>
+    </message>
+</context>
+<context>
+    <name>ProfileBackgroundCard</name>
+    <message>
+        <source>Champion&apos;s name: </source>
+        <translation>Champion&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Select champion</source>
+        <translation>Choisir un champion</translation>
+    </message>
+    <message>
+        <source>Skin&apos;s name: </source>
+        <translation>Skin&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Select Skin</source>
+        <translation>Choisir un skin</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Appliquer</translation>
+    </message>
+    <message>
+        <source>This skin has a Signed Version</source>
+        <translation>Une version signée de ce skin existe</translation>
+    </message>
+    <message>
+        <source>Setting to the signed version will restart the client.</source>
+        <translation>Choisir la version signée redémarrera le client.</translation>
+    </message>
+    <message>
+        <source>Signed Version</source>
+        <translation>Version signée</translation>
+    </message>
+    <message>
+        <source>Unsigned Version</source>
+        <translation>Version sans signature</translation>
+    </message>
+    <message>
+        <source>Successfully</source>
+        <translation>Terminé</translation>
+    </message>
+</context>
+<context>
+    <name>ProfileTierCard</name>
+    <message>
+        <source>Game mode:</source>
+        <translation>Mode de jeu&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Tier:</source>
+        <translation>Rang&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Division:</source>
+        <translation>Division&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Appliquer</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics</source>
+        <translation>Teamfight Tactics</translation>
+    </message>
+    <message>
+        <source>Ranked solo</source>
+        <translation>Solo/Duo</translation>
+    </message>
+    <message>
+        <source>Ranked flex</source>
+        <translation>Flex</translation>
+    </message>
+    <message>
+        <source>Na</source>
+        <translation>Non classé</translation>
+    </message>
+    <message>
+        <source>Iron</source>
+        <translation>Fer</translation>
+    </message>
+    <message>
+        <source>Bronze</source>
+        <translation>Bronze</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>Argent</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>Or</translation>
+    </message>
+    <message>
+        <source>Platinum</source>
+        <translation>Platine</translation>
+    </message>
+    <message>
+        <source>Emerald</source>
+        <translation>Émeraude</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>Diamant</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Maître</translation>
+    </message>
+    <message>
+        <source>Grandmaster</source>
+        <translation>Grand maître</translation>
+    </message>
+    <message>
+        <source>Challenger</source>
+        <translation>Challenger</translation>
+    </message>
+    <message>
+        <source>Please select game mode</source>
+        <translation>Choisir le mode</translation>
+    </message>
+    <message>
+        <source>Please select Tier</source>
+        <translation>Choisir le rang</translation>
+    </message>
+    <message>
+        <source>Please select Division</source>
+        <translation>Choisir la division</translation>
+    </message>
+    <message>
+        <source>Game mode</source>
+        <translation>Mode de jeu</translation>
+    </message>
+    <message>
+        <source>Tier</source>
+        <translation>Rang</translation>
+    </message>
+    <message>
+        <source>Division</source>
+        <translation>Division</translation>
+    </message>
+</context>
+<context>
+    <name>ProxySettingCard</name>
+    <message>
+        <source>HTTP proxy:</source>
+        <translation>Proxy HTTP&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Enabled, proxy: </source>
+        <translation>Activé, proxy&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Désactivé</translation>
+    </message>
+</context>
+<context>
+    <name>RankCard</name>
+    <message>
+        <source>Unranked</source>
+        <translation>Non classé</translation>
+    </message>
+    <message>
+        <source>Peak</source>
+        <translation>Record</translation>
+    </message>
+    <message>
+        <source>Last season</source>
+        <translation>Saison passée</translation>
+    </message>
+</context>
+<context>
+    <name>RankTier</name>
+    <message>
+        <source>Iron</source>
+        <translation>Fer</translation>
+    </message>
+    <message>
+        <source>Bronze</source>
+        <translation>Bronze</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>Argent</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>Or</translation>
+    </message>
+    <message>
+        <source>Platinum</source>
+        <translation>Platine</translation>
+    </message>
+    <message>
+        <source>Emerald</source>
+        <translation>Émeraude</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>Diamant</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Maître</translation>
+    </message>
+    <message>
+        <source>Grandmaster</source>
+        <translation>Grand maître</translation>
+    </message>
+    <message>
+        <source>Challenger</source>
+        <translation>Challenger</translation>
+    </message>
+</context>
+<context>
+    <name>RecentSummaryCard</name>
+    <message>
+        <source>Mon</source>
+        <translation>Lun</translation>
+    </message>
+    <message>
+        <source>Tue</source>
+        <translation>Mar</translation>
+    </message>
+    <message>
+        <source>Wed</source>
+        <translation>Mer</translation>
+    </message>
+    <message>
+        <source>Thu</source>
+        <translation>Jeu</translation>
+    </message>
+    <message>
+        <source>Fri</source>
+        <translation>Ven</translation>
+    </message>
+    <message>
+        <source>Sat</source>
+        <translation>Sam</translation>
+    </message>
+    <message>
+        <source>Sun</source>
+        <translation>Dim</translation>
+    </message>
+    <message>
+        <source>%1 game</source>
+        <translation>%1 partie</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1 parties</translation>
+    </message>
+    <message>
+        <source>%1 game, %2 win rate</source>
+        <translation>%1 partie, %2 de victoires</translation>
+    </message>
+    <message>
+        <source>%1 games, %2 win rate</source>
+        <translation>%1 parties, %2 de victoires</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Haut</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>Jungle</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>Milieu</translation>
+    </message>
+    <message>
+        <source>Bot</source>
+        <translation>Bas</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>Support</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1&#xa0;: %2</translation>
+    </message>
+    <message>
+        <source>Last %1 games</source>
+        <translation>%1 dernières parties</translation>
+    </message>
+    <message>
+        <source>KP</source>
+        <translation>KP</translation>
+    </message>
+    <message>
+        <source>Most played</source>
+        <translation>Les plus joués</translation>
+    </message>
+    <message>
+        <source>Roles (ranked)</source>
+        <translation>Postes en classée</translation>
+    </message>
+    <message>
+        <source>Recent form</source>
+        <translation>Forme récente</translation>
+    </message>
+    <message>
+        <source>Newest first</source>
+        <translation>Plus récentes en premier</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>Activité</translation>
+    </message>
+    <message>
+        <source>AM</source>
+        <translation>Matin</translation>
+    </message>
+    <message>
+        <source>PM</source>
+        <translation>Après-midi</translation>
+    </message>
+</context>
+<context>
+    <name>RemovePrestigeCrestCard</name>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+</context>
+<context>
+    <name>RemoveTokensCard</name>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+</context>
+<context>
+    <name>RestartClientCard</name>
+    <message>
+        <source>Restart</source>
+        <translation>Redémarrer</translation>
+    </message>
+</context>
+<context>
+    <name>RunePageTable</name>
+    <message>
+        <source>Games</source>
+        <translation>Parties</translation>
+    </message>
+</context>
+<context>
+    <name>RuneTreeView</name>
+    <message>
+        <source>Shards</source>
+        <translation>Fragments</translation>
+    </message>
+</context>
+<context>
+    <name>RunesCard</name>
+    <message>
+        <source>Runes</source>
+        <translation>Runes</translation>
+    </message>
+    <message>
+        <source>Shards</source>
+        <translation>Fragments</translation>
+    </message>
+</context>
+<context>
+    <name>SaveStarButton</name>
+    <message>
+        <source>Remove from saved players</source>
+        <translation>Retirer des joueurs enregistrés</translation>
+    </message>
+    <message>
+        <source>Save player</source>
+        <translation>Enregistrer ce joueur</translation>
+    </message>
+    <message>
+        <source>Saved players list is full</source>
+        <translation>Liste de joueurs complète</translation>
+    </message>
+    <message>
+        <source>Remove someone from Saved players first (at most %1).</source>
+        <translation>Retirez d’abord un joueur de la liste (maximum&#xa0;%1).</translation>
+    </message>
+</context>
+<context>
+    <name>SavedPlayerRow</name>
+    <message>
+        <source>Unranked</source>
+        <translation>Non classé</translation>
+    </message>
+    <message>
+        <source>%1 (cached name)</source>
+        <translation>%1 (nom en cache)</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load from this server</source>
+        <translation>Chargement impossible depuis ce serveur</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>Enregistré %1</translation>
+    </message>
+    <message>
+        <source>Drag to reorder</source>
+        <translation>Faire glisser pour réorganiser</translation>
+    </message>
+    <message>
+        <source>Edit note</source>
+        <translation>Modifier la note</translation>
+    </message>
+    <message>
+        <source>duo, smurf?, toxic...</source>
+        <translation>duo, smurf&#xa0;?, toxique…</translation>
+    </message>
+    <message>
+        <source>Remove from saved players</source>
+        <translation>Retirer des joueurs enregistrés</translation>
+    </message>
+    <message>
+        <source>Add note</source>
+        <translation>Ajouter une note</translation>
+    </message>
+</context>
+<context>
+    <name>SavedPlayersInterface</name>
+    <message>
+        <source>Saved players</source>
+        <translation>Joueurs enregistrés</translation>
+    </message>
+    <message>
+        <source>Click a row to open their career · drag to reorder · click the tag to edit the note</source>
+        <translation>Cliquez sur une ligne pour ouvrir le profil, faites-la glisser pour la déplacer ou cliquez sur l’étiquette pour modifier la note.</translation>
+    </message>
+    <message>
+        <source>Filter by name or note</source>
+        <translation>Filtrer par nom ou note</translation>
+    </message>
+    <message>
+        <source>No saved players yet. Use the star next to a player&apos;s name on the Career or Search page to save them.</source>
+        <translation>Aucun joueur enregistré. Dans Profil ou Rechercher, cliquez sur l’étoile à côté du nom d’un joueur pour l’enregistrer.</translation>
+    </message>
+    <message>
+        <source>No saved player matches the filter.</source>
+        <translation>Aucun joueur enregistré ne correspond au filtre.</translation>
+    </message>
+    <message>
+        <source>LoL client not connected</source>
+        <translation>Client LoL déconnecté</translation>
+    </message>
+    <message>
+        <source>Start the LoL client to open a saved player&apos;s career.</source>
+        <translation>Lancez le client LoL pour ouvrir le profil d’un joueur enregistré.</translation>
+    </message>
+</context>
+<context>
+    <name>SearchInterface</name>
+    <message>
+        <source>Please input summoner name</source>
+        <translation>Nom et tag de l’invocateur du même serveur</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>Invocateur introuvable</translation>
+    </message>
+    <message>
+        <source>Please check the summoner&apos;s name and retry</source>
+        <translation>Vérifiez le nom de l’invocateur et réessayez</translation>
+    </message>
+</context>
+<context>
+    <name>SearchLineEditFlyout</name>
+    <message>
+        <source>Search champions</source>
+        <translation>Rechercher un champion</translation>
+    </message>
+</context>
+<context>
+    <name>SettingInterface</name>
+    <message>
+        <source>Settings</source>
+        <translation>Paramètres</translation>
+    </message>
+    <message>
+        <source>Functions</source>
+        <translation>Fonctionnalités</translation>
+    </message>
+    <message>
+        <source>LCU API concurrency number</source>
+        <translation>Requêtes LCU simultanées</translation>
+    </message>
+    <message>
+        <source>Number of concurrency:</source>
+        <translation>Requêtes simultanées&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Setting the maximum number of API concurrency.</source>
+        <translation>Limiter le nombre de requêtes API simultanées.</translation>
+    </message>
+    <message>
+        <source>Default games number</source>
+        <translation>Nombre de parties par défaut</translation>
+    </message>
+    <message>
+        <source>Number of games:</source>
+        <translation>Nombre de parties&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Setting the maximum number of games shows in the career interface</source>
+        <translation>Définir le nombre maximal de parties du profil</translation>
+    </message>
+    <message>
+        <source>Filter history by mode</source>
+        <translation>Filtrer l’historique par mode</translation>
+    </message>
+    <message>
+        <source>On the Game Information interface, only show games of the mode you are in (Solo/Duo, Flex, ARAM, ...)</source>
+        <translation>Afficher uniquement les parties du mode en cours (Solo/Duo, Flex, ARAM…)</translation>
+    </message>
+    <message>
+        <source>Show tier in game information</source>
+        <translation>Afficher les rangs en partie</translation>
+    </message>
+    <message>
+        <source>Show tier icon in game information interface. Enabling this option affects APP&apos;s performance</source>
+        <translation>Afficher les icônes de rang. Le chargement peut être plus lent</translation>
+    </message>
+    <message>
+        <source>Reserve Game Information interface</source>
+        <translation>Conserver les infos de partie</translation>
+    </message>
+    <message>
+        <source>Reserve Game Information interface until the next champion selection starts</source>
+        <translation>Conserver la partie jusqu’à la prochaine sélection des champions</translation>
+    </message>
+    <message>
+        <source>OP.GG</source>
+        <translation>OP.GG</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window automatically</source>
+        <translation>Ouverture auto d’OP.GG</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window automatically when champion selection starts</source>
+        <translation>Ouvrir OP.GG au début de la sélection des champions</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window on top</source>
+        <translation>Garder OP.GG au premier plan</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window in front of other windows while selecting champions</source>
+        <translation>Garder OP.GG au premier plan pendant la sélection des champions</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>Général</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>Choisir un dossier</translation>
+    </message>
+    <message>
+        <source>Client Path</source>
+        <translation>Chemin du client</translation>
+    </message>
+    <message>
+        <source>Set client path and order</source>
+        <translation>Définir le chemin et l’ordre des clients</translation>
+    </message>
+    <message>
+        <source>Silently start</source>
+        <translation>Démarrage réduit</translation>
+    </message>
+    <message>
+        <source>Show Seraphine window minimized when it starts</source>
+        <translation>Réduire la fenêtre au démarrage de Seraphine</translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation>Journal</translation>
+    </message>
+    <message>
+        <source>Log Level</source>
+        <translation>Niveau de journalisation</translation>
+    </message>
+    <message>
+        <source>The level of logging for Seraphine (take effect after restart)</source>
+        <translation>Niveau de détail du journal de Seraphine (après redémarrage)</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Ouvrir</translation>
+    </message>
+    <message>
+        <source>Log file</source>
+        <translation>Fichier journal</translation>
+    </message>
+    <message>
+        <source>Open log directory</source>
+        <translation>Ouvrir le dossier des journaux</translation>
+    </message>
+    <message>
+        <source>Auto-start LOL</source>
+        <translation>Lancement auto de LoL</translation>
+    </message>
+    <message>
+        <source>Launch LOL client upon opening Seraphine automatically</source>
+        <translation>Lancer le client LoL à l’ouverture de Seraphine</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Delete cache</source>
+        <translation>Vider le cache</translation>
+    </message>
+    <message>
+        <source>Delete all game resources (Apply it when game resources update)</source>
+        <translation>Supprimer les ressources du jeu en cache après leur mise à jour</translation>
+    </message>
+    <message>
+        <source>Minimize to tray on close</source>
+        <translation>Réduire à la fermeture</translation>
+    </message>
+    <message>
+        <source>Minimize to system tray when clicking close</source>
+        <translation>Réduire dans la zone de notification en cliquant sur Fermer</translation>
+    </message>
+    <message>
+        <source>Personalization</source>
+        <translation>Personnalisation</translation>
+    </message>
+    <message>
+        <source>Mica effect</source>
+        <translation>Effet Mica</translation>
+    </message>
+    <message>
+        <source>Apply semi transparent to windows and surfaces (only available on Win11)</source>
+        <translation>Appliquer une légère transparence aux fenêtres (Windows 11 uniquement)</translation>
+    </message>
+    <message>
+        <source>Application theme</source>
+        <translation>Thème de l’application</translation>
+    </message>
+    <message>
+        <source>Change the appearance of Seraphine</source>
+        <translation>Modifier l’apparence de Seraphine</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Clair</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Sombre</translation>
+    </message>
+    <message>
+        <source>Use system setting</source>
+        <translation>Selon le système</translation>
+    </message>
+    <message>
+        <source>Theme color</source>
+        <translation>Couleur du thème</translation>
+    </message>
+    <message>
+        <source>Change the theme color of Seraphine</source>
+        <translation>Modifier la couleur du thème de Seraphine</translation>
+    </message>
+    <message>
+        <source>Game tabs color</source>
+        <translation>Couleurs des parties</translation>
+    </message>
+    <message>
+        <source>Change the color of game tabs</source>
+        <translation>Choisir les couleurs selon le résultat</translation>
+    </message>
+    <message>
+        <source>Deaths number color</source>
+        <translation>Couleur des morts</translation>
+    </message>
+    <message>
+        <source>Change the color of Deaths number of KDA</source>
+        <translation>Modifier la couleur du nombre de morts dans le KDA</translation>
+    </message>
+    <message>
+        <source>Interface zoom</source>
+        <translation>Zoom de l’interface</translation>
+    </message>
+    <message>
+        <source>Change the size of widgets and fonts</source>
+        <translation>Modifier la taille des éléments et du texte</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Langue</translation>
+    </message>
+    <message>
+        <source>Set your preferred language for Seraphine</source>
+        <translation>Choisir la langue de Seraphine</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Mises à jour</translation>
+    </message>
+    <message>
+        <source>Launch at startup</source>
+        <translation>Lancer au démarrage</translation>
+    </message>
+    <message>
+        <source>Start Seraphine when you sign in to this computer</source>
+        <translation>Lancer Seraphine à l’ouverture de session sur cet ordinateur</translation>
+    </message>
+    <message>
+        <source>Not available: Seraphine is not running from an installed copy</source>
+        <translation>Uniquement disponible avec la version installée de Seraphine</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Vérifier les mises à jour</translation>
+    </message>
+    <message>
+        <source>Automatically check for updates when software starts</source>
+        <translation>Rechercher les mises à jour au démarrage</translation>
+    </message>
+    <message>
+        <source>Download updates automatically</source>
+        <translation>Téléchargement automatique</translation>
+    </message>
+    <message>
+        <source>Download new versions in the background, then only ask to restart</source>
+        <translation>Télécharger les mises à jour en arrière-plan puis proposer de redémarrer</translation>
+    </message>
+    <message>
+        <source>Check now</source>
+        <translation>Vérifier</translation>
+    </message>
+    <message>
+        <source>Check for updates now</source>
+        <translation>Rechercher des mises à jour</translation>
+    </message>
+    <message>
+        <source>Current version: {}</source>
+        <translation>Version actuelle&#xa0;: {}</translation>
+    </message>
+    <message>
+        <source>HTTP proxy</source>
+        <translation>Proxy HTTP</translation>
+    </message>
+    <message>
+        <source>Using a proxy when connecting to GitHub</source>
+        <translation>Utiliser un proxy pour accéder à GitHub</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>À propos</translation>
+    </message>
+    <message>
+        <source>Provide feedback</source>
+        <translation>Donner un avis</translation>
+    </message>
+    <message>
+        <source>Help us improve Seraphine by providing feedback</source>
+        <translation>Aidez-nous à améliorer Seraphine</translation>
+    </message>
+    <message>
+        <source>View GitHub</source>
+        <translation>Voir sur GitHub</translation>
+    </message>
+    <message>
+        <source>Copyright</source>
+        <translation>Droits d’auteur</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Version</translation>
+    </message>
+    <message>
+        <source>Could not change the startup setting</source>
+        <translation>Impossible de modifier le démarrage automatique</translation>
+    </message>
+    <message>
+        <source>Restart to update</source>
+        <translation>Redémarrer et mettre à jour</translation>
+    </message>
+    <message>
+        <source>Updated successfully</source>
+        <translation>Mise à jour réussie</translation>
+    </message>
+    <message>
+        <source>Configuration takes effect after restart</source>
+        <translation>Les modifications prendront effet au redémarrage</translation>
+    </message>
+    <message>
+        <source>Settings have been applied</source>
+        <translation>Paramètres appliqués</translation>
+    </message>
+    <message>
+        <source>Really?</source>
+        <translation>Confirmer la suppression&#xa0;?</translation>
+    </message>
+    <message>
+        <source>Game resources will be downloaded again
+when they are used by Seraphine, which will cost more time</source>
+        <translation>Seraphine téléchargera à nouveau les ressources au prochain usage.
+Le chargement pourra prendre plus de temps.</translation>
+    </message>
+    <message>
+        <source>Confirm delete</source>
+        <translation>Supprimer</translation>
+    </message>
+</context>
+<context>
+    <name>SkillOrderCard</name>
+    <message>
+        <source>Skill order</source>
+        <translation>Ordre des compétences</translation>
+    </message>
+    <message>
+        <source>No skill level-ups recorded.</source>
+        <translation>Aucune amélioration de compétence enregistrée.</translation>
+    </message>
+</context>
+<context>
+    <name>SkillsCard</name>
+    <message>
+        <source>Skill order</source>
+        <translation>Ordre des compétences</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>Parties</translation>
+    </message>
+    <message>
+        <source>Most common sequence: %1, %2 win rate</source>
+        <translation>Ordre le plus fréquent&#xa0;: %1, %2 de victoires</translation>
+    </message>
+</context>
+<context>
+    <name>SpectateCard</name>
+    <message>
+        <source>Summoner&apos;s name you want to spectate:</source>
+        <translation>Nom et tag de l’invocateur à observer&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Method:</source>
+        <translation>Méthode&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Spectate</source>
+        <translation>Observer</translation>
+    </message>
+    <message>
+        <source>Please input summoner&apos;s name</source>
+        <translation>Nom de l’invocateur</translation>
+    </message>
+    <message>
+        <source>CMD</source>
+        <translation>Ligne de commande</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>Invocateur introuvable</translation>
+    </message>
+    <message>
+        <source>Please check the summoner&apos;s name and retry</source>
+        <translation>Vérifiez le nom de l’invocateur et réessayez</translation>
+    </message>
+    <message>
+        <source>Summoner isn&apos;t in game</source>
+        <translation>L’invocateur n’est pas en partie</translation>
+    </message>
+    <message>
+        <source>Spectate successfully</source>
+        <translation>Mode spectateur lancé</translation>
+    </message>
+    <message>
+        <source>Please wait</source>
+        <translation>Veuillez patienter</translation>
+    </message>
+</context>
+<context>
+    <name>SplashesSelectWidget</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+</context>
+<context>
+    <name>StartInterface</name>
+    <message>
+        <source>LOL Client connected</source>
+        <translation>Client LoL connecté</translation>
+    </message>
+    <message>
+        <source>Change client connected</source>
+        <translation>Changer de client</translation>
+    </message>
+    <message>
+        <source>Connecting to LOL Client...</source>
+        <translation>Connexion au client LoL…</translation>
+    </message>
+    <message>
+        <source>LOL client folder: </source>
+        <translation>Dossier du client LoL&#xa0;: </translation>
+    </message>
+    <message>
+        <source>(You can launch LOL by other means)</source>
+        <translation>(Vous pouvez aussi lancer LoL autrement)</translation>
+    </message>
+    <message>
+        <source>Start LOL Client</source>
+        <translation>Lancer le client LoL</translation>
+    </message>
+    <message>
+        <source>Can&apos;t change LOL Client</source>
+        <translation>Impossible de changer de client</translation>
+    </message>
+    <message>
+        <source>Only one client is running</source>
+        <translation>Un seul client est ouvert</translation>
+    </message>
+    <message>
+        <source>Start LOL successfully</source>
+        <translation>LoL lancé</translation>
+    </message>
+    <message>
+        <source>Invalid path</source>
+        <translation>Chemin incorrect</translation>
+    </message>
+    <message>
+        <source>Please set the correct directory of the LOL client in the setting page</source>
+        <translation>Indiquez le dossier du client LoL dans les paramètres</translation>
+    </message>
+</context>
+<context>
+    <name>SummonerInfoBar</name>
+    <message>
+        <source>Unranked</source>
+        <translation>Non classé</translation>
+    </message>
+</context>
+<context>
+    <name>SummonerSpellsWidget</name>
+    <message>
+        <source>Summoner Spells</source>
+        <translation>Sorts d’invocateur</translation>
+    </message>
+</context>
+<context>
+    <name>SwitchButton</name>
+    <message>
+        <source>On</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Désactivé</translation>
+    </message>
+</context>
+<context>
+    <name>SwitchSettingCard</name>
+    <message>
+        <source>On</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Désactivé</translation>
+    </message>
+</context>
+<context>
+    <name>TeamCompareBar</name>
+    <message>
+        <source>Total kills</source>
+        <translation>Éliminations</translation>
+    </message>
+    <message>
+        <source>Total gold</source>
+        <translation>Or total</translation>
+    </message>
+</context>
+<context>
+    <name>TeamView</name>
+    <message>
+        <source>Bans</source>
+        <translation>Bannissements</translation>
+    </message>
+    <message>
+        <source>Tower destroyed</source>
+        <translation>Tourelles détruites</translation>
+    </message>
+    <message>
+        <source>Inhibitor destroyed</source>
+        <translation>Inhibiteurs détruits</translation>
+    </message>
+    <message>
+        <source>Baron Nashor killed</source>
+        <translation>Barons Nashor tués</translation>
+    </message>
+    <message>
+        <source>Dragon killed</source>
+        <translation>Dragons tués</translation>
+    </message>
+    <message>
+        <source>Rift Herald / Horde killed</source>
+        <translation>Hérauts / Larves du Néant tués</translation>
+    </message>
+    <message>
+        <source>Minions killed</source>
+        <translation>Sbires et monstres tués</translation>
+    </message>
+    <message>
+        <source>Gold earned</source>
+        <translation>Or gagné</translation>
+    </message>
+    <message>
+        <source>Damage dealed to champions</source>
+        <translation>Dégâts aux champions</translation>
+    </message>
+    <message>
+        <source>Winner</source>
+        <translation>Victoire</translation>
+    </message>
+    <message>
+        <source>Loser</source>
+        <translation>Défaite</translation>
+    </message>
+</context>
+<context>
+    <name>TeammateInfoBar</name>
+    <message>
+        <source>Total: </source>
+        <translation>Total&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Wins: </source>
+        <translation>Victoires&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Losses: </source>
+        <translation>Défaites&#xa0;: </translation>
+    </message>
+</context>
+<context>
+    <name>ThemeColorSettingCard</name>
+    <message>
+        <source>Theme color:</source>
+        <translation>Couleur du thème&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Rétablir</translation>
+    </message>
+    <message>
+        <source>Default color</source>
+        <translation>Couleur par défaut</translation>
+    </message>
+    <message>
+        <source>Custom color</source>
+        <translation>Couleur personnalisée</translation>
+    </message>
+    <message>
+        <source>Choose color</source>
+        <translation>Choisir la couleur</translation>
+    </message>
+</context>
+<context>
+    <name>TierGraphCard</name>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>Solo/Duo</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>Flex</translation>
+    </message>
+    <message>
+        <source>Daily</source>
+        <translation>Jour</translation>
+    </message>
+    <message>
+        <source>Weekly</source>
+        <translation>Semaine</translation>
+    </message>
+    <message>
+        <source>Monthly</source>
+        <translation>Mois</translation>
+    </message>
+    <message>
+        <source>Tier graph</source>
+        <translation>Évolution du rang</translation>
+    </message>
+    <message>
+        <source>Not enough history yet</source>
+        <translation>Historique insuffisant</translation>
+    </message>
+    <message>
+        <source>Seraphine records your rank each time you view it.</source>
+        <translation>Seraphine enregistre votre rang à chaque consultation.</translation>
+    </message>
+</context>
+<context>
+    <name>TimeText</name>
+    <message>
+        <source>%1 day ago</source>
+        <translation>Il y a %1 jour</translation>
+    </message>
+    <message>
+        <source>%1 days ago</source>
+        <translation>Il y a %1 jours</translation>
+    </message>
+    <message>
+        <source>%1 hour ago</source>
+        <translation>Il y a %1&#xa0;h</translation>
+    </message>
+    <message>
+        <source>%1 hours ago</source>
+        <translation>Il y a %1&#xa0;h</translation>
+    </message>
+    <message>
+        <source>%1 minute ago</source>
+        <translation>Il y a %1&#xa0;min</translation>
+    </message>
+    <message>
+        <source>%1 minutes ago</source>
+        <translation>Il y a %1&#xa0;min</translation>
+    </message>
+    <message>
+        <source>just now</source>
+        <translation>À l’instant</translation>
+    </message>
+    <message>
+        <source>%1d</source>
+        <translation>%1&#xa0;j</translation>
+    </message>
+    <message>
+        <source>%1h</source>
+        <translation>%1&#xa0;h</translation>
+    </message>
+    <message>
+        <source>%1m</source>
+        <translation>%1&#xa0;min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>À l’instant</translation>
+    </message>
+    <message>
+        <source>%1m %2s</source>
+        <translation>%1&#xa0;min %2&#xa0;s</translation>
+    </message>
+</context>
+<context>
+    <name>ToolsTranslator</name>
+    <message>
+        <source>TOP</source>
+        <translation>Top</translation>
+    </message>
+    <message>
+        <source>JUG</source>
+        <translation>Jgl</translation>
+    </message>
+    <message>
+        <source>MID</source>
+        <translation>Mid</translation>
+    </message>
+    <message>
+        <source>BOT</source>
+        <translation>Bot</translation>
+    </message>
+    <message>
+        <source>SUP</source>
+        <translation>Sup</translation>
+    </message>
+    <message>
+        <source>Ranked Solo</source>
+        <translation>Solo/Duo</translation>
+    </message>
+    <message>
+        <source>Ranked Flex</source>
+        <translation>Flex</translation>
+    </message>
+    <message>
+        <source>Unranked</source>
+        <translation>Non classé</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>Inconnu</translation>
+    </message>
+</context>
+<context>
+    <name>TrendsCard</name>
+    <message>
+        <source>Trends</source>
+        <translation>Tendances</translation>
+    </message>
+    <message>
+        <source>Win rate by game length (min)</source>
+        <translation>Taux de victoire par durée (min)</translation>
+    </message>
+    <message>
+        <source>%1 min: %2 win rate</source>
+        <translation>%1&#xa0;min&#xa0;: %2 de victoires</translation>
+    </message>
+    <message>
+        <source>Rank %1 at this game length</source>
+        <translation>Rang %1 pour cette durée</translation>
+    </message>
+    <message>
+        <source>By patch</source>
+        <translation>Par patch</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateMessageBox</name>
+    <message>
+        <source>Update and Restart</source>
+        <translation>Mettre à jour et redémarrer</translation>
+    </message>
+    <message>
+        <source>Ok</source>
+        <translation>Compris</translation>
+    </message>
+    <message>
+        <source>Manually Download</source>
+        <translation>Téléchargement manuel</translation>
+    </message>
+    <message>
+        <source>Update detected</source>
+        <translation>Mise à jour disponible</translation>
+    </message>
+    <message>
+        <source>current: v</source>
+        <translation>Version actuelle&#xa0;: v</translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation>, </translation>
+    </message>
+    <message>
+        <source>new: v</source>
+        <translation>Nouvelle version&#xa0;: v</translation>
+    </message>
+    <message>
+        <source>Updating is only available on releases version</source>
+        <translation>La mise à jour nécessite une version distribuée</translation>
+    </message>
+    <message>
+        <source>Seraphine cannot write to its install folder; please use Manually Download</source>
+        <translation>Écriture impossible dans le dossier d’installation. Choisissez le téléchargement manuel.</translation>
+    </message>
+    <message>
+        <source>No macOS build (.dmg) in this release</source>
+        <translation>Aucun fichier macOS (.dmg) pour cette version</translation>
+    </message>
+    <message>
+        <source>No Windows build (.7z) in this release</source>
+        <translation>Aucun fichier Windows (.7z) pour cette version</translation>
+    </message>
+    <message>
+        <source>Update verification failed, aborting: </source>
+        <translation>Échec de la vérification, mise à jour annulée&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Update download failed: </source>
+        <translation>Échec du téléchargement&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Starting the updater...</source>
+        <translation>Lancement de la mise à jour…</translation>
+    </message>
+    <message>
+        <source>Could not start the updater.</source>
+        <translation>Impossible de lancer la mise à jour.</translation>
+    </message>
+    <message>
+        <source>Verifying download...</source>
+        <translation>Vérification du téléchargement…</translation>
+    </message>
+    <message>
+        <source>Downloading finished, decompressing...</source>
+        <translation>Téléchargement terminé, décompression…</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateProgress</name>
+    <message>
+        <source>Couldn&apos;t reach GitHub</source>
+        <translation>GitHub inaccessible</translation>
+    </message>
+    <message>
+        <source>GitHub returned an error</source>
+        <translation>GitHub a renvoyé une erreur</translation>
+    </message>
+    <message>
+        <source>The download was damaged</source>
+        <translation>Fichier téléchargé endommagé</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save the update files</source>
+        <translation>Enregistrement des fichiers impossible</translation>
+    </message>
+    <message>
+        <source>Another update is already in progress</source>
+        <translation>Une autre mise à jour est en cours</translation>
+    </message>
+    <message>
+        <source>Something went wrong</source>
+        <translation>Une erreur est survenue</translation>
+    </message>
+    <message>
+        <source>Free up disk space, then press Check now.</source>
+        <translation>Libérez de l’espace disque puis cliquez sur «&#xa0;Vérifier&#xa0;».</translation>
+    </message>
+    <message>
+        <source>Try again after it finishes.</source>
+        <translation>Réessayez une fois l’opération terminée.</translation>
+    </message>
+    <message>
+        <source>Press Check now to try again.</source>
+        <translation>Cliquez sur «&#xa0;Vérifier&#xa0;» pour réessayer.</translation>
+    </message>
+    <message>
+        <source>Downloading {version} - {percent}% ({cur} of {total} MB)</source>
+        <translation>Téléchargement de {version} – {percent}&#xa0;% ({cur} sur {total}&#xa0;Mo)</translation>
+    </message>
+    <message>
+        <source>Downloading {version} - {cur} MB</source>
+        <translation>Téléchargement de {version} – {cur}&#xa0;Mo</translation>
+    </message>
+    <message>
+        <source> (changes only)</source>
+        <translation> (modifications uniquement)</translation>
+    </message>
+    <message>
+        <source>Verifying {version}...</source>
+        <translation>Vérification de {version}…</translation>
+    </message>
+    <message>
+        <source>Unpacking {version}...</source>
+        <translation>Décompression de {version}…</translation>
+    </message>
+    <message>
+        <source>Update {version} paused while you&apos;re in a game ({percent}%); it resumes afterwards</source>
+        <translation>Mise à jour {version} en pause ({percent}&#xa0;%). Reprise après la partie</translation>
+    </message>
+    <message>
+        <source>Update {version} paused while you&apos;re in a game; it resumes afterwards</source>
+        <translation>Mise à jour {version} en pause. Reprise après la partie</translation>
+    </message>
+    <message>
+        <source>Update {version} is ready; restart to install it</source>
+        <translation>Mise à jour {version} prête. Redémarrez pour l’installer</translation>
+    </message>
+    <message>
+        <source>Update {version} failed: {reason}. {next}</source>
+        <translation>Échec de la mise à jour {version}&#xa0;: {reason}. {next}</translation>
+    </message>
+    <message>
+        <source>Update {version} failed. Press Check now to try again.</source>
+        <translation>Échec de la mise à jour {version}. Cliquez sur «&#xa0;Vérifier&#xa0;» pour réessayer.</translation>
+    </message>
+</context>
+<context>
+    <name>WaitingForLolMessageBox</name>
+    <message>
+        <source>Connect To Client</source>
+        <translation>Connexion au client</translation>
+    </message>
+    <message>
+        <source>Exit Seraphine</source>
+        <translation>Quitter Seraphine</translation>
+    </message>
+    <message>
+        <source>Tasklist is not available</source>
+        <translation>Détection automatique du client impossible</translation>
+    </message>
+    <message>
+        <source>Please clicked &quot;Connect To Client&quot; button manually when LOL launched completely</source>
+        <translation>Une fois LoL lancé, cliquez sur «&#xa0;Connexion au client&#xa0;»</translation>
+    </message>
+</context>
+</TS>

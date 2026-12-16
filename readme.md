@@ -76,6 +76,14 @@ python main.py
 
 > `python main.py --version` prints the version without launching the client — handy as a smoke test. Full functionality requires a logged-in League of Legends client (LCU); CN-server match history additionally needs a CN client session (an SGP token).
 
+### Choose the interface language
+
+Seraphine starts in English on a fresh install and keeps your saved language when you update.
+Open **Settings → Personalization → Language**, choose **English**, **简体中文**, **日本語**, **한국어** or **Français**, then restart Seraphine.
+**Use system setting** follows your system language and falls back to English if it is unsupported.
+
+Champion names and other text supplied by the League client may stay in the client’s language.
+
 ### Uninstalling Seraphine 😑
 Delete the program folder, then remove the config directory for your platform:
 
@@ -152,7 +160,7 @@ Delete the program folder, then remove the config directory for your platform:
 - **Quiet ready check** (Windows, off by default): the League client brings its own window to the front when a match is found, and no outside program can stop that. With the switch on the *Auto accept* card (*Auxiliary Functions → Ban / Pick*) turned on, Seraphine minimizes the client right after, so the window you were using gets the focus back; you still see the client for a moment. The client comes back when champion select starts, or if the match could not be accepted automatically, and a client you were already looking at is left alone.
 - **Redesigned tooltips**: hover tips (items, runes, scores, charts) use a themed card that follows light / dark mode instead of the plain native tooltip.
 - **Faster start-up and browsing**: cached icons skip the request queue, the connector initialises in parallel, and match details are fetched once and reused.
-- **Complete Chinese interface**: everything this fork adds (Career views, match detail, OP.GG build page, item value, cooldown ledger, update prompts) is translated to Simplified Chinese, and rank tiers, relative times, game length and multi-kill / placement tags follow the interface language instead of staying English.
+- **Five interface languages** cover the settings, match history, OP.GG builds, overlays and update prompts, including rank names and relative times.
 - **Keeps running after an error**: an unexpected error shows a notice with *Copy details* instead of closing the app, a failed connection to the game client is retried from the waiting screen, and champ select always follows the newest event.
 
 ## FAQ 🧐
@@ -208,12 +216,11 @@ pip install -r requirements-build.txt
 ```
 The script uses [`Seraphine.spec`](Seraphine.spec) to build `Seraphine.app` and produces `dist/Seraphine.dmg` with an `/Applications` drag target (unsigned).
 
-### Updating the Chinese translation
-After adding or changing interface text, collect it from every code file into the translation file, fill in the Chinese with Qt Linguist (`pyside6-linguist`), then compile the `.qm` file the app loads:
-```shell
-pyside6-lupdate $(git ls-files 'app/*.py') -ts app/resource/i18n/Seraphine.zh_CN.ts
-pyside6-lrelease app/resource/i18n/Seraphine.zh_CN.ts
-```
+### Updating translations
+
+Run `python tools/update_translations.py` to refresh the Qt catalogs, including the game modes and shared controls.
+Edit the `.ts` files under `app/resource/i18n` in Qt Linguist (`pyside6-linguist`), preserving placeholders such as `%1` and `{version}`.
+Run `python tools/update_translations.py --compile` and include both the changed `.ts` sources and compiled `.qm` files in your commit.
 
 ### One-command macOS release (maintainers)
 [`release_mac.sh`](release_mac.sh) automates: bump `VERSION` → build the `.dmg` → verify the frozen build reports the new version → publish to this repo's Releases (`Ezeki3lRchy/Seraphine`, which the in-app updater reads), using your local `gh` login. `--push` is required: the release tag points at the bump commit, so it is pushed right before the release is created:

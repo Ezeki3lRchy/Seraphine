@@ -1,0 +1,5461 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ko_KR" sourcelanguage="en_US">
+<context>
+    <name>AramFlyoutView</name>
+    <message>
+        <source>Damage Dealt: </source>
+        <translation>가한 피해량: </translation>
+    </message>
+    <message>
+        <source>Damage Received: </source>
+        <translation>받은 피해량: </translation>
+    </message>
+    <message>
+        <source>Healing Increase: </source>
+        <translation>체력 회복 효과: </translation>
+    </message>
+    <message>
+        <source>Shield Increase: </source>
+        <translation>보호막 효과: </translation>
+    </message>
+    <message>
+        <source>Ability Haste: </source>
+        <translation>스킬 가속: </translation>
+    </message>
+    <message>
+        <source>Tenacity: </source>
+        <translation>강인함: </translation>
+    </message>
+    <message>
+        <source>Powered by: jddld.com</source>
+        <translation>데이터 제공: jddld.com</translation>
+    </message>
+</context>
+<context>
+    <name>AramTeamSideCard</name>
+    <message>
+        <source>ARAM team side message</source>
+        <translation>무작위 총력전 진영 알림</translation>
+    </message>
+    <message>
+        <source>Show blue or red side in champion select for ARAM and ARAM: Mayhem</source>
+        <translation>무작위 총력전과 무작위 총력전: 아수라장의 챔피언 선택 화면에서 아군이 블루 팀인지 레드 팀인지 표시합니다</translation>
+    </message>
+    <message>
+        <source>Visible to team</source>
+        <translation>팀에 표시</translation>
+    </message>
+    <message>
+        <source>Send the message to teammates too</source>
+        <translation>팀원에게도 메시지를 보냅니다</translation>
+    </message>
+</context>
+<context>
+    <name>AugmentsCard</name>
+    <message>
+        <source>Augments</source>
+        <translation>증강</translation>
+    </message>
+    <message>
+        <source>First place rate, games</source>
+        <translation>1위 비율, 게임 수</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>실버</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>골드</translation>
+    </message>
+    <message>
+        <source>Prismatic</source>
+        <translation>프리즘</translation>
+    </message>
+    <message>
+        <source>First place: %1</source>
+        <translation>1위 비율: %1</translation>
+    </message>
+    <message>
+        <source>Average place: %1</source>
+        <translation>평균 순위: %1</translation>
+    </message>
+</context>
+<context>
+    <name>AutoAcceptMatchingCard</name>
+    <message>
+        <source>Delay seconds after match made:</source>
+        <translation>대전 검색 완료 후 수락까지 대기 시간:</translation>
+    </message>
+    <message>
+        <source>Minimize the client again when a found match brings it to the front (it shows for a moment):</source>
+        <translation>대전을 찾으면 잠시 앞으로 나오는 클라이언트를 다시 최소화하기:</translation>
+    </message>
+    <message>
+        <source>Enabled, delay: </source>
+        <translation>켜짐, 대기 시간: </translation>
+    </message>
+    <message>
+        <source> seconds</source>
+        <translation>초</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>꺼짐</translation>
+    </message>
+</context>
+<context>
+    <name>AutoAcceptSwapingCard</name>
+    <message>
+        <source>Enable auto accept cail swap request:</source>
+        <translation>선택 순서 교환 자동 수락:</translation>
+    </message>
+    <message>
+        <source>Enable auto accept champion trade request:</source>
+        <translation>챔피언 교환 자동 수락:</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>켜짐</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>꺼짐</translation>
+    </message>
+</context>
+<context>
+    <name>AutoBanChampionCard</name>
+    <message>
+        <source>Default Configurations</source>
+        <translation>기본 설정</translation>
+    </message>
+    <message>
+        <source>Default champions: </source>
+        <translation>기본 금지 챔피언: </translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>선택</translation>
+    </message>
+    <message>
+        <source>Rank Configurations</source>
+        <translation>포지션별 설정</translation>
+    </message>
+    <message>
+        <source>Top: </source>
+        <translation>탑: </translation>
+    </message>
+    <message>
+        <source>Juggle: </source>
+        <translation>정글: </translation>
+    </message>
+    <message>
+        <source>Mid: </source>
+        <translation>미드: </translation>
+    </message>
+    <message>
+        <source>Bottom: </source>
+        <translation>바텀: </translation>
+    </message>
+    <message>
+        <source>Support: </source>
+        <translation>서포터: </translation>
+    </message>
+    <message>
+        <source>Ban after a delay of seconds:</source>
+        <translation>금지 단계 시작 후 대기 시간(초):</translation>
+    </message>
+    <message>
+        <source>Enable:</source>
+        <translation>자동 금지 사용:</translation>
+    </message>
+    <message>
+        <source>Prevent banning champions picked by teammates:</source>
+        <translation>아군이 선택하려는 챔피언은 금지하지 않기:</translation>
+    </message>
+    <message>
+        <source>Empty ban (ban no champion):</source>
+        <translation>아무도 금지하지 않기:</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>초기화</translation>
+    </message>
+    <message>
+        <source>Default settings must be set.
+
+If champions set by lane are not available, default settings will be used.</source>
+        <translation>기본 챔피언을 설정하세요.
+
+포지션별 챔피언을 사용할 수 없을 때 기본 설정을 사용합니다.</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>켜짐</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>꺼짐</translation>
+    </message>
+</context>
+<context>
+    <name>AutoMatchmakingCard</name>
+    <message>
+        <source>Auto matchmaking</source>
+        <translation>자동 대전 검색</translation>
+    </message>
+    <message>
+        <source>Start matchmaking automatically when available</source>
+        <translation>대전 검색이 가능해지면 자동으로 검색을 시작합니다</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>사용 안 함</translation>
+    </message>
+    <message>
+        <source>Fixed duration</source>
+        <translation>지정한 시간</translation>
+    </message>
+    <message>
+        <source>Estimated queue time</source>
+        <translation>예상 대기 시간</translation>
+    </message>
+    <message>
+        <source>Minimum party size</source>
+        <translation>최소 파티 인원</translation>
+    </message>
+    <message>
+        <source>Delay before matchmaking (seconds)</source>
+        <translation>대전 검색 시작 전 대기 시간(초)</translation>
+    </message>
+    <message>
+        <source>Start without waiting for invitees</source>
+        <translation>초대한 플레이어를 기다리지 않고 시작</translation>
+    </message>
+    <message>
+        <source>Stop matchmaking automatically</source>
+        <translation>자동으로 대전 검색 중지</translation>
+    </message>
+    <message>
+        <source>With auto matchmaking on, the search will restart.</source>
+        <translation>자동 대전 검색이 켜져 있으면 검색을 다시 시작합니다.</translation>
+    </message>
+    <message>
+        <source>Fixed duration (seconds)</source>
+        <translation>지정 시간(초)</translation>
+    </message>
+</context>
+<context>
+    <name>AutoReplyCard</name>
+    <message>
+        <source>Auto reply</source>
+        <translation>자동 응답</translation>
+    </message>
+    <message>
+        <source>Reply to chat messages only when your status is Away</source>
+        <translation>자리 비움 상태일 때만 채팅 메시지에 응답합니다</translation>
+    </message>
+    <message>
+        <source>Enter a reply</source>
+        <translation>응답 내용 입력</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Reply text</source>
+        <translation>응답 메시지</translation>
+    </message>
+</context>
+<context>
+    <name>AutoSelectChampionCard</name>
+    <message>
+        <source>Default Configurations</source>
+        <translation>기본 설정</translation>
+    </message>
+    <message>
+        <source>Default champions: </source>
+        <translation>기본 챔피언: </translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>선택</translation>
+    </message>
+    <message>
+        <source>Rank Configurations</source>
+        <translation>포지션별 설정</translation>
+    </message>
+    <message>
+        <source>Top: </source>
+        <translation>탑: </translation>
+    </message>
+    <message>
+        <source>Juggle: </source>
+        <translation>정글: </translation>
+    </message>
+    <message>
+        <source>Mid: </source>
+        <translation>미드: </translation>
+    </message>
+    <message>
+        <source>Bottom: </source>
+        <translation>바텀: </translation>
+    </message>
+    <message>
+        <source>Support: </source>
+        <translation>서포터: </translation>
+    </message>
+    <message>
+        <source>Enable:</source>
+        <translation>자동 사전 선택 사용:</translation>
+    </message>
+    <message>
+        <source>Completed before timeout:</source>
+        <translation>시간 종료 직전에 선택 확정:</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>초기화</translation>
+    </message>
+    <message>
+        <source>Default settings must be set.
+
+If champions set by lane are not available, default settings will be used.</source>
+        <translation>기본 챔피언을 설정하세요.
+
+포지션별 챔피언을 사용할 수 없을 때 기본 설정을 사용합니다.</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>켜짐</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>꺼짐</translation>
+    </message>
+</context>
+<context>
+    <name>AutomationController</name>
+    <message>
+        <source>Auto matchmaking in {seconds} seconds</source>
+        <translation>{seconds}초 후에 자동으로 대전을 검색합니다</translation>
+    </message>
+    <message>
+        <source>Auto matchmaking canceled, waiting for invitees</source>
+        <translation>초대한 플레이어를 기다리기 위해 자동 대전 검색을 취소했습니다</translation>
+    </message>
+    <message>
+        <source>Auto matchmaking canceled, you are not the room leader</source>
+        <translation>방장이 아니므로 자동 대전 검색을 취소했습니다</translation>
+    </message>
+    <message>
+        <source>Auto matchmaking canceled, waiting for penalty timer</source>
+        <translation>페널티가 끝날 때까지 자동 대전 검색을 취소했습니다</translation>
+    </message>
+    <message>
+        <source>Auto matchmaking canceled</source>
+        <translation>자동 대전 검색을 취소했습니다</translation>
+    </message>
+    <message>
+        <source>Your team is in 🟦blue (↙️ left bottom)</source>
+        <translation>아군은 🟦블루 팀입니다 (↙️ 왼쪽 아래)</translation>
+    </message>
+    <message>
+        <source>Your team is in 🟥red (↗️ right top)</source>
+        <translation>아군은 🟥레드 팀입니다 (↗️ 오른쪽 위)</translation>
+    </message>
+</context>
+<context>
+    <name>AuxiliaryInterface</name>
+    <message>
+        <source>Auxiliary Functions</source>
+        <translation>편의 기능</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>프로필</translation>
+    </message>
+    <message>
+        <source>Game</source>
+        <translation>게임</translation>
+    </message>
+    <message>
+        <source>Ban / Pick</source>
+        <translation>챔피언 선택</translation>
+    </message>
+    <message>
+        <source>Ready check and champion select</source>
+        <translation>대전 수락 및 챔피언 선택</translation>
+    </message>
+    <message>
+        <source>Matchmaking and post-game</source>
+        <translation>대전 검색 및 게임 종료 후 동작</translation>
+    </message>
+    <message>
+        <source>Overlays</source>
+        <translation>오버레이</translation>
+    </message>
+    <message>
+        <source>In-game panels</source>
+        <translation>게임 내 패널</translation>
+    </message>
+    <message>
+        <source>Profile and chat</source>
+        <translation>프로필 및 채팅</translation>
+    </message>
+    <message>
+        <source>Client</source>
+        <translation>클라이언트</translation>
+    </message>
+    <message>
+        <source>Game settings and client tools</source>
+        <translation>게임 설정 및 클라이언트 도구</translation>
+    </message>
+    <message>
+        <source>Accept a match after the delay you choose</source>
+        <translation>지정한 시간이 지나면 대전을 수락합니다</translation>
+    </message>
+    <message>
+        <source>Auto accept swaps</source>
+        <translation>교환 자동 수락</translation>
+    </message>
+    <message>
+        <source>Accept pick order swaps or champion trades during champion select</source>
+        <translation>챔피언 선택 중 선택 순서 또는 챔피언 교환을 수락합니다</translation>
+    </message>
+    <message>
+        <source>Pick your preferred champion when your turn starts</source>
+        <translation>내 차례가 되면 원하는 챔피언을 선택합니다</translation>
+    </message>
+    <message>
+        <source>Ban your preferred champion when the ban phase starts</source>
+        <translation>금지 단계가 시작되면 지정한 챔피언을 금지합니다</translation>
+    </message>
+    <message>
+        <source>Auto honor</source>
+        <translation>자동 명예 투표</translation>
+    </message>
+    <message>
+        <source>Use all honor votes after a match, prioritizing your party</source>
+        <translation>게임 종료 후 파티원을 우선으로 모든 명예 투표권을 사용합니다</translation>
+    </message>
+    <message>
+        <source>Auto play again</source>
+        <translation>자동으로 다시 플레이</translation>
+    </message>
+    <message>
+        <source>Return to the lobby after a match. Honor voting may require auto honor.</source>
+        <translation>게임 종료 후 로비로 돌아갑니다. 명예 투표가 있으면 자동 명예 투표를 켜야 할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Item value overlay</source>
+        <translation>아이템 가치 오버레이</translation>
+    </message>
+    <message>
+        <source>In game, a small window over the game shows the item value difference (total cost of held items); borderless or windowed mode only</source>
+        <translation>게임 중 보유 아이템 총가격 차이를 작은 창에 표시합니다. 테두리 없음 또는 창 모드에서만 사용할 수 있습니다</translation>
+    </message>
+    <message>
+        <source>Item value overlay opacity</source>
+        <translation>아이템 가치 오버레이 불투명도</translation>
+    </message>
+    <message>
+        <source>Opacity of the item value overlay, in percent</source>
+        <translation>아이템 가치 오버레이의 불투명도(%)</translation>
+    </message>
+    <message>
+        <source>Lock item value overlay</source>
+        <translation>아이템 가치 오버레이 잠금</translation>
+    </message>
+    <message>
+        <source>Lock the overlay&apos;s position and let clicks pass through it to the game</source>
+        <translation>위치를 고정하고 클릭이 오버레이를 통과해 게임에 전달되도록 합니다</translation>
+    </message>
+    <message>
+        <source>Cooldown ledger</source>
+        <translation>재사용 대기시간</translation>
+    </message>
+    <message>
+        <source>On Summoner&apos;s Rift, shows one row per enemy. Click an ability, summoner spell or item you see used to time its usual cooldown.
+You start every timer yourself; nothing is detected. Times are approximate: they use the level and items you last saw.</source>
+        <translation>소환사의 협곡에서 적마다 한 줄씩 표시합니다. 사용한 스킬, 소환사 주문, 아이템을 클릭해 재사용 대기시간을 잽니다.
+자동 감지 없이 직접 타이머를 시작합니다. 시간은 마지막으로 확인한 레벨과 아이템에 따른 추정치입니다.</translation>
+    </message>
+    <message>
+        <source>Cooldown ledger size</source>
+        <translation>재사용 대기시간 패널 크기</translation>
+    </message>
+    <message>
+        <source>Size of the cooldown ledger panel, in percent of its normal size</source>
+        <translation>기본 크기 대비 재사용 대기시간 패널의 크기를 백분율로 설정합니다</translation>
+    </message>
+    <message>
+        <source>Online status</source>
+        <translation>상태 메시지</translation>
+    </message>
+    <message>
+        <source>Set your profile online status</source>
+        <translation>프로필에 표시할 상태 메시지를 설정합니다</translation>
+    </message>
+    <message>
+        <source>Profile background</source>
+        <translation>프로필 배경</translation>
+    </message>
+    <message>
+        <source>Set your profile background skin</source>
+        <translation>프로필 배경으로 사용할 스킨을 선택합니다</translation>
+    </message>
+    <message>
+        <source>Profile tier</source>
+        <translation>프로필 티어</translation>
+    </message>
+    <message>
+        <source>Set your tier showed in your profile card</source>
+        <translation>프로필 카드에 표시할 티어를 설정합니다</translation>
+    </message>
+    <message>
+        <source>Online Availability</source>
+        <translation>접속 상태</translation>
+    </message>
+    <message>
+        <source>Set your online Availability</source>
+        <translation>접속 상태를 변경합니다</translation>
+    </message>
+    <message>
+        <source>Remove challenge tokens</source>
+        <translation>도전과제 토큰 해제</translation>
+    </message>
+    <message>
+        <source>Remove all challenge tokens from your profile</source>
+        <translation>프로필에서 모든 도전과제 토큰을 해제합니다</translation>
+    </message>
+    <message>
+        <source>Remove prestige crest</source>
+        <translation>아이콘 테두리 해제</translation>
+    </message>
+    <message>
+        <source>Remove prestige crest from your profile icon (need your summoner level &gt;= 525)</source>
+        <translation>소환사 아이콘 테두리를 해제합니다(소환사 레벨 525 이상)</translation>
+    </message>
+    <message>
+        <source>Lock config</source>
+        <translation>게임 설정 잠금</translation>
+    </message>
+    <message>
+        <source>Make your game config unchangeable</source>
+        <translation>계정을 바꿔도 게임 설정을 유지합니다</translation>
+    </message>
+    <message>
+        <source>Game settings backups</source>
+        <translation>게임 설정 백업</translation>
+    </message>
+    <message>
+        <source>Save the game&apos;s settings (key bindings, smart cast, graphics, sound) and put them back later, e.g. after switching accounts</source>
+        <translation>단축키, 즉시 시전, 그래픽, 소리 등 게임 설정을 저장하고 계정 전환 후 등에 복원합니다</translation>
+    </message>
+    <message>
+        <source>Fix client window</source>
+        <translation>클라이언트 창 복구</translation>
+    </message>
+    <message>
+        <source>Fix incorrect client window size caused by DirectX 9 (need UAC)</source>
+        <translation>DirectX 9로 인한 창 크기 오류를 수정합니다(관리자 권한 필요)</translation>
+    </message>
+    <message>
+        <source>Restart client</source>
+        <translation>클라이언트 재시작</translation>
+    </message>
+    <message>
+        <source>Restart the LOL client without re queuing</source>
+        <translation>대기열에 다시 들어가지 않고 LoL 클라이언트를 재시작합니다</translation>
+    </message>
+    <message>
+        <source>Create 5v5 practice lobby</source>
+        <translation>5대5 연습 로비 만들기</translation>
+    </message>
+    <message>
+        <source>Only bots can be added to the lobby</source>
+        <translation>로비에는 봇만 추가할 수 있습니다</translation>
+    </message>
+    <message>
+        <source>Auto reconnect</source>
+        <translation>자동 재접속</translation>
+    </message>
+    <message>
+        <source>Automatically reconnect when disconnected</source>
+        <translation>연결이 끊기면 자동으로 다시 접속합니다</translation>
+    </message>
+    <message>
+        <source>Spectate</source>
+        <translation>관전</translation>
+    </message>
+    <message>
+        <source>Spectate live game of summoner in the same environment</source>
+        <translation>같은 서버에서 진행 중인 소환사의 게임을 관전합니다</translation>
+    </message>
+    <message>
+        <source>Auto accept</source>
+        <translation>대전 자동 수락</translation>
+    </message>
+    <message>
+        <source>Auto select champion</source>
+        <translation>챔피언 자동 사전 선택</translation>
+    </message>
+    <message>
+        <source>Auto ban champion</source>
+        <translation>챔피언 자동 금지</translation>
+    </message>
+</context>
+<context>
+    <name>BackupNameMessageBox</name>
+    <message>
+        <source>Back up game settings</source>
+        <translation>게임 설정 백업하기</translation>
+    </message>
+    <message>
+        <source>Backup name</source>
+        <translation>백업 이름</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+</context>
+<context>
+    <name>BuildInterface</name>
+    <message>
+        <source>OP.GG has no build data for this mode yet</source>
+        <translation>아직 OP.GG에 이 모드의 빌드 정보가 없습니다</translation>
+    </message>
+    <message>
+        <source>Starter items</source>
+        <translation>시작 아이템</translation>
+    </message>
+    <message>
+        <source>Boots</source>
+        <translation>장화</translation>
+    </message>
+    <message>
+        <source>Core builds</source>
+        <translation>핵심 아이템</translation>
+    </message>
+</context>
+<context>
+    <name>CareerGameRow</name>
+    <message>
+        <source>Remake</source>
+        <translation>다시하기</translation>
+    </message>
+    <message>
+        <source>Victory</source>
+        <translation>승리</translation>
+    </message>
+    <message>
+        <source>Defeat</source>
+        <translation>패배</translation>
+    </message>
+    <message>
+        <source>Seraphine score: %1</source>
+        <translation>Seraphine 평점: %1</translation>
+    </message>
+    <message>
+        <source>0-10 rating of kill participation, damage, KDA, damage taken, gold and vision vs. everyone in the game; an average game is about 5.5.</source>
+        <translation>킬 관여율, 피해량, KDA, 받은 피해량, 골드, 시야를 게임 내 모든 플레이어와 비교한 0~10점 평점입니다. 평균은 약 5.5점입니다.</translation>
+    </message>
+    <message>
+        <source>MVP: best score on the winning team, SVP: best on the losing team</source>
+        <translation>MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</translation>
+    </message>
+    <message>
+        <source>Damage: %1</source>
+        <translation>피해량: %1</translation>
+    </message>
+    <message>
+        <source>Vision: %1</source>
+        <translation>시야: %1</translation>
+    </message>
+    <message>
+        <source>Laning: %1</source>
+        <translation>라인전: %1</translation>
+    </message>
+    <message>
+        <source>Laning score: your lane advantage over the opponent in the same position during the first 14 minutes.</source>
+        <translation>라인전 점수는 첫 14분 동안 같은 포지션의 상대보다 얼마나 앞섰는지 나타냅니다.</translation>
+    </message>
+    <message>
+        <source>Your share of the two players&apos; gold (50%), XP (30%) and CS (20%) at 14:00; supports: gold 60%, XP 40%.</source>
+        <translation>14분 시점에 상대와 나의 합계에서 내가 차지한 비율을 골드 50%, 경험치 30%, CS 20%로 반영합니다. 서포터는 골드 60%, 경험치 40%입니다.</translation>
+    </message>
+    <message>
+        <source>Average rank of the players at the time of the game, from OP.GG.</source>
+        <translation>OP.GG에서 제공한 게임 당시 플레이어들의 평균 티어입니다.</translation>
+    </message>
+    <message>
+        <source>Average of the ranks Seraphine recorded when the game started (%1 of %2 players ranked).</source>
+        <translation>게임 시작 시 Seraphine이 기록한 평균 티어입니다(%2명 중 %1명 배치 완료).</translation>
+    </message>
+    <message>
+        <source>Estimate from the players&apos; current ranks (%1 of %2 players ranked): no rank from the time of the game is available for this game.</source>
+        <translation>게임 당시 티어 정보가 없어 현재 티어로 추정한 값입니다(%2명 중 %1명 배치 완료).</translation>
+    </message>
+    <message>
+        <source>Flex games use flex ranks, all other queues solo/duo ranks; unranked players are left out.</source>
+        <translation>자유 랭크는 자유 랭크 티어를, 그 외에는 솔로/듀오 랭크 티어를 사용합니다. 미배치 플레이어는 제외합니다.</translation>
+    </message>
+    <message>
+        <source>Average rank: %1</source>
+        <translation>평균 티어: %1</translation>
+    </message>
+    <message>
+        <source>KP</source>
+        <translation>킬 관여</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>골드</translation>
+    </message>
+    <message>
+        <source>Laning</source>
+        <translation>라인전</translation>
+    </message>
+</context>
+<context>
+    <name>CareerInterface</name>
+    <message>
+        <source>Connecting...</source>
+        <translation>연결 중…</translation>
+    </message>
+    <message>
+        <source>Back to me</source>
+        <translation>내 전적</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>새로고침</translation>
+    </message>
+    <message>
+        <source>Load more</source>
+        <translation>더 보기</translation>
+    </message>
+    <message>
+        <source>Ranked Solo/Duo</source>
+        <translation>솔로/듀오</translation>
+    </message>
+    <message>
+        <source>Ranked Flex</source>
+        <translation>자유 랭크</translation>
+    </message>
+    <message>
+        <source>Ranked 5s</source>
+        <translation>5인 랭크</translation>
+    </message>
+    <message>
+        <source>Recent matches</source>
+        <translation>최근 게임</translation>
+    </message>
+    <message>
+        <source>(Last</source>
+        <translation>（최근</translation>
+    </message>
+    <message>
+        <source>games)</source>
+        <translation>게임）</translation>
+    </message>
+    <message>
+        <source>Wins:</source>
+        <translation>승리:</translation>
+    </message>
+    <message>
+        <source>Losses:</source>
+        <translation>패배:</translation>
+    </message>
+    <message>
+        <source>KDA:</source>
+        <translation>KDA:</translation>
+    </message>
+    <message>
+        <source>(</source>
+        <translation>(</translation>
+    </message>
+    <message>
+        <source>)</source>
+        <translation>)</translation>
+    </message>
+    <message>
+        <source>Recent teammates</source>
+        <translation>최근 함께한 팀원</translation>
+    </message>
+    <message>
+        <source>Copy summoner name to ClipBoard</source>
+        <translation>소환사 이름과 태그 복사</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>개요</translation>
+    </message>
+    <message>
+        <source>Play style</source>
+        <translation>플레이 스타일</translation>
+    </message>
+    <message>
+        <source>Champions</source>
+        <translation>챔피언</translation>
+    </message>
+    <message>
+        <source>Game Type</source>
+        <translation>게임 유형</translation>
+    </message>
+    <message>
+        <source>Total</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Win Rate</source>
+        <translation>승률</translation>
+    </message>
+    <message>
+        <source>Wins</source>
+        <translation>승리</translation>
+    </message>
+    <message>
+        <source>Losses</source>
+        <translation>패배</translation>
+    </message>
+    <message>
+        <source>Tier</source>
+        <translation>티어</translation>
+    </message>
+    <message>
+        <source>LP</source>
+        <translation>LP</translation>
+    </message>
+    <message>
+        <source>Highest tier</source>
+        <translation>최고 티어</translation>
+    </message>
+    <message>
+        <source>Previous end tier</source>
+        <translation>지난 시즌 최종 티어</translation>
+    </message>
+    <message>
+        <source>Ranked Solo</source>
+        <translation>솔로/듀오</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>솔로/듀오</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>일반</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>자유 랭크</translation>
+    </message>
+    <message>
+        <source>ARAM</source>
+        <translation>칼바람 나락</translation>
+    </message>
+    <message>
+        <source>ARAM: Mayhem</source>
+        <translation>무작위 총력전: 아수라장</translation>
+    </message>
+    <message>
+        <source>Arena</source>
+        <translation>아레나</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+    <message>
+        <source>No matches in this mode</source>
+        <translation>이 모드의 게임이 없습니다</translation>
+    </message>
+    <message>
+        <source>No matches fit these filters</source>
+        <translation>필터에 맞는 게임이 없습니다</translation>
+    </message>
+    <message>
+        <source>Remakes or Customs do not count in statistics</source>
+        <translation>다시하기와 사용자 설정 게임은 통계에서 제외됩니다</translation>
+    </message>
+    <message>
+        <source>Get summoner infomation error</source>
+        <translation>소환사 정보를 불러오지 못했습니다</translation>
+    </message>
+    <message>
+        <source>The server returned abnormal content.</source>
+        <translation>서버에서 예기치 않은 응답을 보냈습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionHeaderCard</name>
+    <message>
+        <source>Games</source>
+        <translation>게임 수</translation>
+    </message>
+    <message>
+        <source>Tier %1</source>
+        <translation>%1티어</translation>
+    </message>
+    <message>
+        <source>Rank %1 of %2</source>
+        <translation>%2명 중 %1위</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionPerksWidget</name>
+    <message>
+        <source>Set Rune Page</source>
+        <translation>룬 페이지 적용</translation>
+    </message>
+    <message>
+        <source>Runes</source>
+        <translation>룬</translation>
+    </message>
+    <message>
+        <source>: </source>
+        <translation>: </translation>
+    </message>
+</context>
+<context>
+    <name>ChampionStatRow</name>
+    <message>
+        <source>Mastery %1, %2 pts</source>
+        <translation>숙련도 %1, %2점</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionStatsView</name>
+    <message>
+        <source>Matchups, score, lane details and kill participation are not available for this account right now.</source>
+        <translation>현재 이 계정의 상대별 전적, 평점, 라인전 세부 정보 및 킬 관여율을 확인할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>only the newest %1</source>
+        <translation>최근 %1게임만</translation>
+    </message>
+    <message>
+        <source>+%1 columns hidden</source>
+        <translation>열 %1개 숨김</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>솔로/듀오</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>자유 랭크</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1게임</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1게임</translation>
+    </message>
+    <message>
+        <source>Champion</source>
+        <translation>챔피언</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>게임 수</translation>
+    </message>
+    <message>
+        <source>Win rate</source>
+        <translation>승률</translation>
+    </message>
+    <message>
+        <source>KDA</source>
+        <translation>KDA</translation>
+    </message>
+    <message>
+        <source>KP</source>
+        <translation>킬 관여</translation>
+    </message>
+    <message>
+        <source>Score</source>
+        <translation>평점</translation>
+    </message>
+    <message>
+        <source>Lane lead</source>
+        <translation>라인 우위</translation>
+    </message>
+    <message>
+        <source>Damage</source>
+        <translation>피해량</translation>
+    </message>
+    <message>
+        <source>Vision</source>
+        <translation>시야</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>골드</translation>
+    </message>
+    <message>
+        <source>Multi-kills</source>
+        <translation>다중 킬</translation>
+    </message>
+    <message>
+        <source>/min · team</source>
+        <translation>분당 · 비율</translation>
+    </message>
+    <message>
+        <source>per min</source>
+        <translation>분당</translation>
+    </message>
+    <message>
+        <source>K / D / A</source>
+        <translation>K / D / A</translation>
+    </message>
+    <message>
+        <source>wards P · D · C</source>
+        <translation>설치 · 제거 · 제어</translation>
+    </message>
+    <message>
+        <source>game · min</source>
+        <translation>게임당 · 분당</translation>
+    </message>
+    <message>
+        <source>Click to sort. Sorting by this column lists champions with fewer than %1 games after the others.</source>
+        <translation>클릭하여 정렬합니다. 이 열로 정렬하면 %1게임 미만인 챔피언은 뒤에 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>Summoner&apos;s Rift games only.</source>
+        <translation>소환사의 협곡 게임만 포함합니다.</translation>
+    </message>
+    <message>
+        <source>Champions played this season, most played first. Click a champion to see its record against each lane opponent. Champions and matchups with fewer than %1 games are faded.</source>
+        <translation>이번 시즌에 플레이한 챔피언을 게임 수순으로 표시합니다. 챔피언을 클릭하면 라인 상대별 전적을 볼 수 있습니다. %1게임 미만인 챔피언과 상대 전적은 흐리게 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>Click to sort by name.</source>
+        <translation>클릭하면 이름순으로 정렬합니다.</translation>
+    </message>
+    <message>
+        <source>Games played, wins and losses. Remakes, custom games and Arena are not counted.</source>
+        <translation>게임 수와 승패입니다. 다시하기, 사용자 설정 게임, 아레나는 제외됩니다.</translation>
+    </message>
+    <message>
+        <source>Click to sort.</source>
+        <translation>클릭하면 정렬합니다.</translation>
+    </message>
+    <message>
+        <source>Share of the games won. Below: wins (left) against losses.</source>
+        <translation>승리한 게임의 비율입니다. 아래에는 승리(왼쪽)와 패배를 비교해 표시합니다.</translation>
+    </message>
+    <message>
+        <source>(Kills + assists) / deaths over all the games. Below: average kills / deaths / assists per game.</source>
+        <translation>전체 게임의 (킬 + 어시스트) / 데스입니다. 아래는 게임당 평균 킬 / 데스 / 어시스트입니다.</translation>
+    </message>
+    <message>
+        <source>Kill participation: (kills + assists) / your team&apos;s kills, averaged over the games.</source>
+        <translation>킬 관여율은 매 게임의 (킬 + 어시스트) / 팀 킬 수를 평균한 값입니다.</translation>
+    </message>
+    <message>
+        <source>Average 0-10 game score in ranked games (Solo/Duo and Flex), computed from the full game data.</source>
+        <translation>전체 게임 데이터를 바탕으로 산출한 솔로/듀오 및 자유 랭크의 평균 평점(0~10점)입니다.</translation>
+    </message>
+    <message>
+        <source>Lane lead: share of games ahead in gold and XP after laning (not a laning score). From Riot&apos;s end-of-game statistics.</source>
+        <translation>라인전 종료 시 골드와 경험치가 모두 앞선 게임의 비율입니다. 라인전 점수와는 다르며 Riot의 게임 종료 통계를 사용합니다.</translation>
+    </message>
+    <message>
+        <source>Damage per minute · share of team damage: damage to champions per minute, and your average share of your team&apos;s damage to champions.</source>
+        <translation>챔피언에게 가한 분당 피해량과 팀 전체의 챔피언 대상 피해량 중 내 평균 비율입니다.</translation>
+    </message>
+    <message>
+        <source>Vision score per game. Below: wards placed · destroyed · control wards bought, per game.</source>
+        <translation>게임당 시야 점수입니다. 아래는 게임당 와드 설치 수, 제거 수, 제어 와드 구매 수입니다.</translation>
+    </message>
+    <message>
+        <source>Minions and monsters killed: per game · per minute.</source>
+        <translation>게임당 및 분당 처치한 미니언과 몬스터 수입니다.</translation>
+    </message>
+    <message>
+        <source>Gold earned: per game · per minute.</source>
+        <translation>게임당 및 분당 획득 골드입니다.</translation>
+    </message>
+    <message>
+        <source>Double, triple, quadra and penta kills, added up over the games.</source>
+        <translation>전체 게임의 더블 킬, 트리플 킬, 쿼드라 킬, 펜타 킬 횟수입니다.</translation>
+    </message>
+    <message>
+        <source>Not enough room for: %1. Widen the window to see them; a champion&apos;s tooltip also lists them.</source>
+        <translation>공간이 부족해 숨겨진 항목: %1. 창을 넓히거나 챔피언에 마우스를 올려 확인하세요.</translation>
+    </message>
+    <message>
+        <source>over %1</source>
+        <translation>%1 기준</translation>
+    </message>
+    <message>
+        <source>over %1 of %2 games</source>
+        <translation>%2게임 중 %1게임 기준</translation>
+    </message>
+    <message>
+        <source>%1 win rate</source>
+        <translation>승률 %1</translation>
+    </message>
+    <message>
+        <source>Small sample: fewer than %1 games, the numbers say little.</source>
+        <translation>%1게임 미만이라 통계의 신뢰도가 낮습니다.</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>모든 챔피언</translation>
+    </message>
+    <message>
+        <source>%1 vs %2</source>
+        <translation>%1 대 %2</translation>
+    </message>
+    <message>
+        <source>%1/min</source>
+        <translation>%1/분</translation>
+    </message>
+    <message>
+        <source>KDA %1  ·  %2 per game</source>
+        <translation>KDA %1  ·  게임당 %2</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>not known for these games</source>
+        <translation>해당 게임의 데이터 없음</translation>
+    </message>
+    <message>
+        <source>Kill participation: %1</source>
+        <translation>킬 관여율: %1</translation>
+    </message>
+    <message>
+        <source>Damage per minute: %1</source>
+        <translation>분당 피해량: %1</translation>
+    </message>
+    <message>
+        <source>Share of team damage: %1 (%2)</source>
+        <translation>팀 내 피해량 비율: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Vision score: %1 per game</source>
+        <translation>시야 점수: 게임당 %1</translation>
+    </message>
+    <message>
+        <source>Wards placed %1, destroyed %2, control wards bought %3 per game</source>
+        <translation>게임당 와드 설치 %1개, 제거 %2개, 제어 와드 구매 %3개</translation>
+    </message>
+    <message>
+        <source>CS: %1 per game, %2</source>
+        <translation>CS: 게임당 %1, %2</translation>
+    </message>
+    <message>
+        <source>Gold: %1 per game, %2</source>
+        <translation>골드: 게임당 %1, %2</translation>
+    </message>
+    <message>
+        <source>Double %1  ·  Triple %2  ·  Quadra %3  ·  Penta %4</source>
+        <translation>더블 %1  ·  트리플 %2  ·  쿼드라 %3  ·  펜타 %4</translation>
+    </message>
+    <message>
+        <source>Ahead in gold and XP after laning: %1</source>
+        <translation>라인전 후 골드 및 경험치 우위: %1</translation>
+    </message>
+    <message>
+        <source>Show fewer matchups</source>
+        <translation>상대 전적 접기</translation>
+    </message>
+    <message>
+        <source>Show all %1 matchups</source>
+        <translation>상대 전적 %1개 모두 보기</translation>
+    </message>
+    <message>
+        <source>Games without a known lane opponent (no position, e.g. ARAM) are counted in the champion&apos;s row only.</source>
+        <translation>라인 상대를 알 수 없는 게임(칼바람 나락 등 포지션이 없는 경우)은 챔피언 행에만 집계됩니다.</translation>
+    </message>
+    <message>
+        <source>Click to hide the matchups</source>
+        <translation>클릭하여 상대 전적 숨기기</translation>
+    </message>
+    <message>
+        <source>Click to show the matchups</source>
+        <translation>클릭하여 상대 전적 보기</translation>
+    </message>
+    <message>
+        <source>Season %1</source>
+        <translation>시즌 %1</translation>
+    </message>
+    <message>
+        <source>%1 of %2 games</source>
+        <translation>%2게임 중 %1게임</translation>
+    </message>
+    <message>
+        <source>Loading the season sample...</source>
+        <translation>시즌 데이터 불러오는 중…</translation>
+    </message>
+    <message>
+        <source>No season games to show here.</source>
+        <translation>표시할 시즌 게임이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Remakes, custom games and Arena are not counted in this view.</source>
+        <translation>이 화면에서는 다시하기, 사용자 설정 게임, 아레나를 제외합니다.</translation>
+    </message>
+    <message>
+        <source>No season games yet.</source>
+        <translation>아직 이번 시즌에 플레이한 게임이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Games played since January 1 on the current patch show up here.</source>
+        <translation>1월 1일 이후 현재 패치에서 플레이한 게임이 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>%1 champions</source>
+        <translation>챔피언 %1명</translation>
+    </message>
+    <message>
+        <source>%1 matchups</source>
+        <translation>상대 %1명</translation>
+    </message>
+    <message>
+        <source>1 matchup</source>
+        <translation>상대 1명</translation>
+    </message>
+    <message>
+        <source>vs</source>
+        <translation>대</translation>
+    </message>
+    <message>
+        <source>Show fewer</source>
+        <translation>접기</translation>
+    </message>
+    <message>
+        <source>Show %1 more</source>
+        <translation>%1개 더 보기</translation>
+    </message>
+    <message>
+        <source>%1 without a known lane opponent, counted in the champion row</source>
+        <translation>%1은 라인 상대를 알 수 없어 챔피언 행에만 집계</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionTitleBar</name>
+    <message>
+        <source>Win Rate</source>
+        <translation>승률</translation>
+    </message>
+    <message>
+        <source>Pick Rate</source>
+        <translation>픽률</translation>
+    </message>
+    <message>
+        <source>Ban Rate</source>
+        <translation>밴율</translation>
+    </message>
+    <message>
+        <source>First Rate</source>
+        <translation>1위 비율</translation>
+    </message>
+    <message>
+        <source>Average Place</source>
+        <translation>평균 순위</translation>
+    </message>
+</context>
+<context>
+    <name>ChampionsCard</name>
+    <message>
+        <source>Total: </source>
+        <translation>전체: </translation>
+    </message>
+    <message>
+        <source>Wins: </source>
+        <translation>승리: </translation>
+    </message>
+    <message>
+        <source>Losses: </source>
+        <translation>패배: </translation>
+    </message>
+    <message>
+        <source>Win Rate: </source>
+        <translation>승률: </translation>
+    </message>
+</context>
+<context>
+    <name>ChangeClientMessageBox</name>
+    <message>
+        <source>Reconnect</source>
+        <translation>재접속</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Change client</source>
+        <translation>클라이언트 전환</translation>
+    </message>
+    <message>
+        <source>Please select the target LOL client:</source>
+        <translation>연결할 LoL 클라이언트를 선택하세요:</translation>
+    </message>
+    <message>
+        <source>PID: </source>
+        <translation>PID: </translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation>, </translation>
+    </message>
+    <message>
+        <source>(current)</source>
+        <translation>(현재 연결됨)</translation>
+    </message>
+</context>
+<context>
+    <name>ChangeDpiMessageBox</name>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Window is too big!</source>
+        <translation>창이 너무 큽니다!</translation>
+    </message>
+    <message>
+        <source>We will reset your window size, please restart Seraphine.</source>
+        <translation>창 크기를 초기화합니다. Seraphine을 다시 시작하세요.</translation>
+    </message>
+</context>
+<context>
+    <name>ChoiceList</name>
+    <message>
+        <source>Search</source>
+        <translation>검색</translation>
+    </message>
+</context>
+<context>
+    <name>ColorDialog</name>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Edit Color</source>
+        <translation>색상 편집</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>빨간색</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>녹색</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>파란색</translation>
+    </message>
+    <message>
+        <source>Opacity</source>
+        <translation>불투명도</translation>
+    </message>
+</context>
+<context>
+    <name>ColorPickerButton</name>
+    <message>
+        <source>Choose </source>
+        <translation>선택: </translation>
+    </message>
+</context>
+<context>
+    <name>CountersCard</name>
+    <message>
+        <source>Counters</source>
+        <translation>상성</translation>
+    </message>
+    <message>
+        <source>Lane opponents with %1+ games</source>
+        <translation>%1게임 이상 만난 라인 상대</translation>
+    </message>
+    <message>
+        <source>Strong against</source>
+        <translation>상대하기 쉬움</translation>
+    </message>
+    <message>
+        <source>Weak against</source>
+        <translation>상대하기 어려움</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>승률</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>게임 수</translation>
+    </message>
+    <message>
+        <source>Not enough games</source>
+        <translation>게임 수 부족</translation>
+    </message>
+</context>
+<context>
+    <name>CreatePracticeLobbyCard</name>
+    <message>
+        <source>Lobby&apos;s name: (cannot be empty)</source>
+        <translation>로비 이름(필수)</translation>
+    </message>
+    <message>
+        <source>Password: (password will NOT be set if it&apos;s empty)</source>
+        <translation>비밀번호(비워 두면 설정하지 않음)</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>생성</translation>
+    </message>
+    <message>
+        <source>Please input lobby&apos;s name</source>
+        <translation>로비 이름 입력</translation>
+    </message>
+    <message>
+        <source>Please input password</source>
+        <translation>비밀번호 입력</translation>
+    </message>
+</context>
+<context>
+    <name>DeathsNumberColorSettingCard</name>
+    <message>
+        <source>Color in Light theme:</source>
+        <translation>밝은 테마 색상:</translation>
+    </message>
+    <message>
+        <source>Color in Dark theme:</source>
+        <translation>어두운 테마 색상:</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>초기화</translation>
+    </message>
+    <message>
+        <source>Default color</source>
+        <translation>기본 색상</translation>
+    </message>
+    <message>
+        <source>Custom color</source>
+        <translation>사용자 지정 색상</translation>
+    </message>
+    <message>
+        <source>Choose color</source>
+        <translation>색상 선택</translation>
+    </message>
+</context>
+<context>
+    <name>DetailModeBar</name>
+    <message>
+        <source>Overview</source>
+        <translation>개요</translation>
+    </message>
+    <message>
+        <source>Build</source>
+        <translation>빌드</translation>
+    </message>
+    <message>
+        <source>Graphs</source>
+        <translation>그래프</translation>
+    </message>
+</context>
+<context>
+    <name>DetailPlayerRow</name>
+    <message>
+        <source>Seraphine score: %1</source>
+        <translation>Seraphine 평점: %1</translation>
+    </message>
+    <message>
+        <source>Seraphine score (0-10): kill participation, damage, KDA, damage taken, gold and vision vs. the other 9 players.
+MVP: best on the winning team, SVP: best on the losing team</source>
+        <translation>Seraphine 평점(0~10)은 킬 관여율, 피해량, KDA, 받은 피해량, 골드, 시야를 다른 9명과 비교합니다.
+MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</translation>
+    </message>
+</context>
+<context>
+    <name>DetailTeamHeader</name>
+    <message>
+        <source>Victory</source>
+        <translation>승리</translation>
+    </message>
+    <message>
+        <source>Defeat</source>
+        <translation>패배</translation>
+    </message>
+    <message>
+        <source>Remake</source>
+        <translation>다시하기</translation>
+    </message>
+    <message>
+        <source>Score</source>
+        <translation>평점</translation>
+    </message>
+    <message>
+        <source>Damage</source>
+        <translation>피해량</translation>
+    </message>
+    <message>
+        <source>Wards</source>
+        <translation>와드</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Items</source>
+        <translation>아이템</translation>
+    </message>
+</context>
+<context>
+    <name>DodgeCard</name>
+    <message>
+        <source>Dodge</source>
+        <translation>닷지</translation>
+    </message>
+</context>
+<context>
+    <name>DuoPartnersCard</name>
+    <message>
+        <source>Common duo partners</source>
+        <translation>자주 함께하는 듀오</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>게임 수</translation>
+    </message>
+</context>
+<context>
+    <name>EditMenu</name>
+    <message>
+        <source>Cut</source>
+        <translation>잘라내기</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>복사</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>붙여넣기</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>모두 선택</translation>
+    </message>
+</context>
+<context>
+    <name>ErrorInterface</name>
+    <message>
+        <source>Fetch data failed 😭</source>
+        <translation>데이터를 불러오지 못했습니다 😭</translation>
+    </message>
+    <message>
+        <source>Please wait and try again</source>
+        <translation>잠시 후 다시 시도하세요</translation>
+    </message>
+</context>
+<context>
+    <name>ExceptionMessageBox</name>
+    <message>
+        <source>Copy to clipboard and exit</source>
+        <translation>오류 복사 후 종료</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>종료</translation>
+    </message>
+</context>
+<context>
+    <name>FixClientDpiCard</name>
+    <message>
+        <source>Fix</source>
+        <translation>복구</translation>
+    </message>
+</context>
+<context>
+    <name>FriendRequestCard</name>
+    <message>
+        <source>Summoners&apos;s name you want to send friend request to:</source>
+        <translation>친구 요청을 보낼 소환사 이름:</translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation>보내기</translation>
+    </message>
+    <message>
+        <source>Please input summoner&apos;s name</source>
+        <translation>소환사 이름과 태그 입력</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>소환사를 찾을 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Please check the summoner&apos;s name and retry</source>
+        <translation>소환사 이름을 확인하고 다시 시도하세요</translation>
+    </message>
+    <message>
+        <source>Send friend request successfully</source>
+        <translation>친구 요청을 보냈습니다</translation>
+    </message>
+</context>
+<context>
+    <name>GameDetailView</name>
+    <message>
+        <source>Get game infomation failed</source>
+        <translation>게임 세부 정보를 불러오지 못했습니다</translation>
+    </message>
+    <message>
+        <source>The server returned abnormal content.</source>
+        <translation>서버에서 예기치 않은 응답을 보냈습니다.</translation>
+    </message>
+    <message>
+        <source>Blue team</source>
+        <translation>블루 팀</translation>
+    </message>
+    <message>
+        <source>Red team</source>
+        <translation>레드 팀</translation>
+    </message>
+    <message>
+        <source>1st</source>
+        <translation>1위</translation>
+    </message>
+    <message>
+        <source>2nd</source>
+        <translation>2위</translation>
+    </message>
+    <message>
+        <source>3rd</source>
+        <translation>3위</translation>
+    </message>
+    <message>
+        <source>4th</source>
+        <translation>4위</translation>
+    </message>
+    <message>
+        <source>5th</source>
+        <translation>5위</translation>
+    </message>
+    <message>
+        <source>6th</source>
+        <translation>6위</translation>
+    </message>
+    <message>
+        <source>7th</source>
+        <translation>7위</translation>
+    </message>
+    <message>
+        <source>8th</source>
+        <translation>8위</translation>
+    </message>
+    <message>
+        <source>Victory</source>
+        <translation>승리</translation>
+    </message>
+    <message>
+        <source>Defeat</source>
+        <translation>패배</translation>
+    </message>
+</context>
+<context>
+    <name>GameInfoInterface</name>
+    <message>
+        <source>Ally</source>
+        <translation>아군</translation>
+    </message>
+    <message>
+        <source>Enemy</source>
+        <translation>적군</translation>
+    </message>
+</context>
+<context>
+    <name>GameMode</name>
+    <message>
+        <source>Custom</source>
+        <translation>사용자 설정</translation>
+    </message>
+    <message>
+        <source>4v4</source>
+        <translation>4v4</translation>
+    </message>
+    <message>
+        <source>Odyssey (Intro)</source>
+        <translation>오디세이 (입문)</translation>
+    </message>
+    <message>
+        <source>Odyssey Intro 1v0</source>
+        <translation>오디세이 입문 1v0</translation>
+    </message>
+    <message>
+        <source>Odyssey Intro 3v0</source>
+        <translation>오디세이 입문 3v0</translation>
+    </message>
+    <message>
+        <source>Odyssey (Cadet)</source>
+        <translation>오디세이 (후보생)</translation>
+    </message>
+    <message>
+        <source>Odyssey Easy 1v0</source>
+        <translation>오디세이 초급 1v0</translation>
+    </message>
+    <message>
+        <source>Nexus Blitz</source>
+        <translation>돌격! 넥서스</translation>
+    </message>
+    <message>
+        <source>1v1</source>
+        <translation>1v1</translation>
+    </message>
+    <message>
+        <source>2v2</source>
+        <translation>2v2</translation>
+    </message>
+    <message>
+        <source>3v3</source>
+        <translation>3v3</translation>
+    </message>
+    <message>
+        <source>Odyssey (Crewmember)</source>
+        <translation>오디세이 (승무원)</translation>
+    </message>
+    <message>
+        <source>Odyssey Medium 1v0</source>
+        <translation>오디세이 중급 1v0</translation>
+    </message>
+    <message>
+        <source>Intermediate</source>
+        <translation>중급</translation>
+    </message>
+    <message>
+        <source>Co-op vs. AI</source>
+        <translation>AI 상대 대전</translation>
+    </message>
+    <message>
+        <source>Odyssey (Captain)</source>
+        <translation>오디세이 (선장)</translation>
+    </message>
+    <message>
+        <source>Odyssey Hard 1v0</source>
+        <translation>오디세이 고급 1v0</translation>
+    </message>
+    <message>
+        <source>Intro</source>
+        <translation>입문</translation>
+    </message>
+    <message>
+        <source>Odyssey (Onslaught)</source>
+        <translation>오디세이 (맹공)</translation>
+    </message>
+    <message>
+        <source>Odyssey Uber 1v0</source>
+        <translation>오디세이 최상급 1v0</translation>
+    </message>
+    <message>
+        <source>Beginner</source>
+        <translation>초급</translation>
+    </message>
+    <message>
+        <source>Bots Intro 3v3</source>
+        <translation>AI 입문 3v3</translation>
+    </message>
+    <message>
+        <source>Bots Intro 1v1</source>
+        <translation>AI 입문 1v1</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Normal)</source>
+        <translation>전략적 팀 전투 (일반)</translation>
+    </message>
+    <message>
+        <source>1v0</source>
+        <translation>1v0</translation>
+    </message>
+    <message>
+        <source>2v0</source>
+        <translation>2v0</translation>
+    </message>
+    <message>
+        <source>3v0</source>
+        <translation>3v0</translation>
+    </message>
+    <message>
+        <source>4v0</source>
+        <translation>4v0</translation>
+    </message>
+    <message>
+        <source>Bots Easy 3v3</source>
+        <translation>AI 초급 3v3</translation>
+    </message>
+    <message>
+        <source>Bots Easy 1v1</source>
+        <translation>AI 초급 1v1</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Ranked)</source>
+        <translation>전략적 팀 전투 (랭크)</translation>
+    </message>
+    <message>
+        <source>1v0 (Ranked)</source>
+        <translation>1v0 (랭크)</translation>
+    </message>
+    <message>
+        <source>2v0 (Ranked)</source>
+        <translation>2v0 (랭크)</translation>
+    </message>
+    <message>
+        <source>Bots Medium 3v3</source>
+        <translation>AI 중급 3v3</translation>
+    </message>
+    <message>
+        <source>Bots Medium 1v1</source>
+        <translation>AI 중급 1v1</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Tutorial)</source>
+        <translation>전략적 팀 전투 (튜토리얼)</translation>
+    </message>
+    <message>
+        <source>TFT Simulation       </source>
+        <translation>TFT 시뮬레이션</translation>
+    </message>
+    <message>
+        <source>Blood Moon</source>
+        <translation>불의 축제</translation>
+    </message>
+    <message>
+        <source>ARAM 5v5 Bots</source>
+        <translation>칼바람 나락 AI 5v5</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Normal Hyper Roll)</source>
+        <translation>TFT (일반 초고속 모드)</translation>
+    </message>
+    <message>
+        <source>1v0 (Normal Hyper Roll)</source>
+        <translation>1v0 (일반 초고속 모드)</translation>
+    </message>
+    <message>
+        <source>Dark Star: Singularity</source>
+        <translation>암흑의 별: 특이점</translation>
+    </message>
+    <message>
+        <source>2v0 (Normal Hyper Roll)</source>
+        <translation>2v0 (일반 초고속 모드)</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Hyper Roll)</source>
+        <translation>TFT (초고속 모드)</translation>
+    </message>
+    <message>
+        <source>1v0 (Hyper Roll)</source>
+        <translation>1v0 (초고속 모드)</translation>
+    </message>
+    <message>
+        <source>Ultra Rapid Fire</source>
+        <translation>우르프</translation>
+    </message>
+    <message>
+        <source>2v0 (Hyper Roll)</source>
+        <translation>2v0 (초고속 모드)</translation>
+    </message>
+    <message>
+        <source>URF 1v1</source>
+        <translation>우르프 1v1</translation>
+    </message>
+    <message>
+        <source>URF 2v2</source>
+        <translation>우르프 2v2</translation>
+    </message>
+    <message>
+        <source>URF 3v3</source>
+        <translation>우르프 3v3</translation>
+    </message>
+    <message>
+        <source>URF 4v4</source>
+        <translation>우르프 4v4</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Normal Double Up)</source>
+        <translation>TFT (일반 더블 업)</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Double Up 1v7 Bots)</source>
+        <translation>TFT (더블 업 AI 1v7)</translation>
+    </message>
+    <message>
+        <source>2v0 (Normal Double Up)</source>
+        <translation>2v0 (일반 더블 업)</translation>
+    </message>
+    <message>
+        <source>4v0 (Normal Double Up)</source>
+        <translation>4v0 (일반 더블 업)</translation>
+    </message>
+    <message>
+        <source>Ultimate Spellbook</source>
+        <translation>궁극기 주문서</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Double Up Workshop)</source>
+        <translation>TFT (더블 업 실험실)</translation>
+    </message>
+    <message>
+        <source>2v0 (Double Up)</source>
+        <translation>2v0 (더블 업)</translation>
+    </message>
+    <message>
+        <source>4v0 (Double Up)</source>
+        <translation>4v0 (더블 업)</translation>
+    </message>
+    <message>
+        <source>AR Ultra Rapid Fire</source>
+        <translation>무작위 우르프</translation>
+    </message>
+    <message>
+        <source>ARURF 1v1</source>
+        <translation>무작위 우르프 1v1</translation>
+    </message>
+    <message>
+        <source>ARURF 2v2</source>
+        <translation>무작위 우르프 2v2</translation>
+    </message>
+    <message>
+        <source>ARURF 3v3</source>
+        <translation>무작위 우르프 3v3</translation>
+    </message>
+    <message>
+        <source>ARURF 4v4</source>
+        <translation>무작위 우르프 4v4</translation>
+    </message>
+    <message>
+        <source>Ascension</source>
+        <translation>초월 모드</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>일반</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics (Fortune&apos;s Favor)</source>
+        <translation>TFT (행운의 주인공)</translation>
+    </message>
+    <message>
+        <source>1v0 (Fortune&apos;s Favor)</source>
+        <translation>1v0 (행운의 주인공)</translation>
+    </message>
+    <message>
+        <source>2v0 (Fortune&apos;s Favor)</source>
+        <translation>2v0 (행운의 주인공)</translation>
+    </message>
+    <message>
+        <source>1v7 Bots (Fortune&apos;s Favor)</source>
+        <translation>AI 1v7 (행운의 주인공)</translation>
+    </message>
+    <message>
+        <source>Legend of the Poro King</source>
+        <translation>포로 왕의 전설</translation>
+    </message>
+    <message>
+        <source>Ranked</source>
+        <translation>랭크</translation>
+    </message>
+    <message>
+        <source>ARAM</source>
+        <translation>칼바람 나락</translation>
+    </message>
+    <message>
+        <source>Ranked Solo/Duo</source>
+        <translation>솔로/듀오</translation>
+    </message>
+    <message>
+        <source>Nexus Siege</source>
+        <translation>넥서스 공성전</translation>
+    </message>
+    <message>
+        <source>Level 100 Gauntlet</source>
+        <translation>100레벨 도전</translation>
+    </message>
+    <message>
+        <source>TFT Custom</source>
+        <translation>TFT 사용자 설정</translation>
+    </message>
+    <message>
+        <source>Ranked Flex</source>
+        <translation>자유 랭크</translation>
+    </message>
+    <message>
+        <source>Clash</source>
+        <translation>격전</translation>
+    </message>
+    <message>
+        <source>The Teemoing</source>
+        <translation>티모 강림</translation>
+    </message>
+    <message>
+        <source>TFT Hyper Roll Custom</source>
+        <translation>TFT 초고속 사용자 설정</translation>
+    </message>
+    <message>
+        <source>Hexakill</source>
+        <translation>헥사킬</translation>
+    </message>
+    <message>
+        <source>Hexakill 1v1</source>
+        <translation>헥사킬 1v1</translation>
+    </message>
+    <message>
+        <source>Twisted Treeline 1v1</source>
+        <translation>뒤틀린 숲 1v1</translation>
+    </message>
+    <message>
+        <source>Tutorial Part 1</source>
+        <translation>튜토리얼 1</translation>
+    </message>
+    <message>
+        <source>Invasion (Normal)</source>
+        <translation>침공 (일반)</translation>
+    </message>
+    <message>
+        <source>Tutorial Part 2</source>
+        <translation>튜토리얼 2</translation>
+    </message>
+    <message>
+        <source>Invasion (Onslaught)</source>
+        <translation>침공 (맹공)</translation>
+    </message>
+    <message>
+        <source>Tutorial Part 3</source>
+        <translation>튜토리얼 3</translation>
+    </message>
+    <message>
+        <source>Overcharge</source>
+        <translation>과충전</translation>
+    </message>
+    <message>
+        <source>Snow Battle ARURF</source>
+        <translation>눈싸움 무작위 우르프</translation>
+    </message>
+    <message>
+        <source>One For All</source>
+        <translation>단일 챔피언 모드</translation>
+    </message>
+    <message>
+        <source>Arena</source>
+        <translation>아레나</translation>
+    </message>
+    <message>
+        <source>Special map</source>
+        <translation>특수 맵</translation>
+    </message>
+    <message>
+        <source>Summoner&apos;s Rift</source>
+        <translation>소환사의 협곡</translation>
+    </message>
+    <message>
+        <source>Howling Abyss</source>
+        <translation>칼바람 나락</translation>
+    </message>
+    <message>
+        <source>Draft</source>
+        <translation>교차 선택</translation>
+    </message>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>솔로/듀오</translation>
+    </message>
+    <message>
+        <source>Blind</source>
+        <translation>비공개 선택</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>자유 랭크</translation>
+    </message>
+    <message>
+        <source>Swiftplay</source>
+        <translation>신속 대전</translation>
+    </message>
+    <message>
+        <source>Quickplay</source>
+        <translation>빠른 대전</translation>
+    </message>
+    <message>
+        <source>Ranked 5s</source>
+        <translation>5인 랭크</translation>
+    </message>
+    <message>
+        <source>ARAM Clash</source>
+        <translation>칼바람 격전</translation>
+    </message>
+    <message>
+        <source>ARURF</source>
+        <translation>무작위 우르프</translation>
+    </message>
+    <message>
+        <source>URF</source>
+        <translation>우르프</translation>
+    </message>
+    <message>
+        <source>Practice</source>
+        <translation>연습</translation>
+    </message>
+</context>
+<context>
+    <name>GameRow</name>
+    <message>
+        <source>Solo</source>
+        <translation>솔로</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>자유 랭크</translation>
+    </message>
+    <message>
+        <source>Queue %1</source>
+        <translation>대기열 %1</translation>
+    </message>
+    <message>
+        <source>%1 CS</source>
+        <translation>CS %1</translation>
+    </message>
+    <message>
+        <source>%1m</source>
+        <translation>%1분</translation>
+    </message>
+    <message>
+        <source>KP %1</source>
+        <translation>킬 관여 %1</translation>
+    </message>
+    <message>
+        <source>Position: %1</source>
+        <translation>포지션: %1</translation>
+    </message>
+    <message>
+        <source>Duration: %1</source>
+        <translation>게임 시간: %1</translation>
+    </message>
+    <message>
+        <source>Level: %1</source>
+        <translation>레벨: %1</translation>
+    </message>
+    <message>
+        <source>Damage: %1</source>
+        <translation>피해량: %1</translation>
+    </message>
+    <message>
+        <source>Gold: %1</source>
+        <translation>골드: %1</translation>
+    </message>
+    <message>
+        <source>Vision: %1</source>
+        <translation>시야: %1</translation>
+    </message>
+    <message>
+        <source>Seraphine score: %1</source>
+        <translation>Seraphine 평점: %1</translation>
+    </message>
+    <message>
+        <source>MVP: best score on the winning team, SVP: best on the losing team</source>
+        <translation>MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</translation>
+    </message>
+</context>
+<context>
+    <name>GameSettingsBackupCard</name>
+    <message>
+        <source>Back up now</source>
+        <translation>지금 백업</translation>
+    </message>
+    <message>
+        <source>No backups yet. Imports only work while the game is not running; the settings you had before an import are kept as &quot;Before last import&quot;.</source>
+        <translation>아직 백업이 없습니다. 게임이 실행 중이 아닐 때만 가져올 수 있습니다. 기존 설정은 ‘마지막으로 가져오기 전’으로 저장됩니다.</translation>
+    </message>
+    <message>
+        <source>Before last import</source>
+        <translation>마지막으로 가져오기 전</translation>
+    </message>
+    <message>
+        <source>The game&apos;s settings file was not found. Set the client path in Settings, or start the client once.</source>
+        <translation>게임 설정 파일을 찾을 수 없습니다. 설정에서 클라이언트 경로를 지정하거나 클라이언트를 한 번 실행하세요.</translation>
+    </message>
+    <message>
+        <source>This is not a game settings file.</source>
+        <translation>게임 설정 파일이 아닙니다.</translation>
+    </message>
+    <message>
+        <source>Close the game first: it saves its own settings when it ends.</source>
+        <translation>게임 종료 시 설정이 저장되므로 먼저 게임을 종료하세요.</translation>
+    </message>
+    <message>
+        <source>The file could not be read or written.</source>
+        <translation>파일을 읽거나 쓸 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Backup failed</source>
+        <translation>백업 실패</translation>
+    </message>
+    <message>
+        <source>Replace backup?</source>
+        <translation>백업을 덮어쓸까요?</translation>
+    </message>
+    <message>
+        <source>A backup named &quot;{0}&quot; already exists. Replace it?</source>
+        <translation>‘{0}’ 백업이 이미 있습니다. 덮어쓸까요?</translation>
+    </message>
+    <message>
+        <source>Game settings saved as &quot;{0}&quot;</source>
+        <translation>게임 설정을 ‘{0}’ 이름으로 저장했습니다</translation>
+    </message>
+    <message>
+        <source>Import failed</source>
+        <translation>가져오기 실패</translation>
+    </message>
+    <message>
+        <source>Import game settings?</source>
+        <translation>게임 설정을 가져올까요?</translation>
+    </message>
+    <message>
+        <source>The game&apos;s current settings will be replaced by &quot;{0}&quot;. They are kept as &quot;{1}&quot;, so this can be undone.</source>
+        <translation>현재 게임 설정을 ‘{0}’ 설정으로 바꿉니다. 기존 설정은 ‘{1}’ 이름으로 저장되므로 되돌릴 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Game settings imported</source>
+        <translation>게임 설정을 가져왔습니다</translation>
+    </message>
+    <message>
+        <source>The file stays locked.</source>
+        <translation>파일은 잠긴 상태로 유지됩니다.</translation>
+    </message>
+    <message>
+        <source>Turn on &quot;Lock config&quot; to keep them when you switch accounts.</source>
+        <translation>계정을 전환해도 설정을 유지하려면 ‘게임 설정 잠금’을 켜세요.</translation>
+    </message>
+    <message>
+        <source>Delete backup?</source>
+        <translation>백업을 삭제할까요?</translation>
+    </message>
+    <message>
+        <source>&quot;{0}&quot; will be deleted.</source>
+        <translation>‘{0}’ 백업을 삭제합니다.</translation>
+    </message>
+    <message>
+        <source>Delete failed</source>
+        <translation>삭제 실패</translation>
+    </message>
+</context>
+<context>
+    <name>GameSettingsBackupRow</name>
+    <message>
+        <source>Import</source>
+        <translation>가져오기</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>삭제</translation>
+    </message>
+</context>
+<context>
+    <name>GameTabColorSettingCard</name>
+    <message>
+        <source>Color of wins:</source>
+        <translation>승리 색상:</translation>
+    </message>
+    <message>
+        <source>Color of losses:</source>
+        <translation>패배 색상:</translation>
+    </message>
+    <message>
+        <source>Color of remakes:</source>
+        <translation>다시하기 색상:</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>초기화</translation>
+    </message>
+    <message>
+        <source>Default color</source>
+        <translation>기본 색상</translation>
+    </message>
+    <message>
+        <source>Custom color</source>
+        <translation>사용자 지정 색상</translation>
+    </message>
+    <message>
+        <source>Choose color</source>
+        <translation>색상 선택</translation>
+    </message>
+</context>
+<context>
+    <name>GameTags</name>
+    <message>
+        <source>Double kill</source>
+        <translation>더블 킬</translation>
+    </message>
+    <message>
+        <source>Triple kill</source>
+        <translation>트리플 킬</translation>
+    </message>
+    <message>
+        <source>Quadra kill</source>
+        <translation>쿼드라 킬</translation>
+    </message>
+    <message>
+        <source>Penta kill</source>
+        <translation>펜타 킬</translation>
+    </message>
+    <message>
+        <source>%1st</source>
+        <translation>%1위</translation>
+    </message>
+    <message>
+        <source>%1nd</source>
+        <translation>%1위</translation>
+    </message>
+    <message>
+        <source>%1rd</source>
+        <translation>%1위</translation>
+    </message>
+    <message>
+        <source>%1th</source>
+        <translation>%1위</translation>
+    </message>
+</context>
+<context>
+    <name>GameTitleBar</name>
+    <message>
+        <source>Copy game ID</source>
+        <translation>게임 ID 복사</translation>
+    </message>
+    <message>
+        <source>Remake</source>
+        <translation>다시하기</translation>
+    </message>
+    <message>
+        <source>Victory</source>
+        <translation>승리</translation>
+    </message>
+    <message>
+        <source>Defeat</source>
+        <translation>패배</translation>
+    </message>
+    <message>
+        <source>1st</source>
+        <translation>1위</translation>
+    </message>
+    <message>
+        <source>2nd</source>
+        <translation>2위</translation>
+    </message>
+    <message>
+        <source>3rd</source>
+        <translation>3위</translation>
+    </message>
+    <message>
+        <source>4rd</source>
+        <translation>4위</translation>
+    </message>
+    <message>
+        <source>5rd</source>
+        <translation>5위</translation>
+    </message>
+    <message>
+        <source>6rd</source>
+        <translation>6위</translation>
+    </message>
+    <message>
+        <source>7rd</source>
+        <translation>7위</translation>
+    </message>
+    <message>
+        <source>8th</source>
+        <translation>8위</translation>
+    </message>
+    <message>
+        <source>Game ID</source>
+        <translation>게임 ID</translation>
+    </message>
+    <message>
+        <source>Duration</source>
+        <translation>게임 시간</translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation>플레이 일시</translation>
+    </message>
+</context>
+<context>
+    <name>GoldOverlay</name>
+    <message>
+        <source>Item value</source>
+        <translation>아이템 가치</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>아군</translation>
+    </message>
+    <message>
+        <source>Enemy</source>
+        <translation>적군</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>블루</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>레드</translation>
+    </message>
+</context>
+<context>
+    <name>GraphCard</name>
+    <message>
+        <source>Gold earned</source>
+        <translation>획득 골드</translation>
+    </message>
+    <message>
+        <source>Experience</source>
+        <translation>경험치</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Damage to champions</source>
+        <translation>챔피언에게 가한 피해량</translation>
+    </message>
+    <message>
+        <source>Pick champions above to compare them.</source>
+        <translation>위에서 비교할 챔피언을 선택하세요.</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryFilters</name>
+    <message>
+        <source>All results</source>
+        <translation>모든 결과</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>승리</translation>
+    </message>
+    <message>
+        <source>Loss</source>
+        <translation>패배</translation>
+    </message>
+    <message>
+        <source>All time</source>
+        <translation>전체 기간</translation>
+    </message>
+    <message>
+        <source>Last 3 hours</source>
+        <translation>최근 3시간</translation>
+    </message>
+    <message>
+        <source>Last 12 hours</source>
+        <translation>최근 12시간</translation>
+    </message>
+    <message>
+        <source>Last 24 hours</source>
+        <translation>최근 24시간</translation>
+    </message>
+    <message>
+        <source>Last 3 days</source>
+        <translation>최근 3일</translation>
+    </message>
+    <message>
+        <source>Last 7 days</source>
+        <translation>최근 7일</translation>
+    </message>
+    <message>
+        <source>Last 30 days</source>
+        <translation>최근 30일</translation>
+    </message>
+    <message>
+        <source>Champions</source>
+        <translation>챔피언</translation>
+    </message>
+    <message>
+        <source>Played with</source>
+        <translation>함께 플레이한 사람</translation>
+    </message>
+    <message>
+        <source>Positions</source>
+        <translation>포지션</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>탑</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>정글</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>미드</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>바텀</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>서포터</translation>
+    </message>
+    <message>
+        <source>Clean samples</source>
+        <translation>분석용 게임</translation>
+    </message>
+    <message>
+        <source>Matched games of at least 10 minutes, excluding remakes, aborted games and PvE</source>
+        <translation>대전 검색으로 진행한 10분 이상 게임만 포함합니다. 다시하기, 중단된 게임, PvE는 제외합니다</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>초기화</translation>
+    </message>
+</context>
+<context>
+    <name>HomeInterface</name>
+    <message>
+        <source>Waiting for LOL Client</source>
+        <translation>LoL 클라이언트 대기 중</translation>
+    </message>
+</context>
+<context>
+    <name>ItemBuildCard</name>
+    <message>
+        <source>Item build</source>
+        <translation>아이템 빌드</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1분</translation>
+    </message>
+    <message>
+        <source>No purchases recorded.</source>
+        <translation>구매 기록이 없습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>ItemGoldContent</name>
+    <message>
+        <source>Item value</source>
+        <translation>아이템 가치</translation>
+    </message>
+    <message>
+        <source>Your team</source>
+        <translation>아군 팀</translation>
+    </message>
+    <message>
+        <source>Enemy team</source>
+        <translation>적 팀</translation>
+    </message>
+    <message>
+        <source>Blue team</source>
+        <translation>블루 팀</translation>
+    </message>
+    <message>
+        <source>Red team</source>
+        <translation>레드 팀</translation>
+    </message>
+    <message>
+        <source>Item value: total cost of the items each player holds (not gold earned).</source>
+        <translation>아이템 가치는 각 플레이어가 보유한 아이템의 가격 합계로, 획득 골드와 다릅니다.</translation>
+    </message>
+    <message>
+        <source>Enemy items are what the scoreboard shows (last seen). Unspent gold of other players is not available.</source>
+        <translation>적 아이템은 점수판에서 마지막으로 확인한 상태입니다. 다른 플레이어의 미사용 골드는 알 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Your unspent gold: {0}</source>
+        <translation>미사용 골드: {0}</translation>
+    </message>
+    <message>
+        <source>You are not on either team (spectating?): the difference is blue minus red.</source>
+        <translation>어느 팀에도 속해 있지 않아(관전 중 등) 블루 팀에서 레드 팀을 뺀 차이를 표시합니다.</translation>
+    </message>
+    <message>
+        <source>vs</source>
+        <translation>대</translation>
+    </message>
+    <message>
+        <source>No lanes in this mode</source>
+        <translation>이 모드에는 라인이 없습니다</translation>
+    </message>
+    <message>
+        <source>Players sorted by item value</source>
+        <translation>아이템 가치순으로 정렬</translation>
+    </message>
+    <message>
+        <source>{0} is dead (dimmed)</source>
+        <translation>{0} 사망 (어둡게 표시)</translation>
+    </message>
+</context>
+<context>
+    <name>ItemsWidget</name>
+    <message>
+        <source>Games</source>
+        <translation>게임</translation>
+    </message>
+</context>
+<context>
+    <name>JungleSection</name>
+    <message>
+        <source>From this player&apos;s recent jungle games: the first camp is the camp nearest to the player at 1:00; the map share counts the position each minute and takedowns in the first 14 minutes; a level 3 gank is 12-19 CS at level 3 with a takedown (or champion damage) by 3:00. Method from League Akari</source>
+        <translation>이 플레이어의 최근 정글 게임을 분석합니다. 첫 캠프는 1:00에 가장 가까운 캠프입니다. 지역별 비율은 첫 14분 동안 매분 기록한 위치와 킬 관여로 계산합니다. 3레벨 갱킹은 3:00까지 3레벨, 12~19 CS인 상태에서 킬에 관여하거나 챔피언에게 피해를 준 경우입니다. League Akari의 분석 방식을 따릅니다.</translation>
+    </message>
+    <message>
+        <source>Red buff</source>
+        <translation>레드 버프</translation>
+    </message>
+    <message>
+        <source>Blue buff</source>
+        <translation>블루 버프</translation>
+    </message>
+    <message>
+        <source>Wolves</source>
+        <translation>늑대</translation>
+    </message>
+    <message>
+        <source>Raptors</source>
+        <translation>칼날부리</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>정글</translation>
+    </message>
+    <message>
+        <source>No timeline of a recent jungle game</source>
+        <translation>최근 정글 게임의 타임라인이 없습니다</translation>
+    </message>
+    <message>
+        <source>%1, %2 games</source>
+        <translation>%1, %2게임</translation>
+    </message>
+    <message>
+        <source>all champions, %1 games</source>
+        <translation>모든 챔피언, %1게임</translation>
+    </message>
+    <message>
+        <source>Jungle · %1</source>
+        <translation>정글 · %1</translation>
+    </message>
+    <message>
+        <source>Blue side start (%1):</source>
+        <translation>블루 팀 시작 캠프(%1게임):</translation>
+    </message>
+    <message>
+        <source>Red side start (%1):</source>
+        <translation>레드 팀 시작 캠프(%1게임):</translation>
+    </message>
+    <message>
+        <source>invade %1</source>
+        <translation>인베이드 %1</translation>
+    </message>
+    <message>
+        <source>First 14 min:</source>
+        <translation>첫 14분:</translation>
+    </message>
+    <message>
+        <source>top %1</source>
+        <translation>탑 %1</translation>
+    </message>
+    <message>
+        <source>mid %1</source>
+        <translation>미드 %1</translation>
+    </message>
+    <message>
+        <source>bot %1</source>
+        <translation>바텀 %1</translation>
+    </message>
+    <message>
+        <source>Ganks:</source>
+        <translation>갱킹:</translation>
+    </message>
+    <message>
+        <source>level 3 %1/%2</source>
+        <translation>3레벨 %1/%2</translation>
+    </message>
+    <message>
+        <source>level 4 %1/%2</source>
+        <translation>4레벨 %1/%2</translation>
+    </message>
+    <message>
+        <source>First dragon</source>
+        <translation>첫 드래곤</translation>
+    </message>
+</context>
+<context>
+    <name>LabelContextMenu</name>
+    <message>
+        <source>Copy</source>
+        <translation>복사</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>모두 선택</translation>
+    </message>
+</context>
+<context>
+    <name>LateItemsCard</name>
+    <message>
+        <source>Late-game items</source>
+        <translation>후반 아이템</translation>
+    </message>
+    <message>
+        <source>Other items in final builds</source>
+        <translation>최종 빌드의 기타 아이템</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>선택률</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>승률</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>게임 수</translation>
+    </message>
+</context>
+<context>
+    <name>LedgerPanel</name>
+    <message>
+        <source>Cooldown ledger</source>
+        <translation>재사용 대기시간</translation>
+    </message>
+</context>
+<context>
+    <name>LineEditSettingCard</name>
+    <message>
+        <source>Apply</source>
+        <translation>적용</translation>
+    </message>
+    <message>
+        <source>Now: </source>
+        <translation>현재: </translation>
+    </message>
+</context>
+<context>
+    <name>ListTitleBar</name>
+    <message>
+        <source>Champion</source>
+        <translation>챔피언</translation>
+    </message>
+    <message>
+        <source>Tier</source>
+        <translation>티어</translation>
+    </message>
+    <message>
+        <source>Win Rate</source>
+        <translation>승률</translation>
+    </message>
+    <message>
+        <source>Pick Rate</source>
+        <translation>픽률</translation>
+    </message>
+    <message>
+        <source>Ban Rate</source>
+        <translation>밴율</translation>
+    </message>
+    <message>
+        <source>Counters</source>
+        <translation>카운터</translation>
+    </message>
+</context>
+<context>
+    <name>LockConfigCard</name>
+    <message>
+        <source>Error</source>
+        <translation>오류</translation>
+    </message>
+    <message>
+        <source>Failed to set file permissions</source>
+        <translation>파일 권한을 설정하지 못했습니다</translation>
+    </message>
+</context>
+<context>
+    <name>LooseSwitchSettingCard</name>
+    <message>
+        <source>On</source>
+        <translation>켜짐</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>꺼짐</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindow</name>
+    <message>
+        <source>Start</source>
+        <translation>시작</translation>
+    </message>
+    <message>
+        <source>Career</source>
+        <translation>전적</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>검색</translation>
+    </message>
+    <message>
+        <source>Saved players</source>
+        <translation>저장한 플레이어</translation>
+    </message>
+    <message>
+        <source>Game Information</source>
+        <translation>게임 정보</translation>
+    </message>
+    <message>
+        <source>Auxiliary Functions</source>
+        <translation>편의 기능</translation>
+    </message>
+    <message>
+        <source>Back to Lobby</source>
+        <translation>로비로 돌아가기</translation>
+    </message>
+    <message>
+        <source>Notice</source>
+        <translation>공지사항</translation>
+    </message>
+    <message>
+        <source>Start LOL</source>
+        <translation>LoL 실행</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>설정</translation>
+    </message>
+    <message>
+        <source>The server returned abnormal content, which may be under maintenance.</source>
+        <translation>서버 응답이 올바르지 않습니다. 점검 중일 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Exceeded maximum retry attempts.</source>
+        <translation>최대 재시도 횟수를 초과했습니다.</translation>
+    </message>
+    <message>
+        <source>LCU request error</source>
+        <translation>LCU 요청 오류</translation>
+    </message>
+    <message>
+        <source>Connect API</source>
+        <translation>API 연결</translation>
+    </message>
+    <message>
+        <source>Check Update Failed</source>
+        <translation>업데이트 확인 실패</translation>
+    </message>
+    <message>
+        <source>Failed to check for updates, possibly unable to connect to Github.</source>
+        <translation>업데이트를 확인하지 못했습니다. GitHub 연결을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Up to Date</source>
+        <translation>최신 버전</translation>
+    </message>
+    <message>
+        <source>You are using the latest version ({}).</source>
+        <translation>최신 버전({})을 사용하고 있습니다.</translation>
+    </message>
+    <message>
+        <source>Fetch notice Failed</source>
+        <translation>공지사항 불러오기 실패</translation>
+    </message>
+    <message>
+        <source>Failed to fetch notice, possibly unable to connect to Github.</source>
+        <translation>공지사항을 불러오지 못했습니다. GitHub 연결을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Update paused</source>
+        <translation>업데이트 일시 중지</translation>
+    </message>
+    <message>
+        <source>Downloading update</source>
+        <translation>업데이트 다운로드 중</translation>
+    </message>
+    <message>
+        <source>Update failed</source>
+        <translation>업데이트 실패</translation>
+    </message>
+    <message>
+        <source>Update ready</source>
+        <translation>업데이트 준비 완료</translation>
+    </message>
+    <message>
+        <source>Restart after the game to finish updating.</source>
+        <translation>게임이 끝나면 다시 시작하여 업데이트를 완료하세요.</translation>
+    </message>
+    <message>
+        <source>Restart once the client is ready to finish updating.</source>
+        <translation>클라이언트가 준비되면 다시 시작하여 업데이트를 완료하세요.</translation>
+    </message>
+    <message>
+        <source>This update is no longer available; please check for updates again.</source>
+        <translation>이 업데이트는 더 이상 사용할 수 없습니다. 업데이트를 다시 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Update did not complete</source>
+        <translation>업데이트 미완료</translation>
+    </message>
+    <message>
+        <source>This update does not match your install and could not be applied. Please download the latest release manually. See the log: {}</source>
+        <translation>설치된 버전과 맞지 않아 업데이트를 적용하지 못했습니다. 최신 버전을 직접 다운로드하세요. 로그: {}</translation>
+    </message>
+    <message>
+        <source>Seraphine could not repair a failed update. Please download the latest release manually. See the log: {}</source>
+        <translation>업데이트 오류를 복구하지 못했습니다. 최신 버전을 직접 다운로드하세요. 로그: {}</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>다운로드</translation>
+    </message>
+    <message>
+        <source>Updating to v{} failed and could not be fully rolled back. See the log: {}</source>
+        <translation>v{} 업데이트에 실패했으며 이전 상태로 완전히 복구하지 못했습니다. 로그: {}</translation>
+    </message>
+    <message>
+        <source>Updating to v{} failed; the previous version was kept. See the log: {}</source>
+        <translation>v{} 업데이트에 실패하여 이전 버전을 유지했습니다. 로그: {}</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>다시 시도</translation>
+    </message>
+    <message>
+        <source>Seraphine v{} is ready. Restart to finish updating.</source>
+        <translation>Seraphine v{} 설치 준비가 끝났습니다. 다시 시작하여 업데이트를 완료하세요.</translation>
+    </message>
+    <message>
+        <source>Restart now</source>
+        <translation>지금 다시 시작</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>나중에</translation>
+    </message>
+    <message>
+        <source>Starting the updater...</source>
+        <translation>업데이트 프로그램 시작 중…</translation>
+    </message>
+    <message>
+        <source>An update is still being downloaded; you will be asked again when it is ready.</source>
+        <translation>업데이트를 다운로드하고 있습니다. 준비되면 다시 알려 드립니다.</translation>
+    </message>
+    <message>
+        <source>Could not start the updater. See the log: {}</source>
+        <translation>업데이트 프로그램을 시작하지 못했습니다. 로그: {}</translation>
+    </message>
+    <message>
+        <source>Get cmdline error</source>
+        <translation>실행 인수 확인 실패</translation>
+    </message>
+    <message>
+        <source>Try running Seraphine as an administrator</source>
+        <translation>Seraphine을 관리자 권한으로 실행해 보세요</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation>종료</translation>
+    </message>
+    <message>
+        <source> (</source>
+        <translation> (</translation>
+    </message>
+    <message>
+        <source>)</source>
+        <translation>)</translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation>, </translation>
+    </message>
+    <message>
+        <source>Start LOL successfully</source>
+        <translation>LoL을 실행했습니다</translation>
+    </message>
+    <message>
+        <source>Invalid path</source>
+        <translation>잘못된 경로</translation>
+    </message>
+    <message>
+        <source>Please set the correct directory of the LOL client in the setting page</source>
+        <translation>설정에서 올바른 LoL 클라이언트 폴더를 지정하세요</translation>
+    </message>
+    <message>
+        <source>Do you wish to exit?</source>
+        <translation>종료하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Choose action for close button (you can modify it at any time in the settings page)</source>
+        <translation>닫기 버튼의 동작을 선택하세요(설정에서 언제든지 변경 가능)</translation>
+    </message>
+    <message>
+        <source>Minimize</source>
+        <translation>최소화</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>종료</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>홈</translation>
+    </message>
+    <message>
+        <source>Selecting Champions</source>
+        <translation>챔피언 선택 중</translation>
+    </message>
+    <message>
+        <source>Blue Team</source>
+        <translation>블루 팀</translation>
+    </message>
+    <message>
+        <source>Red Team</source>
+        <translation>레드 팀</translation>
+    </message>
+    <message>
+        <source>Gaming</source>
+        <translation>게임 중</translation>
+    </message>
+    <message>
+        <source>Waiting for status</source>
+        <translation>결과 대기 중</translation>
+    </message>
+    <message>
+        <source>End of game</source>
+        <translation>게임 종료</translation>
+    </message>
+    <message>
+        <source>Lobby</source>
+        <translation>로비</translation>
+    </message>
+    <message>
+        <source>Ready check</source>
+        <translation>수락 대기 중</translation>
+    </message>
+    <message>
+        <source>Match making</source>
+        <translation>대전 검색 중</translation>
+    </message>
+    <message>
+        <source>Waiting reconnect</source>
+        <translation>재접속 대기 중</translation>
+    </message>
+    <message>
+        <source>Exception occurred 😥</source>
+        <translation>오류가 발생했습니다 😥</translation>
+    </message>
+    <message>
+        <source>Seraphine is still running. Details are in the log.</source>
+        <translation>Seraphine은 계속 실행 중입니다. 자세한 내용은 로그를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Copy details</source>
+        <translation>세부 정보 복사</translation>
+    </message>
+    <message>
+        <source>Copied</source>
+        <translation>복사됨</translation>
+    </message>
+</context>
+<context>
+    <name>MatchBuildView</name>
+    <message>
+        <source>Loading build data...</source>
+        <translation>빌드 불러오는 중…</translation>
+    </message>
+    <message>
+        <source>The client&apos;s match timeline has no item purchases or skill level-ups.</source>
+        <translation>클라이언트의 게임 타임라인에 아이템 구매나 스킬 레벨 상승 기록이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Build data isn&apos;t available for this game.</source>
+        <translation>이 게임의 빌드 정보가 없습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>MatchGraphView</name>
+    <message>
+        <source>Loading graphs...</source>
+        <translation>그래프 불러오는 중…</translation>
+    </message>
+    <message>
+        <source>Graphs aren&apos;t available for this game.</source>
+        <translation>이 게임의 그래프가 없습니다.</translation>
+    </message>
+    <message>
+        <source>The match timeline has no per-minute data.</source>
+        <translation>게임 타임라인에 분 단위 데이터가 없습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>MessageBox</name>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+</context>
+<context>
+    <name>MessageBoxBase</name>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+</context>
+<context>
+    <name>MultiChampionSelectMsgBox</name>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Choose Champions</source>
+        <translation>챔피언 선택</translation>
+    </message>
+</context>
+<context>
+    <name>MultiPathSettingMsgBox</name>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Set LOL Client path</source>
+        <translation>LoL 클라이언트 경로 설정</translation>
+    </message>
+</context>
+<context>
+    <name>NavigationPanel</name>
+    <message>
+        <source>Back</source>
+        <translation>뒤로</translation>
+    </message>
+    <message>
+        <source>Close Navigation</source>
+        <translation>탐색 메뉴 닫기</translation>
+    </message>
+    <message>
+        <source>Open Navigation</source>
+        <translation>탐색 메뉴 열기</translation>
+    </message>
+</context>
+<context>
+    <name>NoticeMessageBox</name>
+    <message>
+        <source>Notice</source>
+        <translation>공지사항</translation>
+    </message>
+    <message>
+        <source>Ok</source>
+        <translation>확인</translation>
+    </message>
+</context>
+<context>
+    <name>OnlineAvailabilityCard</name>
+    <message>
+        <source>Your online availability will be shown:</source>
+        <translation>표시할 접속 상태:</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>적용</translation>
+    </message>
+    <message>
+        <source>chat</source>
+        <translation>온라인</translation>
+    </message>
+    <message>
+        <source>away</source>
+        <translation>자리 비움</translation>
+    </message>
+    <message>
+        <source>offline</source>
+        <translation>오프라인</translation>
+    </message>
+    <message>
+        <source>Availability</source>
+        <translation>접속 상태</translation>
+    </message>
+</context>
+<context>
+    <name>OnlineStatusCard</name>
+    <message>
+        <source>Online status you want to change to:</source>
+        <translation>새 상태 메시지:</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>적용</translation>
+    </message>
+    <message>
+        <source>Please input your status</source>
+        <translation>상태 메시지 입력</translation>
+    </message>
+</context>
+<context>
+    <name>OpggWindow</name>
+    <message>
+        <source>Top</source>
+        <translation>탑</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>정글</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>미드</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>바텀</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>서포터</translation>
+    </message>
+    <message>
+        <source>Show Tier / Build</source>
+        <translation>티어 / 빌드 보기</translation>
+    </message>
+    <message>
+        <source>Ranked</source>
+        <translation>랭크</translation>
+    </message>
+    <message>
+        <source>Aram</source>
+        <translation>칼바람 나락</translation>
+    </message>
+    <message>
+        <source>Arena</source>
+        <translation>아레나</translation>
+    </message>
+    <message>
+        <source>Urf</source>
+        <translation>우르프</translation>
+    </message>
+    <message>
+        <source>Nexus Blitz</source>
+        <translation>돌격! 넥서스</translation>
+    </message>
+    <message>
+        <source>All regions</source>
+        <translation>전 지역</translation>
+    </message>
+    <message>
+        <source>Korea</source>
+        <translation>한국</translation>
+    </message>
+    <message>
+        <source>North America</source>
+        <translation>북미</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Gold -</source>
+        <translation>골드 이하</translation>
+    </message>
+    <message>
+        <source>Gold +</source>
+        <translation>골드 이상</translation>
+    </message>
+    <message>
+        <source>Platinum +</source>
+        <translation>플래티넘 이상</translation>
+    </message>
+    <message>
+        <source>Emerald +</source>
+        <translation>에메랄드 이상</translation>
+    </message>
+    <message>
+        <source>Diamond +</source>
+        <translation>다이아몬드 이상</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>마스터</translation>
+    </message>
+    <message>
+        <source>Master +</source>
+        <translation>마스터 이상</translation>
+    </message>
+    <message>
+        <source>Grandmaster</source>
+        <translation>그랜드마스터</translation>
+    </message>
+    <message>
+        <source>Challenger</source>
+        <translation>챌린저</translation>
+    </message>
+    <message>
+        <source>Version: </source>
+        <translation>버전: </translation>
+    </message>
+</context>
+<context>
+    <name>OptionTableCard</name>
+    <message>
+        <source>Games</source>
+        <translation>게임 수</translation>
+    </message>
+</context>
+<context>
+    <name>PathDraggableWidget</name>
+    <message>
+        <source>Choose folder</source>
+        <translation>폴더 선택</translation>
+    </message>
+    <message>
+        <source>Editing failed</source>
+        <translation>수정 실패</translation>
+    </message>
+    <message>
+        <source>Path &quot;</source>
+        <translation>경로 &quot;</translation>
+    </message>
+    <message>
+        <source>&quot; already exists</source>
+        <translation>&quot;이(가) 이미 존재합니다</translation>
+    </message>
+</context>
+<context>
+    <name>PathTabItem</name>
+    <message>
+        <source>Delete</source>
+        <translation>삭제</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>수정</translation>
+    </message>
+</context>
+<context>
+    <name>PerformancePanel</name>
+    <message>
+        <source>Recent %1 games</source>
+        <translation>최근 %1게임</translation>
+    </message>
+    <message>
+        <source>loading season...</source>
+        <translation>시즌 불러오는 중…</translation>
+    </message>
+    <message>
+        <source>vs season %1 ranked games</source>
+        <translation>이번 시즌 랭크 %1게임과 비교</translation>
+    </message>
+    <message>
+        <source>vs the newest %1 season games</source>
+        <translation>이번 시즌 최근 %1게임과 비교</translation>
+    </message>
+    <message>
+        <source>vs season %1 games</source>
+        <translation>이번 시즌 %1게임과 비교</translation>
+    </message>
+    <message>
+        <source>Season</source>
+        <translation>이번 시즌</translation>
+    </message>
+    <message>
+        <source>Kill participation: (kills + assists) / your team&apos;s kills, averaged over games.</source>
+        <translation>킬 관여율은 각 게임의 (킬 + 어시스트) / 팀 킬 수를 평균한 값입니다.</translation>
+    </message>
+    <message>
+        <source>Season value from %1 games with full team data.</source>
+        <translation>시즌 수치는 팀 데이터가 완전한 %1게임을 기준으로 합니다.</translation>
+    </message>
+    <message>
+        <source>Share of games won. Remakes are not counted.</source>
+        <translation>다시하기를 제외한 게임 중 승리한 비율입니다.</translation>
+    </message>
+    <message>
+        <source>Season value: Ranked Solo/Duo + Flex record.</source>
+        <translation>시즌 수치는 솔로/듀오 및 자유 랭크 전적을 합산합니다.</translation>
+    </message>
+    <message>
+        <source>Win rate</source>
+        <translation>승률</translation>
+    </message>
+    <message>
+        <source>Avg. KDA</source>
+        <translation>평균 KDA</translation>
+    </message>
+    <message>
+        <source>(Kills + Assists) / Deaths, summed over the games.</source>
+        <translation>전체 게임의 (킬 + 어시스트) / 데스입니다.</translation>
+    </message>
+    <message>
+        <source>Kill participation</source>
+        <translation>킬 관여율</translation>
+    </message>
+    <message>
+        <source>Avg. game length</source>
+        <translation>평균 게임 시간</translation>
+    </message>
+    <message>
+        <source>Average game duration, remakes excluded. Neither longer nor shorter is better, so the change is shown in a neutral color.</source>
+        <translation>다시하기를 제외한 평균 게임 시간입니다. 길고 짧음에 우열이 없어 변화량은 중립 색상으로 표시합니다.</translation>
+    </message>
+    <message>
+        <source>Performance</source>
+        <translation>성과</translation>
+    </message>
+</context>
+<context>
+    <name>PipsPager</name>
+    <message>
+        <source>Next Page</source>
+        <translation>다음 페이지</translation>
+    </message>
+    <message>
+        <source>Previous Page</source>
+        <translation>이전 페이지</translation>
+    </message>
+</context>
+<context>
+    <name>PlayStyleView</name>
+    <message>
+        <source>%1h %2m</source>
+        <translation>%1시간 %2분</translation>
+    </message>
+    <message>
+        <source>%1m</source>
+        <translation>%1분</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>솔로/듀오</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>자유 랭크</translation>
+    </message>
+    <message>
+        <source>Season %1</source>
+        <translation>시즌 %1</translation>
+    </message>
+    <message>
+        <source>%1 of %2 games</source>
+        <translation>%2게임 중 %1게임</translation>
+    </message>
+    <message>
+        <source>Season sample: games since January 1 on the current major patch, newest first. Remakes and custom games (practice tool, custom lobbies) are not counted, so the count can be lower than the Performance panel&apos;s season games.</source>
+        <translation>1월 1일 이후 현재 메이저 패치에서 플레이한 게임을 최신순으로 집계합니다. 다시하기와 사용자 설정 게임(연습 모드, 사용자 설정 로비)을 제외하므로 성과 패널보다 게임 수가 적을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>The sample stops at the newest %1 games, so older season games are not included.</source>
+        <translation>최근 %1게임만 포함하며 그 이전의 시즌 게임은 제외합니다.</translation>
+    </message>
+    <message>
+        <source>The filter only re-groups this sample by queue.</source>
+        <translation>필터는 이 표본을 대기열별로 다시 분류합니다.</translation>
+    </message>
+    <message>
+        <source>Summary of the clearest patterns: the main position and class when they cover at least half of the games, and the most played champion with its share of the games. Parts that are not clear-cut are left out.</source>
+        <translation>게임의 절반 이상을 차지하는 주 포지션과 역할군, 가장 많이 플레이한 챔피언과 그 비율을 보여 줍니다. 경향이 뚜렷하지 않은 항목은 생략합니다.</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>탑</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>정글</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>미드</translation>
+    </message>
+    <message>
+        <source>Bot</source>
+        <translation>바텀</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>서포터</translation>
+    </message>
+    <message>
+        <source>Marksman</source>
+        <translation>원거리 딜러</translation>
+    </message>
+    <message>
+        <source>Mage</source>
+        <translation>마법사</translation>
+    </message>
+    <message>
+        <source>Fighter</source>
+        <translation>전사</translation>
+    </message>
+    <message>
+        <source>Tank</source>
+        <translation>탱커</translation>
+    </message>
+    <message>
+        <source>Assassin</source>
+        <translation>암살자</translation>
+    </message>
+    <message>
+        <source>Mon</source>
+        <translation>월</translation>
+    </message>
+    <message>
+        <source>Tue</source>
+        <translation>화</translation>
+    </message>
+    <message>
+        <source>Wed</source>
+        <translation>수</translation>
+    </message>
+    <message>
+        <source>Thu</source>
+        <translation>목</translation>
+    </message>
+    <message>
+        <source>Fri</source>
+        <translation>금</translation>
+    </message>
+    <message>
+        <source>Sat</source>
+        <translation>토</translation>
+    </message>
+    <message>
+        <source>Sun</source>
+        <translation>일</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1게임</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1게임</translation>
+    </message>
+    <message>
+        <source>%1 win rate</source>
+        <translation>승률 %1</translation>
+    </message>
+    <message>
+        <source>Small sample: fewer than %1 games, the win rate says little.</source>
+        <translation>%1게임 미만이라 승률의 신뢰도가 낮습니다.</translation>
+    </message>
+    <message>
+        <source>capped at the newest %1</source>
+        <translation>최근 %1게임으로 제한</translation>
+    </message>
+    <message>
+        <source>Loading the season sample...</source>
+        <translation>시즌 데이터 불러오는 중…</translation>
+    </message>
+    <message>
+        <source>No season games to analyse yet.</source>
+        <translation>아직 분석할 시즌 게임이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>게임 수</translation>
+    </message>
+    <message>
+        <source>Games in the sample. Remakes and custom games (practice tool, custom lobbies) are not counted, so this can be lower than the Performance panel&apos;s season games.</source>
+        <translation>표본에 포함된 게임 수입니다. 다시하기와 사용자 설정 게임(연습 모드, 사용자 설정 로비)을 제외하므로 성과 패널보다 적을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Win rate</source>
+        <translation>승률</translation>
+    </message>
+    <message>
+        <source>Share of the sample&apos;s games won.</source>
+        <translation>표본 게임 중 승리한 비율입니다.</translation>
+    </message>
+    <message>
+        <source>KDA</source>
+        <translation>KDA</translation>
+    </message>
+    <message>
+        <source>(Kills + Assists) / Deaths, summed over the games. Below: average kills / deaths / assists per game.</source>
+        <translation>전체 게임의 (킬 + 어시스트) / 데스입니다. 아래는 게임당 평균 킬 / 데스 / 어시스트입니다.</translation>
+    </message>
+    <message>
+        <source>Play time</source>
+        <translation>플레이 시간</translation>
+    </message>
+    <message>
+        <source>Total time in the sample&apos;s games. Below: average game length.</source>
+        <translation>표본의 총 플레이 시간입니다. 아래는 평균 게임 시간입니다.</translation>
+    </message>
+    <message>
+        <source>avg. %1</source>
+        <translation>평균 %1</translation>
+    </message>
+    <message>
+        <source>Champion pool</source>
+        <translation>챔피언 폭</translation>
+    </message>
+    <message>
+        <source>Distinct champions played in the sample, and how many games each got on average.</source>
+        <translation>표본에서 플레이한 챔피언 종류와 챔피언당 평균 게임 수입니다.</translation>
+    </message>
+    <message>
+        <source>%1 games each on average</source>
+        <translation>챔피언당 평균 %1게임</translation>
+    </message>
+    <message>
+        <source>%1 per game</source>
+        <translation>게임당 %1</translation>
+    </message>
+    <message>
+        <source>Arena games are not counted.</source>
+        <translation>아레나 게임은 제외됩니다.</translation>
+    </message>
+    <message>
+        <source>Kill participation</source>
+        <translation>킬 관여율</translation>
+    </message>
+    <message>
+        <source>(Kills + assists) / your team&apos;s kills, averaged over the games that have full team data (%1 of %2 games). The match list of this server only has your own stats, so the rest is not known.</source>
+        <translation>팀 데이터가 완전한 게임(%2게임 중 %1게임)의 (킬 + 어시스트) / 팀 킬 수 평균입니다. 이 서버의 대전 기록에는 내 통계만 있어 나머지 게임은 알 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>(Kills + assists) / your team&apos;s kills, averaged over %1 games.</source>
+        <translation>%1게임의 (킬 + 어시스트) / 팀 킬 수 평균입니다.</translation>
+    </message>
+    <message>
+        <source>%1 games with team data</source>
+        <translation>팀 데이터가 있는 %1게임</translation>
+    </message>
+    <message>
+        <source>Damage / min</source>
+        <translation>분당 피해량</translation>
+    </message>
+    <message>
+        <source>Damage dealt to champions per minute: total damage / total minutes. Below: average per game over the same games.</source>
+        <translation>챔피언에게 가한 총 피해량을 총 플레이 시간(분)으로 나눈 값입니다. 아래는 같은 게임의 게임당 평균입니다.</translation>
+    </message>
+    <message>
+        <source>CS / min</source>
+        <translation>분당 CS</translation>
+    </message>
+    <message>
+        <source>Minions + monsters killed per minute.</source>
+        <translation>분당 처치한 미니언과 몬스터의 합계입니다.</translation>
+    </message>
+    <message>
+        <source>Gold / min</source>
+        <translation>분당 골드</translation>
+    </message>
+    <message>
+        <source>Gold earned per minute.</source>
+        <translation>분당 획득한 골드입니다.</translation>
+    </message>
+    <message>
+        <source>Vision / min</source>
+        <translation>분당 시야 점수</translation>
+    </message>
+    <message>
+        <source>Vision score per minute: wards placed and destroyed and the time they reveal. Supports usually have 1.5-3, other roles 0.5-1.2.</source>
+        <translation>분당 시야 점수는 와드 설치 및 제거와 시야 확보 시간으로 계산합니다. 보통 서포터는 1.5~3, 다른 포지션은 0.5~1.2입니다.</translation>
+    </message>
+    <message>
+        <source>Team damage share</source>
+        <translation>팀 내 피해량 비율</translation>
+    </message>
+    <message>
+        <source>Your damage to champions / your team&apos;s, averaged over %1 games.</source>
+        <translation>챔피언에게 가한 내 피해량을 팀 피해량으로 나눈 값의 %1게임 평균입니다.</translation>
+    </message>
+    <message>
+        <source>sample: %1 games</source>
+        <translation>표본: %1게임</translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation>비율</translation>
+    </message>
+    <message>
+        <source>Share of games per position, out of the games whose position is known.</source>
+        <translation>포지션이 확인된 게임 중 각 포지션의 비율입니다.</translation>
+    </message>
+    <message>
+        <source>On this server the match list only tells the position in Summoner&apos;s Rift Draft / Ranked games (lobby order); other games are left out.</source>
+        <translation>이 서버에서는 소환사의 협곡 교차 선택 및 랭크 게임만 로비 순서로 포지션을 알 수 있습니다. 그 외 게임은 제외됩니다.</translation>
+    </message>
+    <message>
+        <source>Positions</source>
+        <translation>포지션</translation>
+    </message>
+    <message>
+        <source>%1 of the games with a known position</source>
+        <translation>포지션이 확인된 게임의 %1</translation>
+    </message>
+    <message>
+        <source>How concentrated the champion pool is: share of games on the most played champion, and on the 3 / 5 most played together (each figure includes the ones before it).</source>
+        <translation>가장 많이 플레이한 챔피언 1명, 상위 3명, 상위 5명의 게임 비율입니다. 각 수치는 앞선 항목을 포함합니다.</translation>
+    </message>
+    <message>
+        <source>Champion focus</source>
+        <translation>챔피언 집중도</translation>
+    </message>
+    <message>
+        <source>%1 champions</source>
+        <translation>챔피언 %1명</translation>
+    </message>
+    <message>
+        <source>Main</source>
+        <translation>주력</translation>
+    </message>
+    <message>
+        <source>the most played champion</source>
+        <translation>가장 많이 플레이한 챔피언</translation>
+    </message>
+    <message>
+        <source>Top 3</source>
+        <translation>상위 3명</translation>
+    </message>
+    <message>
+        <source>the 3 most played champions</source>
+        <translation>가장 많이 플레이한 챔피언 3명</translation>
+    </message>
+    <message>
+        <source>Top 5</source>
+        <translation>상위 5명</translation>
+    </message>
+    <message>
+        <source>the 5 most played champions</source>
+        <translation>가장 많이 플레이한 챔피언 5명</translation>
+    </message>
+    <message>
+        <source>%1 of the games were on %2</source>
+        <translation>전체 게임 중 %2 비율은 %1</translation>
+    </message>
+    <message>
+        <source>%1 of the sample&apos;s games</source>
+        <translation>표본 게임의 %1</translation>
+    </message>
+    <message>
+        <source>Blue +%1 pts</source>
+        <translation>블루 +%1%p</translation>
+    </message>
+    <message>
+        <source>Red +%1 pts</source>
+        <translation>레드 +%1%p</translation>
+    </message>
+    <message>
+        <source>Even</source>
+        <translation>동일</translation>
+    </message>
+    <message>
+        <source>Top bar: share of games played on each side. Big numbers: win rate on that side. The corner compares the two win rates in percentage points. Arena has no sides and is not counted.</source>
+        <translation>위 막대는 진영별 게임 비율, 큰 숫자는 각 진영의 승률, 모서리는 승률 차이(%p)입니다. 진영이 없는 아레나는 제외합니다.</translation>
+    </message>
+    <message>
+        <source>Sides</source>
+        <translation>진영</translation>
+    </message>
+    <message>
+        <source>Blue %1 of games</source>
+        <translation>블루 진영 %1</translation>
+    </message>
+    <message>
+        <source>Red %1 of games</source>
+        <translation>레드 진영 %1</translation>
+    </message>
+    <message>
+        <source>Share of games: blue %1, red %2</source>
+        <translation>게임 비율: 블루 %1, 레드 %2</translation>
+    </message>
+    <message>
+        <source>win rate</source>
+        <translation>승률</translation>
+    </message>
+    <message>
+        <source>Blue side</source>
+        <translation>블루 진영</translation>
+    </message>
+    <message>
+        <source>Red side</source>
+        <translation>레드 진영</translation>
+    </message>
+    <message>
+        <source>Each game counts toward its champion&apos;s primary class (from the client&apos;s champion data).</source>
+        <translation>각 게임은 클라이언트 데이터에 따른 해당 챔피언의 주 역할군으로 집계됩니다.</translation>
+    </message>
+    <message>
+        <source>Classes</source>
+        <translation>역할군</translation>
+    </message>
+    <message>
+        <source>From the recent games listed on Overview (not the season sample): the 0-10 game score of each game, MVP (best score of the winning team) and SVP (best score of the losing team).</source>
+        <translation>개요의 최근 게임을 기준으로 각 게임의 평점(0~10점), MVP(승리 팀 최고점), SVP(패배 팀 최고점)를 표시합니다. 시즌 표본과 다릅니다.</translation>
+    </message>
+    <message>
+        <source>Recent score</source>
+        <translation>최근 평점</translation>
+    </message>
+    <message>
+        <source>last %1 games</source>
+        <translation>최근 %1게임</translation>
+    </message>
+    <message>
+        <source>avg.</source>
+        <translation>평균</translation>
+    </message>
+    <message>
+        <source>best</source>
+        <translation>최고</translation>
+    </message>
+    <message>
+        <source>worst</source>
+        <translation>최저</translation>
+    </message>
+    <message>
+        <source>MVP: best score of the winning team. SVP: best score of the losing team.</source>
+        <translation>MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다.</translation>
+    </message>
+    <message>
+        <source>oldest → newest</source>
+        <translation>과거 → 최신</translation>
+    </message>
+    <message>
+        <source>Score of each recent game, oldest on the left. The line marks 5 / 10.</source>
+        <translation>최근 게임의 평점을 왼쪽부터 오래된 순으로 표시합니다. 선은 10점 만점에 5점을 나타냅니다.</translation>
+    </message>
+    <message>
+        <source>Games and win rate by weekday and by hour of day, in this computer&apos;s local time of the game start. Hover a bar for its exact record.</source>
+        <translation>이 컴퓨터의 현지 게임 시작 시각을 기준으로 요일별, 시간대별 게임 수와 승률을 표시합니다. 막대에 마우스를 올려 전적을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>활동 시간</translation>
+    </message>
+    <message>
+        <source>Height = games, colour = win rate:</source>
+        <translation>높이 = 게임 수, 색상 = 승률</translation>
+    </message>
+    <message>
+        <source>won more</source>
+        <translation>승리 우세</translation>
+    </message>
+    <message>
+        <source>lost more</source>
+        <translation>패배 우세</translation>
+    </message>
+    <message>
+        <source>fainter = nearer 50%</source>
+        <translation>옅을수록 50%에 가까움</translation>
+    </message>
+    <message>
+        <source>hollow = fewer than %1 games</source>
+        <translation>빈 막대 = %1게임 미만</translation>
+    </message>
+    <message>
+        <source>Monday</source>
+        <translation>월요일</translation>
+    </message>
+    <message>
+        <source>Tuesday</source>
+        <translation>화요일</translation>
+    </message>
+    <message>
+        <source>Wednesday</source>
+        <translation>수요일</translation>
+    </message>
+    <message>
+        <source>Thursday</source>
+        <translation>목요일</translation>
+    </message>
+    <message>
+        <source>Friday</source>
+        <translation>금요일</translation>
+    </message>
+    <message>
+        <source>Saturday</source>
+        <translation>토요일</translation>
+    </message>
+    <message>
+        <source>Sunday</source>
+        <translation>일요일</translation>
+    </message>
+    <message>
+        <source>By weekday</source>
+        <translation>요일별</translation>
+    </message>
+    <message>
+        <source>By hour of day (local time)</source>
+        <translation>시간대별(현지 시간)</translation>
+    </message>
+    <message>
+        <source>no games</source>
+        <translation>게임 없음</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerColumn</name>
+    <message>
+        <source>Recent games</source>
+        <translation>최근 게임</translation>
+    </message>
+    <message>
+        <source>Recent champions</source>
+        <translation>최근 챔피언</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerHeader</name>
+    <message>
+        <source>Mastery %1, %2 pts</source>
+        <translation>숙련도 %1, %2점</translation>
+    </message>
+    <message>
+        <source>Team %1</source>
+        <translation>%1팀</translation>
+    </message>
+    <message>
+        <source>Premade team %1</source>
+        <translation>사전 구성 팀 %1</translation>
+    </message>
+    <message>
+        <source>Ranked Solo / Duo</source>
+        <translation>솔로/듀오</translation>
+    </message>
+    <message>
+        <source>Unranked</source>
+        <translation>배치 전</translation>
+    </message>
+    <message>
+        <source>this season</source>
+        <translation>이번 시즌</translation>
+    </message>
+    <message>
+        <source>Peak</source>
+        <translation>최고</translation>
+    </message>
+    <message>
+        <source>Last season</source>
+        <translation>지난 시즌</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>자유 랭크</translation>
+    </message>
+    <message>
+        <source>Ranked Flex</source>
+        <translation>자유 랭크</translation>
+    </message>
+    <message>
+        <source>Recent</source>
+        <translation>최근</translation>
+    </message>
+    <message>
+        <source>Recent games (remakes excluded)</source>
+        <translation>최근 게임(다시하기 제외)</translation>
+    </message>
+    <message>
+        <source>Main champion</source>
+        <translation>주 챔피언</translation>
+    </message>
+    <message>
+        <source>Highest mastery: %1 pts</source>
+        <translation>최고 숙련도: %1점</translation>
+    </message>
+    <message>
+        <source>%1 of the last %2 games</source>
+        <translation>최근 %2게임 중 %1게임</translation>
+    </message>
+    <message>
+        <source>Main</source>
+        <translation>주력</translation>
+    </message>
+    <message>
+        <source>%1W streak</source>
+        <translation>%1연승</translation>
+    </message>
+    <message>
+        <source>%1L streak</source>
+        <translation>%1연패</translation>
+    </message>
+    <message>
+        <source>Won the last %1 games</source>
+        <translation>최근 %1게임 연승</translation>
+    </message>
+    <message>
+        <source>Lost the last %1 games</source>
+        <translation>최근 %1게임 연패</translation>
+    </message>
+    <message>
+        <source>%1 remake</source>
+        <translation>다시하기 %1게임</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>이번 게임</translation>
+    </message>
+    <message>
+        <source>%1G</source>
+        <translation>%1판</translation>
+    </message>
+    <message>
+        <source>no recent games</source>
+        <translation>최근 게임 없음</translation>
+    </message>
+</context>
+<context>
+    <name>ProfileBackgroundCard</name>
+    <message>
+        <source>Champion&apos;s name: </source>
+        <translation>챔피언: </translation>
+    </message>
+    <message>
+        <source>Select champion</source>
+        <translation>챔피언 선택</translation>
+    </message>
+    <message>
+        <source>Skin&apos;s name: </source>
+        <translation>스킨: </translation>
+    </message>
+    <message>
+        <source>Select Skin</source>
+        <translation>스킨 선택</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>적용</translation>
+    </message>
+    <message>
+        <source>This skin has a Signed Version</source>
+        <translation>이 스킨에는 서명 버전이 있습니다</translation>
+    </message>
+    <message>
+        <source>Setting to the signed version will restart the client.</source>
+        <translation>서명 버전을 선택하면 클라이언트가 다시 시작됩니다.</translation>
+    </message>
+    <message>
+        <source>Signed Version</source>
+        <translation>서명 버전</translation>
+    </message>
+    <message>
+        <source>Unsigned Version</source>
+        <translation>일반 버전</translation>
+    </message>
+    <message>
+        <source>Successfully</source>
+        <translation>성공</translation>
+    </message>
+</context>
+<context>
+    <name>ProfileTierCard</name>
+    <message>
+        <source>Game mode:</source>
+        <translation>게임 모드:</translation>
+    </message>
+    <message>
+        <source>Tier:</source>
+        <translation>티어:</translation>
+    </message>
+    <message>
+        <source>Division:</source>
+        <translation>단계:</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>적용</translation>
+    </message>
+    <message>
+        <source>Teamfight Tactics</source>
+        <translation>전략적 팀 전투</translation>
+    </message>
+    <message>
+        <source>Ranked solo</source>
+        <translation>솔로/듀오</translation>
+    </message>
+    <message>
+        <source>Ranked flex</source>
+        <translation>자유 랭크</translation>
+    </message>
+    <message>
+        <source>Na</source>
+        <translation>배치 전</translation>
+    </message>
+    <message>
+        <source>Iron</source>
+        <translation>아이언</translation>
+    </message>
+    <message>
+        <source>Bronze</source>
+        <translation>브론즈</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>실버</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>골드</translation>
+    </message>
+    <message>
+        <source>Platinum</source>
+        <translation>플래티넘</translation>
+    </message>
+    <message>
+        <source>Emerald</source>
+        <translation>에메랄드</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>다이아몬드</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>마스터</translation>
+    </message>
+    <message>
+        <source>Grandmaster</source>
+        <translation>그랜드마스터</translation>
+    </message>
+    <message>
+        <source>Challenger</source>
+        <translation>챌린저</translation>
+    </message>
+    <message>
+        <source>Please select game mode</source>
+        <translation>게임 모드 선택</translation>
+    </message>
+    <message>
+        <source>Please select Tier</source>
+        <translation>티어 선택</translation>
+    </message>
+    <message>
+        <source>Please select Division</source>
+        <translation>단계 선택</translation>
+    </message>
+    <message>
+        <source>Game mode</source>
+        <translation>게임 모드</translation>
+    </message>
+    <message>
+        <source>Tier</source>
+        <translation>티어</translation>
+    </message>
+    <message>
+        <source>Division</source>
+        <translation>단계</translation>
+    </message>
+</context>
+<context>
+    <name>ProxySettingCard</name>
+    <message>
+        <source>HTTP proxy:</source>
+        <translation>HTTP 프록시:</translation>
+    </message>
+    <message>
+        <source>Enabled, proxy: </source>
+        <translation>켜짐, 프록시: </translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>꺼짐</translation>
+    </message>
+</context>
+<context>
+    <name>RankCard</name>
+    <message>
+        <source>Unranked</source>
+        <translation>배치 전</translation>
+    </message>
+    <message>
+        <source>Peak</source>
+        <translation>최고</translation>
+    </message>
+    <message>
+        <source>Last season</source>
+        <translation>지난 시즌</translation>
+    </message>
+</context>
+<context>
+    <name>RankTier</name>
+    <message>
+        <source>Iron</source>
+        <translation>아이언</translation>
+    </message>
+    <message>
+        <source>Bronze</source>
+        <translation>브론즈</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>실버</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>골드</translation>
+    </message>
+    <message>
+        <source>Platinum</source>
+        <translation>플래티넘</translation>
+    </message>
+    <message>
+        <source>Emerald</source>
+        <translation>에메랄드</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>다이아몬드</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>마스터</translation>
+    </message>
+    <message>
+        <source>Grandmaster</source>
+        <translation>그랜드마스터</translation>
+    </message>
+    <message>
+        <source>Challenger</source>
+        <translation>챌린저</translation>
+    </message>
+</context>
+<context>
+    <name>RecentSummaryCard</name>
+    <message>
+        <source>Mon</source>
+        <translation>월</translation>
+    </message>
+    <message>
+        <source>Tue</source>
+        <translation>화</translation>
+    </message>
+    <message>
+        <source>Wed</source>
+        <translation>수</translation>
+    </message>
+    <message>
+        <source>Thu</source>
+        <translation>목</translation>
+    </message>
+    <message>
+        <source>Fri</source>
+        <translation>금</translation>
+    </message>
+    <message>
+        <source>Sat</source>
+        <translation>토</translation>
+    </message>
+    <message>
+        <source>Sun</source>
+        <translation>일</translation>
+    </message>
+    <message>
+        <source>%1 game</source>
+        <translation>%1게임</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1게임</translation>
+    </message>
+    <message>
+        <source>%1 game, %2 win rate</source>
+        <translation>%1게임, 승률 %2</translation>
+    </message>
+    <message>
+        <source>%1 games, %2 win rate</source>
+        <translation>%1게임, 승률 %2</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>탑</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>정글</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>미드</translation>
+    </message>
+    <message>
+        <source>Bot</source>
+        <translation>바텀</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>서포터</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Last %1 games</source>
+        <translation>최근 %1게임</translation>
+    </message>
+    <message>
+        <source>KP</source>
+        <translation>킬 관여</translation>
+    </message>
+    <message>
+        <source>Most played</source>
+        <translation>모스트 챔피언</translation>
+    </message>
+    <message>
+        <source>Roles (ranked)</source>
+        <translation>포지션(랭크)</translation>
+    </message>
+    <message>
+        <source>Recent form</source>
+        <translation>최근 성적</translation>
+    </message>
+    <message>
+        <source>Newest first</source>
+        <translation>최신순</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>활동 시간</translation>
+    </message>
+    <message>
+        <source>AM</source>
+        <translation>오전</translation>
+    </message>
+    <message>
+        <source>PM</source>
+        <translation>오후</translation>
+    </message>
+</context>
+<context>
+    <name>RemovePrestigeCrestCard</name>
+    <message>
+        <source>Remove</source>
+        <translation>해제</translation>
+    </message>
+</context>
+<context>
+    <name>RemoveTokensCard</name>
+    <message>
+        <source>Remove</source>
+        <translation>해제</translation>
+    </message>
+</context>
+<context>
+    <name>RestartClientCard</name>
+    <message>
+        <source>Restart</source>
+        <translation>다시 시작</translation>
+    </message>
+</context>
+<context>
+    <name>RunePageTable</name>
+    <message>
+        <source>Games</source>
+        <translation>게임 수</translation>
+    </message>
+</context>
+<context>
+    <name>RuneTreeView</name>
+    <message>
+        <source>Shards</source>
+        <translation>능력치 파편</translation>
+    </message>
+</context>
+<context>
+    <name>RunesCard</name>
+    <message>
+        <source>Runes</source>
+        <translation>룬</translation>
+    </message>
+    <message>
+        <source>Shards</source>
+        <translation>능력치 파편</translation>
+    </message>
+</context>
+<context>
+    <name>SaveStarButton</name>
+    <message>
+        <source>Remove from saved players</source>
+        <translation>저장한 플레이어에서 삭제</translation>
+    </message>
+    <message>
+        <source>Save player</source>
+        <translation>플레이어 저장</translation>
+    </message>
+    <message>
+        <source>Saved players list is full</source>
+        <translation>저장한 플레이어 목록이 가득 찼습니다</translation>
+    </message>
+    <message>
+        <source>Remove someone from Saved players first (at most %1).</source>
+        <translation>저장한 플레이어에서 한 명을 먼저 삭제하세요(최대 %1명).</translation>
+    </message>
+</context>
+<context>
+    <name>SavedPlayerRow</name>
+    <message>
+        <source>Unranked</source>
+        <translation>배치 전</translation>
+    </message>
+    <message>
+        <source>%1 (cached name)</source>
+        <translation>%1 (저장된 이름)</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load from this server</source>
+        <translation>이 서버에서 불러올 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>%1 저장됨</translation>
+    </message>
+    <message>
+        <source>Drag to reorder</source>
+        <translation>드래그하여 순서 변경</translation>
+    </message>
+    <message>
+        <source>Edit note</source>
+        <translation>메모 편집</translation>
+    </message>
+    <message>
+        <source>duo, smurf?, toxic...</source>
+        <translation>듀오, 부계정 의심, 욕설…</translation>
+    </message>
+    <message>
+        <source>Remove from saved players</source>
+        <translation>저장한 플레이어에서 삭제</translation>
+    </message>
+    <message>
+        <source>Add note</source>
+        <translation>메모 추가</translation>
+    </message>
+</context>
+<context>
+    <name>SavedPlayersInterface</name>
+    <message>
+        <source>Saved players</source>
+        <translation>저장한 플레이어</translation>
+    </message>
+    <message>
+        <source>Click a row to open their career · drag to reorder · click the tag to edit the note</source>
+        <translation>행을 클릭하면 전적이 열립니다 · 드래그하여 순서 변경 · 태그를 클릭하여 메모 편집</translation>
+    </message>
+    <message>
+        <source>Filter by name or note</source>
+        <translation>이름 또는 메모로 필터링</translation>
+    </message>
+    <message>
+        <source>No saved players yet. Use the star next to a player&apos;s name on the Career or Search page to save them.</source>
+        <translation>아직 저장한 플레이어가 없습니다. 전적 또는 검색 페이지에서 플레이어 이름 옆의 별을 눌러 저장하세요.</translation>
+    </message>
+    <message>
+        <source>No saved player matches the filter.</source>
+        <translation>조건에 맞는 저장된 플레이어가 없습니다.</translation>
+    </message>
+    <message>
+        <source>LoL client not connected</source>
+        <translation>LoL 클라이언트에 연결되지 않음</translation>
+    </message>
+    <message>
+        <source>Start the LoL client to open a saved player&apos;s career.</source>
+        <translation>저장한 플레이어의 전적을 보려면 LoL 클라이언트를 실행하세요.</translation>
+    </message>
+</context>
+<context>
+    <name>SearchInterface</name>
+    <message>
+        <source>Please input summoner name</source>
+        <translation>같은 서버의 소환사 이름과 태그 입력</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>소환사를 찾을 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Please check the summoner&apos;s name and retry</source>
+        <translation>소환사 이름을 확인하고 다시 시도하세요</translation>
+    </message>
+</context>
+<context>
+    <name>SearchLineEditFlyout</name>
+    <message>
+        <source>Search champions</source>
+        <translation>챔피언 검색</translation>
+    </message>
+</context>
+<context>
+    <name>SettingInterface</name>
+    <message>
+        <source>Settings</source>
+        <translation>설정</translation>
+    </message>
+    <message>
+        <source>Functions</source>
+        <translation>기능</translation>
+    </message>
+    <message>
+        <source>LCU API concurrency number</source>
+        <translation>LCU API 동시 요청 수</translation>
+    </message>
+    <message>
+        <source>Number of concurrency:</source>
+        <translation>동시 요청 수:</translation>
+    </message>
+    <message>
+        <source>Setting the maximum number of API concurrency.</source>
+        <translation>최대 동시 API 요청 수를 설정합니다.</translation>
+    </message>
+    <message>
+        <source>Default games number</source>
+        <translation>기본 게임 수</translation>
+    </message>
+    <message>
+        <source>Number of games:</source>
+        <translation>게임 수:</translation>
+    </message>
+    <message>
+        <source>Setting the maximum number of games shows in the career interface</source>
+        <translation>전적 화면에 표시할 최대 게임 수를 설정합니다</translation>
+    </message>
+    <message>
+        <source>Filter history by mode</source>
+        <translation>모드별 전적 필터</translation>
+    </message>
+    <message>
+        <source>On the Game Information interface, only show games of the mode you are in (Solo/Duo, Flex, ARAM, ...)</source>
+        <translation>게임 정보에 현재 모드의 전적만 표시합니다(솔로/듀오, 자유 랭크, 칼바람 나락 등)</translation>
+    </message>
+    <message>
+        <source>Show tier in game information</source>
+        <translation>게임 정보에 티어 표시</translation>
+    </message>
+    <message>
+        <source>Show tier icon in game information interface. Enabling this option affects APP&apos;s performance</source>
+        <translation>게임 정보에 티어 아이콘을 표시합니다. 로딩 속도가 느려질 수 있습니다</translation>
+    </message>
+    <message>
+        <source>Reserve Game Information interface</source>
+        <translation>게임 정보 유지</translation>
+    </message>
+    <message>
+        <source>Reserve Game Information interface until the next champion selection starts</source>
+        <translation>다음 챔피언 선택이 시작될 때까지 이전 게임 정보를 유지합니다</translation>
+    </message>
+    <message>
+        <source>OP.GG</source>
+        <translation>OP.GG</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window automatically</source>
+        <translation>OP.GG 창 자동 표시</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window automatically when champion selection starts</source>
+        <translation>챔피언 선택이 시작되면 OP.GG 창을 자동으로 표시합니다</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window on top</source>
+        <translation>OP.GG 창을 항상 위에 표시</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window in front of other windows while selecting champions</source>
+        <translation>챔피언 선택 중 OP.GG 창을 다른 창보다 위에 표시합니다</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>일반</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>폴더 선택</translation>
+    </message>
+    <message>
+        <source>Client Path</source>
+        <translation>클라이언트 경로</translation>
+    </message>
+    <message>
+        <source>Set client path and order</source>
+        <translation>클라이언트 경로 및 순서 설정</translation>
+    </message>
+    <message>
+        <source>Silently start</source>
+        <translation>최소화 상태로 시작</translation>
+    </message>
+    <message>
+        <source>Show Seraphine window minimized when it starts</source>
+        <translation>Seraphine 시작 시 창을 최소화합니다</translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation>로그</translation>
+    </message>
+    <message>
+        <source>Log Level</source>
+        <translation>로그 수준</translation>
+    </message>
+    <message>
+        <source>The level of logging for Seraphine (take effect after restart)</source>
+        <translation>Seraphine 로그 기록 수준(재시작 후 적용)</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>열기</translation>
+    </message>
+    <message>
+        <source>Log file</source>
+        <translation>로그 파일</translation>
+    </message>
+    <message>
+        <source>Open log directory</source>
+        <translation>로그 폴더를 엽니다</translation>
+    </message>
+    <message>
+        <source>Auto-start LOL</source>
+        <translation>LoL 자동 실행</translation>
+    </message>
+    <message>
+        <source>Launch LOL client upon opening Seraphine automatically</source>
+        <translation>Seraphine 실행 시 LoL 클라이언트를 자동으로 실행합니다</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>삭제</translation>
+    </message>
+    <message>
+        <source>Delete cache</source>
+        <translation>캐시 삭제</translation>
+    </message>
+    <message>
+        <source>Delete all game resources (Apply it when game resources update)</source>
+        <translation>게임 리소스 업데이트 시 기존 리소스 캐시를 모두 삭제합니다</translation>
+    </message>
+    <message>
+        <source>Minimize to tray on close</source>
+        <translation>닫을 때 트레이로 최소화</translation>
+    </message>
+    <message>
+        <source>Minimize to system tray when clicking close</source>
+        <translation>닫기 버튼을 누르면 시스템 트레이로 최소화합니다</translation>
+    </message>
+    <message>
+        <source>Personalization</source>
+        <translation>개인 설정</translation>
+    </message>
+    <message>
+        <source>Mica effect</source>
+        <translation>운모 효과</translation>
+    </message>
+    <message>
+        <source>Apply semi transparent to windows and surfaces (only available on Win11)</source>
+        <translation>창과 배경을 반투명하게 표시합니다(Windows 11 전용)</translation>
+    </message>
+    <message>
+        <source>Application theme</source>
+        <translation>앱 테마</translation>
+    </message>
+    <message>
+        <source>Change the appearance of Seraphine</source>
+        <translation>Seraphine의 모양을 변경합니다</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>밝게</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>어둡게</translation>
+    </message>
+    <message>
+        <source>Use system setting</source>
+        <translation>시스템 설정 사용</translation>
+    </message>
+    <message>
+        <source>Theme color</source>
+        <translation>테마 색상</translation>
+    </message>
+    <message>
+        <source>Change the theme color of Seraphine</source>
+        <translation>Seraphine의 테마 색상을 변경합니다</translation>
+    </message>
+    <message>
+        <source>Game tabs color</source>
+        <translation>게임 카드 색상</translation>
+    </message>
+    <message>
+        <source>Change the color of game tabs</source>
+        <translation>게임 결과별 카드 색상을 변경합니다</translation>
+    </message>
+    <message>
+        <source>Deaths number color</source>
+        <translation>데스 수 색상</translation>
+    </message>
+    <message>
+        <source>Change the color of Deaths number of KDA</source>
+        <translation>KDA에 표시되는 데스 수의 글자색을 변경합니다</translation>
+    </message>
+    <message>
+        <source>Interface zoom</source>
+        <translation>화면 배율</translation>
+    </message>
+    <message>
+        <source>Change the size of widgets and fonts</source>
+        <translation>위젯과 글꼴 크기를 변경합니다</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>언어</translation>
+    </message>
+    <message>
+        <source>Set your preferred language for Seraphine</source>
+        <translation>Seraphine의 표시 언어를 선택합니다</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>업데이트</translation>
+    </message>
+    <message>
+        <source>Launch at startup</source>
+        <translation>로그인 시 실행</translation>
+    </message>
+    <message>
+        <source>Start Seraphine when you sign in to this computer</source>
+        <translation>이 컴퓨터에 로그인하면 Seraphine을 실행합니다</translation>
+    </message>
+    <message>
+        <source>Not available: Seraphine is not running from an installed copy</source>
+        <translation>설치된 Seraphine에서만 사용할 수 있습니다</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>업데이트 확인</translation>
+    </message>
+    <message>
+        <source>Automatically check for updates when software starts</source>
+        <translation>시작할 때 자동으로 업데이트를 확인합니다</translation>
+    </message>
+    <message>
+        <source>Download updates automatically</source>
+        <translation>업데이트 자동 다운로드</translation>
+    </message>
+    <message>
+        <source>Download new versions in the background, then only ask to restart</source>
+        <translation>새 버전을 백그라운드에서 다운로드한 후 재시작 여부만 묻습니다</translation>
+    </message>
+    <message>
+        <source>Check now</source>
+        <translation>지금 확인</translation>
+    </message>
+    <message>
+        <source>Check for updates now</source>
+        <translation>지금 업데이트 확인</translation>
+    </message>
+    <message>
+        <source>Current version: {}</source>
+        <translation>현재 버전: {}</translation>
+    </message>
+    <message>
+        <source>HTTP proxy</source>
+        <translation>HTTP 프록시</translation>
+    </message>
+    <message>
+        <source>Using a proxy when connecting to GitHub</source>
+        <translation>GitHub에 연결할 때 프록시를 사용합니다</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>정보</translation>
+    </message>
+    <message>
+        <source>Provide feedback</source>
+        <translation>피드백 보내기</translation>
+    </message>
+    <message>
+        <source>Help us improve Seraphine by providing feedback</source>
+        <translation>의견을 보내 Seraphine 개선에 참여하세요</translation>
+    </message>
+    <message>
+        <source>View GitHub</source>
+        <translation>GitHub 보기</translation>
+    </message>
+    <message>
+        <source>Copyright</source>
+        <translation>저작권</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>버전</translation>
+    </message>
+    <message>
+        <source>Could not change the startup setting</source>
+        <translation>시작 설정을 변경할 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Restart to update</source>
+        <translation>다시 시작하여 업데이트</translation>
+    </message>
+    <message>
+        <source>Updated successfully</source>
+        <translation>업데이트 완료</translation>
+    </message>
+    <message>
+        <source>Configuration takes effect after restart</source>
+        <translation>다시 시작하면 설정이 적용됩니다</translation>
+    </message>
+    <message>
+        <source>Settings have been applied</source>
+        <translation>설정이 적용되었습니다</translation>
+    </message>
+    <message>
+        <source>Really?</source>
+        <translation>정말 삭제하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Game resources will be downloaded again
+when they are used by Seraphine, which will cost more time</source>
+        <translation>다음에 게임 리소스를 사용할 때 다시 다운로드하므로
+로딩 시간이 길어질 수 있습니다</translation>
+    </message>
+    <message>
+        <source>Confirm delete</source>
+        <translation>삭제 확인</translation>
+    </message>
+</context>
+<context>
+    <name>SkillOrderCard</name>
+    <message>
+        <source>Skill order</source>
+        <translation>스킬 순서</translation>
+    </message>
+    <message>
+        <source>No skill level-ups recorded.</source>
+        <translation>스킬 레벨 상승 기록이 없습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>SkillsCard</name>
+    <message>
+        <source>Skill order</source>
+        <translation>스킬 순서</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>게임 수</translation>
+    </message>
+    <message>
+        <source>Most common sequence: %1, %2 win rate</source>
+        <translation>가장 흔한 순서: %1, 승률 %2</translation>
+    </message>
+</context>
+<context>
+    <name>SpectateCard</name>
+    <message>
+        <source>Summoner&apos;s name you want to spectate:</source>
+        <translation>관전할 소환사 이름과 태그:</translation>
+    </message>
+    <message>
+        <source>Method:</source>
+        <translation>실행 방법:</translation>
+    </message>
+    <message>
+        <source>Spectate</source>
+        <translation>관전</translation>
+    </message>
+    <message>
+        <source>Please input summoner&apos;s name</source>
+        <translation>소환사 이름 입력</translation>
+    </message>
+    <message>
+        <source>CMD</source>
+        <translation>명령줄</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>소환사를 찾을 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Please check the summoner&apos;s name and retry</source>
+        <translation>소환사 이름을 확인하고 다시 시도하세요</translation>
+    </message>
+    <message>
+        <source>Summoner isn&apos;t in game</source>
+        <translation>소환사가 게임 중이 아닙니다</translation>
+    </message>
+    <message>
+        <source>Spectate successfully</source>
+        <translation>관전 시작</translation>
+    </message>
+    <message>
+        <source>Please wait</source>
+        <translation>잠시 기다려 주세요</translation>
+    </message>
+</context>
+<context>
+    <name>SplashesSelectWidget</name>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+</context>
+<context>
+    <name>StartInterface</name>
+    <message>
+        <source>LOL Client connected</source>
+        <translation>LoL 클라이언트 연결됨</translation>
+    </message>
+    <message>
+        <source>Change client connected</source>
+        <translation>연결할 클라이언트 변경</translation>
+    </message>
+    <message>
+        <source>Connecting to LOL Client...</source>
+        <translation>LoL 클라이언트에 연결 중…</translation>
+    </message>
+    <message>
+        <source>LOL client folder: </source>
+        <translation>LoL 클라이언트 폴더: </translation>
+    </message>
+    <message>
+        <source>(You can launch LOL by other means)</source>
+        <translation>(다른 방법으로 LoL을 실행해도 됩니다)</translation>
+    </message>
+    <message>
+        <source>Start LOL Client</source>
+        <translation>LoL 클라이언트 실행</translation>
+    </message>
+    <message>
+        <source>Can&apos;t change LOL Client</source>
+        <translation>LoL 클라이언트를 변경할 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Only one client is running</source>
+        <translation>실행 중인 클라이언트가 하나뿐입니다</translation>
+    </message>
+    <message>
+        <source>Start LOL successfully</source>
+        <translation>LoL을 실행했습니다</translation>
+    </message>
+    <message>
+        <source>Invalid path</source>
+        <translation>잘못된 경로</translation>
+    </message>
+    <message>
+        <source>Please set the correct directory of the LOL client in the setting page</source>
+        <translation>설정에서 올바른 LoL 클라이언트 폴더를 지정하세요</translation>
+    </message>
+</context>
+<context>
+    <name>SummonerInfoBar</name>
+    <message>
+        <source>Unranked</source>
+        <translation>배치 전</translation>
+    </message>
+</context>
+<context>
+    <name>SummonerSpellsWidget</name>
+    <message>
+        <source>Summoner Spells</source>
+        <translation>소환사 주문</translation>
+    </message>
+</context>
+<context>
+    <name>SwitchButton</name>
+    <message>
+        <source>On</source>
+        <translation>켜짐</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>꺼짐</translation>
+    </message>
+</context>
+<context>
+    <name>SwitchSettingCard</name>
+    <message>
+        <source>On</source>
+        <translation>켜짐</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>꺼짐</translation>
+    </message>
+</context>
+<context>
+    <name>TeamCompareBar</name>
+    <message>
+        <source>Total kills</source>
+        <translation>총 킬</translation>
+    </message>
+    <message>
+        <source>Total gold</source>
+        <translation>총 골드</translation>
+    </message>
+</context>
+<context>
+    <name>TeamView</name>
+    <message>
+        <source>Bans</source>
+        <translation>금지 챔피언</translation>
+    </message>
+    <message>
+        <source>Tower destroyed</source>
+        <translation>포탑 파괴</translation>
+    </message>
+    <message>
+        <source>Inhibitor destroyed</source>
+        <translation>억제기 파괴</translation>
+    </message>
+    <message>
+        <source>Baron Nashor killed</source>
+        <translation>내셔 남작 처치</translation>
+    </message>
+    <message>
+        <source>Dragon killed</source>
+        <translation>드래곤 처치</translation>
+    </message>
+    <message>
+        <source>Rift Herald / Horde killed</source>
+        <translation>전령 / 공허 유충 처치</translation>
+    </message>
+    <message>
+        <source>Minions killed</source>
+        <translation>미니언 및 몬스터 처치</translation>
+    </message>
+    <message>
+        <source>Gold earned</source>
+        <translation>획득 골드</translation>
+    </message>
+    <message>
+        <source>Damage dealed to champions</source>
+        <translation>챔피언에게 가한 피해량</translation>
+    </message>
+    <message>
+        <source>Winner</source>
+        <translation>승리</translation>
+    </message>
+    <message>
+        <source>Loser</source>
+        <translation>패배</translation>
+    </message>
+</context>
+<context>
+    <name>TeammateInfoBar</name>
+    <message>
+        <source>Total: </source>
+        <translation>전체: </translation>
+    </message>
+    <message>
+        <source>Wins: </source>
+        <translation>승리: </translation>
+    </message>
+    <message>
+        <source>Losses: </source>
+        <translation>패배: </translation>
+    </message>
+</context>
+<context>
+    <name>ThemeColorSettingCard</name>
+    <message>
+        <source>Theme color:</source>
+        <translation>테마 색상:</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>초기화</translation>
+    </message>
+    <message>
+        <source>Default color</source>
+        <translation>기본 색상</translation>
+    </message>
+    <message>
+        <source>Custom color</source>
+        <translation>사용자 지정 색상</translation>
+    </message>
+    <message>
+        <source>Choose color</source>
+        <translation>색상 선택</translation>
+    </message>
+</context>
+<context>
+    <name>TierGraphCard</name>
+    <message>
+        <source>Solo/Duo</source>
+        <translation>솔로/듀오</translation>
+    </message>
+    <message>
+        <source>Flex</source>
+        <translation>자유 랭크</translation>
+    </message>
+    <message>
+        <source>Daily</source>
+        <translation>일별</translation>
+    </message>
+    <message>
+        <source>Weekly</source>
+        <translation>주별</translation>
+    </message>
+    <message>
+        <source>Monthly</source>
+        <translation>월별</translation>
+    </message>
+    <message>
+        <source>Tier graph</source>
+        <translation>티어 변화</translation>
+    </message>
+    <message>
+        <source>Not enough history yet</source>
+        <translation>기록이 부족합니다</translation>
+    </message>
+    <message>
+        <source>Seraphine records your rank each time you view it.</source>
+        <translation>티어를 확인할 때마다 Seraphine이 기록합니다.</translation>
+    </message>
+</context>
+<context>
+    <name>TimeText</name>
+    <message>
+        <source>%1 day ago</source>
+        <translation>%1일 전</translation>
+    </message>
+    <message>
+        <source>%1 days ago</source>
+        <translation>%1일 전</translation>
+    </message>
+    <message>
+        <source>%1 hour ago</source>
+        <translation>%1시간 전</translation>
+    </message>
+    <message>
+        <source>%1 hours ago</source>
+        <translation>%1시간 전</translation>
+    </message>
+    <message>
+        <source>%1 minute ago</source>
+        <translation>%1분 전</translation>
+    </message>
+    <message>
+        <source>%1 minutes ago</source>
+        <translation>%1분 전</translation>
+    </message>
+    <message>
+        <source>just now</source>
+        <translation>방금</translation>
+    </message>
+    <message>
+        <source>%1d</source>
+        <translation>%1일 전</translation>
+    </message>
+    <message>
+        <source>%1h</source>
+        <translation>%1시간 전</translation>
+    </message>
+    <message>
+        <source>%1m</source>
+        <translation>%1분 전</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>방금</translation>
+    </message>
+    <message>
+        <source>%1m %2s</source>
+        <translation>%1분 %2초</translation>
+    </message>
+</context>
+<context>
+    <name>ToolsTranslator</name>
+    <message>
+        <source>TOP</source>
+        <translation>탑</translation>
+    </message>
+    <message>
+        <source>JUG</source>
+        <translation>정글</translation>
+    </message>
+    <message>
+        <source>MID</source>
+        <translation>미드</translation>
+    </message>
+    <message>
+        <source>BOT</source>
+        <translation>바텀</translation>
+    </message>
+    <message>
+        <source>SUP</source>
+        <translation>서폿</translation>
+    </message>
+    <message>
+        <source>Ranked Solo</source>
+        <translation>솔로/듀오</translation>
+    </message>
+    <message>
+        <source>Ranked Flex</source>
+        <translation>자유 랭크</translation>
+    </message>
+    <message>
+        <source>Unranked</source>
+        <translation>배치 전</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>알 수 없음</translation>
+    </message>
+</context>
+<context>
+    <name>TrendsCard</name>
+    <message>
+        <source>Trends</source>
+        <translation>추세</translation>
+    </message>
+    <message>
+        <source>Win rate by game length (min)</source>
+        <translation>게임 시간별 승률(분)</translation>
+    </message>
+    <message>
+        <source>%1 min: %2 win rate</source>
+        <translation>%1분: 승률 %2</translation>
+    </message>
+    <message>
+        <source>Rank %1 at this game length</source>
+        <translation>해당 게임 시간에서 %1위</translation>
+    </message>
+    <message>
+        <source>By patch</source>
+        <translation>패치별</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateMessageBox</name>
+    <message>
+        <source>Update and Restart</source>
+        <translation>업데이트 후 다시 시작</translation>
+    </message>
+    <message>
+        <source>Ok</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Manually Download</source>
+        <translation>수동 다운로드</translation>
+    </message>
+    <message>
+        <source>Update detected</source>
+        <translation>새 버전 발견</translation>
+    </message>
+    <message>
+        <source>current: v</source>
+        <translation>현재: v</translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation>, </translation>
+    </message>
+    <message>
+        <source>new: v</source>
+        <translation>신규: v</translation>
+    </message>
+    <message>
+        <source>Updating is only available on releases version</source>
+        <translation>자동 업데이트는 배포 버전에서만 사용할 수 있습니다</translation>
+    </message>
+    <message>
+        <source>Seraphine cannot write to its install folder; please use Manually Download</source>
+        <translation>설치 폴더에 쓸 수 없습니다. 수동 다운로드를 선택하세요</translation>
+    </message>
+    <message>
+        <source>No macOS build (.dmg) in this release</source>
+        <translation>이 버전에는 macOS 패키지(.dmg)가 없습니다</translation>
+    </message>
+    <message>
+        <source>No Windows build (.7z) in this release</source>
+        <translation>이 버전에는 Windows 패키지(.7z)가 없습니다</translation>
+    </message>
+    <message>
+        <source>Update verification failed, aborting: </source>
+        <translation>업데이트 검증 실패로 중단됨: </translation>
+    </message>
+    <message>
+        <source>Update download failed: </source>
+        <translation>업데이트 다운로드 실패: </translation>
+    </message>
+    <message>
+        <source>Starting the updater...</source>
+        <translation>업데이트 프로그램 시작 중…</translation>
+    </message>
+    <message>
+        <source>Could not start the updater.</source>
+        <translation>업데이트 프로그램을 실행하지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Verifying download...</source>
+        <translation>다운로드 검증 중…</translation>
+    </message>
+    <message>
+        <source>Downloading finished, decompressing...</source>
+        <translation>다운로드 완료, 압축 해제 중…</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateProgress</name>
+    <message>
+        <source>Couldn&apos;t reach GitHub</source>
+        <translation>GitHub에 연결할 수 없습니다</translation>
+    </message>
+    <message>
+        <source>GitHub returned an error</source>
+        <translation>GitHub에서 오류를 반환했습니다</translation>
+    </message>
+    <message>
+        <source>The download was damaged</source>
+        <translation>다운로드한 파일이 손상되었습니다</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save the update files</source>
+        <translation>업데이트 파일을 저장하지 못했습니다</translation>
+    </message>
+    <message>
+        <source>Another update is already in progress</source>
+        <translation>다른 업데이트가 진행 중입니다</translation>
+    </message>
+    <message>
+        <source>Something went wrong</source>
+        <translation>오류가 발생했습니다</translation>
+    </message>
+    <message>
+        <source>Free up disk space, then press Check now.</source>
+        <translation>디스크 공간을 확보한 뒤 ‘지금 확인’을 누르세요.</translation>
+    </message>
+    <message>
+        <source>Try again after it finishes.</source>
+        <translation>완료 후 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>Press Check now to try again.</source>
+        <translation>‘지금 확인’을 눌러 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>Downloading {version} - {percent}% ({cur} of {total} MB)</source>
+        <translation>{version} 다운로드 중 - {percent}% ({cur} / {total} MB)</translation>
+    </message>
+    <message>
+        <source>Downloading {version} - {cur} MB</source>
+        <translation>{version} 다운로드 중 - {cur} MB</translation>
+    </message>
+    <message>
+        <source> (changes only)</source>
+        <translation> (변경분만)</translation>
+    </message>
+    <message>
+        <source>Verifying {version}...</source>
+        <translation>{version} 검증 중…</translation>
+    </message>
+    <message>
+        <source>Unpacking {version}...</source>
+        <translation>{version} 압축 해제 중…</translation>
+    </message>
+    <message>
+        <source>Update {version} paused while you&apos;re in a game ({percent}%); it resumes afterwards</source>
+        <translation>게임 중이라 {version} 업데이트를 일시 중지했습니다({percent}%). 게임 후 재개합니다</translation>
+    </message>
+    <message>
+        <source>Update {version} paused while you&apos;re in a game; it resumes afterwards</source>
+        <translation>게임 중이라 {version} 업데이트를 일시 중지했습니다. 게임 후 재개합니다</translation>
+    </message>
+    <message>
+        <source>Update {version} is ready; restart to install it</source>
+        <translation>{version} 업데이트 준비 완료. 설치하려면 다시 시작하세요</translation>
+    </message>
+    <message>
+        <source>Update {version} failed: {reason}. {next}</source>
+        <translation>{version} 업데이트 실패: {reason}. {next}</translation>
+    </message>
+    <message>
+        <source>Update {version} failed. Press Check now to try again.</source>
+        <translation>{version} 업데이트 실패. ‘지금 확인’을 눌러 다시 시도하세요.</translation>
+    </message>
+</context>
+<context>
+    <name>WaitingForLolMessageBox</name>
+    <message>
+        <source>Connect To Client</source>
+        <translation>클라이언트 연결</translation>
+    </message>
+    <message>
+        <source>Exit Seraphine</source>
+        <translation>Seraphine 종료</translation>
+    </message>
+    <message>
+        <source>Tasklist is not available</source>
+        <translation>클라이언트를 자동으로 찾을 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Please clicked &quot;Connect To Client&quot; button manually when LOL launched completely</source>
+        <translation>LoL이 완전히 시작되면 ‘클라이언트 연결’을 누르세요</translation>
+    </message>
+</context>
+</TS>

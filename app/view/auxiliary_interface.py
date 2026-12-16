@@ -759,7 +759,7 @@ class ProfileTierCard(DeferredEditorCard):
             if currentDivision != '--':
                 self.divisionBox.setCurrentText(currentDivision)
             else:
-                self.divisionBox.setPlaceholderText("Division")
+                self.divisionBox.setPlaceholderText(self.tr("Division"))
 
         self.__setPushButtonAvailability()
 

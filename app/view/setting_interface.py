@@ -306,8 +306,8 @@ class SettingInterface(SeraphineInterface):
             Icon.LANGUAGE,
             self.tr('Language'),
             self.tr('Set your preferred language for Seraphine'),
-            texts=['简体中文', 'English',
-                   self.tr('Use system setting')],
+            texts=[language.label or self.tr('Use system setting')
+                   for language in cfg.language.options],
             parent=self.personalizationGroup)
 
         self.micaCard.switchButton.setEnabled(isWin11())

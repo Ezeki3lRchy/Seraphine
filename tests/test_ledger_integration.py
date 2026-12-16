@@ -41,7 +41,7 @@ from tests import test_ledger_panel as LP  # the module only: its tests are not 
 
 MW = mw.MainWindow
 FONT_DIR = r"C:\Windows\Fonts"
-FONT_FILES = ("segoeui.ttf", "msyh.ttc")
+FONT_FILES = ("segoeui.ttf", "msyh.ttc", "malgun.ttf", "YuGothR.ttc")
 _fontIds = []
 
 
@@ -454,8 +454,10 @@ class LedgerSettingsTest(unittest.TestCase):
         self.assertDescriptionFits(self.buildPage())
 
     def test_overlay_descriptions_fit(self):
-        for locale in (None, QLocale("zh_CN")):
+        for locale in (None, QLocale("zh_CN"), QLocale("ja_JP"), QLocale("ko_KR"), QLocale("fr_FR")):
             page = self.buildPage(locale)
+            with self.subTest(locale=locale and locale.name(), card="cooldownLedgerCard"):
+                self.assertDescriptionFits(page)
             for name in ('goldOverlayCard', 'goldOverlayOpacityCard', 'goldOverlayLockCard',
                          'cooldownLedgerScaleCard'):
                 label = getattr(page, name).contentLabel
