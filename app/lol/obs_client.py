@@ -1,4 +1,4 @@
-"""Read-only loopback OBS WebSocket v5 recording events."""
+"""Loopback OBS WebSocket v5 recording events and opt-in match controls."""
 
 import asyncio
 from base64 import b64encode
@@ -73,6 +73,8 @@ def _event(data):
         state = fields.get("outputState")
         if not isinstance(state, str) or not state:
             raise ValueError("Missing OBS recording state")
+        if state in ("OBS_WEBSOCKET_OUTPUT_STARTING", "OBS_WEBSOCKET_OUTPUT_STOPPING"):
+            return ("starting" if state.endswith("_STARTING") else "stopping"), ""
         if state == "OBS_WEBSOCKET_OUTPUT_STARTED":
             # Older v5 servers only supply outputPath at STOPPED.
             start_path = fields.get("outputPath")
@@ -89,16 +91,17 @@ def _event(data):
     return event, path
 
 
-async def _request(ws, enqueue, request_id, name, params=None):
-    """One request in flight. Retain recording events that arrive before its reply."""
+async def _request(ws, enqueue, request_id, name, params=None, *, first=None):
+    """Read events through one outstanding request. None means rejection, {} can be success."""
     request = {"requestType": name, "requestId": str(request_id)}
     if params:
         request["requestData"] = params
 
-    async def exchange():
+    async with asyncio.timeout(_TIMEOUT):
         await ws.send_json({"op": 6, "d": request})
         while True:
-            op, data = await _receive(ws)
+            op, data = await first if first is not None else await _receive(ws)
+            first = None
             if op == 5:
                 event = _event(data)
                 if event:
@@ -107,19 +110,57 @@ async def _request(ws, enqueue, request_id, name, params=None):
             if op != 7 or data.get("requestId") != request["requestId"] or data.get("requestType") != name:
                 raise ValueError("Unexpected OBS response")
             status = data.get("requestStatus")
-            result = data.get("responseData")
+            result = data.get("responseData", {})
             if (isinstance(status, dict) and status.get("result") is True
-                    and status.get("code", 100) == 100 and isinstance(result, dict)):
+                    and status.get("code") == 100 and isinstance(result, dict)):
                 return result
-            return {}
+            return None
 
-    return await asyncio.wait_for(exchange(), _TIMEOUT)
+
+def _active(status):
+    if not status or type(status.get("outputActive")) is not bool:
+        raise ValueError("Missing OBS recording status")
+    return status["outputActive"] or status.get("outputPaused") is True
+
+
+def _dispatch(packet, enqueue):
+    op, data = packet
+    if op != 5:
+        raise ValueError("Expected OBS event")
+    event = _event(data)
+    if event:
+        enqueue(*event)
+
+
+async def _event_or_command(ws, enqueue, ids, control):
+    """Wait without polling. Reuse the single socket read if a command wakes us first."""
+    if control is None:
+        _dispatch(await _receive(ws), enqueue)
+        return
+    read = asyncio.create_task(_receive(ws))
+    wake = asyncio.create_task(control.ready.wait())
+    try:
+        await asyncio.wait((read, wake), return_when=asyncio.FIRST_COMPLETED)
+        if read.done():
+            _dispatch(read.result(), enqueue)
+            return
+        # Process any intervening hotkeys before deciding whether to send a command.
+        status = await _request(ws, enqueue, next(ids), "GetRecordStatus", first=read)
+        command = control.take(_active(status))
+        if command:
+            result = await _request(ws, enqueue, next(ids), command)
+            control.reply(command, result is not None)
+    finally:
+        for task in (read, wake):
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(read, wake, return_exceptions=True)
 
 
 def _remux_disabled(profile):
     # OBS config_get_bool returns false when the setting is absent. For a
     # fresh profile GetProfileParameter explicitly returns two null values.
-    if "parameterValue" not in profile:
+    if not profile or "parameterValue" not in profile:
         return False
     value = profile["parameterValue"]
     if value is None:
@@ -129,7 +170,7 @@ def _remux_disabled(profile):
     return value is None or (isinstance(value, str) and value.lower() in ("false", "0"))
 
 
-async def events(port, password, *, capture=None):
+async def events(port, password, *, capture=None, control=None):
     """Yield (kind, path) for one connection, beginning with idle or active.
 
     If supplied, capture(kind, path) runs once on receipt, even during a
@@ -149,6 +190,10 @@ async def events(port, password, *, capture=None):
             ids = count()
 
             def enqueue(kind, path):
+                if control is not None:
+                    control.observed(kind)
+                if kind in ("starting", "stopping"):
+                    return
                 if kind in ("pause", "resume"):
                     # Timing-only events must not enqueue a stop, query the profile or wake the worker.
                     if capture is not None:
@@ -159,26 +204,18 @@ async def events(port, password, *, capture=None):
                 pending.append((kind, capture(kind, path) if capture is not None else path))
 
             def during_snapshot(kind, path):
-                if not pending:
+                if not pending and kind not in ("starting", "stopping"):
                     # The reply can already reflect the first transition.
                     enqueue("idle" if kind == "start" else "active", "")
                 enqueue(kind, path)
 
             status = await _request(ws, during_snapshot, next(ids), "GetRecordStatus")
-            active = status.get("outputActive")
-            if not isinstance(active, bool):
-                raise ValueError("Missing OBS recording status")
+            active = _active(status)
             if not pending:
                 enqueue("active" if active else "idle", "")
             while True:
                 while not pending:
-                    op, data = await _receive(ws)
-                    if op != 5:
-                        raise ValueError("Expected OBS event")
-                    event = _event(data)
-                    if not event:
-                        continue
-                    enqueue(*event)
+                    await _event_or_command(ws, enqueue, ids, control)
                 kind, payload = pending.popleft()
                 if kind == "stop":
                     yield "ended", payload

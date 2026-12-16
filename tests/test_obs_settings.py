@@ -12,7 +12,7 @@ from PySide6.QtCore import Qt, QTranslator
 from PySide6.QtWidgets import QApplication, QLineEdit
 
 from app.common.config import cfg
-from app.common.signals import signalBus
+from app.common.signals import SignalBus, signalBus
 from app.view.obs_settings import ObsSettingsCard
 from app.view.setting_interface import SettingInterface
 
@@ -27,7 +27,7 @@ class ObsSettingsTest(unittest.TestCase):
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.config = self.folder / 'config.json'
         self.enterContext(patch.object(cfg, 'file', self.config))
-        for item in (cfg.obsEnabled, cfg.obsPort, cfg.obsFolder, cfg.obsRename):
+        for item in (cfg.obsEnabled, cfg.obsPort, cfg.obsFolder, cfg.obsRename, cfg.obsAutoRecord):
             self.addCleanup(cfg.set, item, cfg.get(item), save=False)
             cfg.set(item, item.defaultValue, save=False)
         self.changes = []
@@ -49,6 +49,8 @@ class ObsSettingsTest(unittest.TestCase):
         self.assertEqual(card.password.echoMode(), QLineEdit.Password)
         self.assertTrue(card.folder.isReadOnly())
         self.assertTrue(card.rename.isChecked())
+        self.assertFalse(card.autoRecord.isChecked())
+        card.autoRecord.setChecked(True)
         card.password.setText(" secret with spaces ")
         card.port.setValue(4456)
         card._setFolder(self.folder.as_posix())
@@ -62,7 +64,8 @@ class ObsSettingsTest(unittest.TestCase):
         raw = self.config.read_text(encoding='utf-8')
         self.assertNotIn('secret', raw)
         self.assertEqual(json.loads(raw)['OBS'], {
-            'Enabled': True, 'Port': 4456, 'Folder': str(self.folder), 'Rename': False})
+            'Enabled': True, 'Port': 4456, 'Folder': str(self.folder), 'Rename': False, 'AutoRecord': True})
+        self.assertTrue(self.buildCard().autoRecord.isChecked())
         self.assertEqual(self.buildCard().password.text(), '')
 
         signalBus.obsStatusChanged.emit('auth', '')
@@ -75,6 +78,30 @@ class ObsSettingsTest(unittest.TestCase):
         raw = self.config.read_text(encoding='utf-8')
         self.assertNotIn('secret', raw)
         self.assertFalse(json.loads(raw)['OBS']['Enabled'])
+
+    def test_malformed_recording_preferences_never_grant_permission(self):
+        self.assertIs(cfg.obsAutoRecord.defaultValue, False)
+        for item in (cfg.obsAutoRecord, cfg.obsEnabled, cfg.obsRename):
+            for value in (None, 'false', 'true', 0, 1, [], {}, False, True):
+                with self.subTest(key=item.key, value=value):
+                    item.deserializeFrom(value)
+                    self.assertIs(cfg.get(item), value is True)
+
+    def test_automatic_control_warnings_are_visible_outside_settings(self):
+        # Other settings pages can still be awaiting Qt's deferred deletion in a full run.
+        bus = SignalBus()
+        with patch('app.view.obs_settings.signalBus', bus), patch('app.view.obs_settings.InfoBar.warning') as warning:
+            card = ObsSettingsCard()
+            self.addCleanup(card.deleteLater)
+            for state in ('autoUnavailable', 'autoStartFailed', 'autoStopFailed', 'autoDetached'):
+                warning.reset_mock()
+                bus.obsStatusChanged.emit(state, '')
+                warning.assert_called_once()
+                self.assertEqual(warning.call_args.args[1], card.card.contentLabel.text())
+                self.assertIs(warning.call_args.kwargs['parent'], card.window())
+            warning.reset_mock()
+            bus.obsStatusChanged.emit('disconnected', '')
+            warning.assert_not_called()
 
     def test_empty_relative_and_unc_paths_cannot_enable_linking(self):
         card = self.buildCard()
@@ -106,11 +133,13 @@ class ObsSettingsTest(unittest.TestCase):
         card._setFolder(self.folder.as_posix())
         card.password.setText('secret')
         card.port.setValue(4456)
+        card.autoRecord.setChecked(True)
         # A directory in place of config.json forces a real write error.
         with patch.object(cfg, 'file', self.folder):
             card.applyButton.click()
             self.assertIn("Could not save", card.card.contentLabel.text())
             self.assertFalse(cfg.get(cfg.obsEnabled))
+            self.assertFalse(cfg.get(cfg.obsAutoRecord))
             self.assertEqual(cfg.get(cfg.obsPort), 4455)
             self.assertEqual(self.changes, [])
         card.applyButton.click()
@@ -142,7 +171,7 @@ class ObsSettingsTest(unittest.TestCase):
         self.assertEqual(edit.text(), '65535')
         self.assertTrue(card.port.rect().contains(edit.geometry()))
         self.assertFalse(edit.geometry().intersects(card.port.upButton.geometry()))
-        for widget in (card.password, card.port, card.folder, card.browse, card.rename,
+        for widget in (card.password, card.port, card.folder, card.browse, card.autoRecord, card.autoHint, card.rename,
                        card.disableButton, card.applyButton):
             with self.subTest(widget=type(widget).__name__):
                 self.assertGreaterEqual(widget.width(), widget.minimumSizeHint().width())
@@ -160,6 +189,8 @@ class ObsSettingsTest(unittest.TestCase):
         card = page.obsCard
         self.assertCardFits(page)
         self.assertEqual(card.card.titleLabel.text(), 'OBS 录像')
+        self.assertEqual(card.autoRecord.text(), '自动录制对局')
+        self.assertIn('5 秒', card.autoHint.text())
         self.assertEqual(card.applyButton.text(), '保存并连接')
         signalBus.obsStatusChanged.emit('recording', '')
         self.assertEqual(card.card.contentLabel.text(), 'OBS 正在录制。')

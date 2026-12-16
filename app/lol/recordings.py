@@ -1,4 +1,4 @@
-"""Follow manual OBS recordings and attach them to verified local games."""
+"""Link manual and opt-in automatic OBS recordings to verified local games."""
 import asyncio
 from dataclasses import replace
 from pathlib import Path
@@ -10,10 +10,11 @@ from app.common.config import cfg
 from app.common.logger import logger
 from app.common.signals import signalBus
 from . import obs_client
+from .auto_recording import AutoRecording
 from .connector import connector
 from .recording_events import CaptureClock
 from .recording_library import Recording, RecordingLibrary, valid_folder
-from .recording_match import account_key, candidate, identify, result_for
+from .recording_match import account_key, candidate, identify, result_for, spectator_or_replay
 
 
 _PLAYING = {'GameStart', 'InProgress', 'Reconnect'}
@@ -121,6 +122,9 @@ class RecordingService:
         self._roster_checked = False
         self._lookup = None
         self._flow_task = None
+        self._auto = None
+        self._handled_match = None
+        self._early_unknown = False
 
     def _watch_gameflow(self, task):
         if task is self._flow_task:
@@ -140,9 +144,12 @@ class RecordingService:
         """An in-place profile switch invalidates ownership, even with the same PID."""
         self._stop_probe()
         self._candidate = None
+        self._early_unknown = False
         self._roster_checked = False
         self.timeline.reset()
         self.timeline.game(self.timeline.phase, changed=True)
+        if self._auto:
+            self._auto.game('', None)
         self._pause_work()
         self._drained_for = None
         if self._tasks and self.timeline.phase in _READY:
@@ -157,6 +164,7 @@ class RecordingService:
         self._watch_gameflow(stream)
         if phase not in _PLAYING or phase == 'GameStart' and self.timeline.phase != phase:
             self._candidate = None
+            self._early_unknown = phase == 'GameStart'
             self._roster_checked = False
             self._stop_probe()
         match = None
@@ -172,12 +180,15 @@ class RecordingService:
             # An explicit newer snapshot supersedes an older roster even when
             # it contains only a game ID or switches us to spectator mode.
             changed = self._candidate is not None and expected != self._candidate
-            if changed or match:
+            if match or expected is None or self._candidate != expected:
                 self._stop_probe()
+            self._early_unknown = phase == 'GameStart' and not expected and not spectator_or_replay(session)
             if expected != self._candidate:
                 self._roster_checked = False
             self._candidate = expected
         self.timeline.game(phase, match, changed=changed)
+        if self._auto:
+            self._auto.game(phase, self.timeline.match)
         self._check_roster()
         if phase not in _READY:
             self._pause_work()
@@ -196,9 +207,10 @@ class RecordingService:
 
     def _check_roster(self):
         # GameStart sometimes has a game ID before the local player appears.
-        # Normal games, spectators and users who aren't recording cost no requests.
-        if (not self._candidate or self._roster_checked or self._probe is not None or self.timeline.match
-                or self.timeline.phase != 'InProgress' or self.timeline.started is None):
+        # Also give an opt-in start one chance to verify an incomplete early roster.
+        if (self._roster_checked or self._probe is not None or self.timeline.match
+                or self.timeline.phase != 'InProgress' or (self.timeline.started is None and not self._auto)
+                or not (self._candidate or (self._auto and self._early_unknown))):
             return
         self._probe = asyncio.create_task(self._confirm_roster(self._candidate))
         self._roster_checked = True
@@ -208,9 +220,15 @@ class RecordingService:
     async def _confirm_roster(self, expected):
         try:
             session = await asyncio.wait_for(connector.getGameflowSessionQuietly(), 3)
-            if (self._probe is asyncio.current_task() and self.timeline.phase == 'InProgress'
-                    and identify(session, self.summoner()) == expected):
-                self.timeline.game('InProgress', expected)
+            if self._probe is not asyncio.current_task() or self.timeline.phase != 'InProgress':
+                return
+            match = identify(session, self.summoner())
+            if match and (match == expected or (expected is None and self._early_unknown and self._auto)):
+                self._candidate = match
+                self._early_unknown = False
+                self.timeline.game('InProgress', match)
+                if self._auto:
+                    self._auto.game('InProgress', match)
         except Exception as exc:
             logger.warning(f"recording roster: {type(exc).__name__}", "OBS")
         finally:
@@ -218,7 +236,7 @@ class RecordingService:
                 self._probe = None
 
     def configure(self, password=''):
-        self._cancel()
+        self._cancel(reconfigure=True)
         if not cfg.get(cfg.obsEnabled):
             self.notify('off', '')
             return
@@ -228,13 +246,22 @@ class RecordingService:
             return
         self._wake = asyncio.Event()
         self.notify('connecting', '')
+        if cfg.get(cfg.obsAutoRecord) is True:
+            self._auto = AutoRecording(self.notify, self._handled_match)
+            self._auto.game(self.timeline.phase, self.timeline.match)
         task = asyncio.ensure_future(self._run(tuple(self._tasks), Path(folder),
                                                cfg.get(cfg.obsPort), password, cfg.get(cfg.obsRename)))
         self._current = task
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
+        if self._auto:
+            self._check_roster()
 
-    def _cancel(self):
+    def _cancel(self, *, reconfigure=False):
+        if self._auto:
+            self._handled_match = self._auto.handled
+            self._auto.disconnected(warn=reconfigure)
+            self._auto = None
         self._revision += 1
         self._stop_probe()
         self._pause_work()
@@ -308,6 +335,7 @@ class RecordingService:
         return self._revision, recording
 
     async def _listen(self, library, inbox, port, password):
+        control = self._auto
         delay = 1
         while True:
             captured = {}
@@ -319,7 +347,7 @@ class RecordingService:
                 return revision
 
             try:
-                stream = obs_client.events(port, password, capture=capture)
+                stream = obs_client.events(port, password, capture=capture, control=control)
                 try:
                     async for kind, revision in stream:
                         delay = 1
@@ -337,6 +365,8 @@ class RecordingService:
                             elif kind in ('stop', 'remux'):
                                 self._ready('uncertain')
                 finally:
+                    if control:
+                        control.disconnected(warn=control is self._auto)
                     # An unanswered profile request must never discard later stops.
                     # Their remux settings are unknown, so only link those files.
                     for revision, observed in captured.items():

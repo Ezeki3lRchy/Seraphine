@@ -137,12 +137,23 @@ Delete the program folder, then remove the config directory for your platform:
 
 1. In OBS, open **Tools → WebSocket Server Settings** and enable the WebSocket v5 server.
 2. In Seraphine, open **Settings → Functions → OBS recordings**.
-   Enter the same port (default `4455`) and password, select the local folder where OBS writes the videos, then choose **Save and connect**.
+   Enter the same port (default `4455`) and password, then choose the local folder where OBS writes the videos.
+   Select **Auto-record matches** for automatic start and stop, or leave it off to use your usual hotkeys.
+   Select **Save and connect**.
    If OBS requires a password, enter it again each time you launch Seraphine.
-3. Wait for **Connected** and use your normal OBS hotkeys to start and stop recording.
+3. Wait for **Connected** before starting a game.
    Keep both apps running until the match result is available.
 4. In your own match details, choose **Review in Seraphine** beside **Copy game ID**.
    The movie icon still opens the system player and lets you choose between recordings.
+
+Automatic recording is off by default and requires OBS to be running.
+When enabled, Seraphine starts recording once it confirms that you are playing, during loading or in the game.
+It skips champion select, spectator sessions and replays.
+It keeps recording through a game reconnect and requests a stop five seconds after the match ends.
+
+Your hotkeys still work.
+Seraphine leaves an existing recording under your control, and stopping manually prevents another automatic start for that match.
+If the OBS connection drops, you change connection settings or you exit Seraphine during a recording, check OBS and stop manually if needed.
 
 With automatic renaming enabled, a confirmed match produces a name like `2026-12-16 13-58-35 [Ranked Solo Duo] [Victory] Yasuo 12-3-8 32m05s.mkv`.
 Turn off **Rename with champion, result and KDA** before recording to keep the original filename.

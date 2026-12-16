@@ -5595,6 +5595,30 @@ Le chargement pourra prendre plus de temps.</translation>
         <source>Save and connect</source>
         <translation>Enregistrer et connecter</translation>
     </message>
+    <message>
+        <source>Auto-record matches</source>
+        <translation>Enregistrer automatiquement mes parties</translation>
+    </message>
+    <message>
+        <source>Stops 5 seconds after the match. If you stop manually, recording stays off for this match.</source>
+        <translation>Arrêt 5 secondes après la fin de la partie. Si vous arrêtez manuellement, l’enregistrement ne reprendra pas automatiquement pendant cette partie.</translation>
+    </message>
+    <message>
+        <source>OBS is not connected. Check the server and password.</source>
+        <translation>OBS n’est pas connecté. Vérifiez le serveur et le mot de passe.</translation>
+    </message>
+    <message>
+        <source>Recording start unconfirmed. Check OBS or use your hotkey.</source>
+        <translation>Début de l’enregistrement non confirmé. Vérifiez OBS ou utilisez votre raccourci.</translation>
+    </message>
+    <message>
+        <source>Recording stop unconfirmed. Check OBS and stop manually if needed.</source>
+        <translation>Arrêt de l’enregistrement non confirmé. Vérifiez OBS et arrêtez manuellement si nécessaire.</translation>
+    </message>
+    <message>
+        <source>Automatic stop is no longer available. Check your recording in OBS.</source>
+        <translation>L’arrêt automatique est indisponible. Vérifiez l’enregistrement dans OBS.</translation>
+    </message>
 </context>
 <context>
     <name>MediaInterface</name>

@@ -61,12 +61,22 @@ def isWin11():
     return sys.platform == 'win32' and sys.getwindowsversion().build >= 22000
 
 
+class _ObsFlag(BoolValidator):
+    """Fluent's default boolean correction maps invalid values to True."""
+    def validate(self, value):
+        return type(value) is bool
+
+    def correct(self, value):
+        return value is True
+
+
 class Config(QConfig):
     # Only the local OBS endpoint and recording preferences are persisted.
-    obsEnabled = ConfigItem("OBS", "Enabled", False, BoolValidator())
+    obsEnabled = ConfigItem("OBS", "Enabled", False, _ObsFlag())
     obsPort = RangeConfigItem("OBS", "Port", 4455, RangeValidator(1, 65535))
     obsFolder = ConfigItem("OBS", "Folder", "")
-    obsRename = ConfigItem("OBS", "Rename", True, BoolValidator())
+    obsRename = ConfigItem("OBS", "Rename", True, _ObsFlag())
+    obsAutoRecord = ConfigItem("OBS", "AutoRecord", False, _ObsFlag())
 
     lolFolder = ConfigItem("General", "LolPath", [])
     enableStartLolWithApp = ConfigItem("General", "EnableStartLolWithApp",
@@ -275,7 +285,7 @@ class Config(QConfig):
 
 YEAR = 2023
 AUTHOR = "Ezeki3lRchy"
-VERSION = "1.4.28"
+VERSION = "1.4.29"
 BETA = None
 FEEDBACK_URL = "https://github.com/Ezeki3lRchy/Seraphine/issues?q=is%3Aissue"
 GITHUB_URL = "https://github.com/Ezeki3lRchy/Seraphine"

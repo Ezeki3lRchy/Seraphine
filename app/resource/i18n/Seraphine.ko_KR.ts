@@ -5595,6 +5595,30 @@ when they are used by Seraphine, which will cost more time</source>
         <source>Save and connect</source>
         <translation>저장 및 연결</translation>
     </message>
+    <message>
+        <source>Auto-record matches</source>
+        <translation>게임 자동 녹화</translation>
+    </message>
+    <message>
+        <source>Stops 5 seconds after the match. If you stop manually, recording stays off for this match.</source>
+        <translation>게임 종료 5초 후에 녹화를 멈춥니다. 직접 중지하면 해당 게임에서는 자동으로 다시 시작하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>OBS is not connected. Check the server and password.</source>
+        <translation>OBS에 연결되지 않았습니다. 서버와 비밀번호를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Recording start unconfirmed. Check OBS or use your hotkey.</source>
+        <translation>녹화 시작을 확인할 수 없습니다. OBS를 확인하거나 단축키를 사용하세요.</translation>
+    </message>
+    <message>
+        <source>Recording stop unconfirmed. Check OBS and stop manually if needed.</source>
+        <translation>녹화 중지를 확인할 수 없습니다. OBS를 확인하고 필요하면 직접 중지하세요.</translation>
+    </message>
+    <message>
+        <source>Automatic stop is no longer available. Check your recording in OBS.</source>
+        <translation>자동 중지를 사용할 수 없습니다. OBS에서 녹화 상태를 확인하세요.</translation>
+    </message>
 </context>
 <context>
     <name>MediaInterface</name>

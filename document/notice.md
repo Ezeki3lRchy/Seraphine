@@ -6,6 +6,13 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.29
+- In **Settings → Functions → OBS recordings**, select **Auto-record matches** and choose **Save and connect**.
+  Keep OBS running to record your games automatically from loading until five seconds after the match ends.
+- Automatic recording is off by default.
+  Manual recordings stay under your control, and a manual stop prevents another automatic start for the same match.
+- If the OBS connection drops, check OBS and stop the recording manually if needed.
+
 ### v1.4.28
 - Link OBS recordings to your matches with your usual hotkeys.
   Enable **Settings → Functions → OBS recordings** to connect locally and choose whether to rename files with the champion, result and KDA.

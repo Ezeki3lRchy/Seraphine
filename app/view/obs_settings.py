@@ -7,7 +7,8 @@ from PySide6.QtWidgets import QFileDialog, QGridLayout, QHBoxLayout, QLineEdit, 
 
 from app.common.config import cfg
 from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, CheckBox, ExpandGroupSettingCard,
-                                       FluentIcon, LineEdit, PrimaryPushButton, PushButton, SpinBox)
+                                       FluentIcon, InfoBar, InfoBarPosition, LineEdit,
+                                       PrimaryPushButton, PushButton, SpinBox)
 from app.common.signals import signalBus
 
 
@@ -31,6 +32,10 @@ class ObsSettingsCard(ExpandGroupSettingCard):
             'auth': self.tr("Enter the OBS WebSocket password and connect again."),
             'idle': self.tr("Connected. Waiting for a recording."),
             'recording': self.tr("OBS is recording."),
+            'autoUnavailable': self.tr("OBS is not connected. Check the server and password."),
+            'autoStartFailed': self.tr("Recording start unconfirmed. Check OBS or use your hotkey."),
+            'autoStopFailed': self.tr("Recording stop unconfirmed. Check OBS and stop manually if needed."),
+            'autoDetached': self.tr("Automatic stop is no longer available. Check your recording in OBS."),
             'waiting': self.tr("Waiting for match results."),
             'saved': self.tr("Renamed"),
             'linked': self.tr("Linked"),
@@ -64,6 +69,11 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         self.browse = PushButton(self.tr("Choose folder"))
         self.rename = CheckBox(self.tr("Rename with champion, result and KDA"))
         self.rename.setChecked(cfg.get(cfg.obsRename))
+        self.autoRecord = CheckBox(self.tr("Auto-record matches"))
+        self.autoRecord.setChecked(cfg.get(cfg.obsAutoRecord))
+        self.autoHint = CaptionLabel(self.tr(
+            "Stops 5 seconds after the match. If you stop manually, recording stays off for this match."))
+        self.autoHint.setWordWrap(True)
         for row, (name, field) in enumerate(((self.tr("Port"), self.port),
                                              (self.tr("Password"), self.password),
                                              (self.tr("Recording folder"), self.folder)), start=1):
@@ -72,7 +82,9 @@ class ObsSettingsCard(ExpandGroupSettingCard):
             grid.addWidget(label, row, 0)
             grid.addWidget(field, row, 1)
         grid.addWidget(self.browse, 3, 2)
-        grid.addWidget(self.rename, 4, 0, 1, 3)
+        grid.addWidget(self.autoRecord, 4, 0, 1, 3)
+        grid.addWidget(self.autoHint, 5, 0, 1, 3)
+        grid.addWidget(self.rename, 6, 0, 1, 3)
 
         self.disableButton = PushButton(self.tr("Disable"))
         self.applyButton = PrimaryPushButton(self.tr("Save and connect"))
@@ -80,7 +92,7 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         actions.addStretch()
         actions.addWidget(self.disableButton)
         actions.addWidget(self.applyButton)
-        grid.addLayout(actions, 5, 0, 1, 3)
+        grid.addLayout(actions, 7, 0, 1, 3)
         self.addGroupWidget(form)
 
         self.browse.clicked.connect(self._chooseFolder)
@@ -99,6 +111,9 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         else:
             self.card.contentLabel.setToolTip('')
         self.card.setContent(message)
+        if state in ('autoUnavailable', 'autoStartFailed', 'autoStopFailed', 'autoDetached'):
+            InfoBar.warning(self.tr("OBS recordings"), message, duration=8000, orient=Qt.Vertical,
+                            parent=self.window(), position=InfoBarPosition.BOTTOM_RIGHT)
 
     def _chooseFolder(self):
         dialog = QFileDialog(self, self.tr("Recording folder"), self.folder.text())
@@ -117,7 +132,8 @@ class ObsSettingsCard(ExpandGroupSettingCard):
             self._showStatus('folder', '')
             return
         changes = [(cfg.obsPort, self.port.value()), (cfg.obsFolder, folder),
-                   (cfg.obsRename, self.rename.isChecked()), (cfg.obsEnabled, True)]
+                   (cfg.obsRename, self.rename.isChecked()), (cfg.obsAutoRecord, self.autoRecord.isChecked()),
+                   (cfg.obsEnabled, True)]
         previous = [(item, cfg.get(item)) for item, _ in changes]
         for item, value in changes:
             cfg.set(item, value, save=False)

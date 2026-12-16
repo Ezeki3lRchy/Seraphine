@@ -5595,6 +5595,30 @@ when they are used by Seraphine, which will cost more time</source>
         <source>Save and connect</source>
         <translation>保存して接続</translation>
     </message>
+    <message>
+        <source>Auto-record matches</source>
+        <translation>試合を自動録画</translation>
+    </message>
+    <message>
+        <source>Stops 5 seconds after the match. If you stop manually, recording stays off for this match.</source>
+        <translation>試合終了の 5 秒後に停止します。手動で停止した場合、その試合中は自動で再開しません。</translation>
+    </message>
+    <message>
+        <source>OBS is not connected. Check the server and password.</source>
+        <translation>OBS に接続されていません。サーバーとパスワードを確認してください。</translation>
+    </message>
+    <message>
+        <source>Recording start unconfirmed. Check OBS or use your hotkey.</source>
+        <translation>録画開始を確認できません。OBS を確認するか、ホットキーを使ってください。</translation>
+    </message>
+    <message>
+        <source>Recording stop unconfirmed. Check OBS and stop manually if needed.</source>
+        <translation>録画停止を確認できません。OBS を確認し、必要なら手動で停止してください。</translation>
+    </message>
+    <message>
+        <source>Automatic stop is no longer available. Check your recording in OBS.</source>
+        <translation>自動停止ができなくなりました。OBS で録画状況を確認してください。</translation>
+    </message>
 </context>
 <context>
     <name>MediaInterface</name>

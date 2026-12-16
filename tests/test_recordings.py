@@ -79,7 +79,7 @@ class TimelineTest(unittest.TestCase):
         self.assertIsNone(self.flow.event('stop', 'unexpected.mkv', 50))
 
 
-class HotkeyTest(unittest.IsolatedAsyncioTestCase):
+class RecordingFixture(unittest.IsolatedAsyncioTestCase):
     @classmethod
     def setUpClass(cls):
         # The profile and reconnect cases import the actual main window module.
@@ -111,6 +111,7 @@ class HotkeyTest(unittest.IsolatedAsyncioTestCase):
         self.cfg = self.enterContext(patch.object(rec, 'cfg'))
         self.cfg.get.side_effect = lambda item: item
         self.cfg.obsEnabled = True
+        self.cfg.obsAutoRecord = False
         self.cfg.obsFolder = str(self.folder)
         self.cfg.obsRename = True
         self.cfg.obsPort = server.port
@@ -142,18 +143,21 @@ class HotkeyTest(unittest.IsolatedAsyncioTestCase):
                 await ws.send_json({'op': 2, 'd': {'negotiatedRpcVersion': 1}})
                 continue
             req = packet['d']
-            name = req['requestType']
-            self.requests.append(name)
-            if name == 'GetProfileParameter':
-                self.profile_requested.set()
-                await self.allow_profile.wait()
-                if ws.closed:
-                    break
-            response = {'GetRecordStatus': {'outputActive': self.active},
-                        'GetProfileParameter': {'parameterValue': self.remux}}[name]
-            await ws.send_json({'op': 7, 'd': {'requestId': req['requestId'], 'requestType': name,
-                                'requestStatus': {'result': True, 'code': 100}, 'responseData': response}})
+            self.requests.append(req['requestType'])
+            await self._request(ws, req)
         return ws
+
+    async def _request(self, ws, req):
+        name = req['requestType']
+        if name == 'GetProfileParameter':
+            self.profile_requested.set()
+            await self.allow_profile.wait()
+            if ws.closed:
+                return
+        response = {'GetRecordStatus': {'outputActive': self.active},
+                    'GetProfileParameter': {'parameterValue': self.remux}}[name]
+        await ws.send_json({'op': 7, 'd': {'requestId': req['requestId'], 'requestType': name,
+                            'requestStatus': {'result': True, 'code': 100}, 'responseData': response}})
 
     async def _expect(self, code):
         state, name = await asyncio.wait_for(self.states.get(), 4)
@@ -200,6 +204,8 @@ class HotkeyTest(unittest.IsolatedAsyncioTestCase):
         self.service.summoner = lambda: window.currentSummoner
         return window
 
+
+class HotkeyTest(RecordingFixture):
     async def test_account_switch_without_disconnect_cannot_reuse_old_match(self):
         from app.view.main_window import MainWindow
 

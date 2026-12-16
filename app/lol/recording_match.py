@@ -21,14 +21,19 @@ def account_key(puuid):
     return hashlib.sha256(puuid.encode()).hexdigest()
 
 
+def spectator_or_replay(session):
+    if not isinstance(session, dict):
+        return False
+    return any(obj.get(key) for obj in (session, session.get('gameData')) if isinstance(obj, dict)
+               for key in ('isSpectator', 'isSpectating', 'isReplay'))
+
+
 def candidate(session, summoner):
     """Identify a session worth checking. This alone never establishes participation."""
     if not isinstance(session, dict) or not isinstance(summoner, dict):
         return None
     data = session.get('gameData')
-    if not isinstance(data, dict) or any(
-        obj.get(key) for obj in (session, data) for key in ('isSpectator', 'isSpectating', 'isReplay')
-    ):
+    if not isinstance(data, dict) or spectator_or_replay(session):
         return None
     game_id = data.get('gameId')
     account = account_key(summoner.get('puuid'))

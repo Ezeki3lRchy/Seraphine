@@ -5742,6 +5742,30 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <source>Save and connect</source>
         <translation>保存并连接</translation>
     </message>
+    <message>
+        <source>Auto-record matches</source>
+        <translation>自动录制对局</translation>
+    </message>
+    <message>
+        <source>Stops 5 seconds after the match. If you stop manually, recording stays off for this match.</source>
+        <translation>对局结束 5 秒后自动停录。手动停止后，本局不会再次自动开录。</translation>
+    </message>
+    <message>
+        <source>OBS is not connected. Check the server and password.</source>
+        <translation>未连接 OBS，请检查 WebSocket 服务和密码。</translation>
+    </message>
+    <message>
+        <source>Recording start unconfirmed. Check OBS or use your hotkey.</source>
+        <translation>未确认录制已开始，请检查 OBS 或用热键手动开录。</translation>
+    </message>
+    <message>
+        <source>Recording stop unconfirmed. Check OBS and stop manually if needed.</source>
+        <translation>未确认录制已停止，请检查 OBS，必要时手动停录。</translation>
+    </message>
+    <message>
+        <source>Automatic stop is no longer available. Check your recording in OBS.</source>
+        <translation>已无法自动停录，请在 OBS 中检查录像状态。</translation>
+    </message>
 </context>
 <context>
     <name>SettingInterface</name>
