@@ -24,6 +24,7 @@ from app.view.start_interface import StartInterface
 from app.view.setting_interface import SettingInterface
 from app.view.career_interface import CareerInterface
 from app.view.saved_players_interface import SavedPlayersInterface
+from app.view.media_interface import MediaInterface
 from app.view.game_info_interface import GameInfoInterface
 from app.view.auxiliary_interface import AuxiliaryInterface
 from app.view.opgg_window import OpggWindow
@@ -64,6 +65,7 @@ from app.lol.aram import AramBuff
 from app.lol.champions import ChampionAlias
 from app.lol.opgg import opgg
 from app.lol.live_client import liveClientPoller
+from app.lol.recordings import RecordingService
 from app.lol.avg_rank import snapshotGame
 from app.common.client_focus import ClientFocusKeeper
 from app.components.gold_overlay import GoldOverlay
@@ -125,6 +127,7 @@ class MainWindow(FluentWindow):
         self.careerInterface = CareerInterface(self)
         self.searchInterface = self.careerInterface.searchBar
         self.savedPlayersInterface = SavedPlayersInterface(self)
+        self.mediaInterface = MediaInterface(self)
         self.gameInfoInterface = GameInfoInterface(self)
         self.auxiliaryFuncInterface = AuxiliaryInterface(self)
         self.settingInterface = SettingInterface(self)
@@ -166,6 +169,12 @@ class MainWindow(FluentWindow):
         logger.critical("Seraphine listerners started", TAG)
 
         self.currentSummoner = None
+
+        self.recordings = RecordingService(lambda: self.currentSummoner, signalBus.obsStatusChanged.emit)
+        signalBus.obsSettingsChanged.connect(self.recordings.configure)
+        signalBus.recordingContext.connect(self.recordings.context)
+        liveClientPoller.onSample = self.recordings.sample
+        self.recordings.configure()
 
         self.isGaming = False
         self.isTrayExit = False
@@ -283,6 +292,7 @@ class MainWindow(FluentWindow):
         self.startInterface.setObjectName("startInterface")
         self.careerInterface.setObjectName("careerInterface")
         self.savedPlayersInterface.setObjectName("savedPlayersInterface")
+        self.mediaInterface.setObjectName("mediaInterface")
         self.gameInfoInterface.setObjectName("gameInfoInterface")
         self.auxiliaryFuncInterface.setObjectName("auxiliaryFuncInterface")
         self.settingInterface.setObjectName("settingInterface")
@@ -301,6 +311,8 @@ class MainWindow(FluentWindow):
             onClick=self.__focusSearch, selectable=False, position=pos, tooltip=self.tr("Search"))
         self.addSubInterface(
             self.savedPlayersInterface, Icon.STAR, self.tr("Saved players"), pos)
+        self.addSubInterface(
+            self.mediaInterface, FluentIcon.LIBRARY, self.tr("Media library"), pos)
         self.addSubInterface(
             self.gameInfoInterface, Icon.GAME, self.tr("Game Information"), pos)
         self.addSubInterface(
@@ -374,6 +386,7 @@ class MainWindow(FluentWindow):
         # From connector
         signalBus.currentSummonerProfileChanged.connect(
             self.__onCurrentSummonerProfileChanged)
+        signalBus.reviewRequested.connect(self.__openReview)
         signalBus.gameStatusChanged.connect(
             self.__onGameStatusChanged)
         # Auto accept: minimizes the client again when a ready check brings it to the
@@ -1146,6 +1159,7 @@ class MainWindow(FluentWindow):
     async def __changeCareerToCurrentSummoner(self):
         summoner = await connector.getCurrentSummoner()
         self.currentSummoner = summoner
+        signalBus.recordingOwnerChanged.emit(summoner)
         self.careerInterface.setLoginSummonerPuuid(summoner['puuid'])
 
         asyncio.create_task(self.careerInterface.updateInterface(
@@ -1239,12 +1253,12 @@ class MainWindow(FluentWindow):
 
         self.startInterface.hideLoadingPage()
 
+        # A live phase can arrive after the status read but before the folder read finishes.
+        statusSeq = self._gameStatusSeq
         folder, status = await asyncio.gather(connector.getInstallFolder(),
                                               connector.getGameStatus())
-        # the replay below is skipped if a live gameflow event arrived meanwhile
-        statusSeq = self._gameStatusSeq
-        # as soon as it is known (the full __onGameStatusChanged runs much later)
-        self.__syncUpdaterGameStatus(status)
+        if self._gameStatusSeq == statusSeq:
+            self.__syncUpdaterGameStatus(status)
 
         self.__setLolInstallFolder(folder)
 
@@ -1318,6 +1332,8 @@ class MainWindow(FluentWindow):
     @asyncSlot()
     async def __onLolClientEnded(self):
         logger.critical("League of Legends client ended", TAG)
+        signalBus.recordingContext.emit('', None)
+        self.isGaming = False  # A replacement client may start directly in InProgress.
 
         # Invalidate all roster callbacks before dropping player tags.
         self._gameStatusSeq += 1
@@ -1335,6 +1351,7 @@ class MainWindow(FluentWindow):
 
         self.isClientProcessRunning = False
         self.currentSummoner = None
+        signalBus.recordingOwnerChanged.emit(None)
         self.careerInterface.setLoginSummonerPuuid(None)
         # no client, no game: a paused update download may resume
         self.__syncUpdaterGameStatus(None)
@@ -1404,7 +1421,12 @@ class MainWindow(FluentWindow):
 
     @asyncSlot(dict)
     async def __onCurrentSummonerProfileChanged(self, data: dict):
+        previous = self.currentSummoner
         self.currentSummoner = data
+        if previous and previous.get('puuid') != data.get('puuid'):
+            self.recordings.account_changed()
+        signalBus.recordingOwnerChanged.emit(data)
+        self.careerInterface.setLoginSummonerPuuid(data.get('puuid'))
 
         await asyncio.gather(self.__updateAvatarIconName(),
                              self.careerInterface.updateNameIconExp(data))
@@ -1478,6 +1500,10 @@ class MainWindow(FluentWindow):
             parent=self,
         )
 
+    def __openReview(self, match):
+        if self.mediaInterface.openMatch(match):
+            self.checkAndSwitchTo(self.mediaInterface)
+
     def checkAndSwitchTo(self, interface):
         index = self.stackedWidget.indexOf(interface)
 
@@ -1538,6 +1564,11 @@ class MainWindow(FluentWindow):
         if not cfg.get(cfg.enableCloseToTray) or self.isTrayExit:
             self.__terminateListeners()
             self.opggWindow.close()
+            signalBus.obsSettingsChanged.disconnect(self.recordings.configure)
+            signalBus.recordingContext.disconnect(self.recordings.context)
+            liveClientPoller.onSample = None
+            await self.mediaInterface.aclose()
+            await self.recordings.aclose()
             await liveClientPoller.aclose()
             self.goldOverlay.close()
             await self.__closeLedger()
@@ -1590,6 +1621,7 @@ class MainWindow(FluentWindow):
         self._gameStatus = status  # read by __doLobbyRefresh (LOBBY_REFRESH_STATUSES)
         # first, before any await: a starting game must pause the update download
         self.__syncUpdaterGameStatus(status)
+        signalBus.recordingContext.emit(status, None)
         title = None
         isGaming = False
 
@@ -2034,6 +2066,7 @@ class MainWindow(FluentWindow):
         session = await connector.getGameflowSession()
         if not current():
             return
+        signalBus.recordingContext.emit(self._gameStatus, session)
 
         # Who jungles: the in-game positions and spells of this session, recorded before any
         # further await, so a newer game start (which makes current() False here) wins

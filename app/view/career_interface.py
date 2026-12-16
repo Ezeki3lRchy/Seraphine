@@ -38,6 +38,7 @@ from app.common.logger import logger
 from app.common import perf_log
 from app.lol.connector import connector
 from app.view.search_interface import SearchInterface, GameDetailView
+from app.view.recording_button import attachRecordings
 from app.lol.tools import (parseGamesDataConcurrently, parseGames, parseSummonerData, attachCareerDetails,
                            getRecentTeammates, parseDetailRankInfo)
 from ..components.seraphine_interface import SeraphineInterface
@@ -953,6 +954,8 @@ class CareerInterface(SeraphineInterface):
             row.expanded = True
             row.update()
         panel = self.detailPanel = GameDetailView()
+        if cfg.get(cfg.obsEnabled) and self.puuid and self.puuid == self.loginSummonerPuuid:
+            attachRecordings(panel.titleBar, gameId, self.puuid)
         index = self.gameInfoLayout.indexOf(row) + 1 if row else 0
         self.gameInfoLayout.insertWidget(index, panel)
         if not row:

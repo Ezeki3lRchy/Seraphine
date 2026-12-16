@@ -6,6 +6,12 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.28
+- Link OBS recordings to your matches with your usual hotkeys.
+  Enable **Settings → Functions → OBS recordings** to connect locally and choose whether to rename files with the champion, result and KDA.
+- Open **Media library** to review videos offline, jump to estimated game events, and save notes, favorites and clips without changing the original videos.
+- Compare recurring mistake tags across games, export timeline subtitles or back up your review data as JSON.
+
 ### v1.4.27
 - Seraphine now supports Japanese, Korean and French alongside English and Simplified Chinese.
 - Choose **Settings → Personalization → Language**, then restart Seraphine. New installations start in English. Updates keep your saved language.

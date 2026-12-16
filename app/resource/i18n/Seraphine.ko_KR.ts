@@ -3100,6 +3100,10 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <source>Copied</source>
         <translation>복사됨</translation>
     </message>
+    <message>
+        <source>Media library</source>
+        <translation>미디어 라이브러리</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -5456,6 +5460,683 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Please clicked &quot;Connect To Client&quot; button manually when LOL launched completely</source>
         <translation>LoL이 완전히 시작되면 ‘클라이언트 연결’을 누르세요</translation>
+    </message>
+</context>
+<context>
+    <name>RecordingButton</name>
+    <message>
+        <source>Review in Seraphine</source>
+        <translation>Seraphine에서 복기</translation>
+    </message>
+    <message>
+        <source>Play local recording</source>
+        <translation>로컬 녹화 영상 재생</translation>
+    </message>
+    <message>
+        <source>Choose a recording</source>
+        <translation>녹화 영상 선택</translation>
+    </message>
+    <message>
+        <source>Recording unavailable</source>
+        <translation>녹화 영상을 열 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Check the recording folder and your default video player.</source>
+        <translation>녹화 폴더와 기본 동영상 플레이어를 확인하세요.</translation>
+    </message>
+</context>
+<context>
+    <name>ObsSettingsCard</name>
+    <message>
+        <source>Could not save settings. Check write access to the configuration folder.</source>
+        <translation>설정을 저장할 수 없습니다. 설정 폴더의 쓰기 권한을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Disabled for this session. Could not save settings.</source>
+        <translation>이번 세션에서만 껐습니다. 설정을 저장하지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Off. Link recordings to matches while using your usual OBS hotkeys.</source>
+        <translation>꺼짐. 기존 OBS 단축키로 녹화한 영상을 게임과 연결할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Choose the local folder where OBS saves recordings.</source>
+        <translation>OBS가 녹화 영상을 저장하는 로컬 폴더를 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Connecting to OBS on this computer…</source>
+        <translation>이 컴퓨터의 OBS에 연결 중…</translation>
+    </message>
+    <message>
+        <source>OBS unavailable. Check the server and port. Retrying…</source>
+        <translation>OBS에 연결할 수 없습니다. 서버와 포트를 확인하세요. 다시 연결 중…</translation>
+    </message>
+    <message>
+        <source>Enter the OBS WebSocket password and connect again.</source>
+        <translation>OBS WebSocket 비밀번호를 입력하고 다시 연결하세요.</translation>
+    </message>
+    <message>
+        <source>Connected. Waiting for a recording.</source>
+        <translation>연결됨. 녹화 시작을 기다리는 중입니다.</translation>
+    </message>
+    <message>
+        <source>OBS is recording.</source>
+        <translation>OBS에서 녹화 중입니다.</translation>
+    </message>
+    <message>
+        <source>Waiting for match results.</source>
+        <translation>게임 결과를 기다리는 중입니다.</translation>
+    </message>
+    <message>
+        <source>Renamed</source>
+        <translation>이름 변경됨</translation>
+    </message>
+    <message>
+        <source>Linked</source>
+        <translation>연결됨</translation>
+    </message>
+    <message>
+        <source>Could not confirm a single match. Kept the original name.</source>
+        <translation>한 게임으로 확인할 수 없어 원래 이름을 유지했습니다.</translation>
+    </message>
+    <message>
+        <source>Recording file is still in use.</source>
+        <translation>녹화 파일이 아직 사용 중입니다.</translation>
+    </message>
+    <message>
+        <source>Linked without renaming. OBS may be remuxing the recording.</source>
+        <translation>이름은 유지하고 연결했습니다. OBS에서 리먹싱 중일 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Could not process the recording. Check the folder and permissions.</source>
+        <translation>녹화 영상을 처리할 수 없습니다. 폴더와 권한을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>OBS recordings</source>
+        <translation>OBS 녹화</translation>
+    </message>
+    <message>
+        <source>In OBS, enable the server under Tools &gt; WebSocket Server Settings.</source>
+        <translation>OBS의 도구 → WebSocket 서버 설정에서 서버를 켜세요.</translation>
+    </message>
+    <message>
+        <source>For this session only</source>
+        <translation>이번 세션에서만 사용</translation>
+    </message>
+    <message>
+        <source>Only files directly in this folder are linked</source>
+        <translation>이 폴더 바로 아래에 있는 파일만 연결됩니다</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>폴더 선택</translation>
+    </message>
+    <message>
+        <source>Rename with champion, result and KDA</source>
+        <translation>챔피언, 승패, KDA로 이름 변경</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>포트</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>비밀번호</translation>
+    </message>
+    <message>
+        <source>Recording folder</source>
+        <translation>녹화 폴더</translation>
+    </message>
+    <message>
+        <source>Disable</source>
+        <translation>사용 안 함</translation>
+    </message>
+    <message>
+        <source>Save and connect</source>
+        <translation>저장 및 연결</translation>
+    </message>
+</context>
+<context>
+    <name>MediaInterface</name>
+    <message>
+        <source>Finish editing your note before opening another recording.</source>
+        <translation>다른 녹화 영상을 열기 전에 메모 편집을 마치세요.</translation>
+    </message>
+    <message>
+        <source>Media library</source>
+        <translation>미디어 라이브러리</translation>
+    </message>
+    <message>
+        <source>That file already exists. Choose a new name.</source>
+        <translation>같은 이름의 파일이 있습니다. 다른 이름을 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Could not read the recording index. Refresh to retry.</source>
+        <translation>녹화 목록을 읽을 수 없습니다. 새로 고쳐 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>Recording unavailable. Check the folder and refresh the library.</source>
+        <translation>녹화 영상을 열 수 없습니다. 폴더를 확인하고 라이브러리를 새로 고치세요.</translation>
+    </message>
+    <message>
+        <source>Could not open the system player.</source>
+        <translation>기본 플레이어를 열 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The recording has moved or changed.</source>
+        <translation>녹화 영상이 이동되었거나 변경되었습니다.</translation>
+    </message>
+    <message>
+        <source>Could not save the note. Check the file and try again.</source>
+        <translation>메모를 저장할 수 없습니다. 파일을 확인하고 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>Could not adjust timing. The limit is five minutes.</source>
+        <translation>시간을 조정할 수 없습니다. 최대 5분까지 조정할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Choose a library folder</source>
+        <translation>라이브러리 폴더 선택</translation>
+    </message>
+    <message>
+        <source>Add video</source>
+        <translation>동영상 추가</translation>
+    </message>
+    <message>
+        <source>Choose a local video that is not already linked to OBS.</source>
+        <translation>아직 OBS에 연결되지 않은 로컬 동영상을 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Back up this profile</source>
+        <translation>이 프로필 백업</translation>
+    </message>
+    <message>
+        <source>Could not create the backup.</source>
+        <translation>백업을 만들 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Restore a backup into this folder</source>
+        <translation>이 폴더에 백업 복원</translation>
+    </message>
+    <message>
+        <source>Could not restore this backup. Check the profile, files and recording folder.</source>
+        <translation>백업을 복원할 수 없습니다. 프로필, 파일, 녹화 폴더를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>%1 recordings · %2 notes · %3 skipped</source>
+        <translation>녹화 %1개 · 메모 %2개 · 건너뜀 %3개</translation>
+    </message>
+    <message>
+        <source>Export timeline as subtitles</source>
+        <translation>타임라인을 자막으로 내보내기</translation>
+    </message>
+    <message>
+        <source>Subtitle file saved.</source>
+        <translation>자막 파일을 저장했습니다.</translation>
+    </message>
+    <message>
+        <source>Could not export timeline. Check that it contains markers or tags.</source>
+        <translation>내보낼 수 없습니다. 타임라인에 마커나 태그가 있는지 확인하세요.</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewPlayer</name>
+    <message>
+        <source>Game start</source>
+        <translation>게임 시작</translation>
+    </message>
+    <message>
+        <source>Game end</source>
+        <translation>게임 종료</translation>
+    </message>
+    <message>
+        <source>Death</source>
+        <translation>데스</translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation>킬</translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation>어시스트</translation>
+    </message>
+    <message>
+        <source>Dragon</source>
+        <translation>드래곤</translation>
+    </message>
+    <message>
+        <source>Baron</source>
+        <translation>내셔 남작</translation>
+    </message>
+    <message>
+        <source>Rift Herald</source>
+        <translation>협곡의 전령</translation>
+    </message>
+    <message>
+        <source>Turret</source>
+        <translation>포탑</translation>
+    </message>
+    <message>
+        <source>Inhibitor</source>
+        <translation>억제기</translation>
+    </message>
+    <message>
+        <source>Back to library</source>
+        <translation>라이브러리로 돌아가기</translation>
+    </message>
+    <message>
+        <source>Export timeline as subtitles</source>
+        <translation>타임라인을 자막으로 내보내기</translation>
+    </message>
+    <message>
+        <source>System player</source>
+        <translation>기본 플레이어</translation>
+    </message>
+    <message>
+        <source>Play or pause (Space)</source>
+        <translation>재생 또는 일시 정지(스페이스바)</translation>
+    </message>
+    <message>
+        <source>Back 5 seconds</source>
+        <translation>5초 뒤로</translation>
+    </message>
+    <message>
+        <source>Forward 5 seconds</source>
+        <translation>5초 앞으로</translation>
+    </message>
+    <message>
+        <source>Mute or unmute</source>
+        <translation>음소거 켜기/끄기</translation>
+    </message>
+    <message>
+        <source>Playback speed</source>
+        <translation>재생 속도</translation>
+    </message>
+    <message>
+        <source>Add note</source>
+        <translation>메모 추가</translation>
+    </message>
+    <message>
+        <source>Save clip</source>
+        <translation>클립 저장</translation>
+    </message>
+    <message>
+        <source>Favorite this frame</source>
+        <translation>이 프레임을 즐겨찾기에 추가</translation>
+    </message>
+    <message>
+        <source>Reset event timing</source>
+        <translation>이벤트 시간 보정 초기화</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>타임라인</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Events</source>
+        <translation>이벤트</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>메모</translation>
+    </message>
+    <message>
+        <source>Clips</source>
+        <translation>클립</translation>
+    </message>
+    <message>
+        <source>Favorites</source>
+        <translation>즐겨찾기</translation>
+    </message>
+    <message>
+        <source>Mistakes</source>
+        <translation>실수</translation>
+    </message>
+    <message>
+        <source>Timeline filter</source>
+        <translation>타임라인 필터</translation>
+    </message>
+    <message>
+        <source>No markers here yet. Add a note at the current frame.</source>
+        <translation>아직 마커가 없습니다. 현재 프레임에 메모를 추가해 보세요.</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>편집</translation>
+    </message>
+    <message>
+        <source>Play clips</source>
+        <translation>클립 재생</translation>
+    </message>
+    <message>
+        <source>Loading recording…</source>
+        <translation>녹화 영상 불러오는 중…</translation>
+    </message>
+    <message>
+        <source>This video could not be played here. Try the system player.</source>
+        <translation>이 동영상을 재생할 수 없습니다. 기본 플레이어를 사용해 보세요.</translation>
+    </message>
+    <message>
+        <source>This video does not support seeking. Try the system player.</source>
+        <translation>이 동영상은 재생 위치를 변경할 수 없습니다. 기본 플레이어를 사용해 보세요.</translation>
+    </message>
+    <message>
+        <source>Starting 4 seconds before the event.</source>
+        <translation>이벤트 4초 전부터 재생합니다.</translation>
+    </message>
+    <message>
+        <source>Estimated event timing  %1 s</source>
+        <translation>예상 시간 보정  %1초</translation>
+    </message>
+    <message>
+        <source>Game %1</source>
+        <translation>게임 %1</translation>
+    </message>
+    <message>
+        <source>Mistake</source>
+        <translation>실수</translation>
+    </message>
+    <message>
+        <source>Favorite</source>
+        <translation>즐겨찾기</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>클립</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>메모</translation>
+    </message>
+</context>
+<context>
+    <name>NoteEditor</name>
+    <message>
+        <source>Tag, e.g. vision or positioning</source>
+        <translation>태그 예시 · 시야, 위치 선정</translation>
+    </message>
+    <message>
+        <source>Tag</source>
+        <translation>태그</translation>
+    </message>
+    <message>
+        <source>What happened? What will you try next time?</source>
+        <translation>어떤 일이 있었나요? 다음에는 어떻게 하시겠어요?</translation>
+    </message>
+    <message>
+        <source>Review note</source>
+        <translation>복기 메모</translation>
+    </message>
+    <message>
+        <source>Mistake</source>
+        <translation>실수</translation>
+    </message>
+    <message>
+        <source>Favorite</source>
+        <translation>즐겨찾기</translation>
+    </message>
+    <message>
+        <source>Save as a clip</source>
+        <translation>클립으로 저장</translation>
+    </message>
+    <message>
+        <source>Delete this note</source>
+        <translation>이 메모 삭제</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>시작</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>종료</translation>
+    </message>
+    <message>
+        <source>Use the current frame</source>
+        <translation>현재 프레임 사용</translation>
+    </message>
+    <message>
+        <source>Edit note</source>
+        <translation>메모 편집</translation>
+    </message>
+    <message>
+        <source>New clip</source>
+        <translation>새 클립</translation>
+    </message>
+    <message>
+        <source>New note</source>
+        <translation>새 메모</translation>
+    </message>
+    <message>
+        <source>Only the time range is saved. The video stays unchanged.</source>
+        <translation>시작 및 종료 시간만 저장합니다. 원본 영상은 그대로 유지됩니다.</translation>
+    </message>
+    <message>
+        <source>Use the same tag to compare mistakes across games.</source>
+        <translation>같은 태그를 사용해 여러 게임의 실수를 비교하세요.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>삭제</translation>
+    </message>
+    <message>
+        <source>Delete this note and its clip? The video will stay on disk.</source>
+        <translation>이 메모와 클립을 삭제할까요? 원본 영상은 유지됩니다.</translation>
+    </message>
+    <message>
+        <source>Use mm:ss or h:mm:ss within the video. End must follow start.</source>
+        <translation>영상 범위 안에서 mm:ss 또는 h:mm:ss로 입력하세요. 종료 시간은 시작 시간보다 늦어야 합니다.</translation>
+    </message>
+    <message>
+        <source>Add a tag so this mistake can be counted.</source>
+        <translation>이 실수를 집계하려면 태그를 추가하세요.</translation>
+    </message>
+    <message>
+        <source>Notes can contain up to 4,000 characters.</source>
+        <translation>메모는 4,000자까지 입력할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Add a note, tag, favorite or clip.</source>
+        <translation>메모, 태그, 즐겨찾기 또는 클립을 추가하세요.</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewScrubber</name>
+    <message>
+        <source>Recording timeline</source>
+        <translation>녹화 타임라인</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewCatalog</name>
+    <message>
+        <source>Media library</source>
+        <translation>미디어 라이브러리</translation>
+    </message>
+    <message>
+        <source>Review profile</source>
+        <translation>복기 프로필</translation>
+    </message>
+    <message>
+        <source>Add video</source>
+        <translation>동영상 추가</translation>
+    </message>
+    <message>
+        <source>Back up this profile</source>
+        <translation>이 프로필 백업</translation>
+    </message>
+    <message>
+        <source>Restore a backup into this folder</source>
+        <translation>이 폴더에 백업 복원</translation>
+    </message>
+    <message>
+        <source>Choose a library folder</source>
+        <translation>라이브러리 폴더 선택</translation>
+    </message>
+    <message>
+        <source>Clear filter</source>
+        <translation>필터 해제</translation>
+    </message>
+    <message>
+        <source>Recordings</source>
+        <translation>녹화 영상</translation>
+    </message>
+    <message>
+        <source>Clips</source>
+        <translation>클립</translation>
+    </message>
+    <message>
+        <source>Favorites</source>
+        <translation>즐겨찾기</translation>
+    </message>
+    <message>
+        <source>Mistakes</source>
+        <translation>실수</translation>
+    </message>
+    <message>
+        <source>Find a recording, tag or note</source>
+        <translation>녹화 영상, 태그, 메모 검색</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>폴더 선택</translation>
+    </message>
+    <message>
+        <source>Play these clips</source>
+        <translation>이 페이지의 클립 연속 재생</translation>
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation>이전 페이지</translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation>다음 페이지</translation>
+    </message>
+    <message>
+        <source>Refresh library</source>
+        <translation>라이브러리 새로 고침</translation>
+    </message>
+    <message>
+        <source>Local videos</source>
+        <translation>로컬 동영상</translation>
+    </message>
+    <message>
+        <source>My games</source>
+        <translation>내 게임</translation>
+    </message>
+    <message>
+        <source>Profile %1</source>
+        <translation>프로필 %1</translation>
+    </message>
+    <message>
+        <source>Choose your OBS folder or add a local video.</source>
+        <translation>OBS 녹화 폴더를 선택하거나 로컬 동영상을 추가하세요.</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1게임</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1게임</translation>
+    </message>
+    <message>
+        <source>Recent %1</source>
+        <translation>최근 %1</translation>
+    </message>
+    <message>
+        <source>Previous %1</source>
+        <translation>이전 %1</translation>
+    </message>
+    <message>
+        <source>Favorite</source>
+        <translation>즐겨찾기</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>클립</translation>
+    </message>
+    <message>
+        <source>Game %1</source>
+        <translation>게임 %1</translation>
+    </message>
+    <message>
+        <source>1 clip</source>
+        <translation>클립 1개</translation>
+    </message>
+    <message>
+        <source>%1 clips</source>
+        <translation>클립 %1개</translation>
+    </message>
+    <message>
+        <source>1 note</source>
+        <translation>메모 1개</translation>
+    </message>
+    <message>
+        <source>%1 notes</source>
+        <translation>메모 %1개</translation>
+    </message>
+    <message>
+        <source>Recordings for game %1</source>
+        <translation>게임 %1의 녹화 영상</translation>
+    </message>
+    <message>
+        <source>Mistakes tagged “%1”</source>
+        <translation>‘%1’ 태그가 있는 실수</translation>
+    </message>
+    <message>
+        <source>Only notes marked as mistakes count. Compare the last 10 reviewed games with the previous 10.</source>
+        <translation>실수로 표시한 메모만 집계합니다. 최근 복기한 10게임과 그 이전 10게임을 비교합니다.</translation>
+    </message>
+    <message>
+        <source>Showing %1</source>
+        <translation>%1 표시 중</translation>
+    </message>
+    <message>
+        <source>No matches found</source>
+        <translation>일치하는 항목 없음</translation>
+    </message>
+    <message>
+        <source>Try a different filter or folder.</source>
+        <translation>다른 필터나 폴더를 사용해 보세요.</translation>
+    </message>
+    <message>
+        <source>No mistakes tagged yet</source>
+        <translation>아직 태그가 지정된 실수가 없습니다</translation>
+    </message>
+    <message>
+        <source>Open a recording, add a tag and mark the note as a mistake.</source>
+        <translation>녹화 영상을 열고 메모에 태그를 추가한 뒤 실수로 표시하세요.</translation>
+    </message>
+    <message>
+        <source>Nothing saved here yet</source>
+        <translation>아직 저장된 항목이 없습니다</translation>
+    </message>
+    <message>
+        <source>Open a recording to save clips and favorite frames.</source>
+        <translation>녹화 영상을 열어 클립을 저장하거나 프레임을 즐겨찾기에 추가하세요.</translation>
+    </message>
+    <message>
+        <source>Your recordings will appear here</source>
+        <translation>녹화 영상이 여기에 표시됩니다</translation>
+    </message>
+    <message>
+        <source>Link OBS in Settings or add an existing video. You can review it without the game client.</source>
+        <translation>설정에서 OBS를 연결하거나 기존 동영상을 추가하세요. 게임 클라이언트 없이도 복기할 수 있습니다.</translation>
     </message>
 </context>
 </TS>

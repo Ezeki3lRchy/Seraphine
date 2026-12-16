@@ -1,0 +1,261 @@
+"""Shared controls for the library and review page. No media backend at import time."""
+from dataclasses import dataclass
+from html import escape
+import re
+
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
+from PySide6.QtWidgets import (QAbstractItemView, QFrame, QListWidget, QListWidgetItem,
+                               QStyle, QStyledItemDelegate, QToolTip, QWidget)
+
+from app.common.qfluentwidgets import (FluentIcon, TransparentToolButton, ToolTipFilter, ToolTipPosition,
+                                       isDarkTheme, themeColor)
+
+
+def clock_text(ms, precise=False):
+    seconds, rest = divmod(max(0, int(ms)), 1000)
+    minutes, seconds = divmod(seconds, 60)
+    hours, minutes = divmod(minutes, 60)
+    result = (f'{hours}:' if hours else '') + f'{minutes:02}:{seconds:02}'
+    return result + (f'.{rest:03}' if precise else '')
+
+
+def clock_value(text):
+    pattern = r'(?:(\d{1,3}):)?([0-5]?\d):([0-5]\d)(?:\.(\d{1,3}))?'
+    match = re.fullmatch(pattern, text.strip(), flags=re.ASCII)
+    if not match:
+        raise ValueError("Expected minutes and seconds")
+    hours, minutes, seconds, rest = match.groups()
+    return ((int(hours or 0) * 60 + int(minutes)) * 60 + int(seconds)) * 1000 + int((rest or '').ljust(3, '0'))
+
+
+def tool(icon, text, clicked):
+    button = TransparentToolButton(icon)
+    button.setFixedSize(34, 34)
+    button.setToolTip(text)
+    button.setAccessibleName(text)
+    button.installEventFilter(ToolTipFilter(button, 450, ToolTipPosition.TOP))
+    button.clicked.connect(clicked)
+    return button
+
+
+def _color(light, dark):
+    return QColor(dark if isDarkTheme() else light)
+
+
+def ink():
+    return _color('#1e2731', '#f3f5f8')
+
+
+def subtext():
+    return _color('#586777', '#b4becb')
+
+
+def tone(kind):
+    if kind in ('death', 'mistake'):
+        return _color('#b43c46', '#ff9192')
+    if kind in ('kill', 'clip'):
+        return _color('#007362', '#56d6b5')
+    if kind in ('assist', 'favorite'):
+        return _color('#8f6009', '#f4bf62')
+    if kind in ('dragon', 'herald', 'baron', 'turret', 'inhibitor'):
+        return _color('#7050aa', '#c3a1ff')
+    return _color('#126dad', '#7acbff')
+
+
+def _font(size, bold=False):
+    font = QFont('Segoe UI')
+    font.setPixelSize(size)
+    font.setWeight(QFont.DemiBold if bold else QFont.Normal)
+    return font
+
+
+def _line(painter, rect, text, font, color, align=Qt.AlignLeft, middle=False):
+    painter.setFont(font)
+    painter.setPen(color)
+    shown = QFontMetrics(font).elidedText(text, Qt.ElideMiddle if middle else Qt.ElideRight,
+                                          max(0, int(rect.width())))
+    painter.drawText(rect, align | Qt.AlignVCenter | Qt.TextSingleLine, shown)
+
+
+@dataclass(frozen=True)
+class Row:
+    title: str
+    detail: str
+    data: object
+    badge: str = ''
+    kind: str = ''
+    icon: FluentIcon = FluentIcon.MOVIE
+
+
+class _Delegate(QStyledItemDelegate):
+    def __init__(self, parent, compact):
+        super().__init__(parent)
+        self.compact = compact
+        self.heading = _font(14, True)
+        self.detail = _font(12)
+        self.badge = _font(13, True)
+
+    def sizeHint(self, option, index):
+        return QSize(100, 62 if self.compact else 78)
+
+    def paint(self, painter, option, index):
+        row = index.data(Qt.UserRole)
+        if row is None:
+            return
+        painter.save()
+        painter.setRenderHint(QPainter.Antialiasing)
+        bounds = QRectF(option.rect).adjusted(1, 3, -3, -3)
+        selected = bool(option.state & QStyle.State_Selected)
+        hover = bool(option.state & QStyle.State_MouseOver)
+        bg = _color('#ffffff', '#303033')
+        accent = tone(row.kind) if row.kind else themeColor()
+        if selected or hover:
+            bg = _color('#eaf4fb', '#353f49') if selected else _color('#f9fbfc', '#373739')
+        painter.setBrush(bg)
+        painter.setPen(QPen(accent if selected else _color('#e2e5ea', '#404044'), 1))
+        painter.drawRoundedRect(bounds, 8, 8)
+        cy = bounds.center().y()
+        if self.compact:
+            start = bounds.left() + 11
+            painter.setPen(Qt.NoPen)
+            painter.setBrush(accent)
+            painter.drawRoundedRect(QRectF(start, cy - 12, 3, 24), 1.5, 1.5)
+            width = QFontMetrics(self.badge).horizontalAdvance(row.badge) + 8
+            _line(painter, QRectF(start + 11, cy - 11, width, 22), row.badge, self.badge, accent)
+            x, end = start + width + 15, bounds.right() - 10
+        else:
+            x, end = bounds.left() + 72, bounds.right() - 24
+            tile = QRectF(bounds.left() + 16, cy - 21, 42, 42)
+            tint = QColor(accent)
+            tint.setAlpha(26)
+            painter.setPen(Qt.NoPen)
+            painter.setBrush(tint)
+            painter.drawRoundedRect(tile, 9, 9)
+            row.icon.render(painter, tile.adjusted(11, 11, -11, -11))
+            FluentIcon.CHEVRON_RIGHT.render(painter, QRectF(end - 5, cy - 6, 12, 12))
+            if row.badge:
+                badge_width = min(210, QFontMetrics(self.badge).horizontalAdvance(row.badge) + 4)
+                _line(painter, QRectF(end - badge_width - 19, cy - 11, badge_width, 22),
+                      row.badge, self.badge, tone(row.kind), Qt.AlignRight)
+                end -= badge_width + 32
+        r = QRectF(x, cy - (20 if row.detail else 11), max(0, end - x), 22)
+        _line(painter, r, row.title, self.heading, ink(), middle=not self.compact)
+        if row.detail:
+            _line(painter, r.translated(0, 20), row.detail, self.detail, subtext())
+        painter.restore()
+
+
+class ReviewList(QListWidget):
+    chosen = Signal(object)
+
+    def __init__(self, compact=False):
+        super().__init__()
+        self.setFrameShape(QFrame.NoFrame)
+        self.setStyleSheet("QListWidget {background: transparent; border: none; outline: none;}")
+        self.setItemDelegate(_Delegate(self, compact))
+        self.setMouseTracking(True)
+        self.setUniformItemSizes(True)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
+        self.setSelectionMode(QAbstractItemView.SingleSelection)
+        self.itemClicked.connect(self._choose)
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key_Return, Qt.Key_Enter) and self.currentItem():
+            self._choose(self.currentItem())
+            return
+        super().keyPressEvent(event)
+
+    def _choose(self, item):
+        self.chosen.emit(item.data(Qt.UserRole).data)
+
+    def fill(self, rows):
+        self.setUpdatesEnabled(False)
+        try:
+            self.clear()
+            for row in rows:
+                item = QListWidgetItem()
+                item.setData(Qt.UserRole, row)
+                description = ' · '.join(x for x in (row.badge, row.title, row.detail) if x)
+                item.setData(Qt.AccessibleTextRole, description)
+                item.setToolTip(escape(description))
+                self.addItem(item)
+        finally:
+            self.setUpdatesEnabled(True)
+
+
+class ReviewScrubber(QWidget):
+    """Two lanes separate automatic events from notes and non-destructive ranges."""
+    seek = Signal(int)
+
+    def __init__(self):
+        super().__init__()
+        self.duration = 0
+        self.position = 0
+        self.points = ()
+        self.setFixedHeight(60)
+        self.setMouseTracking(True)
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.setAccessibleName(self.tr("Recording timeline"))
+        self.setCursor(Qt.PointingHandCursor)
+
+    def setTime(self, position, duration):
+        self.position, self.duration = position, duration
+        self.update()
+
+    def _x(self, ms):
+        return 9 + max(1, self.width() - 18) * min(1, max(0, ms / max(self.duration, 1)))
+
+    def _pick(self, point):
+        ms = round((point.x() - 9) / max(1, self.width() - 18) * self.duration)
+        lane = 0 if point.y() < 24 else 1 if point.y() > 37 else None
+        if lane is not None:
+            nearest = min((entry for entry in self.points if entry[0] == lane),
+                          key=lambda v: abs(self._x(v[1]) - point.x()), default=None)
+            if nearest and abs(self._x(nearest[1]) - point.x()) < 7:
+                return nearest[1], nearest[4]
+        return min(self.duration, max(0, ms)), ''
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton and self.duration:
+            self.seek.emit(self._pick(event.position())[0])
+
+    def mouseMoveEvent(self, event):
+        if not self.duration:
+            return
+        ms, label = self._pick(event.position())
+        if event.buttons() & Qt.LeftButton:
+            self.seek.emit(ms)
+        else:
+            QToolTip.showText(event.globalPosition().toPoint(), escape(f'{clock_text(ms)}  {label}'), self)
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key_Left, Qt.Key_Right):
+            step = -5000 if event.key() == Qt.Key_Left else 5000
+            self.seek.emit(max(0, min(self.duration, self.position + step)))
+        else:
+            super().keyPressEvent(event)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(_color('#ced5dd', '#54585f'))
+        painter.drawRoundedRect(QRectF(9, 27, max(1, self.width() - 18), 5), 2.5, 2.5)
+        x = self._x(self.position)
+        painter.setBrush(themeColor())
+        painter.drawRoundedRect(QRectF(9, 27, max(0, x - 9), 5), 2.5, 2.5)
+        for lane, ms, end, kind, _ in self.points:
+            if ms > self.duration:
+                continue
+            pos = self._x(ms)
+            painter.setBrush(tone(kind))
+            if end is not None:
+                painter.drawRoundedRect(QRectF(pos, 39, max(4, self._x(end) - pos), 7), 3, 3)
+            else:
+                painter.drawRoundedRect(QRectF(pos - 2, 10 if lane == 0 else 38, 4, 11), 2, 2)
+        painter.setBrush(themeColor())
+        painter.setPen(QPen(_color('#ffffff', '#202020'), 2))
+        painter.drawEllipse(QPointF(x, 29.5), 7.5, 7.5)
+        painter.end()

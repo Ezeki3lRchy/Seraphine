@@ -41,7 +41,9 @@ def _selftest():
         # Left out: PySide6.QtGui / os / pathlib (already loaded or stdlib).
         import importlib
         lazy = ['qfluentwidgets.common.smooth_scroll',
-                'qfluentwidgets.components.widgets.scroll_bar']
+                'qfluentwidgets.components.widgets.scroll_bar',
+                'PySide6.QtMultimedia', 'PySide6.QtMultimediaWidgets',
+                'app.view.review_player', 'app.lol.recording_transfer']
         if platform.IS_WINDOWS:
             lazy += ['py7zr', 'win32api', 'win32gui', 'win32con', 'winreg']
         for name in lazy:
@@ -112,7 +114,6 @@ import asyncio
 from app.common.config import cfg
 from app.common import platform
 from app.common.error_policy import handleLoopException
-from app.view.main_window import MainWindow
 
 
 def main():
@@ -170,11 +171,17 @@ def main():
     from app.common.smooth_scroll import install as installHighRefreshScroll
     installHighRefreshScroll()
 
-    w = MainWindow()
-    w.show()
-
-    eventLoop.run_until_complete(appCloseEvent.wait())
-    eventLoop.close()
+    try:
+        if sys.argv[1:] == ['--review']:
+            from app.view.media_interface import reviewOffline
+            eventLoop.run_until_complete(reviewOffline(app, appCloseEvent))
+        else:
+            from app.view.main_window import MainWindow
+            w = MainWindow()
+            w.show()
+            eventLoop.run_until_complete(appCloseEvent.wait())
+    finally:
+        eventLoop.close()
 
 
 if __name__ == '__main__':

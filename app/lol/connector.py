@@ -1622,6 +1622,19 @@ class LolClientConnector(QObject):
         res = await self.__get("/lol-gameflow/v1/session")
         return await res.json()
 
+    async def getGameflowSessionQuietly(self):
+        """One optional refresh for a recording whose initial roster was incomplete."""
+        try:
+            async with self.stateSemaphore:
+                res = await self.__get("/lol-gameflow/v1/session")
+                if res.status != 200:
+                    res.release()
+                    return None
+                return await res.json()
+        except Exception as exc:
+            logger.warning(f"gameflow snapshot: {errorSummary(exc)}", TAG)
+            return None
+
     @retry(lane='state')
     async def getChampSelectSession(self):
         res = await self.__get("/lol-champ-select/v1/session")

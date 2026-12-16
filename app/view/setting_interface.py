@@ -22,6 +22,7 @@ from app.components.setting_cards import (LineEditSettingCard, GameTabColorSetti
                                           LooseSwitchSettingCard, ProxySettingCard,
                                           DeathsNumberColorSettingCard, ThemeColorSettingCard)
 from app.components.message_box import MultiPathSettingMsgBox
+from app.view.obs_settings import ObsSettingsCard
 
 
 class SettingInterface(SeraphineInterface):
@@ -151,6 +152,8 @@ class SettingInterface(SeraphineInterface):
         self.functionGroup.addSettingCard(self.gameInfoFilterCard)
         self.functionGroup.addSettingCard(self.autoClearGameinfoCard)
         self.functionGroup.addSettingCard(self.gameInfoShowTierCard)
+        self.obsCard = ObsSettingsCard(self.functionGroup)
+        self.functionGroup.addSettingCard(self.obsCard)
 
         self.opggGroup.addSettingCard(self.autoShowOpggCard)
         self.opggGroup.addSettingCard(self.opggOnTopCard)

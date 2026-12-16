@@ -3100,6 +3100,10 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <source>Copied</source>
         <translation>Copié</translation>
     </message>
+    <message>
+        <source>Media library</source>
+        <translation>Médiathèque</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -5456,6 +5460,683 @@ Le chargement pourra prendre plus de temps.</translation>
     <message>
         <source>Please clicked &quot;Connect To Client&quot; button manually when LOL launched completely</source>
         <translation>Une fois LoL lancé, cliquez sur «&#xa0;Connexion au client&#xa0;»</translation>
+    </message>
+</context>
+<context>
+    <name>RecordingButton</name>
+    <message>
+        <source>Review in Seraphine</source>
+        <translation>Revoir dans Seraphine</translation>
+    </message>
+    <message>
+        <source>Play local recording</source>
+        <translation>Lire la vidéo locale</translation>
+    </message>
+    <message>
+        <source>Choose a recording</source>
+        <translation>Choisir une vidéo</translation>
+    </message>
+    <message>
+        <source>Recording unavailable</source>
+        <translation>Vidéo indisponible</translation>
+    </message>
+    <message>
+        <source>Check the recording folder and your default video player.</source>
+        <translation>Vérifiez le dossier des vidéos et le lecteur par défaut.</translation>
+    </message>
+</context>
+<context>
+    <name>ObsSettingsCard</name>
+    <message>
+        <source>Could not save settings. Check write access to the configuration folder.</source>
+        <translation>Enregistrement impossible. Vérifiez les droits d’écriture du dossier de configuration.</translation>
+    </message>
+    <message>
+        <source>Disabled for this session. Could not save settings.</source>
+        <translation>Désactivé pour cette session. Impossible d’enregistrer les réglages.</translation>
+    </message>
+    <message>
+        <source>Off. Link recordings to matches while using your usual OBS hotkeys.</source>
+        <translation>Désactivé. Associez vos vidéos aux parties avec vos raccourcis OBS habituels.</translation>
+    </message>
+    <message>
+        <source>Choose the local folder where OBS saves recordings.</source>
+        <translation>Choisissez le dossier local où OBS enregistre vos vidéos.</translation>
+    </message>
+    <message>
+        <source>Connecting to OBS on this computer…</source>
+        <translation>Connexion à OBS sur cet ordinateur…</translation>
+    </message>
+    <message>
+        <source>OBS unavailable. Check the server and port. Retrying…</source>
+        <translation>OBS indisponible. Vérifiez le serveur et le port. Nouvel essai…</translation>
+    </message>
+    <message>
+        <source>Enter the OBS WebSocket password and connect again.</source>
+        <translation>Saisissez le mot de passe WebSocket d’OBS et reconnectez-vous.</translation>
+    </message>
+    <message>
+        <source>Connected. Waiting for a recording.</source>
+        <translation>Connecté. En attente d’un enregistrement.</translation>
+    </message>
+    <message>
+        <source>OBS is recording.</source>
+        <translation>OBS enregistre.</translation>
+    </message>
+    <message>
+        <source>Waiting for match results.</source>
+        <translation>En attente du résultat de la partie.</translation>
+    </message>
+    <message>
+        <source>Renamed</source>
+        <translation>Vidéo renommée</translation>
+    </message>
+    <message>
+        <source>Linked</source>
+        <translation>Vidéo associée</translation>
+    </message>
+    <message>
+        <source>Could not confirm a single match. Kept the original name.</source>
+        <translation>Partie unique non confirmée. Nom d’origine conservé.</translation>
+    </message>
+    <message>
+        <source>Recording file is still in use.</source>
+        <translation>Le fichier vidéo est encore utilisé.</translation>
+    </message>
+    <message>
+        <source>Linked without renaming. OBS may be remuxing the recording.</source>
+        <translation>Vidéo associée sans la renommer. Un remuxage OBS est possible.</translation>
+    </message>
+    <message>
+        <source>Could not process the recording. Check the folder and permissions.</source>
+        <translation>Traitement impossible. Vérifiez le dossier et les autorisations.</translation>
+    </message>
+    <message>
+        <source>OBS recordings</source>
+        <translation>Vidéos OBS</translation>
+    </message>
+    <message>
+        <source>In OBS, enable the server under Tools &gt; WebSocket Server Settings.</source>
+        <translation>Dans OBS, activez le serveur via Outils → Paramètres du serveur WebSocket.</translation>
+    </message>
+    <message>
+        <source>For this session only</source>
+        <translation>Pour cette session uniquement</translation>
+    </message>
+    <message>
+        <source>Only files directly in this folder are linked</source>
+        <translation>Seuls les fichiers de ce dossier sont associés</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>Choisir un dossier</translation>
+    </message>
+    <message>
+        <source>Rename with champion, result and KDA</source>
+        <translation>Renommer selon le champion, le résultat et le KDA</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>Port</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Mot de passe</translation>
+    </message>
+    <message>
+        <source>Recording folder</source>
+        <translation>Dossier vidéo</translation>
+    </message>
+    <message>
+        <source>Disable</source>
+        <translation>Désactiver</translation>
+    </message>
+    <message>
+        <source>Save and connect</source>
+        <translation>Enregistrer et connecter</translation>
+    </message>
+</context>
+<context>
+    <name>MediaInterface</name>
+    <message>
+        <source>Finish editing your note before opening another recording.</source>
+        <translation>Terminez la modification de la note avant d’ouvrir une autre vidéo.</translation>
+    </message>
+    <message>
+        <source>Media library</source>
+        <translation>Médiathèque</translation>
+    </message>
+    <message>
+        <source>That file already exists. Choose a new name.</source>
+        <translation>Ce fichier existe déjà. Choisissez un autre nom.</translation>
+    </message>
+    <message>
+        <source>Could not read the recording index. Refresh to retry.</source>
+        <translation>Lecture de l’index impossible. Actualisez la liste.</translation>
+    </message>
+    <message>
+        <source>Recording unavailable. Check the folder and refresh the library.</source>
+        <translation>Vidéo indisponible. Vérifiez le dossier et actualisez la médiathèque.</translation>
+    </message>
+    <message>
+        <source>Could not open the system player.</source>
+        <translation>Impossible d’ouvrir le lecteur par défaut.</translation>
+    </message>
+    <message>
+        <source>The recording has moved or changed.</source>
+        <translation>La vidéo a été déplacée ou modifiée.</translation>
+    </message>
+    <message>
+        <source>Could not save the note. Check the file and try again.</source>
+        <translation>Impossible d’enregistrer la note. Vérifiez le fichier et réessayez.</translation>
+    </message>
+    <message>
+        <source>Could not adjust timing. The limit is five minutes.</source>
+        <translation>Réglage impossible. Le décalage est limité à cinq minutes.</translation>
+    </message>
+    <message>
+        <source>Choose a library folder</source>
+        <translation>Choisir le dossier de la médiathèque</translation>
+    </message>
+    <message>
+        <source>Add video</source>
+        <translation>Ajouter une vidéo</translation>
+    </message>
+    <message>
+        <source>Choose a local video that is not already linked to OBS.</source>
+        <translation>Choisissez une vidéo locale qui n’est pas déjà associée à OBS.</translation>
+    </message>
+    <message>
+        <source>Back up this profile</source>
+        <translation>Sauvegarder ce profil</translation>
+    </message>
+    <message>
+        <source>Could not create the backup.</source>
+        <translation>Impossible de créer la sauvegarde.</translation>
+    </message>
+    <message>
+        <source>Restore a backup into this folder</source>
+        <translation>Restaurer une sauvegarde dans ce dossier</translation>
+    </message>
+    <message>
+        <source>Could not restore this backup. Check the profile, files and recording folder.</source>
+        <translation>Restauration impossible. Vérifiez le profil, les fichiers et le dossier vidéo.</translation>
+    </message>
+    <message>
+        <source>%1 recordings · %2 notes · %3 skipped</source>
+        <translation>Vidéos %1 · Notes %2 · Éléments ignorés %3</translation>
+    </message>
+    <message>
+        <source>Export timeline as subtitles</source>
+        <translation>Exporter la chronologie en sous-titres</translation>
+    </message>
+    <message>
+        <source>Subtitle file saved.</source>
+        <translation>Fichier de sous-titres enregistré.</translation>
+    </message>
+    <message>
+        <source>Could not export timeline. Check that it contains markers or tags.</source>
+        <translation>Export impossible. Vérifiez que la chronologie contient des repères ou des tags.</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewPlayer</name>
+    <message>
+        <source>Game start</source>
+        <translation>Début de partie</translation>
+    </message>
+    <message>
+        <source>Game end</source>
+        <translation>Fin de partie</translation>
+    </message>
+    <message>
+        <source>Death</source>
+        <translation>Mort</translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation>Élimination</translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation>Assistance</translation>
+    </message>
+    <message>
+        <source>Dragon</source>
+        <translation>Dragon</translation>
+    </message>
+    <message>
+        <source>Baron</source>
+        <translation>Baron</translation>
+    </message>
+    <message>
+        <source>Rift Herald</source>
+        <translation>Héraut de la Faille</translation>
+    </message>
+    <message>
+        <source>Turret</source>
+        <translation>Tourelle</translation>
+    </message>
+    <message>
+        <source>Inhibitor</source>
+        <translation>Inhibiteur</translation>
+    </message>
+    <message>
+        <source>Back to library</source>
+        <translation>Retour à la médiathèque</translation>
+    </message>
+    <message>
+        <source>Export timeline as subtitles</source>
+        <translation>Exporter la chronologie en sous-titres</translation>
+    </message>
+    <message>
+        <source>System player</source>
+        <translation>Lecteur par défaut</translation>
+    </message>
+    <message>
+        <source>Play or pause (Space)</source>
+        <translation>Lecture ou pause (Espace)</translation>
+    </message>
+    <message>
+        <source>Back 5 seconds</source>
+        <translation>Reculer de 5 secondes</translation>
+    </message>
+    <message>
+        <source>Forward 5 seconds</source>
+        <translation>Avancer de 5 secondes</translation>
+    </message>
+    <message>
+        <source>Mute or unmute</source>
+        <translation>Couper ou rétablir le son</translation>
+    </message>
+    <message>
+        <source>Playback speed</source>
+        <translation>Vitesse de lecture</translation>
+    </message>
+    <message>
+        <source>Add note</source>
+        <translation>Ajouter une note</translation>
+    </message>
+    <message>
+        <source>Save clip</source>
+        <translation>Enregistrer un extrait</translation>
+    </message>
+    <message>
+        <source>Favorite this frame</source>
+        <translation>Ajouter cette image aux favoris</translation>
+    </message>
+    <message>
+        <source>Reset event timing</source>
+        <translation>Réinitialiser le décalage des événements</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Chronologie</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tout</translation>
+    </message>
+    <message>
+        <source>Events</source>
+        <translation>Événements</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <source>Clips</source>
+        <translation>Extraits</translation>
+    </message>
+    <message>
+        <source>Favorites</source>
+        <translation>Favoris</translation>
+    </message>
+    <message>
+        <source>Mistakes</source>
+        <translation>Erreurs</translation>
+    </message>
+    <message>
+        <source>Timeline filter</source>
+        <translation>Filtrer la chronologie</translation>
+    </message>
+    <message>
+        <source>No markers here yet. Add a note at the current frame.</source>
+        <translation>Aucun repère. Ajoutez une note à l’image actuelle.</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Modifier</translation>
+    </message>
+    <message>
+        <source>Play clips</source>
+        <translation>Lire les extraits</translation>
+    </message>
+    <message>
+        <source>Loading recording…</source>
+        <translation>Chargement de la vidéo…</translation>
+    </message>
+    <message>
+        <source>This video could not be played here. Try the system player.</source>
+        <translation>Lecture impossible. Essayez le lecteur par défaut.</translation>
+    </message>
+    <message>
+        <source>This video does not support seeking. Try the system player.</source>
+        <translation>Déplacement impossible dans cette vidéo. Essayez le lecteur par défaut.</translation>
+    </message>
+    <message>
+        <source>Starting 4 seconds before the event.</source>
+        <translation>Lecture à partir de 4 secondes avant l’événement.</translation>
+    </message>
+    <message>
+        <source>Estimated event timing  %1 s</source>
+        <translation>Décalage estimé  %1 s</translation>
+    </message>
+    <message>
+        <source>Game %1</source>
+        <translation>Partie %1</translation>
+    </message>
+    <message>
+        <source>Mistake</source>
+        <translation>Erreur</translation>
+    </message>
+    <message>
+        <source>Favorite</source>
+        <translation>Favori</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Extrait</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Note</translation>
+    </message>
+</context>
+<context>
+    <name>NoteEditor</name>
+    <message>
+        <source>Tag, e.g. vision or positioning</source>
+        <translation>Tag, p. ex. vision ou placement</translation>
+    </message>
+    <message>
+        <source>Tag</source>
+        <translation>Tag</translation>
+    </message>
+    <message>
+        <source>What happened? What will you try next time?</source>
+        <translation>Que s’est-il passé ? Que tenterez-vous la prochaine fois ?</translation>
+    </message>
+    <message>
+        <source>Review note</source>
+        <translation>Note de partie</translation>
+    </message>
+    <message>
+        <source>Mistake</source>
+        <translation>Erreur</translation>
+    </message>
+    <message>
+        <source>Favorite</source>
+        <translation>Favori</translation>
+    </message>
+    <message>
+        <source>Save as a clip</source>
+        <translation>Enregistrer comme extrait</translation>
+    </message>
+    <message>
+        <source>Delete this note</source>
+        <translation>Supprimer cette note</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Début</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>Fin</translation>
+    </message>
+    <message>
+        <source>Use the current frame</source>
+        <translation>Utiliser l’image actuelle</translation>
+    </message>
+    <message>
+        <source>Edit note</source>
+        <translation>Modifier la note</translation>
+    </message>
+    <message>
+        <source>New clip</source>
+        <translation>Nouvel extrait</translation>
+    </message>
+    <message>
+        <source>New note</source>
+        <translation>Nouvelle note</translation>
+    </message>
+    <message>
+        <source>Only the time range is saved. The video stays unchanged.</source>
+        <translation>Seuls les points de début et de fin sont enregistrés. La vidéo reste intacte.</translation>
+    </message>
+    <message>
+        <source>Use the same tag to compare mistakes across games.</source>
+        <translation>Utilisez le même tag pour comparer les erreurs d’une partie à l’autre.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Delete this note and its clip? The video will stay on disk.</source>
+        <translation>Supprimer la note et son extrait ? La vidéo sera conservée.</translation>
+    </message>
+    <message>
+        <source>Use mm:ss or h:mm:ss within the video. End must follow start.</source>
+        <translation>Saisissez mm:ss ou h:mm:ss dans la durée de la vidéo. La fin doit suivre le début.</translation>
+    </message>
+    <message>
+        <source>Add a tag so this mistake can be counted.</source>
+        <translation>Ajoutez un tag pour comptabiliser cette erreur.</translation>
+    </message>
+    <message>
+        <source>Notes can contain up to 4,000 characters.</source>
+        <translation>Les notes sont limitées à 4 000 caractères.</translation>
+    </message>
+    <message>
+        <source>Add a note, tag, favorite or clip.</source>
+        <translation>Ajoutez une note, un tag, un favori ou un extrait.</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewScrubber</name>
+    <message>
+        <source>Recording timeline</source>
+        <translation>Chronologie de la vidéo</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewCatalog</name>
+    <message>
+        <source>Media library</source>
+        <translation>Médiathèque</translation>
+    </message>
+    <message>
+        <source>Review profile</source>
+        <translation>Profil de visionnage</translation>
+    </message>
+    <message>
+        <source>Add video</source>
+        <translation>Ajouter une vidéo</translation>
+    </message>
+    <message>
+        <source>Back up this profile</source>
+        <translation>Sauvegarder ce profil</translation>
+    </message>
+    <message>
+        <source>Restore a backup into this folder</source>
+        <translation>Restaurer une sauvegarde dans ce dossier</translation>
+    </message>
+    <message>
+        <source>Choose a library folder</source>
+        <translation>Choisir le dossier de la médiathèque</translation>
+    </message>
+    <message>
+        <source>Clear filter</source>
+        <translation>Effacer le filtre</translation>
+    </message>
+    <message>
+        <source>Recordings</source>
+        <translation>Vidéos</translation>
+    </message>
+    <message>
+        <source>Clips</source>
+        <translation>Extraits</translation>
+    </message>
+    <message>
+        <source>Favorites</source>
+        <translation>Favoris</translation>
+    </message>
+    <message>
+        <source>Mistakes</source>
+        <translation>Erreurs</translation>
+    </message>
+    <message>
+        <source>Find a recording, tag or note</source>
+        <translation>Vidéo, tag ou note</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>Choisir un dossier</translation>
+    </message>
+    <message>
+        <source>Play these clips</source>
+        <translation>Lire ces extraits</translation>
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation>Page précédente</translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation>Page suivante</translation>
+    </message>
+    <message>
+        <source>Refresh library</source>
+        <translation>Actualiser la médiathèque</translation>
+    </message>
+    <message>
+        <source>Local videos</source>
+        <translation>Vidéos locales</translation>
+    </message>
+    <message>
+        <source>My games</source>
+        <translation>Mes parties</translation>
+    </message>
+    <message>
+        <source>Profile %1</source>
+        <translation>Profil %1</translation>
+    </message>
+    <message>
+        <source>Choose your OBS folder or add a local video.</source>
+        <translation>Choisissez le dossier OBS ou ajoutez une vidéo locale.</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1 partie</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1 parties</translation>
+    </message>
+    <message>
+        <source>Recent %1</source>
+        <translation>Récent %1</translation>
+    </message>
+    <message>
+        <source>Previous %1</source>
+        <translation>Précédent %1</translation>
+    </message>
+    <message>
+        <source>Favorite</source>
+        <translation>Favori</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Extrait</translation>
+    </message>
+    <message>
+        <source>Game %1</source>
+        <translation>Partie %1</translation>
+    </message>
+    <message>
+        <source>1 clip</source>
+        <translation>1 extrait</translation>
+    </message>
+    <message>
+        <source>%1 clips</source>
+        <translation>%1 extraits</translation>
+    </message>
+    <message>
+        <source>1 note</source>
+        <translation>1 note</translation>
+    </message>
+    <message>
+        <source>%1 notes</source>
+        <translation>%1 notes</translation>
+    </message>
+    <message>
+        <source>Recordings for game %1</source>
+        <translation>Vidéos de la partie %1</translation>
+    </message>
+    <message>
+        <source>Mistakes tagged “%1”</source>
+        <translation>Erreurs avec le tag « %1 »</translation>
+    </message>
+    <message>
+        <source>Only notes marked as mistakes count. Compare the last 10 reviewed games with the previous 10.</source>
+        <translation>Seules les notes marquées comme erreurs comptent. Comparez les 10 dernières parties revues aux 10 précédentes.</translation>
+    </message>
+    <message>
+        <source>Showing %1</source>
+        <translation>Affichage %1</translation>
+    </message>
+    <message>
+        <source>No matches found</source>
+        <translation>Aucun résultat</translation>
+    </message>
+    <message>
+        <source>Try a different filter or folder.</source>
+        <translation>Essayez un autre filtre ou dossier.</translation>
+    </message>
+    <message>
+        <source>No mistakes tagged yet</source>
+        <translation>Aucune erreur étiquetée</translation>
+    </message>
+    <message>
+        <source>Open a recording, add a tag and mark the note as a mistake.</source>
+        <translation>Ouvrez une vidéo, ajoutez un tag et marquez la note comme erreur.</translation>
+    </message>
+    <message>
+        <source>Nothing saved here yet</source>
+        <translation>Aucun élément enregistré</translation>
+    </message>
+    <message>
+        <source>Open a recording to save clips and favorite frames.</source>
+        <translation>Ouvrez une vidéo pour enregistrer des extraits et ajouter des images aux favoris.</translation>
+    </message>
+    <message>
+        <source>Your recordings will appear here</source>
+        <translation>Vos vidéos apparaîtront ici</translation>
+    </message>
+    <message>
+        <source>Link OBS in Settings or add an existing video. You can review it without the game client.</source>
+        <translation>Connectez OBS dans les paramètres ou ajoutez une vidéo existante. Le client du jeu est facultatif.</translation>
     </message>
 </context>
 </TS>

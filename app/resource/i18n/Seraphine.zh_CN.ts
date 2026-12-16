@@ -3142,6 +3142,10 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Media library</source>
+        <translation>媒体库</translation>
+    </message>
+    <message>
         <location filename="../../view/main_window.py" line="298"/>
         <location filename="../../view/main_window.py" line="1092"/>
         <source>Career</source>
@@ -5606,6 +5610,140 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     </message>
 </context>
 <context>
+    <name>RecordingButton</name>
+    <message>
+        <source>Review in Seraphine</source>
+        <translation>在 Seraphine 中复盘</translation>
+    </message>
+    <message>
+        <source>Play local recording</source>
+        <translation>播放本地录像</translation>
+    </message>
+    <message>
+        <source>Choose a recording</source>
+        <translation>选择要播放的录像</translation>
+    </message>
+    <message>
+        <source>Recording unavailable</source>
+        <translation>无法打开录像</translation>
+    </message>
+    <message>
+        <source>Check the recording folder and your default video player.</source>
+        <translation>请检查录像文件夹和默认视频播放器。</translation>
+    </message>
+</context>
+<context>
+    <name>ObsSettingsCard</name>
+    <message>
+        <source>Could not save settings. Check write access to the configuration folder.</source>
+        <translation>无法保存设置，请检查配置文件夹的写入权限。</translation>
+    </message>
+    <message>
+        <source>Disabled for this session. Could not save settings.</source>
+        <translation>本次已停用，未能保存设置。</translation>
+    </message>
+    <message>
+        <source>Off. Link recordings to matches while using your usual OBS hotkeys.</source>
+        <translation>未启用。保持原来的 OBS 录制热键，自动关联录像和对局。</translation>
+    </message>
+    <message>
+        <source>Choose the local folder where OBS saves recordings.</source>
+        <translation>请选择 OBS 保存录像的本地文件夹。</translation>
+    </message>
+    <message>
+        <source>Connecting to OBS on this computer…</source>
+        <translation>正在连接本机的 OBS…</translation>
+    </message>
+    <message>
+        <source>OBS unavailable. Check the server and port. Retrying…</source>
+        <translation>无法连接 OBS，正在重试。请检查 WebSocket 服务和端口。</translation>
+    </message>
+    <message>
+        <source>Enter the OBS WebSocket password and connect again.</source>
+        <translation>请输入 OBS WebSocket 密码后重新连接。</translation>
+    </message>
+    <message>
+        <source>Connected. Waiting for a recording.</source>
+        <translation>已连接，等待开始录制。</translation>
+    </message>
+    <message>
+        <source>OBS is recording.</source>
+        <translation>OBS 正在录制。</translation>
+    </message>
+    <message>
+        <source>Waiting for match results.</source>
+        <translation>正在等待赛后战绩。</translation>
+    </message>
+    <message>
+        <source>Renamed</source>
+        <translation>已重命名</translation>
+    </message>
+    <message>
+        <source>Linked</source>
+        <translation>已关联</translation>
+    </message>
+    <message>
+        <source>Could not confirm a single match. Kept the original name.</source>
+        <translation>无法确定录像只包含一场对局，已保留原文件名。</translation>
+    </message>
+    <message>
+        <source>Recording file is still in use.</source>
+        <translation>录像文件仍在使用中。</translation>
+    </message>
+    <message>
+        <source>Linked without renaming. OBS may be remuxing the recording.</source>
+        <translation>已关联。OBS 可能正在转封装，已保留原文件名。</translation>
+    </message>
+    <message>
+        <source>Could not process the recording. Check the folder and permissions.</source>
+        <translation>无法处理录像，请检查文件夹和读写权限。</translation>
+    </message>
+    <message>
+        <source>OBS recordings</source>
+        <translation>OBS 录像</translation>
+    </message>
+    <message>
+        <source>In OBS, enable the server under Tools &gt; WebSocket Server Settings.</source>
+        <translation>在 OBS 的「工具 &gt; WebSocket 服务器设置」中启用服务。</translation>
+    </message>
+    <message>
+        <source>For this session only</source>
+        <translation>仅本次启动有效</translation>
+    </message>
+    <message>
+        <source>Only files directly in this folder are linked</source>
+        <translation>仅关联此文件夹中的录像，不包含子文件夹</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>选择文件夹</translation>
+    </message>
+    <message>
+        <source>Rename with champion, result and KDA</source>
+        <translation>自动用英雄、胜负和 KDA 重命名录像</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>端口</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>密码</translation>
+    </message>
+    <message>
+        <source>Recording folder</source>
+        <translation>录像文件夹</translation>
+    </message>
+    <message>
+        <source>Disable</source>
+        <translation>停用</translation>
+    </message>
+    <message>
+        <source>Save and connect</source>
+        <translation>保存并连接</translation>
+    </message>
+</context>
+<context>
     <name>SettingInterface</name>
     <message>
         <location filename="../../view/setting_interface.py" line="116"/>
@@ -6948,6 +7086,549 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Choose color</source>
         <translation type="obsolete">自定义颜色</translation>
+    </message>
+</context>
+<context>
+    <name>MediaInterface</name>
+    <message>
+        <source>Finish editing your note before opening another recording.</source>
+        <translation>请先完成当前笔记，再打开其他录像。</translation>
+    </message>
+    <message>
+        <source>Media library</source>
+        <translation>媒体库</translation>
+    </message>
+    <message>
+        <source>That file already exists. Choose a new name.</source>
+        <translation>文件已存在，请换一个文件名。</translation>
+    </message>
+    <message>
+        <source>Could not read the recording index. Refresh to retry.</source>
+        <translation>无法读取录像索引，请刷新后重试。</translation>
+    </message>
+    <message>
+        <source>Recording unavailable. Check the folder and refresh the library.</source>
+        <translation>无法打开录像，请检查目录并刷新媒体库。</translation>
+    </message>
+    <message>
+        <source>Could not open the system player.</source>
+        <translation>无法打开系统播放器。</translation>
+    </message>
+    <message>
+        <source>The recording has moved or changed.</source>
+        <translation>原录像已移动或变更。</translation>
+    </message>
+    <message>
+        <source>Could not save the note. Check the file and try again.</source>
+        <translation>笔记保存失败，请检查录像文件后重试。</translation>
+    </message>
+    <message>
+        <source>Could not adjust timing. The limit is five minutes.</source>
+        <translation>无法调整时间，最多可前后调整五分钟。</translation>
+    </message>
+    <message>
+        <source>Choose a library folder</source>
+        <translation>选择媒体库目录</translation>
+    </message>
+    <message>
+        <source>Add video</source>
+        <translation>添加录像</translation>
+    </message>
+    <message>
+        <source>Choose a local video that is not already linked to OBS.</source>
+        <translation>请选择尚未与 OBS 对局关联的本地视频。</translation>
+    </message>
+    <message>
+        <source>Back up this profile</source>
+        <translation>备份当前档案</translation>
+    </message>
+    <message>
+        <source>Could not create the backup.</source>
+        <translation>无法创建备份。</translation>
+    </message>
+    <message>
+        <source>Restore a backup into this folder</source>
+        <translation>将备份恢复到当前目录</translation>
+    </message>
+    <message>
+        <source>Could not restore this backup. Check the profile, files and recording folder.</source>
+        <translation>恢复失败，请检查账号、备份文件和录像目录。</translation>
+    </message>
+    <message>
+        <source>%1 recordings · %2 notes · %3 skipped</source>
+        <translation>%1 段录像 · %2 条笔记 · 跳过 %3 项</translation>
+    </message>
+    <message>
+        <source>Export timeline as subtitles</source>
+        <translation>导出时间轴字幕</translation>
+    </message>
+    <message>
+        <source>Subtitle file saved.</source>
+        <translation>已保存字幕文件。</translation>
+    </message>
+    <message>
+        <source>Could not export timeline. Check that it contains markers or tags.</source>
+        <translation>无法导出时间轴，请检查是否有事件或标签。</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewPlayer</name>
+    <message>
+        <source>Game start</source>
+        <translation>对局开始</translation>
+    </message>
+    <message>
+        <source>Game end</source>
+        <translation>对局结束</translation>
+    </message>
+    <message>
+        <source>Death</source>
+        <translation>死亡</translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation>击杀</translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation>助攻</translation>
+    </message>
+    <message>
+        <source>Dragon</source>
+        <translation>小龙</translation>
+    </message>
+    <message>
+        <source>Baron</source>
+        <translation>大龙</translation>
+    </message>
+    <message>
+        <source>Rift Herald</source>
+        <translation>峡谷先锋</translation>
+    </message>
+    <message>
+        <source>Turret</source>
+        <translation>防御塔</translation>
+    </message>
+    <message>
+        <source>Inhibitor</source>
+        <translation>召唤水晶</translation>
+    </message>
+    <message>
+        <source>Back to library</source>
+        <translation>返回媒体库</translation>
+    </message>
+    <message>
+        <source>Export timeline as subtitles</source>
+        <translation>导出时间轴字幕</translation>
+    </message>
+    <message>
+        <source>System player</source>
+        <translation>系统播放器</translation>
+    </message>
+    <message>
+        <source>Play or pause (Space)</source>
+        <translation>播放或暂停（空格键）</translation>
+    </message>
+    <message>
+        <source>Back 5 seconds</source>
+        <translation>后退 5 秒</translation>
+    </message>
+    <message>
+        <source>Forward 5 seconds</source>
+        <translation>前进 5 秒</translation>
+    </message>
+    <message>
+        <source>Mute or unmute</source>
+        <translation>静音或取消静音</translation>
+    </message>
+    <message>
+        <source>Playback speed</source>
+        <translation>播放速度</translation>
+    </message>
+    <message>
+        <source>Add note</source>
+        <translation>添加笔记</translation>
+    </message>
+    <message>
+        <source>Save clip</source>
+        <translation>保存片段</translation>
+    </message>
+    <message>
+        <source>Favorite this frame</source>
+        <translation>收藏当前画面</translation>
+    </message>
+    <message>
+        <source>Reset event timing</source>
+        <translation>重置事件时间</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>时间轴</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>全部</translation>
+    </message>
+    <message>
+        <source>Events</source>
+        <translation>自动事件</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>笔记</translation>
+    </message>
+    <message>
+        <source>Clips</source>
+        <translation>片段</translation>
+    </message>
+    <message>
+        <source>Favorites</source>
+        <translation>收藏</translation>
+    </message>
+    <message>
+        <source>Mistakes</source>
+        <translation>失误</translation>
+    </message>
+    <message>
+        <source>Timeline filter</source>
+        <translation>筛选时间轴</translation>
+    </message>
+    <message>
+        <source>No markers here yet. Add a note at the current frame.</source>
+        <translation>这里还没有标记，可以在当前画面添加笔记。</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>编辑</translation>
+    </message>
+    <message>
+        <source>Play clips</source>
+        <translation>连播片段</translation>
+    </message>
+    <message>
+        <source>Loading recording…</source>
+        <translation>正在加载录像…</translation>
+    </message>
+    <message>
+        <source>This video could not be played here. Try the system player.</source>
+        <translation>这里无法播放该视频，请尝试系统播放器。</translation>
+    </message>
+    <message>
+        <source>This video does not support seeking. Try the system player.</source>
+        <translation>该视频不支持跳转，请尝试系统播放器。</translation>
+    </message>
+    <message>
+        <source>Starting 4 seconds before the event.</source>
+        <translation>从事件发生前 4 秒开始播放。</translation>
+    </message>
+    <message>
+        <source>Estimated event timing  %1 s</source>
+        <translation>自动事件时间校准  %1 秒</translation>
+    </message>
+    <message>
+        <source>Game %1</source>
+        <translation>游戏时间 %1</translation>
+    </message>
+    <message>
+        <source>Mistake</source>
+        <translation>失误</translation>
+    </message>
+    <message>
+        <source>Favorite</source>
+        <translation>收藏</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>片段</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>笔记</translation>
+    </message>
+</context>
+<context>
+    <name>NoteEditor</name>
+    <message>
+        <source>Tag, e.g. vision or positioning</source>
+        <translation>标签，例如视野或走位</translation>
+    </message>
+    <message>
+        <source>Tag</source>
+        <translation>标签</translation>
+    </message>
+    <message>
+        <source>What happened? What will you try next time?</source>
+        <translation>当时发生了什么？下次准备怎么做？</translation>
+    </message>
+    <message>
+        <source>Review note</source>
+        <translation>复盘笔记</translation>
+    </message>
+    <message>
+        <source>Mistake</source>
+        <translation>失误</translation>
+    </message>
+    <message>
+        <source>Favorite</source>
+        <translation>收藏</translation>
+    </message>
+    <message>
+        <source>Save as a clip</source>
+        <translation>保存为片段</translation>
+    </message>
+    <message>
+        <source>Delete this note</source>
+        <translation>删除这条笔记</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>开始</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>结束</translation>
+    </message>
+    <message>
+        <source>Use the current frame</source>
+        <translation>使用当前画面的时间</translation>
+    </message>
+    <message>
+        <source>Edit note</source>
+        <translation>编辑笔记</translation>
+    </message>
+    <message>
+        <source>New clip</source>
+        <translation>新建片段</translation>
+    </message>
+    <message>
+        <source>New note</source>
+        <translation>新建笔记</translation>
+    </message>
+    <message>
+        <source>Only the time range is saved. The video stays unchanged.</source>
+        <translation>只保存起止时间，原录像保持不变。</translation>
+    </message>
+    <message>
+        <source>Use the same tag to compare mistakes across games.</source>
+        <translation>使用相同标签可以比较多场对局中的同类失误。</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Delete this note and its clip? The video will stay on disk.</source>
+        <translation>删除这条笔记及其片段？原录像会保留。</translation>
+    </message>
+    <message>
+        <source>Use mm:ss or h:mm:ss within the video. End must follow start.</source>
+        <translation>请按 分:秒 或 时:分:秒 输入录像内的时间，结束时间应晚于开始时间。</translation>
+    </message>
+    <message>
+        <source>Add a tag so this mistake can be counted.</source>
+        <translation>请添加标签，以便统计这类失误。</translation>
+    </message>
+    <message>
+        <source>Notes can contain up to 4,000 characters.</source>
+        <translation>笔记不能超过 4,000 个字符。</translation>
+    </message>
+    <message>
+        <source>Add a note, tag, favorite or clip.</source>
+        <translation>请添加笔记、标签、收藏或片段。</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewScrubber</name>
+    <message>
+        <source>Recording timeline</source>
+        <translation>录像时间轴</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewCatalog</name>
+    <message>
+        <source>Media library</source>
+        <translation>媒体库</translation>
+    </message>
+    <message>
+        <source>Review profile</source>
+        <translation>复盘档案</translation>
+    </message>
+    <message>
+        <source>Add video</source>
+        <translation>添加录像</translation>
+    </message>
+    <message>
+        <source>Back up this profile</source>
+        <translation>备份当前档案</translation>
+    </message>
+    <message>
+        <source>Restore a backup into this folder</source>
+        <translation>将备份恢复到当前目录</translation>
+    </message>
+    <message>
+        <source>Choose a library folder</source>
+        <translation>选择媒体库目录</translation>
+    </message>
+    <message>
+        <source>Clear filter</source>
+        <translation>清除筛选</translation>
+    </message>
+    <message>
+        <source>Recordings</source>
+        <translation>录像</translation>
+    </message>
+    <message>
+        <source>Clips</source>
+        <translation>片段</translation>
+    </message>
+    <message>
+        <source>Favorites</source>
+        <translation>收藏</translation>
+    </message>
+    <message>
+        <source>Mistakes</source>
+        <translation>失误</translation>
+    </message>
+    <message>
+        <source>Find a recording, tag or note</source>
+        <translation>搜索录像、标签或笔记</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>选择目录</translation>
+    </message>
+    <message>
+        <source>Play these clips</source>
+        <translation>连播本页片段</translation>
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation>上一页</translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation>下一页</translation>
+    </message>
+    <message>
+        <source>Refresh library</source>
+        <translation>刷新媒体库</translation>
+    </message>
+    <message>
+        <source>Local videos</source>
+        <translation>本地录像</translation>
+    </message>
+    <message>
+        <source>My games</source>
+        <translation>我的对局</translation>
+    </message>
+    <message>
+        <source>Profile %1</source>
+        <translation>本地档案 %1</translation>
+    </message>
+    <message>
+        <source>Choose your OBS folder or add a local video.</source>
+        <translation>请选择 OBS 录像目录，或直接添加本地视频。</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1 场对局</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1 场对局</translation>
+    </message>
+    <message>
+        <source>Recent %1</source>
+        <translation>近期 %1</translation>
+    </message>
+    <message>
+        <source>Previous %1</source>
+        <translation>此前 %1</translation>
+    </message>
+    <message>
+        <source>Favorite</source>
+        <translation>收藏</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>片段</translation>
+    </message>
+    <message>
+        <source>Game %1</source>
+        <translation>对局 %1</translation>
+    </message>
+    <message>
+        <source>1 clip</source>
+        <translation>1 个片段</translation>
+    </message>
+    <message>
+        <source>%1 clips</source>
+        <translation>%1 个片段</translation>
+    </message>
+    <message>
+        <source>1 note</source>
+        <translation>1 条笔记</translation>
+    </message>
+    <message>
+        <source>%1 notes</source>
+        <translation>%1 条笔记</translation>
+    </message>
+    <message>
+        <source>Recordings for game %1</source>
+        <translation>对局 %1 的录像</translation>
+    </message>
+    <message>
+        <source>Mistakes tagged “%1”</source>
+        <translation>标记为“%1”的失误</translation>
+    </message>
+    <message>
+        <source>Only notes marked as mistakes count. Compare the last 10 reviewed games with the previous 10.</source>
+        <translation>只统计你标为失误的笔记，对比最近 10 场已复盘的对局和此前 10 场。</translation>
+    </message>
+    <message>
+        <source>Showing %1</source>
+        <translation>当前显示第 %1 项</translation>
+    </message>
+    <message>
+        <source>No matches found</source>
+        <translation>没有匹配的结果</translation>
+    </message>
+    <message>
+        <source>Try a different filter or folder.</source>
+        <translation>请试试其他筛选条件或目录。</translation>
+    </message>
+    <message>
+        <source>No mistakes tagged yet</source>
+        <translation>还没有标记失误</translation>
+    </message>
+    <message>
+        <source>Open a recording, add a tag and mark the note as a mistake.</source>
+        <translation>打开录像，添加一个标签，并将笔记标为失误。</translation>
+    </message>
+    <message>
+        <source>Nothing saved here yet</source>
+        <translation>这里还没有内容</translation>
+    </message>
+    <message>
+        <source>Open a recording to save clips and favorite frames.</source>
+        <translation>打开录像就可以保存片段或收藏画面。</translation>
+    </message>
+    <message>
+        <source>Your recordings will appear here</source>
+        <translation>你的录像会显示在这里</translation>
+    </message>
+    <message>
+        <source>Link OBS in Settings or add an existing video. You can review it without the game client.</source>
+        <translation>在设置中连接 OBS，或添加已有视频。无需启动游戏客户端也能复盘。</translation>
     </message>
 </context>
 </TS>

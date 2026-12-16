@@ -133,6 +133,63 @@ Delete the program folder, then remove the config directory for your platform:
 
 > A few capabilities that depend on native Windows window handles (fixing the shrunken end-screen, docking the OPGG overlay to the client window) gracefully degrade on macOS — these will be filled in over later polishing stages.
 
+## Link OBS recordings to your matches
+
+1. In OBS, open **Tools → WebSocket Server Settings** and enable the WebSocket v5 server.
+2. In Seraphine, open **Settings → Functions → OBS recordings**.
+   Enter the same port (default `4455`) and password, select the local folder where OBS writes the videos, then choose **Save and connect**.
+   If OBS requires a password, enter it again each time you launch Seraphine.
+3. Wait for **Connected** and use your normal OBS hotkeys to start and stop recording.
+   Keep both apps running until the match result is available.
+4. In your own match details, choose **Review in Seraphine** beside **Copy game ID**.
+   The movie icon still opens the system player and lets you choose between recordings.
+
+With automatic renaming enabled, a confirmed match produces a name like `2026-12-16 13-58-35 [Ranked Solo Duo] [Victory] Yasuo 12-3-8 32m05s.mkv`.
+Turn off **Rename with champion, result and KDA** before recording to keep the original filename.
+Seraphine also keeps the original name if it cannot verify a single game, loses recording continuity, detects split files, or cannot rule out automatic remuxing.
+
+The integration is off by default and connects only to OBS on this computer.
+Automatic linking uses files reported by OBS directly inside the selected folder.
+The app never scans your video folders, overwrites a video or changes its contents.
+The local index lives in `recordings/library.sqlite3` under the Seraphine configuration folder and contains file information, match IDs, a hashed account identifier and any verified naming data.
+Before playback, Seraphine checks the folder, file identity, size and modification time again.
+
+## Review a recording
+
+Open **Media library** in the sidebar, or start `Seraphine.exe --review` to use the same library offline without the game, OBS or update listeners.
+Choose **Add video** to index an existing local file without renaming it.
+The folder button changes the library view independently of where OBS saves recordings.
+Local profiles share the Windows or macOS user's configuration and are accessible offline.
+
+While recording, Seraphine uses its existing [Live Client data](https://developer.riotgames.com/docs/lol#live-client-data-api) to estimate event times.
+Personal kills, deaths and assists require an identifiable player.
+Objectives are game-wide.
+Pauses are excluded and gaps in observation can leave missing events, particularly near the end of a recording.
+One continuous recording can link to several games if each has a separate observed time range for the same account and server.
+Manually added videos and recordings made before event tracking can still use notes and clips.
+
+- Select an event to replay the preceding four seconds.
+  Timing adjustments apply only to automatic markers for this game in this video.
+- Use **Add note** to record a decision, or **Save clip** to set its start and end.
+  **Play these clips** plays the current page in order using the original files.
+  Clips store time ranges and do not render a new video.
+- Check **Mistake** and reuse a tag to compare the last ten annotated games with the preceding ten.
+  Each game counts once per tag, including when you saved several clips.
+  For manually added videos, each file counts as one game.
+- Use **Export timeline as subtitles** to save an SRT file with event names and tags.
+  Private note text stays out of subtitles.
+
+### Moving a library
+
+Use **Back up this profile** for a JSON export of finalized recordings in the selected folder, including notes, tags, time ranges and the account hash.
+Keep that file private and copy the videos separately with their filenames intact.
+On the destination, choose the new folder and **Restore a backup into this folder**.
+Restoration checks filenames, sizes and up to 192 KiB sampled from each file.
+Changes outside the sampled regions can go undetected.
+Missing or changed files are skipped, and existing local edits take precedence.
+A backup can preserve notes for an unavailable file, but those notes cannot be automatically relinked if no sample was available at export.
+For a complete local snapshot including pending rename jobs, close Seraphine and copy the entire `recordings` directory from its configuration folder.
+
 ## What this fork changes 🔧
 > For readers who care about the internals, or who come from upstream.
 - **Native macOS support**: every Windows-only path (win32 / winreg / window handles) is funneled through a cross-platform shim in [`app/common/platform.py`](app/common/platform.py); on macOS it is implemented natively (Qt, `open`, app-bundle paths), while the Windows path is preserved byte-for-byte.

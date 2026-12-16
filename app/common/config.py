@@ -62,6 +62,12 @@ def isWin11():
 
 
 class Config(QConfig):
+    # Only the local OBS endpoint and recording preferences are persisted.
+    obsEnabled = ConfigItem("OBS", "Enabled", False, BoolValidator())
+    obsPort = RangeConfigItem("OBS", "Port", 4455, RangeValidator(1, 65535))
+    obsFolder = ConfigItem("OBS", "Folder", "")
+    obsRename = ConfigItem("OBS", "Rename", True, BoolValidator())
+
     lolFolder = ConfigItem("General", "LolPath", [])
     enableStartLolWithApp = ConfigItem("General", "EnableStartLolWithApp",
                                        False, BoolValidator())
@@ -269,7 +275,7 @@ class Config(QConfig):
 
 YEAR = 2023
 AUTHOR = "Ezeki3lRchy"
-VERSION = "1.4.27"
+VERSION = "1.4.28"
 BETA = None
 FEEDBACK_URL = "https://github.com/Ezeki3lRchy/Seraphine/issues?q=is%3Aissue"
 GITHUB_URL = "https://github.com/Ezeki3lRchy/Seraphine"

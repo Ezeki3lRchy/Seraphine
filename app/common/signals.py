@@ -48,6 +48,14 @@ class SignalBus(QObject):
     # the settings card's "Restart to update": setting_interface -> main_window
     restartToUpdateRequested = Signal()
 
+    # OBS: the password is only passed at connect time, never stored in cfg.
+    obsSettingsChanged = Signal(str)
+    obsStatusChanged = Signal(str, str)  # state, optional recording filename
+    recordingLinksChanged = Signal(object)  # Match whose playable files changed
+    recordingOwnerChanged = Signal(object)  # current profile or None after client shutdown
+    reviewRequested = Signal(object)  # verified Match selected from Career
+    recordingContext = Signal(str, object)  # gameflow phase (empty on disconnect), resolved session if available
+
     # OPGG:
     toOpggBuildInterface = Signal(int, str, str)
 

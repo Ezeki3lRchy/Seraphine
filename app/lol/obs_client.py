@@ -1,0 +1,193 @@
+"""Read-only loopback OBS WebSocket v5 recording events."""
+
+import asyncio
+from base64 import b64encode
+from collections import deque
+from hashlib import sha256
+from itertools import count
+
+import aiohttp
+
+
+_TIMEOUT = 5
+_OUTPUTS = 1 << 6
+
+
+class ObsAuthError(ConnectionError):
+    """OBS requested a missing password or rejected the challenge response."""
+
+
+async def _reject_redirect(session, context, params):
+    # ws_connect in aiohttp 3.10 follows HTTP redirects before the upgrade.
+    params.response.close()
+    raise ConnectionError("OBS redirected the WebSocket handshake")
+
+
+async def _receive(ws):
+    msg = await ws.receive()
+    if msg.type != aiohttp.WSMsgType.TEXT:
+        # aiohttp's automatic close reply can fail after OBS has already
+        # sent 4009, replacing ws.close_code with 1006. Trust the wire code.
+        code = msg.data if msg.type == aiohttp.WSMsgType.CLOSE else ws.close_code
+        if code == 4009:
+            raise ObsAuthError()
+        raise ConnectionError("OBS WebSocket closed or sent a non-text frame")
+    packet = msg.json()
+    if (not isinstance(packet, dict) or type(packet.get("op")) is not int
+            or not isinstance(packet.get("d"), dict)):
+        raise ValueError("Invalid OBS envelope")
+    return packet["op"], packet["d"]
+
+
+async def _identify(ws, password):
+    op, hello = await _receive(ws)
+    if op != 0 or type(hello.get("rpcVersion")) is not int or hello["rpcVersion"] < 1:
+        raise ValueError("Expected OBS Hello")
+    data = {"rpcVersion": 1, "eventSubscriptions": _OUTPUTS}
+    if "authentication" in hello:
+        auth = hello["authentication"]
+        if not isinstance(auth, dict) or not all(isinstance(auth.get(k), str) and auth[k]
+                                                 for k in ("salt", "challenge")):
+            raise ValueError("Invalid OBS challenge")
+        if not password:
+            raise ObsAuthError()
+        secret = b64encode(sha256((password + auth["salt"]).encode()).digest())
+        data["authentication"] = b64encode(sha256(secret + auth["challenge"].encode()).digest()).decode()
+    await ws.send_json({"op": 1, "d": data})
+    op, reply = await _receive(ws)
+    if op != 2 or reply.get("negotiatedRpcVersion") != 1:
+        raise ValueError("Expected OBS Identified")
+
+
+def _event(data):
+    kind = data.get("eventType")
+    if kind not in ("RecordStateChanged", "RecordFileChanged"):
+        return None
+    fields = data.get("eventData")
+    if not isinstance(fields, dict):
+        raise ValueError("Invalid OBS event")
+    if kind == "RecordFileChanged":
+        event, path = "split", fields.get("newOutputPath")
+    else:
+        # outputActive also goes false on pause and STOPPING.
+        state = fields.get("outputState")
+        if not isinstance(state, str) or not state:
+            raise ValueError("Missing OBS recording state")
+        if state == "OBS_WEBSOCKET_OUTPUT_STARTED":
+            # Older v5 servers only supply outputPath at STOPPED.
+            start_path = fields.get("outputPath")
+            if start_path is not None and not isinstance(start_path, str):
+                raise ValueError("Invalid OBS start path")
+            return "start", start_path or ""
+        if state in ("OBS_WEBSOCKET_OUTPUT_PAUSED", "OBS_WEBSOCKET_OUTPUT_RESUMED"):
+            return ("pause" if state.endswith("_PAUSED") else "resume"), ""
+        if state != "OBS_WEBSOCKET_OUTPUT_STOPPED":
+            return None
+        event, path = "stop", fields.get("outputPath")
+    if not isinstance(path, str) or not path:
+        raise ValueError("Missing OBS output path")
+    return event, path
+
+
+async def _request(ws, enqueue, request_id, name, params=None):
+    """One request in flight. Retain recording events that arrive before its reply."""
+    request = {"requestType": name, "requestId": str(request_id)}
+    if params:
+        request["requestData"] = params
+
+    async def exchange():
+        await ws.send_json({"op": 6, "d": request})
+        while True:
+            op, data = await _receive(ws)
+            if op == 5:
+                event = _event(data)
+                if event:
+                    enqueue(*event)
+                continue
+            if op != 7 or data.get("requestId") != request["requestId"] or data.get("requestType") != name:
+                raise ValueError("Unexpected OBS response")
+            status = data.get("requestStatus")
+            result = data.get("responseData")
+            if (isinstance(status, dict) and status.get("result") is True
+                    and status.get("code", 100) == 100 and isinstance(result, dict)):
+                return result
+            return {}
+
+    return await asyncio.wait_for(exchange(), _TIMEOUT)
+
+
+def _remux_disabled(profile):
+    # OBS config_get_bool returns false when the setting is absent. For a
+    # fresh profile GetProfileParameter explicitly returns two null values.
+    if "parameterValue" not in profile:
+        return False
+    value = profile["parameterValue"]
+    if value is None:
+        if "defaultParameterValue" not in profile:
+            return False
+        value = profile["defaultParameterValue"]
+    return value is None or (isinstance(value, str) and value.lower() in ("false", "0"))
+
+
+async def events(port, password, *, capture=None):
+    """Yield (kind, path) for one connection, beginning with idle or active.
+
+    If supplied, capture(kind, path) runs once on receipt, even during a
+    request, and its return value replaces the path. 'ended' and the final
+    'stop' or 'remux' (link only) share the very same stop snapshot.
+    """
+    if type(port) is not int or not 1 <= port <= 65535:
+        raise ValueError("Invalid OBS port")
+    trace = aiohttp.TraceConfig()
+    trace.on_request_redirect.append(_reject_redirect)
+    timeout = aiohttp.ClientTimeout(total=_TIMEOUT)
+    async with aiohttp.ClientSession(trace_configs=[trace], trust_env=False, timeout=timeout) as session:
+        async with session.ws_connect(f"ws://127.0.0.1:{port}/", protocols=("obswebsocket.json",),
+                                      timeout=1, heartbeat=30, max_msg_size=64 * 1024) as ws:
+            await asyncio.wait_for(_identify(ws, password), _TIMEOUT)
+            pending = deque()
+            ids = count()
+
+            def enqueue(kind, path):
+                if kind in ("pause", "resume"):
+                    # Timing-only events must not enqueue a stop, query the profile or wake the worker.
+                    if capture is not None:
+                        capture(kind, path)
+                    return
+                if len(pending) >= 128:
+                    raise ValueError("OBS event backlog")
+                pending.append((kind, capture(kind, path) if capture is not None else path))
+
+            def during_snapshot(kind, path):
+                if not pending:
+                    # The reply can already reflect the first transition.
+                    enqueue("idle" if kind == "start" else "active", "")
+                enqueue(kind, path)
+
+            status = await _request(ws, during_snapshot, next(ids), "GetRecordStatus")
+            active = status.get("outputActive")
+            if not isinstance(active, bool):
+                raise ValueError("Missing OBS recording status")
+            if not pending:
+                enqueue("active" if active else "idle", "")
+            while True:
+                while not pending:
+                    op, data = await _receive(ws)
+                    if op != 5:
+                        raise ValueError("Expected OBS event")
+                    event = _event(data)
+                    if not event:
+                        continue
+                    enqueue(*event)
+                kind, payload = pending.popleft()
+                if kind == "stop":
+                    yield "ended", payload
+                    try:
+                        profile = await _request(ws, enqueue, next(ids), "GetProfileParameter", {
+                            "parameterCategory": "Video", "parameterName": "AutoRemux"})
+                    except (OSError, ValueError, asyncio.TimeoutError, aiohttp.ClientError):
+                        yield "remux", payload
+                        raise
+                    if not _remux_disabled(profile):
+                        kind = "remux"
+                yield kind, payload

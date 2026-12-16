@@ -3100,6 +3100,10 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <source>Copied</source>
         <translation>コピーしました</translation>
     </message>
+    <message>
+        <source>Media library</source>
+        <translation>メディアライブラリ</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -5456,6 +5460,683 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Please clicked &quot;Connect To Client&quot; button manually when LOL launched completely</source>
         <translation>LoLの起動が完了したら「クライアントに接続」を押してください</translation>
+    </message>
+</context>
+<context>
+    <name>RecordingButton</name>
+    <message>
+        <source>Review in Seraphine</source>
+        <translation>Seraphine で振り返る</translation>
+    </message>
+    <message>
+        <source>Play local recording</source>
+        <translation>ローカル録画を再生</translation>
+    </message>
+    <message>
+        <source>Choose a recording</source>
+        <translation>録画を選択</translation>
+    </message>
+    <message>
+        <source>Recording unavailable</source>
+        <translation>録画を開けません</translation>
+    </message>
+    <message>
+        <source>Check the recording folder and your default video player.</source>
+        <translation>録画フォルダーと既定の動画プレーヤーを確認してください。</translation>
+    </message>
+</context>
+<context>
+    <name>ObsSettingsCard</name>
+    <message>
+        <source>Could not save settings. Check write access to the configuration folder.</source>
+        <translation>設定を保存できません。設定フォルダーの書き込み権限を確認してください。</translation>
+    </message>
+    <message>
+        <source>Disabled for this session. Could not save settings.</source>
+        <translation>今回は無効にしました。設定を保存できませんでした。</translation>
+    </message>
+    <message>
+        <source>Off. Link recordings to matches while using your usual OBS hotkeys.</source>
+        <translation>オフ。いつもの OBS ホットキーで録画を試合に紐付けられます。</translation>
+    </message>
+    <message>
+        <source>Choose the local folder where OBS saves recordings.</source>
+        <translation>OBS が録画を保存するローカルフォルダーを選択してください。</translation>
+    </message>
+    <message>
+        <source>Connecting to OBS on this computer…</source>
+        <translation>この PC の OBS に接続中…</translation>
+    </message>
+    <message>
+        <source>OBS unavailable. Check the server and port. Retrying…</source>
+        <translation>OBS に接続できません。サーバーとポートを確認してください。再試行中…</translation>
+    </message>
+    <message>
+        <source>Enter the OBS WebSocket password and connect again.</source>
+        <translation>OBS WebSocket のパスワードを入力して再接続してください。</translation>
+    </message>
+    <message>
+        <source>Connected. Waiting for a recording.</source>
+        <translation>接続済み。録画の開始を待っています。</translation>
+    </message>
+    <message>
+        <source>OBS is recording.</source>
+        <translation>OBS で録画中です。</translation>
+    </message>
+    <message>
+        <source>Waiting for match results.</source>
+        <translation>試合結果を待っています。</translation>
+    </message>
+    <message>
+        <source>Renamed</source>
+        <translation>名前を変更しました</translation>
+    </message>
+    <message>
+        <source>Linked</source>
+        <translation>紐付けました</translation>
+    </message>
+    <message>
+        <source>Could not confirm a single match. Kept the original name.</source>
+        <translation>試合を特定できなかったため、元の名前を維持しました。</translation>
+    </message>
+    <message>
+        <source>Recording file is still in use.</source>
+        <translation>録画ファイルはまだ使用中です。</translation>
+    </message>
+    <message>
+        <source>Linked without renaming. OBS may be remuxing the recording.</source>
+        <translation>元の名前で紐付けました。OBS が再多重化している可能性があります。</translation>
+    </message>
+    <message>
+        <source>Could not process the recording. Check the folder and permissions.</source>
+        <translation>録画を処理できません。フォルダーと権限を確認してください。</translation>
+    </message>
+    <message>
+        <source>OBS recordings</source>
+        <translation>OBS 録画</translation>
+    </message>
+    <message>
+        <source>In OBS, enable the server under Tools &gt; WebSocket Server Settings.</source>
+        <translation>OBS の「ツール → WebSocket サーバー設定」でサーバーを有効にしてください。</translation>
+    </message>
+    <message>
+        <source>For this session only</source>
+        <translation>今回の起動中のみ</translation>
+    </message>
+    <message>
+        <source>Only files directly in this folder are linked</source>
+        <translation>このフォルダー直下のファイルのみ紐付けます</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>フォルダーを選択</translation>
+    </message>
+    <message>
+        <source>Rename with champion, result and KDA</source>
+        <translation>チャンピオン、勝敗、KDA で録画名を変更</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>ポート</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>パスワード</translation>
+    </message>
+    <message>
+        <source>Recording folder</source>
+        <translation>録画フォルダー</translation>
+    </message>
+    <message>
+        <source>Disable</source>
+        <translation>無効にする</translation>
+    </message>
+    <message>
+        <source>Save and connect</source>
+        <translation>保存して接続</translation>
+    </message>
+</context>
+<context>
+    <name>MediaInterface</name>
+    <message>
+        <source>Finish editing your note before opening another recording.</source>
+        <translation>別の録画を開く前にメモの編集を終えてください。</translation>
+    </message>
+    <message>
+        <source>Media library</source>
+        <translation>メディアライブラリ</translation>
+    </message>
+    <message>
+        <source>That file already exists. Choose a new name.</source>
+        <translation>同名のファイルがあります。別の名前を指定してください。</translation>
+    </message>
+    <message>
+        <source>Could not read the recording index. Refresh to retry.</source>
+        <translation>録画一覧を読み込めません。更新して再試行してください。</translation>
+    </message>
+    <message>
+        <source>Recording unavailable. Check the folder and refresh the library.</source>
+        <translation>録画を開けません。フォルダーを確認してライブラリを更新してください。</translation>
+    </message>
+    <message>
+        <source>Could not open the system player.</source>
+        <translation>既定のプレーヤーを開けませんでした。</translation>
+    </message>
+    <message>
+        <source>The recording has moved or changed.</source>
+        <translation>録画が移動または変更されました。</translation>
+    </message>
+    <message>
+        <source>Could not save the note. Check the file and try again.</source>
+        <translation>メモを保存できません。ファイルを確認して再試行してください。</translation>
+    </message>
+    <message>
+        <source>Could not adjust timing. The limit is five minutes.</source>
+        <translation>時刻を調整できません。調整できる範囲は前後 5 分までです。</translation>
+    </message>
+    <message>
+        <source>Choose a library folder</source>
+        <translation>ライブラリのフォルダーを選択</translation>
+    </message>
+    <message>
+        <source>Add video</source>
+        <translation>動画を追加</translation>
+    </message>
+    <message>
+        <source>Choose a local video that is not already linked to OBS.</source>
+        <translation>まだ OBS に紐付けられていないローカル動画を選択してください。</translation>
+    </message>
+    <message>
+        <source>Back up this profile</source>
+        <translation>このプロフィールをバックアップ</translation>
+    </message>
+    <message>
+        <source>Could not create the backup.</source>
+        <translation>バックアップを作成できませんでした。</translation>
+    </message>
+    <message>
+        <source>Restore a backup into this folder</source>
+        <translation>このフォルダーにバックアップを復元</translation>
+    </message>
+    <message>
+        <source>Could not restore this backup. Check the profile, files and recording folder.</source>
+        <translation>復元できません。プロフィール、ファイル、録画フォルダーを確認してください。</translation>
+    </message>
+    <message>
+        <source>%1 recordings · %2 notes · %3 skipped</source>
+        <translation>録画 %1 件 · メモ %2 件 · スキップ %3 件</translation>
+    </message>
+    <message>
+        <source>Export timeline as subtitles</source>
+        <translation>タイムラインを字幕として書き出す</translation>
+    </message>
+    <message>
+        <source>Subtitle file saved.</source>
+        <translation>字幕ファイルを保存しました。</translation>
+    </message>
+    <message>
+        <source>Could not export timeline. Check that it contains markers or tags.</source>
+        <translation>書き出せません。タイムラインにマーカーまたはタグがあるか確認してください。</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewPlayer</name>
+    <message>
+        <source>Game start</source>
+        <translation>試合開始</translation>
+    </message>
+    <message>
+        <source>Game end</source>
+        <translation>試合終了</translation>
+    </message>
+    <message>
+        <source>Death</source>
+        <translation>デス</translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation>キル</translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation>アシスト</translation>
+    </message>
+    <message>
+        <source>Dragon</source>
+        <translation>ドラゴン</translation>
+    </message>
+    <message>
+        <source>Baron</source>
+        <translation>バロン</translation>
+    </message>
+    <message>
+        <source>Rift Herald</source>
+        <translation>リフトヘラルド</translation>
+    </message>
+    <message>
+        <source>Turret</source>
+        <translation>タワー</translation>
+    </message>
+    <message>
+        <source>Inhibitor</source>
+        <translation>インヒビター</translation>
+    </message>
+    <message>
+        <source>Back to library</source>
+        <translation>ライブラリに戻る</translation>
+    </message>
+    <message>
+        <source>Export timeline as subtitles</source>
+        <translation>タイムラインを字幕として書き出す</translation>
+    </message>
+    <message>
+        <source>System player</source>
+        <translation>既定のプレーヤー</translation>
+    </message>
+    <message>
+        <source>Play or pause (Space)</source>
+        <translation>再生／一時停止（スペース）</translation>
+    </message>
+    <message>
+        <source>Back 5 seconds</source>
+        <translation>5 秒戻る</translation>
+    </message>
+    <message>
+        <source>Forward 5 seconds</source>
+        <translation>5 秒進む</translation>
+    </message>
+    <message>
+        <source>Mute or unmute</source>
+        <translation>ミュートを切り替え</translation>
+    </message>
+    <message>
+        <source>Playback speed</source>
+        <translation>再生速度</translation>
+    </message>
+    <message>
+        <source>Add note</source>
+        <translation>メモを追加</translation>
+    </message>
+    <message>
+        <source>Save clip</source>
+        <translation>クリップを保存</translation>
+    </message>
+    <message>
+        <source>Favorite this frame</source>
+        <translation>このフレームをお気に入りに追加</translation>
+    </message>
+    <message>
+        <source>Reset event timing</source>
+        <translation>イベント時刻の補正をリセット</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>タイムライン</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>Events</source>
+        <translation>イベント</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>メモ</translation>
+    </message>
+    <message>
+        <source>Clips</source>
+        <translation>クリップ</translation>
+    </message>
+    <message>
+        <source>Favorites</source>
+        <translation>お気に入り</translation>
+    </message>
+    <message>
+        <source>Mistakes</source>
+        <translation>ミス</translation>
+    </message>
+    <message>
+        <source>Timeline filter</source>
+        <translation>タイムラインの絞り込み</translation>
+    </message>
+    <message>
+        <source>No markers here yet. Add a note at the current frame.</source>
+        <translation>まだマーカーがありません。現在のフレームにメモを追加できます。</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>編集</translation>
+    </message>
+    <message>
+        <source>Play clips</source>
+        <translation>クリップを再生</translation>
+    </message>
+    <message>
+        <source>Loading recording…</source>
+        <translation>録画を読み込み中…</translation>
+    </message>
+    <message>
+        <source>This video could not be played here. Try the system player.</source>
+        <translation>この動画はここでは再生できません。既定のプレーヤーをお試しください。</translation>
+    </message>
+    <message>
+        <source>This video does not support seeking. Try the system player.</source>
+        <translation>この動画はシークできません。既定のプレーヤーをお試しください。</translation>
+    </message>
+    <message>
+        <source>Starting 4 seconds before the event.</source>
+        <translation>イベントの 4 秒前から再生します。</translation>
+    </message>
+    <message>
+        <source>Estimated event timing  %1 s</source>
+        <translation>推定時刻の補正  %1 秒</translation>
+    </message>
+    <message>
+        <source>Game %1</source>
+        <translation>試合 %1</translation>
+    </message>
+    <message>
+        <source>Mistake</source>
+        <translation>ミス</translation>
+    </message>
+    <message>
+        <source>Favorite</source>
+        <translation>お気に入り</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>クリップ</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>メモ</translation>
+    </message>
+</context>
+<context>
+    <name>NoteEditor</name>
+    <message>
+        <source>Tag, e.g. vision or positioning</source>
+        <translation>タグ（例：視界、位置取り）</translation>
+    </message>
+    <message>
+        <source>Tag</source>
+        <translation>タグ</translation>
+    </message>
+    <message>
+        <source>What happened? What will you try next time?</source>
+        <translation>何が起きましたか？ 次はどうしますか？</translation>
+    </message>
+    <message>
+        <source>Review note</source>
+        <translation>振り返りメモ</translation>
+    </message>
+    <message>
+        <source>Mistake</source>
+        <translation>ミス</translation>
+    </message>
+    <message>
+        <source>Favorite</source>
+        <translation>お気に入り</translation>
+    </message>
+    <message>
+        <source>Save as a clip</source>
+        <translation>クリップとして保存</translation>
+    </message>
+    <message>
+        <source>Delete this note</source>
+        <translation>このメモを削除</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>開始</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>終了</translation>
+    </message>
+    <message>
+        <source>Use the current frame</source>
+        <translation>現在のフレームを使用</translation>
+    </message>
+    <message>
+        <source>Edit note</source>
+        <translation>メモを編集</translation>
+    </message>
+    <message>
+        <source>New clip</source>
+        <translation>新規クリップ</translation>
+    </message>
+    <message>
+        <source>New note</source>
+        <translation>新規メモ</translation>
+    </message>
+    <message>
+        <source>Only the time range is saved. The video stays unchanged.</source>
+        <translation>開始・終了時刻のみ保存します。元の動画は変更されません。</translation>
+    </message>
+    <message>
+        <source>Use the same tag to compare mistakes across games.</source>
+        <translation>同じタグを使うと、複数の試合でミスを比較できます。</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Delete this note and its clip? The video will stay on disk.</source>
+        <translation>このメモとクリップを削除しますか？ 元の動画は残ります。</translation>
+    </message>
+    <message>
+        <source>Use mm:ss or h:mm:ss within the video. End must follow start.</source>
+        <translation>動画内の時刻を mm:ss または h:mm:ss で入力し、終了を開始より後にしてください。</translation>
+    </message>
+    <message>
+        <source>Add a tag so this mistake can be counted.</source>
+        <translation>このミスを集計するにはタグを追加してください。</translation>
+    </message>
+    <message>
+        <source>Notes can contain up to 4,000 characters.</source>
+        <translation>メモは 4,000 文字までです。</translation>
+    </message>
+    <message>
+        <source>Add a note, tag, favorite or clip.</source>
+        <translation>メモ、タグ、お気に入り、クリップのいずれかを追加してください。</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewScrubber</name>
+    <message>
+        <source>Recording timeline</source>
+        <translation>録画のタイムライン</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewCatalog</name>
+    <message>
+        <source>Media library</source>
+        <translation>メディアライブラリ</translation>
+    </message>
+    <message>
+        <source>Review profile</source>
+        <translation>振り返りプロフィール</translation>
+    </message>
+    <message>
+        <source>Add video</source>
+        <translation>動画を追加</translation>
+    </message>
+    <message>
+        <source>Back up this profile</source>
+        <translation>このプロフィールをバックアップ</translation>
+    </message>
+    <message>
+        <source>Restore a backup into this folder</source>
+        <translation>このフォルダーにバックアップを復元</translation>
+    </message>
+    <message>
+        <source>Choose a library folder</source>
+        <translation>ライブラリのフォルダーを選択</translation>
+    </message>
+    <message>
+        <source>Clear filter</source>
+        <translation>絞り込みを解除</translation>
+    </message>
+    <message>
+        <source>Recordings</source>
+        <translation>録画</translation>
+    </message>
+    <message>
+        <source>Clips</source>
+        <translation>クリップ</translation>
+    </message>
+    <message>
+        <source>Favorites</source>
+        <translation>お気に入り</translation>
+    </message>
+    <message>
+        <source>Mistakes</source>
+        <translation>ミス</translation>
+    </message>
+    <message>
+        <source>Find a recording, tag or note</source>
+        <translation>録画、タグ、メモを検索</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>フォルダーを選択</translation>
+    </message>
+    <message>
+        <source>Play these clips</source>
+        <translation>このページのクリップを連続再生</translation>
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation>前のページ</translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation>次のページ</translation>
+    </message>
+    <message>
+        <source>Refresh library</source>
+        <translation>ライブラリを更新</translation>
+    </message>
+    <message>
+        <source>Local videos</source>
+        <translation>ローカル動画</translation>
+    </message>
+    <message>
+        <source>My games</source>
+        <translation>自分の試合</translation>
+    </message>
+    <message>
+        <source>Profile %1</source>
+        <translation>プロフィール %1</translation>
+    </message>
+    <message>
+        <source>Choose your OBS folder or add a local video.</source>
+        <translation>OBS の録画フォルダーを選ぶか、ローカル動画を追加してください。</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1 試合</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1 試合</translation>
+    </message>
+    <message>
+        <source>Recent %1</source>
+        <translation>直近 %1</translation>
+    </message>
+    <message>
+        <source>Previous %1</source>
+        <translation>以前 %1</translation>
+    </message>
+    <message>
+        <source>Favorite</source>
+        <translation>お気に入り</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>クリップ</translation>
+    </message>
+    <message>
+        <source>Game %1</source>
+        <translation>試合 %1</translation>
+    </message>
+    <message>
+        <source>1 clip</source>
+        <translation>クリップ 1 件</translation>
+    </message>
+    <message>
+        <source>%1 clips</source>
+        <translation>クリップ %1 件</translation>
+    </message>
+    <message>
+        <source>1 note</source>
+        <translation>メモ 1 件</translation>
+    </message>
+    <message>
+        <source>%1 notes</source>
+        <translation>メモ %1 件</translation>
+    </message>
+    <message>
+        <source>Recordings for game %1</source>
+        <translation>試合 %1 の録画</translation>
+    </message>
+    <message>
+        <source>Mistakes tagged “%1”</source>
+        <translation>「%1」タグのミス</translation>
+    </message>
+    <message>
+        <source>Only notes marked as mistakes count. Compare the last 10 reviewed games with the previous 10.</source>
+        <translation>ミスに指定したメモのみを集計します。直近の振り返り 10 試合と、その前の 10 試合を比較します。</translation>
+    </message>
+    <message>
+        <source>Showing %1</source>
+        <translation>%1 を表示中</translation>
+    </message>
+    <message>
+        <source>No matches found</source>
+        <translation>該当する項目がありません</translation>
+    </message>
+    <message>
+        <source>Try a different filter or folder.</source>
+        <translation>別の条件やフォルダーでお試しください。</translation>
+    </message>
+    <message>
+        <source>No mistakes tagged yet</source>
+        <translation>まだミスのタグがありません</translation>
+    </message>
+    <message>
+        <source>Open a recording, add a tag and mark the note as a mistake.</source>
+        <translation>録画を開き、メモにタグを付けてミスに指定してください。</translation>
+    </message>
+    <message>
+        <source>Nothing saved here yet</source>
+        <translation>まだ何も保存されていません</translation>
+    </message>
+    <message>
+        <source>Open a recording to save clips and favorite frames.</source>
+        <translation>録画を開くとクリップを保存したり、フレームをお気に入りに追加したりできます。</translation>
+    </message>
+    <message>
+        <source>Your recordings will appear here</source>
+        <translation>録画はここに表示されます</translation>
+    </message>
+    <message>
+        <source>Link OBS in Settings or add an existing video. You can review it without the game client.</source>
+        <translation>設定で OBS に接続するか、既存の動画を追加してください。ゲームクライアントなしで振り返ることができます。</translation>
     </message>
 </context>
 </TS>

@@ -1,0 +1,167 @@
+"""Offscreen OBS settings, including the real QConfig serialization path."""
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from PySide6.QtCore import Qt, QTranslator
+from PySide6.QtWidgets import QApplication, QLineEdit
+
+from app.common.config import cfg
+from app.common.signals import signalBus
+from app.view.obs_settings import ObsSettingsCard
+from app.view.setting_interface import SettingInterface
+
+
+class ObsSettingsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        self.assertEqual(self.app.platformName(), 'offscreen')
+        self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.config = self.folder / 'config.json'
+        self.enterContext(patch.object(cfg, 'file', self.config))
+        for item in (cfg.obsEnabled, cfg.obsPort, cfg.obsFolder, cfg.obsRename):
+            self.addCleanup(cfg.set, item, cfg.get(item), save=False)
+            cfg.set(item, item.defaultValue, save=False)
+        self.changes = []
+        callback = self.changes.append
+        signalBus.obsSettingsChanged.connect(callback)
+        self.addCleanup(signalBus.obsSettingsChanged.disconnect, callback)
+
+    def buildCard(self):
+        card = ObsSettingsCard()
+        self.addCleanup(card.deleteLater)
+        self.addCleanup(signalBus.obsStatusChanged.disconnect, card._showStatus)
+        return card
+
+    def test_apply_and_disable_only_persist_public_settings(self):
+        card = self.buildCard()
+        self.assertFalse(cfg.get(cfg.obsEnabled))
+        self.assertFalse(card.disableButton.isEnabled())
+        self.assertEqual((card.port.minimum(), card.port.value(), card.port.maximum()), (1, 4455, 65535))
+        self.assertEqual(card.password.echoMode(), QLineEdit.Password)
+        self.assertTrue(card.folder.isReadOnly())
+        self.assertTrue(card.rename.isChecked())
+        card.password.setText(" secret with spaces ")
+        card.port.setValue(4456)
+        card._setFolder(self.folder.as_posix())
+        card.rename.setChecked(False)
+        self.assertEqual(self.changes, [])
+        self.assertFalse(self.config.exists())
+
+        card.applyButton.click()
+        self.assertEqual(self.changes, [" secret with spaces "])
+        self.assertTrue(card.disableButton.isEnabled())
+        raw = self.config.read_text(encoding='utf-8')
+        self.assertNotIn('secret', raw)
+        self.assertEqual(json.loads(raw)['OBS'], {
+            'Enabled': True, 'Port': 4456, 'Folder': str(self.folder), 'Rename': False})
+        self.assertEqual(self.buildCard().password.text(), '')
+
+        signalBus.obsStatusChanged.emit('auth', '')
+        self.assertIn('password', card.card.contentLabel.text())
+        card.password.setText('changed secret')
+        card.applyButton.click()
+        card.disableButton.click()
+        self.assertEqual(self.changes[1:], ['changed secret', ''])
+        self.assertEqual(card.password.text(), '')
+        raw = self.config.read_text(encoding='utf-8')
+        self.assertNotIn('secret', raw)
+        self.assertFalse(json.loads(raw)['OBS']['Enabled'])
+
+    def test_empty_relative_and_unc_paths_cannot_enable_linking(self):
+        card = self.buildCard()
+        for path in ('', 'recordings', '//server/share/recordings'):
+            with self.subTest(path=path):
+                card._setFolder(path)
+                card.applyButton.click()
+                self.assertIn('local folder', card.card.contentLabel.text())
+                self.assertFalse(cfg.get(cfg.obsEnabled))
+        self.assertEqual(self.changes, [])
+        self.assertFalse(self.config.exists())
+
+    def test_status_uses_plain_text_and_preserves_full_name_on_hover(self):
+        card = self.buildCard()
+        label = card.card.contentLabel
+        name = '中' * 180 + '.mkv'
+        signalBus.obsStatusChanged.emit('saved', name)
+        self.assertEqual(label.textFormat(), Qt.PlainText)
+        self.assertTrue(label.text().startswith('Renamed'))
+        self.assertTrue(label.text().endswith('.mkv'))
+        self.assertLess(len(label.text()), len(name))
+        self.assertEqual(label.toolTip(), name)
+        signalBus.obsStatusChanged.emit('remux', name)
+        self.assertIn('without renaming', label.text())
+        self.assertEqual(label.toolTip(), '')
+
+    def test_save_failure_does_not_connect_or_prevent_session_disable(self):
+        card = self.buildCard()
+        card._setFolder(self.folder.as_posix())
+        card.password.setText('secret')
+        card.port.setValue(4456)
+        # A directory in place of config.json forces a real write error.
+        with patch.object(cfg, 'file', self.folder):
+            card.applyButton.click()
+            self.assertIn("Could not save", card.card.contentLabel.text())
+            self.assertFalse(cfg.get(cfg.obsEnabled))
+            self.assertEqual(cfg.get(cfg.obsPort), 4455)
+            self.assertEqual(self.changes, [])
+        card.applyButton.click()
+        with patch.object(cfg, 'file', self.folder):
+            card.disableButton.click()
+            self.assertIn("Disabled for this session", card.card.contentLabel.text())
+            self.assertFalse(cfg.get(cfg.obsEnabled))
+            self.assertEqual(self.changes, ['secret', ''])
+            self.assertEqual(card.password.text(), '')
+
+    def test_expanded_card_fits_settings_layout(self):
+        page = SettingInterface()
+        self.addCleanup(page.deleteLater)
+        self.addCleanup(page.close)
+        self.assertCardFits(page)
+
+    def assertCardFits(self, page):
+        page.resize(1000, 800)
+        page.show()
+        self.app.processEvents()
+        card = page.obsCard
+        card.setExpand(True)
+        card.expandAni.setCurrentTime(card.expandAni.duration())
+        self.app.processEvents()
+        edit = card.port.lineEdit()
+        self.assertGreaterEqual(edit.width(), edit.fontMetrics().horizontalAdvance('65535') + 4)
+        self.assertGreater(edit.x(), 0)
+        card.port.setValue(65535)
+        self.assertEqual(edit.text(), '65535')
+        self.assertTrue(card.port.rect().contains(edit.geometry()))
+        self.assertFalse(edit.geometry().intersects(card.port.upButton.geometry()))
+        for widget in (card.password, card.port, card.folder, card.browse, card.rename,
+                       card.disableButton, card.applyButton):
+            with self.subTest(widget=type(widget).__name__):
+                self.assertGreaterEqual(widget.width(), widget.minimumSizeHint().width())
+                topLeft = widget.mapTo(card.viewport(), widget.rect().topLeft())
+                self.assertTrue(card.viewport().rect().contains(widget.rect().translated(topLeft)))
+
+    def test_translated_card_in_settings_page(self):
+        translator = QTranslator()
+        self.assertTrue(translator.load('Seraphine.zh_CN', './app/resource/i18n'))
+        self.app.installTranslator(translator)
+        self.addCleanup(self.app.removeTranslator, translator)
+        page = SettingInterface()
+        self.addCleanup(page.deleteLater)
+        self.addCleanup(page.close)
+        card = page.obsCard
+        self.assertCardFits(page)
+        self.assertEqual(card.card.titleLabel.text(), 'OBS 录像')
+        self.assertEqual(card.applyButton.text(), '保存并连接')
+        signalBus.obsStatusChanged.emit('recording', '')
+        self.assertEqual(card.card.contentLabel.text(), 'OBS 正在录制。')
+        signalBus.obsStatusChanged.emit('linked', 'a.mp4')
+        self.assertEqual(card.card.contentLabel.text(), '已关联 · a.mp4')

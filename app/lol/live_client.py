@@ -26,6 +26,7 @@ Data only: no view imports. UI updates go through signalBus.liveGameDataChanged.
 """
 import asyncio
 import re
+import time
 
 import aiohttp
 
@@ -422,6 +423,7 @@ class LiveClientPoller:
         self.onData = onData or signalBus.liveGameDataChanged.emit
         self.interval = interval
         self.fullPrice = fullPrice
+        self.onSample = None  # optional recording clock, independent of display deduplication
         self.task = None
         self.last = None
 
@@ -462,7 +464,14 @@ class LiveClientPoller:
         try:
             while True:
                 try:
-                    summary = summarizeGameData(await self.fetch(), self.fullPrice)
+                    before = time.monotonic()
+                    data = await self.fetch()
+                    if self.onSample is not None and data:
+                        try:
+                            self.onSample(data, before, time.monotonic())
+                        except Exception as exc:
+                            logger.warning(f"recording sample: {type(exc).__name__}", TAG)
+                    summary = summarizeGameData(data, self.fullPrice)
                 except asyncio.CancelledError:
                     raise
                 except Exception as e:

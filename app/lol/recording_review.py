@@ -1,0 +1,369 @@
+"""Local media catalogue and user edits. Call on a worker thread, never on a paint path."""
+from contextlib import closing, contextmanager
+from dataclasses import dataclass, replace
+import json
+from pathlib import Path
+import re
+import secrets
+from uuid import uuid4
+
+from .recording_events import KINDS, MAX_MS, Marker, Span, Track
+from .recording_library import Clip, RecordingLibrary, _SCHEMA, _identity, _stamp, valid_folder
+from .recording_match import Match
+
+
+PAGE_SIZE = 60
+SHIFT_LIMIT = 300_000
+_NAME = "CASE WHEN r.state='saved' THEN r.target ELSE r.source END"
+_FINAL = "r.state IN ('saved', 'linked', 'remux')"
+_JOIN = "recordings r CROSS JOIN recording_matches m ON m.recording=r.id"
+_SCOPE = f"{_FINAL} AND r.folder=? AND m.account=? AND m.server=?"
+_NOTE_SCOPE = "n.recording=r.id AND n.game_id=m.game_id"
+
+
+@dataclass(frozen=True)
+class Profile:
+    account: str
+    server: str
+
+
+LOCAL = Profile('local', '')
+
+
+@dataclass(frozen=True)
+class Item:
+    match: Match
+    clip: Clip
+    started: float
+    notes: int
+    clips: int
+    favorites: int
+    first_ms: int | None = None
+
+    @property
+    def key(self):
+        return self.clip.id, self.match.game_id
+
+
+@dataclass(frozen=True)
+class Note:
+    position_ms: int
+    tag: str = ''
+    note: str = ''
+    end_ms: int | None = None
+    favorite: bool = False
+    mistake: bool = False
+    id: str = ''
+
+
+@dataclass(frozen=True)
+class Moment:
+    item: Item
+    note: Note
+
+
+@dataclass(frozen=True)
+class Review:
+    item: Item
+    track: Track
+    shift_ms: int
+    notes: tuple[Note, ...]
+
+    def markers(self, duration_ms):
+        return tuple(replace(event, video_ms=event.video_ms + self.shift_ms)
+                     for event in self.track.events if 0 <= event.video_ms + self.shift_ms <= duration_ms)
+
+    def start_ms(self):
+        if self.item.first_ms is not None:
+            return self.item.first_ms
+        if self.track.spans:
+            return max(0, self.track.spans[0].video_ms + self.shift_ms)
+        return 0
+
+
+@dataclass(frozen=True)
+class Pattern:
+    tag: str
+    games: int
+    count: int
+    recent: int
+    previous: int
+
+
+def _time(value, limit=MAX_MS):
+    return type(value) is int and 0 <= value <= limit
+
+
+def check_note(note, duration=MAX_MS):
+    if (not _time(duration) or not _time(note.position_ms, duration)
+            or note.end_ms is not None and (not _time(note.end_ms, duration) or note.end_ms <= note.position_ms)
+            or type(note.favorite) is not bool or type(note.mistake) is not bool
+            or not isinstance(note.tag, str) or len(note.tag) > 48 or not isinstance(note.note, str)
+            or len(note.note) > 4000 or not isinstance(note.id, str)
+            or note.id and not re.fullmatch('[0-9a-f]{32}', note.id)
+            or re.search(r'[\x00-\x1f\u202a-\u202e\u2066-\u2069]', note.tag) or '\x00' in note.note):
+        raise ValueError("Invalid annotation")
+    tag, body = note.tag.strip(), note.note.strip()
+    if (note.mistake and not tag) or not (tag or body or note.favorite or note.end_ms is not None):
+        raise ValueError("Missing note or tag")
+    return replace(note, tag=tag, note=body)
+
+
+def decode_track(match, spans, events):
+    if not all(isinstance(items, list) and len(items) <= 4096 for items in (spans, events)):
+        raise ValueError("Invalid timeline")
+    windows = []
+    for values in spans:
+        if not isinstance(values, list) or len(values) != 3 or not all(_time(x) for x in values):
+            raise ValueError("Invalid clock span")
+        s = Span(*values)
+        if (s.game_ms > s.until_ms or s.position(s.until_ms) > MAX_MS or windows and
+                (s.video_ms <= windows[-1].position(windows[-1].until_ms) or s.game_ms <= windows[-1].until_ms)):
+            raise ValueError("Clock overlap")
+        windows.append(s)
+    markers = []
+    i = 0
+    for values in events:
+        if (not isinstance(values, list) or len(values) != 3 or not _time(values[0]) or not _time(values[1])
+                or not isinstance(values[2], str) or values[2] not in KINDS):
+            raise ValueError("Invalid marker")
+        marker = Marker(*values)
+        while i < len(windows) and windows[i].until_ms < marker.game_ms:
+            i += 1
+        if (i == len(windows) or windows[i].position(marker.game_ms) != marker.video_ms
+                or markers and markers[-1] >= marker):
+            raise ValueError("Marker outside clock")
+        markers.append(marker)
+    return Track(match, tuple(windows), tuple(markers))
+
+
+def _note(row):
+    return Note(row['position_ms'], row['tag'], row['note'], row['end_ms'],
+                bool(row['favorite']), bool(row['mistake']), row['id'])
+
+
+def _put_note(db, key, note):
+    db.execute("""INSERT INTO review_notes
+                  (id,recording,game_id,position_ms,end_ms,tag,note,favorite,mistake)
+                  VALUES(?,?,?,?,?,?,?,?,?)""",
+               (note.id, *key, note.position_ms, note.end_ms, note.tag, note.note, note.favorite, note.mistake))
+
+
+class ReviewLibrary(RecordingLibrary):
+    @contextmanager
+    def connection(self, *, create=False, write=False):
+        if not create and not self.db.is_file():
+            raise FileNotFoundError("Recording index unavailable")
+        if create:
+            self.db.parent.mkdir(parents=True, exist_ok=True)
+        with closing(self._open()) as db, db:
+            # Upgrade a pre-review library without changing existing rows or rename plans.
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='review_notes'").fetchone():
+                db.executescript(_SCHEMA)
+            db.create_function('fold', 1, str.casefold, deterministic=True)
+            db.execute('BEGIN IMMEDIATE' if write else 'BEGIN')
+            yield db
+
+    def add_local(self, path):
+        """Index one explicitly selected existing video. Do not scan, move or claim OBS files."""
+        if not self._in_scope(path) or self._path(path.name) != path:
+            raise ValueError("Invalid local video")
+        info = _stamp(path)
+        stamp = _identity(info)
+        with self.connection(create=True, write=True) as db:
+            if _identity(_stamp(path)) != stamp:
+                raise ValueError("Recording changed")
+            row = db.execute("SELECT id,source,state FROM recordings WHERE folder=? AND stamp=?",
+                             (str(self.folder), stamp)).fetchone()
+            if row:
+                linked = db.execute(f"""SELECT m.game_id FROM {_JOIN} WHERE {_SCOPE} AND r.id=?""",
+                                    (str(self.folder), LOCAL.account, LOCAL.server, row['id'])).fetchone()
+                if not linked or row['state'] != 'linked':
+                    raise ValueError("Already linked to OBS")
+                # Explicitly selecting the same local file after a rename can repair
+                # its index entry. Neither the old nor the new path is written to.
+                if row['source'] != path.name:
+                    db.execute("UPDATE recordings SET source=? WHERE id=?", (path.name, row['id']))
+                game_id = linked[0]
+            else:
+                game_id = secrets.randbelow(2**63 - 1) + 1
+                cursor = db.execute("""INSERT INTO recordings(folder,source,started,stopped,stamp,state)
+                                       VALUES(?,?,?,?,?,'linked')""",
+                                    (str(self.folder), path.name, info.st_mtime, info.st_mtime, stamp))
+                db.execute("INSERT INTO recording_matches VALUES(?,?,?,?)",
+                           (cursor.lastrowid, LOCAL.server, game_id, LOCAL.account))
+        return self.items(LOCAL, game_id=game_id)[0]
+
+    @classmethod
+    def last_local_folder(cls):
+        """Recover manually added videos when the user has never set an OBS directory."""
+        library = cls(Path())
+        if not library.db.is_file():
+            return None
+        with library.connection() as db:
+            row = db.execute(f"""SELECT r.folder FROM recording_matches m JOIN recordings r ON m.recording=r.id
+                             WHERE {_FINAL} AND m.account=? AND m.server=? ORDER BY m.recording DESC LIMIT 1""",
+                             (LOCAL.account, LOCAL.server)).fetchone()
+        if row:
+            folder = Path(row['folder'])
+            if folder.is_absolute() and '..' not in folder.parts and not str(folder).startswith(('//', '\\\\')):
+                return folder
+        return None
+
+    def profiles(self):
+        if not self.db.is_file():
+            return ()
+        with self.connection() as db:
+            return tuple(Profile(*row) for row in db.execute(
+                f"""SELECT m.account,m.server FROM {_JOIN} WHERE {_FINAL} AND r.folder=?
+                    GROUP BY m.account,m.server ORDER BY MAX(r.started) DESC""", (str(self.folder),)))
+
+    def items(self, profile, search='', mode='all', tag='', game_id=None, offset=0):
+        """A page of metadata. The actual file is checked only when selected."""
+        if mode not in ('all', 'clips', 'favorites', 'mistakes') or type(offset) is not int or offset < 0:
+            raise ValueError("Invalid filter")
+        if not self.db.is_file():
+            return ()
+        params = [str(self.folder), profile.account, profile.server]
+        where = _SCOPE
+        join = _JOIN
+        if game_id is not None:
+            # A match-detail click should visit only this game via by_game, even for old recordings.
+            join = "recording_matches m CROSS JOIN recordings r ON m.recording=r.id"
+            where += " AND m.game_id=?"
+            params.append(game_id)
+        conditions = {'all': '', 'clips': ' AND n.end_ms IS NOT NULL', 'favorites': ' AND n.favorite=1',
+                      'mistakes': ' AND n.mistake=1'}[mode]
+        terms = []
+        if tag:
+            conditions += " AND fold(n.tag)=?"
+            terms.append(tag.casefold())
+        if search.strip():
+            conditions += " AND (instr(fold(n.tag),?) OR instr(fold(n.note),?))"
+            needle = search.strip().casefold()
+            terms.extend((needle, needle))
+        first = "NULL"
+        if conditions:
+            clause = f"FROM review_notes n WHERE {_NOTE_SCOPE}{conditions}"
+            first = f"(SELECT MIN(n.position_ms) {clause})"
+            if mode == 'all' and not tag:
+                where += f" AND (instr(fold({_NAME}),?) OR instr(CAST(m.game_id AS TEXT),?) OR EXISTS(SELECT 1 {clause}))"
+                params.extend((needle, needle))
+            else:
+                where += f" AND EXISTS(SELECT 1 {clause})"
+            params.extend(terms)
+        query = f"""SELECT r.id,r.stamp,r.started,{_NAME} AS name,m.game_id,
+                      (SELECT COUNT(*) FROM review_notes n WHERE {_NOTE_SCOPE}) AS notes,
+                      (SELECT COUNT(*) FROM review_notes n WHERE {_NOTE_SCOPE} AND n.end_ms IS NOT NULL) AS clips,
+                      (SELECT COUNT(*) FROM review_notes n WHERE {_NOTE_SCOPE} AND n.favorite=1) AS favorites,
+                      {first} AS first_ms
+                    FROM {join} WHERE {where} ORDER BY r.started DESC,r.id DESC,m.game_id LIMIT ? OFFSET ?"""
+        with self.connection() as db:
+            rows = db.execute(query, (*terms, *params, PAGE_SIZE + 1, offset)).fetchall()
+        return tuple(Item(Match(profile.server, r['game_id'], profile.account),
+                          Clip(r['id'], self._path(r['name']), r['stamp']), r['started'],
+                          r['notes'], r['clips'], r['favorites'], r['first_ms']) for r in rows)
+
+    def moments(self, profile, mode, search='', tag='', offset=0):
+        """One row per saved range, favorite or mistake, even in a multi-match file."""
+        condition = {'clips': 'n.end_ms IS NOT NULL', 'favorites': 'n.favorite=1', 'mistakes': 'n.mistake=1'}[mode]
+        if not self.db.is_file():
+            return ()
+        params = [str(self.folder), profile.account, profile.server]
+        if tag:
+            condition += " AND fold(n.tag)=?"
+            params.append(tag.casefold())
+        if search.strip():
+            condition += f" AND (instr(fold(n.tag),?) OR instr(fold(n.note),?) OR instr(fold({_NAME}),?))"
+            params.extend([search.strip().casefold()] * 3)
+        query = f"""SELECT n.*,r.stamp,r.started,{_NAME} AS name
+                    FROM {_JOIN} CROSS JOIN review_notes n ON {_NOTE_SCOPE}
+                    WHERE {_SCOPE} AND {condition}
+                    ORDER BY r.started DESC,r.id DESC,n.position_ms,n.id LIMIT ? OFFSET ?"""
+        with self.connection() as db:
+            rows = db.execute(query, (*params, PAGE_SIZE + 1, offset)).fetchall()
+        return tuple(Moment(Item(Match(profile.server, r['game_id'], profile.account),
+                                 Clip(r['recording'], self._path(r['name']), r['stamp']), r['started'],
+                                 0, 0, 0, r['position_ms']), _note(r)) for r in rows)
+
+    def _verify(self, db, item):
+        row = db.execute(f"""SELECT {_NAME} AS name,r.stamp FROM {_JOIN}
+                             WHERE {_SCOPE} AND r.id=? AND m.game_id=?""",
+                         (str(self.folder), item.match.account, item.match.server, *item.key)).fetchone()
+        if (row is None or row['stamp'] != item.clip.stamp or self._path(row['name']) != item.clip.path
+                or not valid_folder(self.folder) or _identity(_stamp(item.clip.path)) != item.clip.stamp):
+            raise ValueError("Recording changed")
+
+    def review(self, item):
+        with self.connection() as db:
+            self._verify(db, item)
+            row = db.execute("SELECT * FROM recording_tracks WHERE recording=? AND game_id=?", item.key).fetchone()
+            track = (decode_track(item.match, json.loads(row['spans']), json.loads(row['markers']))
+                     if row else Track(item.match, (), ()))
+            shift = db.execute("SELECT shift_ms FROM review_offsets WHERE recording=? AND game_id=?", item.key).fetchone()
+            notes = tuple(_note(r) for r in db.execute(
+                "SELECT * FROM review_notes WHERE recording=? AND game_id=? ORDER BY position_ms,id", item.key))
+            return Review(item, track, shift[0] if shift else 0, notes)
+
+    def adjust(self, item, shift_ms):
+        if type(shift_ms) is not int or abs(shift_ms) > SHIFT_LIMIT:
+            raise ValueError("Invalid offset")
+        with self.connection(write=True) as db:
+            self._verify(db, item)
+            db.execute("""INSERT INTO review_offsets VALUES(?,?,?)
+                          ON CONFLICT(recording,game_id) DO UPDATE SET shift_ms=excluded.shift_ms""",
+                       (*item.key, shift_ms))
+
+    def change(self, item, previous, updated, duration=MAX_MS):
+        """Optimistic concurrency prevents a stale editor discarding someone else's note."""
+        if updated is None and previous is None:
+            raise ValueError("No edit")
+        if updated is not None:
+            updated = check_note(updated, duration)
+            if updated.id != (previous.id if previous else ''):
+                raise ValueError("Invalid edit")
+        with self.connection(write=True) as db:
+            self._verify(db, item)
+            if previous is not None:
+                row = db.execute("SELECT * FROM review_notes WHERE id=? AND recording=? AND game_id=?",
+                                 (previous.id, *item.key)).fetchone()
+                if row is None or _note(row) != previous:
+                    raise ValueError("Stale edit")
+                db.execute("DELETE FROM review_notes WHERE id=?", (previous.id,))
+            if updated is not None:
+                saved = replace(updated, id=updated.id or uuid4().hex)
+                _put_note(db, item.key, saved)
+                return saved
+        return None
+
+    def patterns(self, profile):
+        """Compare the last ten annotated games with the previous ten for explicit mistake tags."""
+        if not self.db.is_file():
+            return (), 0
+        with self.connection() as db:
+            # Count each game once even if it has multiple recordings and repeated notes.
+            # A continuous OBS file gives several games the same start time.
+            # Their links are inserted in timeline order, independent of game ID.
+            rows = db.execute(f"""SELECT m.game_id,MAX(r.started) AS latest,MAX(m.rowid) AS sequence,
+                n.mistake,n.tag,COUNT(*) AS total
+                FROM review_notes n JOIN recordings r ON r.id=n.recording
+                JOIN recording_matches m ON m.recording=n.recording AND m.game_id=n.game_id
+                WHERE {_SCOPE} GROUP BY m.game_id,n.mistake,fold(n.tag)""",
+                              (str(self.folder), profile.account, profile.server)).fetchall()
+        dates = {}
+        for r in rows:
+            game = r['game_id']
+            dates[game] = max(dates.get(game, ()), (r['latest'], r['sequence']))
+        order = {game: i for i, game in enumerate(sorted(dates, key=dates.get, reverse=True))}
+        tags = {}
+        for r in rows:
+            if r['mistake']:
+                pos = order[r['game_id']]
+                tag = r['tag']
+                values = tags.setdefault(tag.casefold(), [tag, 0, 0, 0, 0])
+                values[1] += 1
+                values[2] += r['total']
+                values[3] += int(pos < 10)
+                values[4] += int(10 <= pos < 20)
+        ranked = sorted((Pattern(*v) for v in tags.values()), key=lambda p: (-p.games, -p.count, p.tag.casefold()))
+        return tuple(ranked), len(order)

@@ -379,6 +379,29 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
         self.fake._MainWindow__unlockInterface.assert_called_once()
         self.ended.assert_not_awaited()
 
+    async def test_live_game_during_install_folder_read_wins_over_earlier_lobby(self):
+        ready, release = asyncio.Event(), asyncio.Event()
+
+        async def status():
+            ready.set()
+            return 'Lobby'
+
+        async def folder():
+            await release.wait()
+            return 'C:/LoL'
+
+        self.conn.getGameStatus.side_effect = status
+        self.conn.getInstallFolder.side_effect = folder
+        start = self.started()
+        await asyncio.wait_for(ready.wait(), 2)
+        self.fake._gameStatusSeq += 1
+        self.fake._gameStatus = 'InProgress'
+        release.set()
+        await start
+        self.fake._MainWindow__syncUpdaterGameStatus.assert_not_called()
+        self.statusChanged.assert_not_awaited()
+        self.fake._MainWindow__unlockInterface.assert_called_once()
+
     async def test_live_event_during_the_downloads_wins_over_the_replay(self):
         self.aramGate.clear()
         task = self.started()
