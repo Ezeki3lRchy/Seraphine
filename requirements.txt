@@ -1,11 +1,11 @@
-pyperclip==1.8.2
+pyperclip==1.11.0
 PySide6==6.12.0
 PySide6-Fluent-Widgets==1.11.3
 PySideSix-Frameless-Window==0.8.2
-Requests==2.32.3
-aiohttp==3.10.10
-psutil==5.9.8
-qasync==0.27.1
-py7zr==0.21.0
-async-lru==2.0.4
+Requests==2.34.2
+aiohttp==3.14.5
+psutil==7.2.2
+qasync==0.28.0
+py7zr==1.1.4
+async-lru==2.4.0
 pywin32==312 ; sys_platform == "win32"

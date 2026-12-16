@@ -16,6 +16,7 @@ import shutil
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 from unittest import mock
 
 import py7zr
@@ -76,11 +77,11 @@ def writeTree(root, files, withManifest=True):
 
 
 def readArchive(path):
-    out = {}
-    with py7zr.SevenZipFile(path, 'r') as z:
-        for name, bio in z.readall().items():
-            out[name.replace('/', '\\')] = bio.read()
-    return out
+    with tempfile.TemporaryDirectory() as tmp, py7zr.SevenZipFile(path, 'r') as z:
+        z.extractall(tmp)
+        root = Path(tmp)
+        return {'\\'.join(p.relative_to(root).parts): p.read_bytes()
+                for p in root.rglob('*') if p.is_file()}
 
 
 class MakeDeltaTest(unittest.TestCase):

@@ -97,7 +97,9 @@ class SmoothBarTest(unittest.TestCase):
                 f.write(os.urandom(400_000) + b'seraphine' * 60_000)
         archive = os.path.join(tmp, 'Seraphine.7z')
         with py7zr.SevenZipFile(archive, 'w') as z:
-            z.writeall(tree, arcname='')
+            # An empty arcname can store the absolute temp directory on Windows.
+            for name in sorted(os.listdir(tree)):
+                z.writeall(os.path.join(tree, name), arcname=name)
 
         bar = self.shown(spinners.SmoothIndeterminateProgressBar)
         frames = []
