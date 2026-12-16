@@ -1,6 +1,7 @@
 """OBS hotkey to filesystem via the real transport, gameflow adapter and SQLite."""
 import asyncio
 from contextlib import closing
+import json
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -11,6 +12,7 @@ from unittest.mock import AsyncMock, Mock, patch
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 
+from app.common.config import cfg
 from app.common.signals import signalBus
 from app.lol import recording_library as lib, recordings as rec
 from app.lol.recording_match import Match
@@ -103,6 +105,7 @@ class RecordingFixture(unittest.IsolatedAsyncioTestCase):
         self.allow_profile.set()
         self.states = asyncio.Queue()
         self.connections = 0
+        self.require_auth = False
         app = web.Application()
         app.router.add_get('/', self._obs)
         server = TestServer(app, host='127.0.0.1')
@@ -111,6 +114,7 @@ class RecordingFixture(unittest.IsolatedAsyncioTestCase):
         self.cfg = self.enterContext(patch.object(rec, 'cfg'))
         self.cfg.get.side_effect = lambda item: item
         self.cfg.obsEnabled = True
+        self.cfg.obsUseLocalSettings = False
         self.cfg.obsAutoRecord = False
         self.cfg.obsFolder = str(self.folder)
         self.cfg.obsRename = True
@@ -136,10 +140,17 @@ class RecordingFixture(unittest.IsolatedAsyncioTestCase):
         self.connections += 1
         ws = self.ws = web.WebSocketResponse(protocols=('obswebsocket.json',))
         await ws.prepare(request)
-        await ws.send_json({'op': 0, 'd': {'rpcVersion': 1}})
+        hello = {'rpcVersion': 1}
+        if self.require_auth:
+            hello['authentication'] = {'salt': 'salt', 'challenge': 'challenge'}
+        await ws.send_json({'op': 0, 'd': hello})
         async for message in ws:
             packet = message.json()
             if packet['op'] == 1:
+                if ('authentication' in hello and packet['d'].get('authentication') !=
+                        'zTM5ki6L2vVvBQiTG9ckH1Lh64AbnCf6XZ226UmnkIA='):
+                    await ws.close(code=4009)
+                    break
                 await ws.send_json({'op': 2, 'd': {'negotiatedRpcVersion': 1}})
                 continue
             req = packet['d']
@@ -203,6 +214,125 @@ class RecordingFixture(unittest.IsolatedAsyncioTestCase):
         window.careerInterface.updateNameIconExp = AsyncMock()
         self.service.summoner = lambda: window.currentSummoner
         return window
+
+
+class LocalSettingsTest(RecordingFixture):
+    """Automatic setup through a real loopback handshake, isolated preferences and file index."""
+
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.require_auth = True
+        self.enterContext(patch.object(rec, 'cfg', cfg))
+        self.enterContext(patch.object(cfg, 'file', self.root / 'seraphine.json'))
+        for item, value in ((cfg.obsEnabled, True), (cfg.obsUseLocalSettings, True), (cfg.obsAutoRecord, False),
+                            (cfg.obsRename, False), (cfg.obsPort, 4455), (cfg.obsFolder, '')):
+            self.addCleanup(cfg.set, item, cfg.get(item), save=False)
+            cfg.set(item, value, save=False)
+        self.settings = self.root / 'obs.json'
+        self.enterContext(patch.object(rec.obs_setup, '_config_path', return_value=self.settings))
+        self.enterContext(patch.object(rec.obs_setup, '_require_closed'))
+        self.settings.write_text(json.dumps(dict(first_load=False, server_enabled=False, auth_required=True,
+                                                server_port=self.cfg.obsPort, server_password='password')))
+        self.directory = str(self.folder)
+        self.code = 100
+
+    async def _request(self, ws, req):
+        if req['requestType'] != 'GetRecordDirectory':
+            return await super()._request(ws, req)
+        await ws.send_json({'op': 7, 'd': {**req, 'requestStatus': {'result': self.code == 100, 'code': self.code},
+                                            'responseData': {'recordDirectory': self.directory}}})
+        self.code = 100
+
+    async def test_first_setup_then_read_only_reconnect_with_new_directory(self):
+        self.assertTrue(rec.obs_setup.enable_server().changed)
+        original = self.settings.read_bytes()
+        self.service.configure()
+        await self._expect('connecting')
+        await self._expect('idle')
+        self.assertEqual(self.requests, ['GetRecordDirectory', 'GetRecordStatus'])
+        self.assertEqual(cfg.get(cfg.obsFolder), str(self.folder))
+        self.assertEqual(cfg.get(cfg.obsPort), self.cfg.obsPort)
+        self.assertNotIn('password', cfg.file.read_text(encoding='utf-8').lower())
+        self._game()
+        await self._hotkey()
+        await self._hotkey(self._video('first.mkv'))
+        await self._expect('linked')
+        self.folder = self.root / '录像'
+        self.folder.mkdir()
+        self.directory = str(self.folder)
+        await self.ws.close()
+        await self._expect('waitObs')
+        await self._expect('idle')
+        self.assertEqual(cfg.get(cfg.obsFolder), self.directory)
+        await self._hotkey()
+        await self._hotkey(self._video('second.mkv'))
+        await self._expect('linked')
+        self.assertEqual([row[1] for row in self._states()], ['first.mkv', 'second.mkv'])
+        self.assertEqual(self.settings.read_bytes(), original)
+        self.assertEqual(len(list(self.root.glob('*.bak'))), 1)
+
+    async def test_missing_expected_challenge_cannot_change_the_library(self):
+        rec.obs_setup.enable_server()
+        self.require_auth = False
+        self.service.configure()
+        await self._expect('connecting')
+        await self._expect('localAuth')
+        self.assertEqual(self.requests, [])
+        self.assertEqual(cfg.get(cfg.obsFolder), '')
+        self.assertFalse(cfg.file.exists())
+
+    async def test_existing_server_without_auth_still_works_when_configured_that_way(self):
+        settings = json.loads(self.settings.read_bytes())
+        self.settings.write_text(json.dumps({**settings, 'auth_required': False, 'server_enabled': True}))
+        self.require_auth = False
+        self.service.configure()
+        await self._expect('connecting')
+        await self._expect('idle')
+        self.assertEqual(cfg.get(cfg.obsFolder), str(self.folder))
+
+    async def test_server_not_ready_at_launch_is_retried(self):
+        rec.obs_setup.enable_server()
+        self.code = 207
+        self.service.configure()
+        await self._expect('connecting')
+        await self._expect('waitObs')
+        await self._expect('idle')
+        self.assertEqual(self.requests, ['GetRecordDirectory', 'GetRecordDirectory', 'GetRecordStatus'])
+
+    async def test_never_enables_or_reads_settings_after_disable(self):
+        self.service.configure()
+        await self._expect('connecting')
+        await self._expect('disabled')
+        self.assertFalse(json.loads(self.settings.read_bytes())['server_enabled'])
+        cfg.set(cfg.obsEnabled, False, save=False)
+        with patch.object(rec.obs_setup, 'read_connection') as read:
+            self.service.configure()
+            await self._expect('off')
+            read.assert_not_called()
+        self.assertEqual(self.connections, 0)
+
+    async def test_bad_directory_or_failed_save_cannot_start_recording(self):
+        rec.obs_setup.enable_server()
+        cfg.set(cfg.obsFolder, str(self.root), save=False)
+        cfg.set(cfg.obsAutoRecord, True, save=False)
+        self._game()
+        for self.directory in (None, 5, '', 'relative', '//server/share/recordings', str(self.folder / 'missing')):
+            with self.subTest(directory=self.directory):
+                self.service.configure()
+                await self._expect('connecting')
+                await self._expect('autoUnavailable')
+                await self._expect('directory')
+                self.assertEqual(cfg.get(cfg.obsFolder), str(self.root))
+        self.directory = str(self.folder)
+        with patch.object(cfg, 'file', self.root):
+            self.service.configure()
+            await self._expect('connecting')
+            await self._expect('autoUnavailable')
+            await self._expect('saveError')
+        self.assertEqual(cfg.get(cfg.obsFolder), str(self.root))
+        self.assertEqual(cfg.get(cfg.obsPort), 4455)
+        self.assertEqual(set(self.requests), {'GetRecordDirectory'})
+        self.assertFalse(self.library.db.exists())
 
 
 class HotkeyTest(RecordingFixture):

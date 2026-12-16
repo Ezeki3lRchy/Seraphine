@@ -14,7 +14,7 @@ _OUTPUTS = 1 << 6
 
 
 class ObsAuthError(ConnectionError):
-    """OBS requested a missing password or rejected the challenge response."""
+    """OBS authentication failed or differs from the local settings."""
 
 
 async def _reject_redirect(session, context, params):
@@ -39,11 +39,13 @@ async def _receive(ws):
     return packet["op"], packet["d"]
 
 
-async def _identify(ws, password):
+async def _identify(ws, password, *, require_auth=False):
     op, hello = await _receive(ws)
     if op != 0 or type(hello.get("rpcVersion")) is not int or hello["rpcVersion"] < 1:
         raise ValueError("Expected OBS Hello")
     data = {"rpcVersion": 1, "eventSubscriptions": _OUTPUTS}
+    if require_auth and "authentication" not in hello:
+        raise ObsAuthError()
     if "authentication" in hello:
         auth = hello["authentication"]
         if not isinstance(auth, dict) or not all(isinstance(auth.get(k), str) and auth[k]
@@ -111,6 +113,9 @@ async def _request(ws, enqueue, request_id, name, params=None, *, first=None):
                 raise ValueError("Unexpected OBS response")
             status = data.get("requestStatus")
             result = data.get("responseData", {})
+            if name == "GetRecordDirectory" and isinstance(status, dict) and status.get("code") == 207:
+                # NotReady: OBS can accept WebSockets before its scene collection has loaded.
+                raise ConnectionError("OBS is still starting")
             if (isinstance(status, dict) and status.get("result") is True
                     and status.get("code") == 100 and isinstance(result, dict)):
                 return result
@@ -170,8 +175,8 @@ def _remux_disabled(profile):
     return value is None or (isinstance(value, str) and value.lower() in ("false", "0"))
 
 
-async def events(port, password, *, capture=None, control=None):
-    """Yield (kind, path) for one connection, beginning with idle or active.
+async def events(port, password, *, capture=None, control=None, discover=False):
+    """Yield (kind, path) for one connection, optionally reporting the directory first.
 
     If supplied, capture(kind, path) runs once on receipt, even during a
     request, and its return value replaces the path. 'ended' and the final
@@ -185,9 +190,20 @@ async def events(port, password, *, capture=None, control=None):
     async with aiohttp.ClientSession(trace_configs=[trace], trust_env=False, timeout=timeout) as session:
         async with session.ws_connect(f"ws://127.0.0.1:{port}/", protocols=("obswebsocket.json",),
                                       timeout=1, heartbeat=30, max_msg_size=64 * 1024) as ws:
-            await asyncio.wait_for(_identify(ws, password), _TIMEOUT)
+            # Local setup supplies a nonempty password exactly when OBS requires authentication.
+            await asyncio.wait_for(_identify(ws, password, require_auth=discover and bool(password)), _TIMEOUT)
             pending = deque()
             ids = count()
+
+            if discover:
+                # A hotkey used before the directory is known still takes priority over
+                # automation. Start indexing only from the subsequent status snapshot.
+                def before_directory(kind, path):
+                    if control is not None:
+                        control.observed(kind)
+
+                result = await _request(ws, before_directory, next(ids), "GetRecordDirectory")
+                yield "directory", result.get("recordDirectory") if result else None
 
             def enqueue(kind, path):
                 if control is not None:

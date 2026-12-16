@@ -5685,6 +5685,74 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>ObsSettingsCard</name>
     <message>
+        <source>Set up OBS</source>
+        <translation>一键配置 OBS</translation>
+    </message>
+    <message>
+        <source>Manual setup</source>
+        <translation>手动配置</translation>
+    </message>
+    <message>
+        <source>Each connection uses the port, password and recording folder from OBS.</source>
+        <translation>每次连接时自动从 OBS 获取端口、密码和录像文件夹。</translation>
+    </message>
+    <message>
+        <source>Use your OBS settings automatically or enter them below.</source>
+        <translation>可自动获取 OBS 设置，也可以在下方手动填写。</translation>
+    </message>
+    <message>
+        <source>From OBS</source>
+        <translation>从 OBS 获取</translation>
+    </message>
+    <message>
+        <source>Allow Seraphine to read the local OBS password and recording folder on each connection? If WebSocket is off, Seraphine will back up the settings and enable it. Other devices on your network may then reach OBS. Disabling the link leaves WebSocket on.</source>
+        <translation>允许 Seraphine 在每次连接时读取本机 OBS 的密码和录像文件夹吗？如果 WebSocket 未开启，Seraphine 会先备份设置，再开启服务。届时，同一网络中的其他设备也可能访问 OBS。停用录像关联后，WebSocket 仍会保持开启。</translation>
+    </message>
+    <message>
+        <source>Checking local OBS settings…</source>
+        <translation>正在检查本机 OBS 设置…</translation>
+    </message>
+    <message>
+        <source>Open OBS once, exit it, then try setup again.</source>
+        <translation>请先启动一次 OBS，退出后重试一键配置。</translation>
+    </message>
+    <message>
+        <source>Could not read OBS settings. Use manual setup.</source>
+        <translation>无法读取 OBS 设置，请手动配置。</translation>
+    </message>
+    <message>
+        <source>Exit OBS completely, then try setup again.</source>
+        <translation>请完全退出 OBS 后重试一键配置。</translation>
+    </message>
+    <message>
+        <source>WebSocket is off in OBS. Run setup again to enable it.</source>
+        <translation>OBS 的 WebSocket 已关闭，请再次点击「一键配置 OBS」将其开启。</translation>
+    </message>
+    <message>
+        <source>Set a WebSocket password and enable authentication in OBS first.</source>
+        <translation>请先在 OBS 中设置 WebSocket 密码并启用身份验证。</translation>
+    </message>
+    <message>
+        <source>Could not back up or update OBS settings. Check write access.</source>
+        <translation>无法备份或更新 OBS 设置，请检查写入权限。</translation>
+    </message>
+    <message>
+        <source>WebSocket is on, but Seraphine could not save the connection.</source>
+        <translation>WebSocket 已开启，但 Seraphine 未能保存连接设置。</translation>
+    </message>
+    <message>
+        <source>Waiting for OBS. Start OBS to connect automatically.</source>
+        <translation>请启动 OBS，Seraphine 会自动连接。</translation>
+    </message>
+    <message>
+        <source>Check the recording folder in OBS, then reconnect.</source>
+        <translation>请在 OBS 中检查录像文件夹，然后重新连接。</translation>
+    </message>
+    <message>
+        <source>OBS rejected its saved password. Check OBS or use manual setup.</source>
+        <translation>使用已保存的密码连接失败，请检查 OBS 设置或手动配置。</translation>
+    </message>
+    <message>
         <source>Could not save settings. Check write access to the configuration folder.</source>
         <translation>无法保存设置，请检查配置文件夹的写入权限。</translation>
     </message>

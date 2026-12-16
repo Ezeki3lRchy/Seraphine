@@ -5531,6 +5531,74 @@ Le chargement pourra prendre plus de temps.</translation>
 <context>
     <name>ObsSettingsCard</name>
     <message>
+        <source>Set up OBS</source>
+        <translation>Configurer OBS</translation>
+    </message>
+    <message>
+        <source>Manual setup</source>
+        <translation>Réglage manuel</translation>
+    </message>
+    <message>
+        <source>Each connection uses the port, password and recording folder from OBS.</source>
+        <translation>À chaque connexion, Seraphine reprend le port, le mot de passe et le dossier vidéo d’OBS.</translation>
+    </message>
+    <message>
+        <source>Use your OBS settings automatically or enter them below.</source>
+        <translation>Reprenez les réglages d’OBS ou saisissez-les ci-dessous.</translation>
+    </message>
+    <message>
+        <source>From OBS</source>
+        <translation>Depuis OBS</translation>
+    </message>
+    <message>
+        <source>Allow Seraphine to read the local OBS password and recording folder on each connection? If WebSocket is off, Seraphine will back up the settings and enable it. Other devices on your network may then reach OBS. Disabling the link leaves WebSocket on.</source>
+        <translation>Autoriser Seraphine à lire le mot de passe et le dossier vidéo d’OBS sur cet ordinateur à chaque connexion ? Si WebSocket est désactivé, Seraphine sauvegardera les réglages avant de l’activer. D’autres appareils du réseau pourront alors accéder à OBS. WebSocket restera actif si vous désactivez la liaison.</translation>
+    </message>
+    <message>
+        <source>Checking local OBS settings…</source>
+        <translation>Vérification des réglages locaux d’OBS…</translation>
+    </message>
+    <message>
+        <source>Open OBS once, exit it, then try setup again.</source>
+        <translation>Ouvrez OBS, quittez-le, puis relancez la configuration.</translation>
+    </message>
+    <message>
+        <source>Could not read OBS settings. Use manual setup.</source>
+        <translation>Lecture des réglages d’OBS impossible. Passez au réglage manuel.</translation>
+    </message>
+    <message>
+        <source>Exit OBS completely, then try setup again.</source>
+        <translation>Quittez complètement OBS, puis relancez la configuration.</translation>
+    </message>
+    <message>
+        <source>WebSocket is off in OBS. Run setup again to enable it.</source>
+        <translation>WebSocket est désactivé dans OBS. Relancez la configuration pour l’activer.</translation>
+    </message>
+    <message>
+        <source>Set a WebSocket password and enable authentication in OBS first.</source>
+        <translation>Définissez un mot de passe WebSocket et activez l’authentification dans OBS.</translation>
+    </message>
+    <message>
+        <source>Could not back up or update OBS settings. Check write access.</source>
+        <translation>Échec de la sauvegarde ou de la mise à jour des réglages d’OBS. Vérifiez les droits d’écriture.</translation>
+    </message>
+    <message>
+        <source>WebSocket is on, but Seraphine could not save the connection.</source>
+        <translation>WebSocket est actif, mais Seraphine n’a pas pu enregistrer la connexion.</translation>
+    </message>
+    <message>
+        <source>Waiting for OBS. Start OBS to connect automatically.</source>
+        <translation>En attente d’OBS. Lancez OBS pour vous connecter automatiquement.</translation>
+    </message>
+    <message>
+        <source>Check the recording folder in OBS, then reconnect.</source>
+        <translation>Vérifiez le dossier vidéo dans OBS, puis reconnectez-vous.</translation>
+    </message>
+    <message>
+        <source>OBS rejected its saved password. Check OBS or use manual setup.</source>
+        <translation>OBS a refusé le mot de passe enregistré. Vérifiez OBS ou passez au réglage manuel.</translation>
+    </message>
+    <message>
         <source>Could not save settings. Check write access to the configuration folder.</source>
         <translation>Enregistrement impossible. Vérifiez les droits d’écriture du dossier de configuration.</translation>
     </message>

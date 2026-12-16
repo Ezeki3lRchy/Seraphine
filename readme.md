@@ -137,16 +137,31 @@ Delete the program folder, then remove the config directory for your platform:
 
 ## Link OBS recordings to your matches
 
-1. In OBS, open **Tools → WebSocket Server Settings** and enable the WebSocket v5 server.
+1. If OBS has never run, open it once and exit completely.
 2. In Seraphine, open **Settings → Functions → OBS recordings**.
-   Enter the same port (default `4455`) and password, then choose the local folder where OBS writes the videos.
    Select **Auto-record matches** for automatic start and stop, or leave it off to use your usual hotkeys.
-   Select **Save and connect**.
-   If OBS requires a password, enter it again each time you launch Seraphine.
-3. Wait for **Connected** before starting a game.
+   Choose **Set up OBS** and confirm.
+   If the WebSocket server is off, close OBS before setup.
+3. Start OBS and wait for **Connected** before starting a game.
    Keep both apps running until the match result is available.
 4. In your own match details, choose **Review in Seraphine** beside **Copy game ID**.
    The movie icon still opens the system player and lets you choose between recordings.
+
+On each connection Seraphine reads the local WebSocket port and password from OBS and asks OBS for the recording folder.
+It never stores the password in Seraphine settings.
+After changing the folder in OBS, reconnect with **Save and connect**.
+
+Setup supports the standard OBS WebSocket v5 JSON configuration on Windows and macOS.
+To enable a disabled server, setup requires password authentication and backs up the original `config.json` as `config.seraphine-*.bak` in the same folder before changing only `server_enabled`.
+Keep that backup private because it contains the password.
+The server may be reachable from other devices on the network.
+**Disable** stops Seraphine from connecting and leaves the OBS server running.
+To turn the server off, use **Tools → WebSocket Server Settings** in OBS.
+
+For manual setup, enable WebSocket in OBS and enter its port (default `4455`) and password in Seraphine.
+If automatic setup is active, choose **Manual setup** first.
+Select the local folder where OBS writes videos and click **Save and connect**.
+Manual passwords last only for the current session.
 
 Automatic recording is off by default and requires OBS to be running.
 When enabled, Seraphine starts recording once it confirms that you are playing, during loading or in the game.

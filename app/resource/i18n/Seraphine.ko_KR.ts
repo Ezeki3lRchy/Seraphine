@@ -5531,6 +5531,74 @@ when they are used by Seraphine, which will cost more time</source>
 <context>
     <name>ObsSettingsCard</name>
     <message>
+        <source>Set up OBS</source>
+        <translation>OBS 자동 설정</translation>
+    </message>
+    <message>
+        <source>Manual setup</source>
+        <translation>수동 설정</translation>
+    </message>
+    <message>
+        <source>Each connection uses the port, password and recording folder from OBS.</source>
+        <translation>연결할 때마다 OBS에 설정된 포트, 비밀번호, 녹화 폴더를 사용합니다.</translation>
+    </message>
+    <message>
+        <source>Use your OBS settings automatically or enter them below.</source>
+        <translation>OBS 설정을 자동으로 가져오거나 아래에 직접 입력하세요.</translation>
+    </message>
+    <message>
+        <source>From OBS</source>
+        <translation>OBS에서 가져옴</translation>
+    </message>
+    <message>
+        <source>Allow Seraphine to read the local OBS password and recording folder on each connection? If WebSocket is off, Seraphine will back up the settings and enable it. Other devices on your network may then reach OBS. Disabling the link leaves WebSocket on.</source>
+        <translation>연결할 때마다 Seraphine이 이 컴퓨터의 OBS 비밀번호와 녹화 폴더를 읽도록 허용할까요? WebSocket이 꺼져 있으면 설정을 백업한 후 켭니다. 그러면 같은 네트워크의 다른 기기에서도 OBS에 접근할 수 있습니다. 연동을 해제해도 WebSocket은 계속 켜져 있습니다.</translation>
+    </message>
+    <message>
+        <source>Checking local OBS settings…</source>
+        <translation>이 컴퓨터의 OBS 설정 확인 중…</translation>
+    </message>
+    <message>
+        <source>Open OBS once, exit it, then try setup again.</source>
+        <translation>OBS를 한 번 실행한 후 종료하고 자동 설정을 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>Could not read OBS settings. Use manual setup.</source>
+        <translation>OBS 설정을 읽을 수 없습니다. 수동으로 설정하세요.</translation>
+    </message>
+    <message>
+        <source>Exit OBS completely, then try setup again.</source>
+        <translation>OBS를 완전히 종료한 후 자동 설정을 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>WebSocket is off in OBS. Run setup again to enable it.</source>
+        <translation>OBS에서 WebSocket이 꺼져 있습니다. 다시 자동 설정하면 켜집니다.</translation>
+    </message>
+    <message>
+        <source>Set a WebSocket password and enable authentication in OBS first.</source>
+        <translation>먼저 OBS에서 WebSocket 비밀번호를 설정하고 인증을 켜세요.</translation>
+    </message>
+    <message>
+        <source>Could not back up or update OBS settings. Check write access.</source>
+        <translation>OBS 설정을 백업하거나 변경할 수 없습니다. 쓰기 권한을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>WebSocket is on, but Seraphine could not save the connection.</source>
+        <translation>WebSocket은 켜졌지만 Seraphine이 연결 설정을 저장하지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Waiting for OBS. Start OBS to connect automatically.</source>
+        <translation>OBS를 기다리는 중입니다. OBS를 실행하면 자동으로 연결됩니다.</translation>
+    </message>
+    <message>
+        <source>Check the recording folder in OBS, then reconnect.</source>
+        <translation>OBS에서 녹화 폴더를 확인하고 다시 연결하세요.</translation>
+    </message>
+    <message>
+        <source>OBS rejected its saved password. Check OBS or use manual setup.</source>
+        <translation>OBS에서 저장된 비밀번호를 거부했습니다. OBS를 확인하거나 수동으로 설정하세요.</translation>
+    </message>
+    <message>
         <source>Could not save settings. Check write access to the configuration folder.</source>
         <translation>설정을 저장할 수 없습니다. 설정 폴더의 쓰기 권한을 확인하세요.</translation>
     </message>

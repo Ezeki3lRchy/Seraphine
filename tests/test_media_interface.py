@@ -119,6 +119,24 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(self.view.aclose)
         signalBus.recordingOwnerChanged.emit({'puuid': 'reviewer'})
 
+    async def test_obs_reconnect_only_updates_an_idle_linked_library(self):
+        other = self.root / 'new'
+        other.mkdir()
+        cfg.set(cfg.obsFolder, str(other), save=False)
+        signalBus.obsDirectoryChanged.emit()
+        self.assertEqual(self.view.folder, other)
+        self.view._reset(self.root)
+        cfg.set(cfg.obsFolder, str(self.folder), save=False)
+        signalBus.obsDirectoryChanged.emit()
+        self.assertEqual(self.view.folder, self.root)
+        self.view._reset(self.folder)
+        self.add()
+        await self.open_one()
+        cfg.set(cfg.obsFolder, str(other), save=False)
+        signalBus.obsDirectoryChanged.emit()
+        self.assertEqual(self.view.folder, self.folder)
+        self.assertIs(self.view.stack.currentWidget(), self.view.player)
+
     def add(self, match=MATCH, name='game.mkv'):
         path = self.folder / name
         path.write_bytes(b'placeholder')

@@ -1,4 +1,5 @@
 """Local OBS recording preferences and connection status."""
+import asyncio
 from html import escape
 from pathlib import Path
 
@@ -8,8 +9,9 @@ from PySide6.QtWidgets import QFileDialog, QGridLayout, QHBoxLayout, QLineEdit, 
 from app.common.config import cfg
 from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, CheckBox, ExpandGroupSettingCard,
                                        FluentIcon, InfoBar, InfoBarPosition, LineEdit,
-                                       PrimaryPushButton, PushButton, SpinBox)
+                                       MessageBoxBase, PrimaryPushButton, PushButton, SpinBox, SubtitleLabel)
 from app.common.signals import signalBus
+from app.lol import obs_setup
 
 
 class _PortBox(SpinBox):
@@ -30,6 +32,17 @@ class ObsSettingsCard(ExpandGroupSettingCard):
             'connecting': self.tr("Connecting to OBS on this computer…"),
             'disconnected': self.tr("OBS unavailable. Check the server and port. Retrying…"),
             'auth': self.tr("Enter the OBS WebSocket password and connect again."),
+            'setup': self.tr("Checking local OBS settings…"),
+            'missing': self.tr("Open OBS once, exit it, then try setup again."),
+            'invalid': self.tr("Could not read OBS settings. Use manual setup."),
+            'running': self.tr("Exit OBS completely, then try setup again."),
+            'disabled': self.tr("WebSocket is off in OBS. Run setup again to enable it."),
+            'unsafe': self.tr("Set a WebSocket password and enable authentication in OBS first."),
+            'write': self.tr("Could not back up or update OBS settings. Check write access."),
+            'enabledUnsaved': self.tr("WebSocket is on, but Seraphine could not save the connection."),
+            'waitObs': self.tr("Waiting for OBS. Start OBS to connect automatically."),
+            'directory': self.tr("Check the recording folder in OBS, then reconnect."),
+            'localAuth': self.tr("OBS rejected its saved password. Check OBS or use manual setup."),
             'idle': self.tr("Connected. Waiting for a recording."),
             'recording': self.tr("OBS is recording."),
             'autoUnavailable': self.tr("OBS is not connected. Check the server and password."),
@@ -53,19 +66,20 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         grid.setContentsMargins(48, 16, 44, 18)
         grid.setSpacing(12)
         grid.setColumnStretch(1, 1)
-        guide = CaptionLabel(self.tr("In OBS, enable the server under Tools > WebSocket Server Settings."))
-        grid.addWidget(guide, 0, 0, 1, 3)
+        self.setupButton = PushButton()
+        self.guide = CaptionLabel()
+        self.guide.setWordWrap(True)
+        grid.addWidget(self.setupButton, 0, 0)
+        grid.addWidget(self.guide, 0, 1, 1, 2)
 
         self.port = _PortBox()
         self.port.setRange(*cfg.obsPort.range)
         self.port.setValue(cfg.get(cfg.obsPort))
         self.password = LineEdit()
         self.password.setEchoMode(QLineEdit.Password)
-        self.password.setPlaceholderText(self.tr("For this session only"))
         self.folder = LineEdit()
         self.folder.setReadOnly(True)
         self.folder.setText(cfg.get(cfg.obsFolder))
-        self.folder.setPlaceholderText(self.tr("Only files directly in this folder are linked"))
         self.browse = PushButton(self.tr("Choose folder"))
         self.rename = CheckBox(self.tr("Rename with champion, result and KDA"))
         self.rename.setChecked(cfg.get(cfg.obsRename))
@@ -95,14 +109,79 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         grid.addLayout(actions, 7, 0, 1, 3)
         self.addGroupWidget(form)
 
+        self._setupTask = None
+        self._setMode(cfg.get(cfg.obsEnabled) and cfg.get(cfg.obsUseLocalSettings))
+        self.setupButton.clicked.connect(self._chooseMode)
         self.browse.clicked.connect(self._chooseFolder)
         self.disableButton.clicked.connect(self._disable)
         self.applyButton.clicked.connect(self._apply)
         signalBus.obsStatusChanged.connect(self._showStatus)
+        signalBus.obsDirectoryChanged.connect(self._syncFields)
         self._showStatus('connecting' if cfg.get(cfg.obsEnabled) else 'off', '')
+
+    def _setMode(self, local):
+        self._local = local
+        self.setupButton.setText(self.tr("Manual setup") if local else self.tr("Set up OBS"))
+        self.guide.setText(self.tr("Each connection uses the port, password and recording folder from OBS.")
+                           if local else self.tr("Use your OBS settings automatically or enter them below."))
+        self.password.setPlaceholderText(self.tr("From OBS") if local else self.tr("For this session only"))
+        self.folder.setPlaceholderText(self.tr("From OBS") if local else
+                                       self.tr("Only files directly in this folder are linked"))
+        for widget in (self.port, self.password, self.browse):
+            widget.setEnabled(not local)
+        if local:
+            self.password.clear()
+            self._syncFields()
+
+    def _syncFields(self):
+        if self._local:
+            self.port.setValue(cfg.get(cfg.obsPort))
+            self.folder.setText(cfg.get(cfg.obsFolder))
+
+    def _chooseMode(self):
+        if self._local:
+            self._setMode(False)
+            return
+        box = MessageBoxBase(self.window())
+        box.widget.setFixedWidth(460)
+        box.viewLayout.addWidget(SubtitleLabel(self.tr("Set up OBS")))
+        explanation = BodyLabel(self.tr(
+            "Allow Seraphine to read the local OBS password and recording folder on each connection? "
+            "If WebSocket is off, Seraphine will back up the settings and enable it. "
+            "Other devices on your network may then reach OBS. Disabling the link leaves WebSocket on."))
+        explanation.setWordWrap(True)
+        box.viewLayout.addWidget(explanation)
+        box.setAttribute(Qt.WA_DeleteOnClose)
+        box.yesButton.setText(self.tr("Set up OBS"))
+        box.accepted.connect(self._startSetup)
+        box.open()
+
+    def _startSetup(self):
+        if self._setupTask is None:
+            self.view.setEnabled(False)
+            self._showStatus('setup', '')
+            self._setupTask = asyncio.create_task(self._setup())
+
+    async def _setup(self):
+        try:
+            connection = await asyncio.to_thread(obs_setup.enable_server)
+            if self._save(True, connection.port, cfg.get(cfg.obsFolder)):
+                self._setMode(True)
+                signalBus.obsSettingsChanged.emit('')
+                if connection.changed:
+                    self._showStatus('waitObs', '')
+            elif connection.changed:
+                self._showStatus('enabledUnsaved', '')
+        except obs_setup.SetupError as exc:
+            self._showStatus(exc.code, '')
+        finally:
+            self._setupTask = None
+            self.view.setEnabled(True)
 
     def _showStatus(self, state, detail):
         self.disableButton.setEnabled(cfg.get(cfg.obsEnabled))
+        if state == 'disabled':
+            self._setMode(False)
         message = self._messages[state]
         if detail and state in ('saved', 'linked'):
             name = self.card.contentLabel.fontMetrics().elidedText(detail, Qt.ElideMiddle, 400)
@@ -128,10 +207,14 @@ class ObsSettingsCard(ExpandGroupSettingCard):
 
     def _apply(self):
         folder = self.folder.text()
-        if not Path(folder).is_absolute() or QDir.fromNativeSeparators(folder).startswith('//'):
+        if not self._local and (not Path(folder).is_absolute() or QDir.fromNativeSeparators(folder).startswith('//')):
             self._showStatus('folder', '')
             return
-        changes = [(cfg.obsPort, self.port.value()), (cfg.obsFolder, folder),
+        if self._save(self._local, self.port.value(), folder):
+            signalBus.obsSettingsChanged.emit('' if self._local else self.password.text())
+
+    def _save(self, local, port, folder):
+        changes = [(cfg.obsPort, port), (cfg.obsFolder, folder), (cfg.obsUseLocalSettings, local),
                    (cfg.obsRename, self.rename.isChecked()), (cfg.obsAutoRecord, self.autoRecord.isChecked()),
                    (cfg.obsEnabled, True)]
         previous = [(item, cfg.get(item)) for item, _ in changes]
@@ -143,14 +226,16 @@ class ObsSettingsCard(ExpandGroupSettingCard):
             for item, value in previous:
                 cfg.set(item, value, save=False)
             self._showStatus('saveError', '')
-            return
+            return False
         self._showStatus('connecting', '')
-        signalBus.obsSettingsChanged.emit(self.password.text())
+        return True
 
     def _disable(self):
         self.password.clear()
         # Stop watching even when the preferences file is read-only.
         cfg.set(cfg.obsEnabled, False, save=False)
+        cfg.set(cfg.obsUseLocalSettings, False, save=False)
+        self._setMode(False)
         self._showStatus('off', '')
         signalBus.obsSettingsChanged.emit('')
         try:

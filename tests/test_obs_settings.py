@@ -1,4 +1,5 @@
 """Offscreen OBS settings, including the real QConfig serialization path."""
+import asyncio
 import json
 import os
 from pathlib import Path
@@ -9,10 +10,13 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import Qt, QTranslator
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLineEdit
 
 from app.common.config import cfg
+from app.common.qfluentwidgets import BodyLabel, MessageBoxBase
 from app.common.signals import SignalBus, signalBus
+from app.lol import obs_setup
 from app.view.obs_settings import ObsSettingsCard
 from app.view.setting_interface import SettingInterface
 
@@ -27,7 +31,8 @@ class ObsSettingsTest(unittest.TestCase):
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.config = self.folder / 'config.json'
         self.enterContext(patch.object(cfg, 'file', self.config))
-        for item in (cfg.obsEnabled, cfg.obsPort, cfg.obsFolder, cfg.obsRename, cfg.obsAutoRecord):
+        for item in (cfg.obsEnabled, cfg.obsPort, cfg.obsFolder, cfg.obsRename, cfg.obsAutoRecord,
+                     cfg.obsUseLocalSettings):
             self.addCleanup(cfg.set, item, cfg.get(item), save=False)
             cfg.set(item, item.defaultValue, save=False)
         self.changes = []
@@ -39,6 +44,7 @@ class ObsSettingsTest(unittest.TestCase):
         card = ObsSettingsCard()
         self.addCleanup(card.deleteLater)
         self.addCleanup(signalBus.obsStatusChanged.disconnect, card._showStatus)
+        self.addCleanup(signalBus.obsDirectoryChanged.disconnect, card._syncFields)
         return card
 
     def test_apply_and_disable_only_persist_public_settings(self):
@@ -64,7 +70,8 @@ class ObsSettingsTest(unittest.TestCase):
         raw = self.config.read_text(encoding='utf-8')
         self.assertNotIn('secret', raw)
         self.assertEqual(json.loads(raw)['OBS'], {
-            'Enabled': True, 'Port': 4456, 'Folder': str(self.folder), 'Rename': False, 'AutoRecord': True})
+            'Enabled': True, 'Port': 4456, 'Folder': str(self.folder), 'Rename': False, 'AutoRecord': True,
+            'UseLocalSettings': False})
         self.assertTrue(self.buildCard().autoRecord.isChecked())
         self.assertEqual(self.buildCard().password.text(), '')
 
@@ -81,11 +88,87 @@ class ObsSettingsTest(unittest.TestCase):
 
     def test_malformed_recording_preferences_never_grant_permission(self):
         self.assertIs(cfg.obsAutoRecord.defaultValue, False)
-        for item in (cfg.obsAutoRecord, cfg.obsEnabled, cfg.obsRename):
+        self.assertIs(cfg.obsUseLocalSettings.defaultValue, False)
+        for item in (cfg.obsAutoRecord, cfg.obsEnabled, cfg.obsRename, cfg.obsUseLocalSettings):
             for value in (None, 'false', 'true', 0, 1, [], {}, False, True):
                 with self.subTest(key=item.key, value=value):
                     item.deserializeFrom(value)
                     self.assertIs(cfg.get(item), value is True)
+
+    def test_consent_is_required_before_accessing_obs(self):
+        page = SettingInterface()
+        self.addCleanup(page.deleteLater)
+        self.addCleanup(page.close)
+        self.assertCardFits(page)
+        with patch.object(obs_setup, 'enable_server') as enable:
+            page.obsCard.setupButton.click()
+            QTest.qWait(230)
+            dialog = page.findChild(MessageBoxBase)
+            self.assertTrue(dialog.isVisible())
+            self.assertTrue(dialog.rect().contains(dialog.widget.geometry()))
+            text = dialog.widget.findChild(BodyLabel)
+            self.assertIn('network', text.text())
+            self.assertGreaterEqual(text.height(), text.heightForWidth(text.width()))
+            dialog.cancelButton.click()
+            QTest.qWait(130)
+            enable.assert_not_called()
+        self.assertFalse(self.config.exists())
+        self.assertFalse(self.changes)
+
+    def test_setup_uses_obs_without_copying_the_password_and_can_switch_back(self):
+        card = self.buildCard()
+        card.password.setText('manual-secret')
+        card.autoRecord.setChecked(True)
+
+        async def approve():
+            card._startSetup()
+            self.assertFalse(card.setupButton.isEnabled())
+            card._startSetup()
+            await card._setupTask
+
+        result = obs_setup.Connection(4567, 'obs-secret', True)
+        with patch.object(obs_setup, 'enable_server', return_value=result) as enable:
+            asyncio.run(approve())
+            enable.assert_called_once_with()
+        self.assertTrue(card.setupButton.isEnabled())
+        self.assertEqual(self.changes, [''])
+        self.assertIn('Start OBS', card.card.contentLabel.text())
+        self.assertEqual(card.password.text(), '')
+        self.assertEqual(card.port.value(), 4567)
+        self.assertFalse(card.browse.isEnabled())
+        self.assertNotIn('secret', self.config.read_text(encoding='utf-8'))
+        self.assertTrue(cfg.get(cfg.obsAutoRecord))
+        self.assertTrue(cfg.get(cfg.obsUseLocalSettings))
+        restored = self.buildCard()
+        self.assertFalse(restored.password.isEnabled())
+        cfg.set(cfg.obsFolder, str(self.folder), save=False)
+        signalBus.obsDirectoryChanged.emit()
+        self.assertEqual(restored.folder.text(), str(self.folder))
+        restored.applyButton.click()
+        self.assertTrue(cfg.get(cfg.obsUseLocalSettings))
+        restored.setupButton.click()
+        self.assertTrue(restored.browse.isEnabled())
+        restored.password.setText('manual-secret')
+        restored.applyButton.click()
+        self.assertFalse(cfg.get(cfg.obsUseLocalSettings))
+        self.assertEqual(self.changes, ['', '', 'manual-secret'])
+        self.assertNotIn('secret', self.config.read_text(encoding='utf-8'))
+
+    def test_setup_failure_does_not_connect_or_grant_future_access(self):
+        card = self.buildCard()
+        for reason in ('missing', 'invalid', 'running', 'unsafe', 'write'):
+            with self.subTest(reason=reason), patch.object(obs_setup, 'enable_server',
+                                                          side_effect=obs_setup.SetupError(reason)):
+                asyncio.run(card._setup())
+                self.assertEqual(card.card.contentLabel.text(), card._messages[reason])
+                self.assertFalse(self.config.exists())
+        with patch.object(cfg, 'file', self.folder), patch.object(
+                obs_setup, 'enable_server', return_value=obs_setup.Connection(4578, 'private', True)):
+            asyncio.run(card._setup())
+        self.assertIn('WebSocket is on', card.card.contentLabel.text())
+        self.assertFalse(cfg.get(cfg.obsEnabled))
+        self.assertFalse(cfg.get(cfg.obsUseLocalSettings))
+        self.assertFalse(self.changes)
 
     def test_automatic_control_warnings_are_visible_outside_settings(self):
         # Other settings pages can still be awaiting Qt's deferred deletion in a full run.
@@ -171,7 +254,8 @@ class ObsSettingsTest(unittest.TestCase):
         self.assertEqual(edit.text(), '65535')
         self.assertTrue(card.port.rect().contains(edit.geometry()))
         self.assertFalse(edit.geometry().intersects(card.port.upButton.geometry()))
-        for widget in (card.password, card.port, card.folder, card.browse, card.autoRecord, card.autoHint, card.rename,
+        for widget in (card.setupButton, card.guide, card.password, card.port, card.folder, card.browse,
+                       card.autoRecord, card.autoHint, card.rename,
                        card.disableButton, card.applyButton):
             with self.subTest(widget=type(widget).__name__):
                 self.assertGreaterEqual(widget.width(), widget.minimumSizeHint().width())
@@ -189,6 +273,7 @@ class ObsSettingsTest(unittest.TestCase):
         card = page.obsCard
         self.assertCardFits(page)
         self.assertEqual(card.card.titleLabel.text(), 'OBS 录像')
+        self.assertEqual(card.setupButton.text(), '一键配置 OBS')
         self.assertEqual(card.autoRecord.text(), '自动录制对局')
         self.assertIn('5 秒', card.autoHint.text())
         self.assertEqual(card.applyButton.text(), '保存并连接')

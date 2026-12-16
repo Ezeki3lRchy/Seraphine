@@ -61,6 +61,7 @@ class RecordingButton(ToolButton):
         self.installEventFilter(ToolTipFilter(self, 500, ToolTipPosition.LEFT))
         self.clicked.connect(self._choose)
         signalBus.obsStatusChanged.connect(self._status)
+        signalBus.obsDirectoryChanged.connect(self.refresh)
         signalBus.recordingLinksChanged.connect(self._changed)
         signalBus.recordingContext.connect(self._context)
         signalBus.currentSummonerProfileChanged.connect(self._profile)

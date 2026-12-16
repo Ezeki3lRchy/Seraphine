@@ -77,6 +77,7 @@ class Config(QConfig):
     obsFolder = ConfigItem("OBS", "Folder", "")
     obsRename = ConfigItem("OBS", "Rename", True, _ObsFlag())
     obsAutoRecord = ConfigItem("OBS", "AutoRecord", False, _ObsFlag())
+    obsUseLocalSettings = ConfigItem("OBS", "UseLocalSettings", False, _ObsFlag())
 
     lolFolder = ConfigItem("General", "LolPath", [])
     enableStartLolWithApp = ConfigItem("General", "EnableStartLolWithApp",

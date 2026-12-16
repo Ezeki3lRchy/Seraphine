@@ -48,6 +48,7 @@ class MediaInterface(SeraphineInterface):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.folder = _configured()
+        self._obsFolder = self.folder
         self.owner = None
         self.catalog = None
         self.player = None
@@ -69,6 +70,7 @@ class MediaInterface(SeraphineInterface):
         signalBus.recordingOwnerChanged.connect(self._ownerChanged)
         signalBus.recordingLinksChanged.connect(self._linked)
         signalBus.obsSettingsChanged.connect(self._settings)
+        signalBus.obsDirectoryChanged.connect(self._followOBS)
         signalBus.recordingContext.connect(self._game)
 
     def _theme(self):
@@ -110,7 +112,17 @@ class MediaInterface(SeraphineInterface):
             self._reset(self.folder)
 
     def _settings(self, _):
-        self._reset(_configured())
+        self._obsFolder = _configured()
+        self._reset(self._obsFolder)
+
+    def _followOBS(self):
+        # A background reconnect must not displace an independent library,
+        # interrupt a write, close a picker or discard a player's unsaved note.
+        previous, self._obsFolder = self._obsFolder, _configured()
+        if (self._closed or self._busy or self.dialog or self.folder != previous
+                or previous == self._obsFolder or self.stack.currentWidget() is not self.catalog):
+            return
+        self._reset(self._obsFolder)
 
     def _linked(self, match):
         if not self.owner or self.owner == Profile(match.account, match.server):

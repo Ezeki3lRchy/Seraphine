@@ -50,6 +50,7 @@ class SignalBus(QObject):
 
     # OBS: the password is only passed at connect time, never stored in cfg.
     obsSettingsChanged = Signal(str)
+    obsDirectoryChanged = Signal()  # refresh the library without restarting the OBS connection
     obsStatusChanged = Signal(str, str)  # state, optional recording filename
     recordingLinksChanged = Signal(object)  # Match whose playable files changed
     recordingOwnerChanged = Signal(object)  # current profile or None after client shutdown

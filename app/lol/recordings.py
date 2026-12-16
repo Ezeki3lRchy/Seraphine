@@ -1,5 +1,6 @@
 """Link manual and opt-in automatic OBS recordings to verified local games."""
 import asyncio
+from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import replace
 from pathlib import Path
 import sqlite3
@@ -9,7 +10,7 @@ import time
 from app.common.config import cfg
 from app.common.logger import logger
 from app.common.signals import signalBus
-from . import obs_client
+from . import obs_client, obs_setup
 from .auto_recording import AutoRecording
 from .connector import connector
 from .recording_events import CaptureClock
@@ -240,8 +241,9 @@ class RecordingService:
         if not cfg.get(cfg.obsEnabled):
             self.notify('off', '')
             return
+        local = cfg.get(cfg.obsUseLocalSettings) is True
         folder = cfg.get(cfg.obsFolder)
-        if not isinstance(folder, str) or not folder:
+        if not local and (not isinstance(folder, str) or not folder):
             self.notify('folder', '')
             return
         self._wake = asyncio.Event()
@@ -249,7 +251,7 @@ class RecordingService:
         if cfg.get(cfg.obsAutoRecord) is True:
             self._auto = AutoRecording(self.notify, self._handled_match)
             self._auto.game(self.timeline.phase, self.timeline.match)
-        task = asyncio.ensure_future(self._run(tuple(self._tasks), Path(folder),
+        task = asyncio.ensure_future(self._run(tuple(self._tasks), None if local else Path(folder),
                                                cfg.get(cfg.obsPort), password, cfg.get(cfg.obsRename)))
         self._current = task
         self._tasks.add(task)
@@ -281,27 +283,32 @@ class RecordingService:
             if previous:
                 # In-flight disk operations must finish before the new worker can claim the same row.
                 await asyncio.shield(asyncio.gather(*previous, return_exceptions=True))
-            if not await asyncio.to_thread(valid_folder, folder):
+            if folder is not None and not await asyncio.to_thread(valid_folder, folder):
                 self.notify('folder', '')
                 return
-            library = RecordingLibrary(folder)
-            inbox = asyncio.Queue(maxsize=128)
-            writer = asyncio.create_task(self._index(library, rename, inbox))
-            worker = asyncio.create_task(self._worker(library, rename))
-            try:
-                await self._listen(library, inbox, port, password)
-            finally:
-                # Stop renames immediately, then drain the stops already received.
-                worker.cancel()
-                try:
-                    await asyncio.wait_for(self._drain(inbox, writer), 8)
-                except asyncio.TimeoutError:
-                    logger.warning("recording index did not drain before shutdown", "OBS")
-                    writer.cancel()
-                await asyncio.gather(writer, worker, return_exceptions=True)
+            async with AsyncExitStack() as stack:
+                await self._listen(stack, folder, port, password, rename)
         except Exception as exc:
             logger.warning(f"recording service: {type(exc).__name__}", "OBS")
             self.notify('error', '')
+
+    @asynccontextmanager
+    async def _library(self, folder, rename):
+        library = RecordingLibrary(folder)
+        inbox = asyncio.Queue(maxsize=128)
+        writer = asyncio.create_task(self._index(library, rename, inbox))
+        worker = asyncio.create_task(self._worker(library, rename))
+        try:
+            yield library, inbox
+        finally:
+            # Stop renames immediately, then drain the stops already received.
+            worker.cancel()
+            try:
+                await asyncio.wait_for(self._drain(inbox, writer), 8)
+            except asyncio.TimeoutError:
+                logger.warning("recording index did not drain before shutdown", "OBS")
+                writer.cancel()
+            await asyncio.gather(writer, worker, return_exceptions=True)
 
     @staticmethod
     async def _drain(inbox, writer):
@@ -334,8 +341,11 @@ class RecordingService:
             self._check_roster()
         return self._revision, recording
 
-    async def _listen(self, library, inbox, port, password):
+    async def _listen(self, stack, folder, port, password, rename):
         control = self._auto
+        local = folder is None
+        if not local:
+            library, inbox = await stack.enter_async_context(self._library(folder, rename))
         delay = 1
         while True:
             captured = {}
@@ -347,9 +357,20 @@ class RecordingService:
                 return revision
 
             try:
-                stream = obs_client.events(port, password, capture=capture, control=control)
+                if local:
+                    connection = await asyncio.to_thread(obs_setup.read_connection)
+                    port, password = connection.port, connection.password
+                stream = obs_client.events(port, password, capture=capture, control=control, discover=local)
                 try:
-                    async for kind, revision in stream:
+                    async for kind, payload in stream:
+                        if kind == 'directory':
+                            detected = await self._directory(payload, port)
+                            if folder != detected:
+                                await stack.aclose()
+                                folder = detected
+                                library, inbox = await stack.enter_async_context(self._library(folder, rename))
+                            continue
+                        revision = payload
                         delay = 1
                         if kind == 'ended':
                             continue
@@ -372,8 +393,11 @@ class RecordingService:
                     for revision, observed in captured.items():
                         await inbox.put((revision, observed, 'remux'))
                     await stream.aclose()
+            except obs_setup.SetupError as exc:
+                self.notify(exc.code, '')
+                return
             except obs_client.ObsAuthError:
-                self.notify('auth', '')
+                self.notify('localAuth' if local else 'auth', '')
                 return
             except Exception as exc:
                 if delay == 1:
@@ -382,9 +406,30 @@ class RecordingService:
             self._pause_work()
             self.idle = False
             self.timeline.reset()
-            self.notify('disconnected', '')
+            self.notify('waitObs' if local else 'disconnected', '')
             await asyncio.sleep(delay)
             delay = min(30, delay * 2)
+
+    async def _directory(self, value, port):
+        # Never trust a previous folder or infer one from a recording event.
+        folder = Path(value) if isinstance(value, str) and value else None
+        try:
+            if folder is None or not await asyncio.to_thread(valid_folder, folder):
+                raise obs_setup.SetupError('directory')
+        except (OSError, RuntimeError, ValueError):
+            raise obs_setup.SetupError('directory') from None
+        previous = cfg.get(cfg.obsFolder), cfg.get(cfg.obsPort)
+        if previous != (str(folder), port):
+            cfg.set(cfg.obsFolder, str(folder), save=False)
+            cfg.set(cfg.obsPort, port, save=False)
+            try:
+                cfg.save()
+            except OSError:
+                cfg.set(cfg.obsFolder, previous[0], save=False)
+                cfg.set(cfg.obsPort, previous[1], save=False)
+                raise obs_setup.SetupError('saveError') from None
+            signalBus.obsDirectoryChanged.emit()
+        return folder
 
     def _ready(self, state, name=''):
         self.idle = True

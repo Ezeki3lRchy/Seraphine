@@ -5531,6 +5531,74 @@ when they are used by Seraphine, which will cost more time</source>
 <context>
     <name>ObsSettingsCard</name>
     <message>
+        <source>Set up OBS</source>
+        <translation>OBS を自動設定</translation>
+    </message>
+    <message>
+        <source>Manual setup</source>
+        <translation>手動設定</translation>
+    </message>
+    <message>
+        <source>Each connection uses the port, password and recording folder from OBS.</source>
+        <translation>接続するたびに OBS のポート、パスワード、録画フォルダーを取得します。</translation>
+    </message>
+    <message>
+        <source>Use your OBS settings automatically or enter them below.</source>
+        <translation>OBS の設定を自動で取得するか、下の欄に入力してください。</translation>
+    </message>
+    <message>
+        <source>From OBS</source>
+        <translation>OBS から取得</translation>
+    </message>
+    <message>
+        <source>Allow Seraphine to read the local OBS password and recording folder on each connection? If WebSocket is off, Seraphine will back up the settings and enable it. Other devices on your network may then reach OBS. Disabling the link leaves WebSocket on.</source>
+        <translation>接続するたびに、この PC の OBS のパスワードと録画フォルダーを Seraphine が読み取ることを許可しますか？ WebSocket がオフの場合は、設定をバックアップしてからオンにします。同じネットワークの他の端末からも OBS に接続できる場合があります。連携を解除しても WebSocket はオンのままです。</translation>
+    </message>
+    <message>
+        <source>Checking local OBS settings…</source>
+        <translation>この PC の OBS 設定を確認中…</translation>
+    </message>
+    <message>
+        <source>Open OBS once, exit it, then try setup again.</source>
+        <translation>一度 OBS を起動してから終了し、もう一度自動設定をお試しください。</translation>
+    </message>
+    <message>
+        <source>Could not read OBS settings. Use manual setup.</source>
+        <translation>OBS の設定を読み取れません。手動で設定してください。</translation>
+    </message>
+    <message>
+        <source>Exit OBS completely, then try setup again.</source>
+        <translation>OBS を完全に終了してから、もう一度自動設定をお試しください。</translation>
+    </message>
+    <message>
+        <source>WebSocket is off in OBS. Run setup again to enable it.</source>
+        <translation>OBS の WebSocket がオフです。再度自動設定するとオンになります。</translation>
+    </message>
+    <message>
+        <source>Set a WebSocket password and enable authentication in OBS first.</source>
+        <translation>先に OBS で WebSocket のパスワードを設定し、認証を有効にしてください。</translation>
+    </message>
+    <message>
+        <source>Could not back up or update OBS settings. Check write access.</source>
+        <translation>OBS の設定をバックアップまたは更新できません。書き込み権限を確認してください。</translation>
+    </message>
+    <message>
+        <source>WebSocket is on, but Seraphine could not save the connection.</source>
+        <translation>WebSocket はオンですが、Seraphine で接続設定を保存できませんでした。</translation>
+    </message>
+    <message>
+        <source>Waiting for OBS. Start OBS to connect automatically.</source>
+        <translation>OBS の起動を待っています。起動すると自動で接続します。</translation>
+    </message>
+    <message>
+        <source>Check the recording folder in OBS, then reconnect.</source>
+        <translation>OBS の録画フォルダーを確認してから再接続してください。</translation>
+    </message>
+    <message>
+        <source>OBS rejected its saved password. Check OBS or use manual setup.</source>
+        <translation>OBS に保存されたパスワードで認証できません。OBS を確認するか、手動で設定してください。</translation>
+    </message>
+    <message>
         <source>Could not save settings. Check write access to the configuration folder.</source>
         <translation>設定を保存できません。設定フォルダーの書き込み権限を確認してください。</translation>
     </message>
