@@ -8,7 +8,7 @@ from app.common.qfluentwidgets import (SettingCardGroup, SwitchSettingCard, Comb
                                        ProgressBar, SmoothIndeterminateProgressBar, SegmentedWidget)
 from PySide6.QtCore import Qt, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QSizePolicy
+from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QSizePolicy, QFileDialog
 
 from app.common.icons import Icon
 from app.common.config import (cfg, YEAR, AUTHOR, VERSION, FEEDBACK_URL, GITHUB_URL, isWin11,
@@ -492,6 +492,11 @@ class SettingInterface(SeraphineInterface):
 
     def __onLolFolderCardClicked(self):
         current = cfg.get(cfg.lolFolder)
+        if not current:
+            folder = QFileDialog.getExistingDirectory(self, self.tr("Choose folder"))
+            if folder:
+                cfg.set(cfg.lolFolder, [folder])
+            return
 
         msgBox = MultiPathSettingMsgBox(current, self.window())
         msgBox.exec()

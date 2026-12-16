@@ -1,7 +1,10 @@
+import asyncio
 import subprocess
-import os
 
-from PySide6.QtCore import Qt, QRectF, QVariantAnimation
+from qasync import asyncSlot
+from shiboken6 import isValid
+
+from PySide6.QtCore import Qt, QRectF, QTimer, QVariantAnimation
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (QHBoxLayout, QLabel, QWidget, QVBoxLayout,
                              QSpacerItem, QSizePolicy)
@@ -10,12 +13,13 @@ from app.common.qfluentwidgets import InfoBar, InfoBarPosition, PushButton, Comb
 from app.components.seraphine_interface import SeraphineInterface
 
 from app.lol.connector import connector
-from app.common.config import cfg
+from app.common.client_launch import launch_client
+from app.common.config import cfg, VERSION
+from app.common.logger import logger
 from app.common.style_sheet import StyleSheet
 from app.common.icons import Icon
 from app.common.util import getTasklistPath, getLolClientPids, getLolClientPidsSlowly
 from app.common.signals import signalBus
-from app.common import platform
 from app.components.message_box import ChangeClientMessageBox
 
 
@@ -53,11 +57,23 @@ class ConnectionBar(QWidget):
             painter.drawRoundedRect(QRectF(x, 0, width, self.height()), radius, radius)
 
 
+class _FolderComboBox(ComboBox):
+    def setText(self, text):
+        # The button treats & as a mnemonic. Keep the menu and currentText raw.
+        super().setText(text.replace("&", "&&"))
+
+
 class StartInterface(SeraphineInterface):
     def __init__(self, parent: QWidget = None):
         super().__init__(parent)
 
         self.loading = True
+        self._launching = False
+        self._requestedFolder = None
+        self._retryTimer = QTimer(self)
+        self._retryTimer.setSingleShot(True)
+        self._retryTimer.setInterval(5000)
+        self._retryTimer.timeout.connect(self._syncLaunchButton)
 
         self.processBar = ConnectionBar(self)
         self.label1 = QLabel()
@@ -67,7 +83,7 @@ class StartInterface(SeraphineInterface):
 
         self.vBoxLayout = QVBoxLayout(self)
 
-        self.pathComboBox = ComboBox()
+        self.pathComboBox = _FolderComboBox()
         self.pathLayout = QHBoxLayout()
 
         self.__initWidget()
@@ -103,15 +119,39 @@ class StartInterface(SeraphineInterface):
         self.label2.setObjectName('label2')
         self.label3.setObjectName("label3")
 
-        paths = cfg.get(cfg.lolFolder)
-        self.pathComboBox.addItems(paths)
+        self.pathComboBox.currentTextChanged.connect(self._syncLaunchButton)
+        self._setFolders(cfg.get(cfg.lolFolder))
+        cfg.lolFolder.valueChanged.connect(self._setFolders)
 
         self.__connectSignalToSlot()
         StyleSheet.START_INTERFACE.apply(self)
 
+    def _setFolders(self, paths):
+        selected = self.pathComboBox.currentText()
+        self.pathComboBox.clear()
+        self.pathComboBox.addItems(paths)
+        if selected in paths:
+            self.pathComboBox.setCurrentText(selected)
+        self._syncLaunchButton()
+
+    def _syncLaunchButton(self):
+        recent = self._retryTimer.isActive() and self.pathComboBox.currentText() == self._requestedFolder
+        self.pushButton.setEnabled(not self.loading or not (self._launching or recent))
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if self.loading:
+            self.processBar.start()
+
+    def hideEvent(self, event):
+        self.processBar.stop()
+        super().hideEvent(event)
+
     def hideLoadingPage(self):
         self.processBar.stop()
         self.loading = False
+        self._retryTimer.stop()
+        self._syncLaunchButton()
 
         self.label1.setText(self.tr("LOL Client connected") + " 🎉")
         self.label2.setText(
@@ -123,8 +163,10 @@ class StartInterface(SeraphineInterface):
         self.pushButton.setIcon(Icon.DUALSCREEN)
 
     def showLoadingPage(self):
-        self.processBar.start()
         self.loading = True
+        self._syncLaunchButton()
+        if self.isVisible() and not self.window().isMinimized():
+            self.processBar.start()
 
         self.label1.setText(self.tr("Connecting to LOL Client..."))
         self.label2.setText(self.tr("LOL client folder: "))
@@ -141,25 +183,7 @@ class StartInterface(SeraphineInterface):
 
     def __onPushButtonClicked(self):
         if self.loading:
-            if not platform.IS_WINDOWS:
-                # macOS: 用 `open` 唤起 .app bundle (没有 client.exe/LeagueClient.exe).
-                appPath = platform.mac_lol_app_path(
-                    self.pathComboBox.currentText())
-                if appPath:
-                    subprocess.Popen(['open', appPath])
-                    self.__showStartLolSuccessInfo()
-                else:
-                    self.__showLolClientPathErrorInfo()
-                return
-
-            for clientName in ("client.exe", "LeagueClient.exe"):
-                path = f'{self.pathComboBox.currentText()}/{clientName}'
-                if os.path.exists(path):
-                    os.popen(f'"{path}"')
-                    self.__showStartLolSuccessInfo()
-                    break
-            else:
-                self.__showLolClientPathErrorInfo()
+            self.startClient()
         else:
             path = getTasklistPath()
             if path:
@@ -185,23 +209,61 @@ class StartInterface(SeraphineInterface):
             duration=5000,
             parent=self)
 
-    def __showStartLolSuccessInfo(self):
-        InfoBar.success(title=self.tr('Start LOL successfully'),
-                        orient=Qt.Vertical,
-                        content="",
-                        isClosable=True,
-                        position=InfoBarPosition.BOTTOM_RIGHT,
-                        duration=5000,
-                        parent=self)
+    @asyncSlot()
+    async def startClient(self):
+        if not isValid(self) or not self.loading or not self.pushButton.isEnabled():
+            return
+        self._launching = True
+        self.pushButton.setEnabled(False)
+        self.pathComboBox.setEnabled(False)
+        folder = self.pathComboBox.currentText()
+        logger.info(f"Client launch requested (Seraphine {VERSION})", "StartInterface")
+        try:
+            kind = await asyncio.to_thread(launch_client, folder)
+            if kind and isValid(self) and self.loading:
+                # ShellExecute returns before the listener can see a new client.
+                # Ignore repeat clicks or a late startup signal during the notice.
+                self._requestedFolder = folder
+                self._retryTimer.start()
+        except (OSError, ValueError, NotImplementedError, subprocess.SubprocessError) as error:
+            logger.error(f"Client launch failed: {type(error).__name__}", "StartInterface")
+            if isValid(self) and self.loading:
+                InfoBar.error(
+                    title=self.tr("Could not start the League client"),
+                    content=self.tr("Check the client folder or open the launcher manually."),
+                    orient=Qt.Vertical,
+                    position=InfoBarPosition.BOTTOM_RIGHT,
+                    duration=5000,
+                    parent=self.window())
+            return
+        finally:
+            self._launching = False
+            if isValid(self):
+                self.pathComboBox.setEnabled(True)
+                self._syncLaunchButton()
+
+        if not isValid(self) or not self.loading:
+            return
+        if not kind:
+            logger.error("Client launcher not found", "StartInterface")
+            self.__showLolClientPathErrorInfo()
+            return
+
+        logger.info(f"Launch request accepted ({kind})", "StartInterface")
+        InfoBar.info(
+            title=self.tr("Connecting to LOL Client..."),
+            content=self.tr("Select Play in Riot Client if prompted.") if kind == "riot" else "",
+            orient=Qt.Vertical,
+            position=InfoBarPosition.BOTTOM_RIGHT,
+            duration=self._retryTimer.interval(),
+            parent=self.window())
 
     def __showLolClientPathErrorInfo(self):
         InfoBar.error(
             title=self.tr('Invalid path'),
-            content=self.
-            tr('Please set the correct directory of the LOL client in the setting page'
-               ),
+            content=self.tr('Please set the correct directory of the LOL client in the setting page'),
             orient=Qt.Vertical,
             isClosable=True,
             position=InfoBarPosition.BOTTOM_RIGHT,
             duration=5000,
-            parent=self)
+            parent=self.window())

@@ -1,8 +1,6 @@
 import os
 import sys
-import subprocess
 import time
-import copy
 import webbrowser
 from pathlib import Path
 
@@ -28,9 +26,8 @@ from app.view.media_interface import MediaInterface
 from app.view.game_info_interface import GameInfoInterface
 from app.view.auxiliary_interface import AuxiliaryInterface
 from app.view.opgg_window import OpggWindow
-from app.common.util import (github, getLolClientPid, getTasklistPath,
-                             getLolClientPidSlowly, getLoLPathByRegistry,
-                             getLoLPathByScan, checkUpdateOutcome)
+from app.common.client_launch import find_riot_league
+from app.common.util import github, getLoLPathByRegistry, getLoLPathByScan, checkUpdateOutcome
 from app.common import platform
 from app.common import autostart
 from app.components.avatar_widget import NavigationAvatarWidget
@@ -178,7 +175,6 @@ class MainWindow(FluentWindow):
 
         self.isGaming = False
         self.isTrayExit = False
-        self.tasklistEnabled = True
         self.championSelection = ChampionSelection()
 
         self.lastTipsTime = time.time()
@@ -186,10 +182,10 @@ class MainWindow(FluentWindow):
 
         self.__initInterface()
         self.__initNavigation()
-        self.__initListener()
+        # The listener can report an absent client on its very first poll.
         self.__conncetSignalToSlot()
+        self.__initListener()
         perf_log.start(self)
-        self.__autoStartLolClient()
 
         self.splashScreen.finish()
 
@@ -266,25 +262,22 @@ class MainWindow(FluentWindow):
             self.ledgerPanel.close()
 
     def __initConfig(self):
-        folder = cfg.get(cfg.lolFolder)
-
-        isEmptyList = folder == []
-        isEmptyStr = folder == str(Path("").absolute()).replace(
-            "\\", "/") or folder == ""
-
-        if isEmptyList or isEmptyStr:
-            # Windows: Tencent registry (CN). macOS: scan /Applications for the
-            # League of Legends.app bundle. Both return "" when not found.
+        saved = cfg.get(cfg.lolFolder)
+        folders = [saved] if isinstance(saved, str) else saved
+        if not isinstance(folders, list):
+            folders = []
+        # Old configs sometimes stored the empty path as the current directory.
+        folders = [p for p in folders if isinstance(p, str) and p.strip()
+                   and Path(p) != Path.cwd()]
+        if not folders:
             path = getLoLPathByScan() if platform.IS_MACOS else getLoLPathByRegistry()
-
-            if not path:
-                return
-
-            cfg.set(cfg.lolFolder, [path])
-            return
-
-        if type(folder) is str:
-            cfg.set(cfg.lolFolder, [folder])
+            # An uninstalled CN client may leave its registry key behind.
+            if platform.IS_WINDOWS and (not path or not os.path.isfile(Path(path) / "Client.exe")):
+                path = find_riot_league()
+            if path:
+                folders = [path]
+        if folders != saved:
+            cfg.set(cfg.lolFolder, folders)
 
     def __initInterface(self):
         self.__lockInterface()
@@ -778,9 +771,12 @@ class MainWindow(FluentWindow):
             self.backgroundUpdater.notifyReady(marker)
 
     def __onLolClientAbsent(self):
-        # no LoL client at start-up: known not to be in a game
+        # The listener emits this only at startup, with no client and no game.
+        # Reuse that check instead of running another tasklist on the Qt thread.
         if not self.isClientProcessRunning:
             self.__syncUpdaterGameStatus(None)
+            if cfg.get(cfg.enableStartLolWithApp) and not self.processListener.runningPid:
+                self.startInterface.startClient()
 
     def __onUpdateStaging(self, info):
         if stagedFor(info) is not None:
@@ -1078,8 +1074,6 @@ class MainWindow(FluentWindow):
         msgBox.exec()
 
     def __showWaitingMessageBox(self):
-        self.tasklistEnabled = False
-
         msgBox = WaitingForLolMessageBox(self.window())
 
         if not msgBox.exec():
@@ -1408,16 +1402,16 @@ class MainWindow(FluentWindow):
         self.avatarWidget.repaint()
 
     def __setLolInstallFolder(self, folder: str):
-        folder = folder.replace("\\", "/")
-        folder = folder.replace("LeagueClient", "TCLS")
-        folder = f"{folder[:1].upper()}{folder[1:]}"
-
-        current: list = cfg.get(cfg.lolFolder)
-
-        if folder.lower() not in [item.lower() for item in current]:
-            new = copy.deepcopy(current)
-            new.append(folder)
-            cfg.set(cfg.lolFolder, new)
+        if not folder:
+            return
+        path = Path(folder)
+        if platform.IS_WINDOWS and path.name.lower() == "leagueclient":
+            tcls = path.parent / "TCLS"
+            if os.path.isfile(tcls / "Client.exe"):
+                path = tcls
+        current = cfg.get(cfg.lolFolder)
+        if all(Path(item) != path for item in current):
+            cfg.set(cfg.lolFolder, [*current, path.as_posix()])
 
     @asyncSlot(dict)
     async def __onCurrentSummonerProfileChanged(self, data: dict):
@@ -1433,72 +1427,12 @@ class MainWindow(FluentWindow):
 
         logger.debug(f"Update Summoner Info : {data}", TAG)
 
-    def __autoStartLolClient(self):
-        if self.isClientProcessRunning:
-            return
-
-        if not cfg.get(cfg.enableStartLolWithApp):
-            return
-
-        if self.tasklistEnabled:
-            path = getTasklistPath()
-            pid = getLolClientPid(path)
-        else:
-            pid = getLolClientPidSlowly()
-
-        if pid == 0:
-            self.__startLolClient()
-
-    def __startLolClient(self):
-        if not platform.IS_WINDOWS:
-            # macOS: 没有 client.exe/LeagueClient.exe, 用 `open` 唤起 .app bundle.
-            appPath = platform.mac_lol_app_path(cfg.get(cfg.lolFolder)[0])
-            if appPath:
-                subprocess.Popen(['open', appPath])
-                self.__showStartLolSuccessInfo()
-            else:
-                # 仅当 .app 确实缺失时才报路径错误 (非空跑也不再误报).
-                self.__showLolClientPathErrorInfo()
-            return
-
-        for clientName in ("client.exe", "LeagueClient.exe"):
-            path = f'{cfg.get(cfg.lolFolder)[0]}/{clientName}'
-            if os.path.exists(path):
-                os.popen(f'"{path}"')
-                self.__showStartLolSuccessInfo()
-                break
-        else:
-            self.__showLolClientPathErrorInfo()
-
     def __onAvatarWidgetClicked(self):
         if not self.isClientProcessRunning:
-            self.__startLolClient()
+            self.startInterface.startClient()
         else:
             self.careerInterface.backToMeButton.clicked.emit()
             self.checkAndSwitchTo(self.careerInterface)
-
-    def __showStartLolSuccessInfo(self):
-        InfoBar.success(
-            title=self.tr("Start LOL successfully"),
-            orient=Qt.Vertical,
-            content="",
-            isClosable=True,
-            position=InfoBarPosition.BOTTOM_RIGHT,
-            duration=5000,
-            parent=self,
-        )
-
-    def __showLolClientPathErrorInfo(self):
-        InfoBar.error(
-            title=self.tr("Invalid path"),
-            content=self.tr(
-                "Please set the correct directory of the LOL client in the setting page"),
-            orient=Qt.Vertical,
-            isClosable=True,
-            position=InfoBarPosition.BOTTOM_RIGHT,
-            duration=5000,
-            parent=self,
-        )
 
     def __openReview(self, match):
         if self.mediaInterface.openMatch(match):
