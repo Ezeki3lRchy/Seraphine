@@ -718,8 +718,9 @@ def check(releasePath, buildWindowsPath):
 #   R  the guard's read of the asset names without `|| true` (a failed read would skip the clean-up)
 #   S  the guard ignores a cancelled upload (EXTRA_OUTCOME not checked)
 #   T  the guard passes the asset names without `--` (a name starting with `-` would be read as an option)
+# Match through '@' so cases C and C2 preserve the action ref across upgrades.
 _WIN_DOWNLOAD = """      - if: steps.gates.outputs.publish_win == 'true'
-        uses: actions/download-artifact@v4"""
+        uses: actions/download-artifact@"""
 SELF_TEST_CASES = {
     'A': ('needs: [check, test-win, build-win, verify-full-win, delta-win,', 'needs: [check, test-win, build-win, delta-win,',
           'publish does not need verify-full-win'),
