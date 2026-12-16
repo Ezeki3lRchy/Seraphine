@@ -4954,6 +4954,10 @@ when they are used by Seraphine, which will cost more time</source>
 <context>
     <name>SpectateCard</name>
     <message>
+        <source>CMD is unavailable on this connection. Select LCU API and try again.</source>
+        <translation>この接続では CMD を使用できません。LCU API を選択して再試行してください。</translation>
+    </message>
+    <message>
         <source>Could not start spectator mode</source>
         <translation>観戦を開始できませんでした</translation>
     </message>
@@ -5019,6 +5023,18 @@ when they are used by Seraphine, which will cost more time</source>
 </context>
 <context>
     <name>StartInterface</name>
+    <message>
+        <source>Could not start the League client</source>
+        <translation>リーグクライアントを起動できませんでした</translation>
+    </message>
+    <message>
+        <source>Check the client folder or open the launcher manually.</source>
+        <translation>クライアントのフォルダーを確認するか、ランチャーを手動で開いてください。</translation>
+    </message>
+    <message>
+        <source>Select Play in Riot Client if prompted.</source>
+        <translation>Riotクライアントで「プレイ」と表示されたら選択してください。</translation>
+    </message>
     <message>
         <source>LOL Client connected</source>
         <translation>LoLクライアントに接続しました</translation>

@@ -6431,6 +6431,11 @@ when they are used by Seraphine, which will cost more time</source>
 <context>
     <name>SpectateCard</name>
     <message>
+        <location filename="../../view/auxiliary_interface.py" line="1117"/>
+        <source>CMD is unavailable on this connection. Select LCU API and try again.</source>
+        <translation>当前连接不支持 CMD 观战。请选择 LCU API 后重试。</translation>
+    </message>
+    <message>
         <location filename="../../view/auxiliary_interface.py" line="1115"/>
         <source>Could not start spectator mode</source>
         <translation>无法启动观战</translation>
@@ -6545,6 +6550,21 @@ when they are used by Seraphine, which will cost more time</source>
 </context>
 <context>
     <name>StartInterface</name>
+    <message>
+        <location filename="../../view/start_interface.py" line="232"/>
+        <source>Could not start the League client</source>
+        <translation>无法启动英雄联盟客户端</translation>
+    </message>
+    <message>
+        <location filename="../../view/start_interface.py" line="233"/>
+        <source>Check the client folder or open the launcher manually.</source>
+        <translation>请检查客户端目录，或手动打开启动器。</translation>
+    </message>
+    <message>
+        <location filename="../../view/start_interface.py" line="255"/>
+        <source>Select Play in Riot Client if prompted.</source>
+        <translation>如果 Riot 客户端显示“开始游戏”，请点击该按钮。</translation>
+    </message>
     <message>
         <location filename="../../view/start_interface.py" line="137"/>
         <source>Start LOL Client</source>

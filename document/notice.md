@@ -6,6 +6,21 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.31
+- In **Settings → Functions → OBS recordings**, choose **Set up OBS** to use the recording folder and connection settings from OBS.
+  If WebSocket is off, close OBS first.
+  With your confirmation, Seraphine backs up the settings and enables the password-protected server.
+  Other devices on your network may then be able to reach OBS.
+  Automatic recording stays optional.
+- **Start LOL Client** now uses the selected installation and reports missing launchers or permission errors.
+  On Windows it supports both Tencent and Riot installations.
+  If Riot Client asks you to play, select **Play** there.
+- The connection bar pauses when hidden and resumes when you return to the waiting page.
+- On Windows, **CMD** spectating now finds the game in both supported folder layouts.
+  This mode requires spectator credentials from a Tencent server.
+  On other servers, choose **LCU API**.
+- Updated the network and archive libraries while preserving compatibility with older Windows updaters.
+
 ### v1.4.30
 - The game info panel and **Item value overlay** now rank all ten players together by the value of their held items, highest first.
   A **You** badge follows your champion as the rankings change.

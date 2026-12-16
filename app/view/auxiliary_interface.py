@@ -1112,8 +1112,10 @@ class SpectateCard(DeferredEditorCard):
             if self.spectateTypeComboBox.currentData() == 'LCU':
                 await connector.spectate(text)
             elif not await connector.spectateDirectly(text):
-                info('error', self.tr("Could not start spectator mode"),
-                     self.tr("Check the League of Legends folder in Settings or try the LCU API."))
+                detail = (self.tr("Check the League of Legends folder in Settings or try the LCU API.")
+                          if connector.canSpectateDirectly() else
+                          self.tr("CMD is unavailable on this connection. Select LCU API and try again."))
+                info('error', self.tr("Could not start spectator mode"), detail)
                 return
 
         except SummonerNotFound:

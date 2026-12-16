@@ -4954,6 +4954,10 @@ Le chargement pourra prendre plus de temps.</translation>
 <context>
     <name>SpectateCard</name>
     <message>
+        <source>CMD is unavailable on this connection. Select LCU API and try again.</source>
+        <translation>CMD est indisponible avec cette connexion. Sélectionnez LCU API et réessayez.</translation>
+    </message>
+    <message>
         <source>Could not start spectator mode</source>
         <translation>Impossible de lancer le mode spectateur</translation>
     </message>
@@ -5019,6 +5023,18 @@ Le chargement pourra prendre plus de temps.</translation>
 </context>
 <context>
     <name>StartInterface</name>
+    <message>
+        <source>Could not start the League client</source>
+        <translation>Impossible de lancer le client League</translation>
+    </message>
+    <message>
+        <source>Check the client folder or open the launcher manually.</source>
+        <translation>Vérifiez le dossier du client ou ouvrez le lanceur manuellement.</translation>
+    </message>
+    <message>
+        <source>Select Play in Riot Client if prompted.</source>
+        <translation>Si le client Riot vous le demande, cliquez sur Jouer.</translation>
+    </message>
     <message>
         <source>LOL Client connected</source>
         <translation>Client LoL connecté</translation>

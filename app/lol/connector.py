@@ -1881,17 +1881,26 @@ class LolClientConnector(QObject):
 
         return res
 
+    def canSpectateDirectly(self):
+        """Only the connected Tencent gateway can supply command-line spectator credentials."""
+        return bool(self.inTencent and self.server and self.sgpSess and self.sgpToken)
+
     async def spectateDirectly(self, summonerName):
-        """
-        用命令行唤起客户端，无需等待
-        """
+        if not self.canSpectateDirectly():
+            return False
+        session = self.sgpSess
         info = await self.getSummonerByName(summonerName)
         puuid = info.get('puuid') if isinstance(info, dict) else None
 
         if not puuid:
             raise SummonerNotFound()
 
+        # The client can disconnect or switch regions while either lookup is in flight.
+        if self.sgpSess is not session or not self.canSpectateDirectly():
+            return False
         info = await self.getSummonerGamingInfoByPuuidViaSgp(puuid)
+        if self.sgpSess is not session or not self.canSpectateDirectly():
+            return False
 
         credentials = info.get('playerCredentials') if isinstance(info, dict) else None
         if not isinstance(credentials, dict):
@@ -1912,8 +1921,13 @@ class LolClientConnector(QObject):
                   f" {credentials['gameId']}"
                   f" {self.server}")
 
-        folders = cfg.get(cfg.lolFolder)
-        lolFolder = folders[0] if isinstance(folders, (list, tuple)) and folders else ""
+        # The first saved installation may belong to a different client or region.
+        lolFolder = await self.getInstallFolder()
+        if self.sgpSess is not session or not self.canSpectateDirectly():
+            return False
+        if not isinstance(lolFolder, str) or not lolFolder:
+            folders = cfg.get(cfg.lolFolder)
+            lolFolder = folders[0] if isinstance(folders, (list, tuple)) and len(folders) == 1 else ""
         try:
             if platform.IS_WINDOWS:
                 gameBinary = platform.win_game_exe_path(lolFolder)
