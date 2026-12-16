@@ -184,8 +184,8 @@ class AuxiliaryInterface(SeraphineInterface):
     def _buildPanels(self):
         self.goldOverlayCard = SwitchSettingCard(
             Icon.DESKTOPRIGHT, self.tr("Item value overlay"),
-            self.tr("In game, a small window over the game shows the item value difference "
-                    "(total cost of held items); borderless or windowed mode only"),
+            self.tr("Show the team lead over time and rank all players by item value "
+                    "in borderless or windowed mode"),
             cfg.enableGoldOverlay)
         self.goldOverlayOpacityCard = RangeSettingCard(
             cfg.goldOverlayOpacity, Icon.BLUR, self.tr("Item value overlay opacity"),

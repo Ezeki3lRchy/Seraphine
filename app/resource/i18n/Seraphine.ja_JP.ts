@@ -455,7 +455,7 @@ If champions set by lane are not available, default settings will be used.</sour
     </message>
     <message>
         <source>In game, a small window over the game shows the item value difference (total cost of held items); borderless or windowed mode only</source>
-        <translation>試合中に所持アイテムの合計価格の差を小さなウィンドウで表示します。ボーダーレスまたはウィンドウモードでのみ使用できます</translation>
+        <translation type="vanished">試合中に所持アイテムの合計価格の差を小さなウィンドウで表示します。ボーダーレスまたはウィンドウモードでのみ使用できます</translation>
     </message>
     <message>
         <source>Item value overlay opacity</source>
@@ -546,6 +546,10 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     <message>
         <source>Make your game config unchangeable</source>
         <translation>アカウントを切り替えてもゲーム設定を維持します</translation>
+    </message>
+    <message>
+        <source>Show the team lead over time and rank all players by item value in borderless or windowed mode</source>
+        <translation>ボーダーレスまたはウィンドウモードで、両チームの差の推移と全員のアイテム価値ランキングを表示します</translation>
     </message>
     <message>
         <source>Game settings backups</source>
@@ -2422,6 +2426,33 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     </message>
 </context>
 <context>
+    <name>GoldChart</name>
+    <message>
+        <source>Team gold difference</source>
+        <translation>チームのゴールド差</translation>
+    </message>
+    <message>
+        <source>Allies ahead</source>
+        <translation>味方リード</translation>
+    </message>
+    <message>
+        <source>Enemies ahead</source>
+        <translation>敵リード</translation>
+    </message>
+    <message>
+        <source>Blue ahead</source>
+        <translation>青側リード</translation>
+    </message>
+    <message>
+        <source>Red ahead</source>
+        <translation>赤側リード</translation>
+    </message>
+    <message>
+        <source>30s candles</source>
+        <translation>30秒足</translation>
+    </message>
+</context>
+<context>
     <name>GoldOverlay</name>
     <message>
         <source>Item value</source>
@@ -2429,19 +2460,19 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     </message>
     <message>
         <source>You</source>
-        <translation>味方</translation>
+        <translation type="vanished">味方</translation>
     </message>
     <message>
         <source>Enemy</source>
-        <translation>敵</translation>
+        <translation type="vanished">敵</translation>
     </message>
     <message>
         <source>Blue</source>
-        <translation>青</translation>
+        <translation type="vanished">青</translation>
     </message>
     <message>
         <source>Red</source>
-        <translation>赤</translation>
+        <translation type="vanished">赤</translation>
     </message>
 </context>
 <context>
@@ -2603,6 +2634,18 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <translation>各プレイヤーが所持するアイテムの合計価格です。獲得ゴールドとは異なります。</translation>
     </message>
     <message>
+        <source>You</source>
+        <translation>自分</translation>
+    </message>
+    <message>
+        <source>Rankings</source>
+        <translation>全体順位</translation>
+    </message>
+    <message>
+        <source>%1 players</source>
+        <translation>%1人</translation>
+    </message>
+    <message>
         <source>Enemy items are what the scoreboard shows (last seen). Unspent gold of other players is not available.</source>
         <translation>敵のアイテムはスコアボードで最後に確認できた内容です。他のプレイヤーの未使用ゴールドは取得できません。</translation>
     </message>
@@ -2616,15 +2659,15 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     </message>
     <message>
         <source>vs</source>
-        <translation>対</translation>
+        <translation type="vanished">対</translation>
     </message>
     <message>
         <source>No lanes in this mode</source>
-        <translation>このモードにはレーンがありません</translation>
+        <translation type="vanished">このモードにはレーンがありません</translation>
     </message>
     <message>
         <source>Players sorted by item value</source>
-        <translation>アイテム価値順に表示</translation>
+        <translation type="vanished">アイテム価値順に表示</translation>
     </message>
     <message>
         <source>{0} is dead (dimmed)</source>

@@ -228,6 +228,114 @@ class ModeAndEvenTest(unittest.TestCase):
         self.assertEqual(len(summary["enemyPlayers"]), 5)
 
 
+class EconomyTest(unittest.TestCase):
+    def test_one_global_ranking_uses_equipment_and_not_cash(self):
+        data = load()
+        data['activePlayer']['currentGold'] = 100000
+        for p in data['allPlayers']:
+            p['position'] = ''
+        s = L.summarizeGameData(data, lambda i: 100 if i == 1055 else None)
+        ranked = s['rankings']
+        self.assertEqual(len(ranked), 10)
+        self.assertEqual([p['value'] for p in ranked],
+                         sorted([L.playerItemValue(p, lambda i: 100 if i == 1055 else None)
+                                 for p in data['allPlayers']], reverse=True))
+        self.assertEqual([p['championName'] for p in ranked if p['isLocal']], ['Garen'])
+        self.assertEqual(sum(p['value'] if p['isAlly'] else -p['value'] for p in ranked), s['diff'])
+        self.assertEqual([p for p in ranked if p['isAlly']], s['allyPlayers'])
+        self.assertEqual([p for p in ranked if not p['isAlly']], s['enemyPlayers'])
+
+    def test_each_inventory_entry_is_priced_once_for_all_views(self):
+        data = load()
+        price = unittest.mock.Mock(return_value=350)
+        summary = L.summarizeGameData(data, price)
+        self.assertEqual(price.call_count, sum(len(p['items']) for p in data['allPlayers']))
+        self.assertEqual(sum(lane['diff'] for lane in summary['lanes']), summary['diff'])
+
+    def test_tags_disambiguate_identical_game_names_without_combined_riot_ids(self):
+        data = load()
+        for p in data['allPlayers']:
+            p.pop('riotId')
+            p['riotIdGameName'] = 'Alex'
+            p['riotIdTagLine'] = p['championName']
+        data['activePlayer'] = {'riotIdGameName': 'Alex', 'riotIdTagLine': 'darius'}
+        s = L.summarizeGameData(data)
+        self.assertEqual(s['team'], L.CHAOS)
+        self.assertEqual([p['championName'] for p in s['rankings'] if p['isLocal']], ['Darius'])
+
+    def test_ties_are_stable_and_red_perspective_marks_just_one_player(self):
+        data = load()
+        data['activePlayer']['riotId'] = 'Enemy Top#TAG'
+        for p in data['allPlayers']:
+            p['items'] = []
+        a = L.summarizeGameData(data)['rankings']
+        data['allPlayers'].reverse()
+        b = L.summarizeGameData(data)['rankings']
+        self.assertEqual(a, b)
+        self.assertEqual([(p['championName'], p['isAlly']) for p in a if p['isLocal']],
+                         [('Darius', True)])
+        self.assertTrue(all(p['value'] == 0 for p in a))
+
+    def test_spectator_or_ambiguous_name_never_gets_a_you_badge(self):
+        data = load()
+        for p in data['allPlayers']:
+            p['riotIdGameName'] = 'Same'
+        for active in ({}, {'riotIdGameName': 'Same'}, {'riotId': 'Same#other'}):
+            data['activePlayer'] = active
+            s = L.summarizeGameData(data)
+            self.assertFalse(s['localKnown'])
+            self.assertEqual(s['team'], L.ORDER)
+            self.assertFalse(any(p['isLocal'] for p in s['rankings']))
+
+    def test_phases_of_a_candle_and_gaps(self):
+        h = L.GoldHistory()
+        s = L.summarizeGameData(load())
+
+        def sample(t, diff):
+            return h.sample(dict(s, gameTime=t, diff=diff))
+
+        first = sample(0.5, 300)
+        sample(3, -140)
+        sample(23, 505)
+        self.assertEqual(sample(29.99, 70), ((0, 300, 505, -140, 70),))
+        self.assertEqual(first, ((0, 300, 300, 300, 300),))
+        self.assertEqual(sample(30, -10)[-1], (30, -10, -10, -10, -10))
+        self.assertEqual(sample(36, -10)[-1], (30, -10, -10, -10, -10))
+        self.assertEqual([c.start for c in sample(125, 60)], [0, 30, 120])
+        self.assertEqual(sample(3, -5), ((0, -5, -5, -5, -5),))
+
+    def test_history_is_bounded_and_separated_by_team_map_and_mode(self):
+        h = L.GoldHistory()
+        s = L.summarizeGameData(load())
+        for i in range(300):
+            bars = h.sample(dict(s, gameTime=i * 30))
+        self.assertEqual(len(bars), 240)
+        self.assertEqual(bars[0].start, 60 * 30)
+        t = 9010
+        for change in ({'team': L.CHAOS}, {'mapNumber': 12}, {'gameMode': 'ARAM'}):
+            s.update(change)
+            self.assertEqual(len(h.sample(dict(s, gameTime=t))), 1)
+            self.assertEqual(len(h.sample(dict(s, gameTime=t + 30))), 2)
+            t += 60
+
+    def test_history_survives_a_missing_poll_but_not_stop(self):
+        published = []
+        poller = L.LiveClientPoller(onData=published.append)
+        publish = poller._LiveClientPoller__publish
+        s = L.summarizeGameData(load())
+        publish(dict(s, gameTime=60, diff=10))
+        publish(None)
+        publish(dict(s, gameTime=130, diff=100))
+        publish(dict(s, gameTime=134, diff=5))
+        self.assertIsNone(published[1])
+        self.assertEqual(published[2]['candles'][-1].close, 100)
+        self.assertEqual(published[3]['candles'], ((60, 10, 10, 10, 10), (120, 100, 100, 5, 5)))
+        poller.stop()
+        self.assertIsNone(published[-1])
+        publish(dict(s, gameTime=150, diff=60))
+        self.assertEqual(published[-1]['candles'], ((150, 60, 60, 60, 60),))
+
+
 async def until(predicate, what, timeout=10):
     """Waits for a condition, polling under a bound that fails with a clear message (a
     fixed sleep would be a guess how long a loaded CI runner needs)"""

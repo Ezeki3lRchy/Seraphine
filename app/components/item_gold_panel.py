@@ -1,47 +1,27 @@
-"""
-Live item value panel for the game info page: both teams' item value and the difference,
-plus the five lanes (ally vs enemy) with the signed difference in the middle. Modes without
-lanes (no positions from the game, e.g. ARAM) list each team's players sorted by item value
-instead, without a per-row difference. Fed by signalBus.liveGameDataChanged
-(app/lol/live_client.py); hidden while there is no live data, slides open / closed.
+"""Live item value rankings and team lead history on the game info page.
+The overlay shares the ranking, price scale, colours and cached champion portraits.
 """
 import asyncio
 
-from PySide6.QtCore import Qt, QRectF, QEvent, QVariantAnimation, QEasingCurve
-from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPixmap, QPen
+from PySide6.QtCore import QCoreApplication, QEvent, QEasingCurve, QPointF, QRectF, Qt, QVariantAnimation
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPixmap, QPen
 from PySide6.QtWidgets import QWidget, QSizePolicy
 
 from app.common.signals import signalBus
 from app.common.logger import logger
 from app.components.design_tokens import numberFont, textFont, resultColor, tint
 from app.components.rich_tooltip import RichToolTip
-from app.components.paint import drawText, drawChampion
+from app.components.gold_display import RIGHT, drawChart, fitNumber, goldText, teamColors, textWidth
+from app.components.gold_display import diffText as diffText
+from app.components.paint import drawText, drawChampion, drawRoundedPixmap
 from app.components.scoreboard import cachedContent
 from app.lol.live_client import resolveChampionId
-from app.lol.tools import translatePositionKey
 
 TAG = "ItemGoldPanel"
 
 PAD = 10
-ROW_H = 24
-ROWS = 5
-SUMMARY_W = 230
-CONTENT_H = 2 * PAD + ROWS * ROW_H
+CONTENT_H = 178
 ANIMATION_MS = 180
-MIN_BAR_W = 7  # a lane bar for any non-zero difference reads as a bar, not a speck
-
-
-def goldText(value, compact=False):
-    value = int(round(value or 0))
-    if compact and abs(value) >= 1000:
-        return f"{value / 1000:.1f}k"
-    return f"{value:,}"
-
-
-def diffText(diff, compact=False):
-    diff = int(round(diff or 0))
-    sign = "+" if diff > 0 else "−" if diff < 0 else ""  # real minus sign
-    return sign + goldText(abs(diff), compact)
 
 
 def diffColor(diff, neutral):
@@ -50,6 +30,133 @@ def diffColor(diff, neutral):
     if diff == 0:
         return QColor(neutral)
     return resultColor('win' if diff > 0 else 'lose')
+
+
+def drawRankings(p, rect, summary, icons, pal, *, columns=1):
+    """Rank order runs down the first column and continues at the top of the next."""
+    players = summary['rankings']
+    compact = columns > 1
+    rowCount = max(1, (len(players) + columns - 1) // columns)
+    columnGap = 26 if compact else 0
+    colWidth = (rect.width() - columnGap) / columns
+    rowHeight = rect.height() / rowCount
+    colors = teamColors(pal)
+    number = numberFont(15 if compact else 17, 600)
+    rankFont = numberFont(13 if compact else 15, 600)
+    iconSize = min(20 if compact else 26, rowHeight - 4)
+    nameFont = QFont(textFont(12 if compact else 13))
+    if not compact:
+        nameFont.setWeight(QFont.DemiBold)
+    badgeFont = textFont(10, True)
+    you = QCoreApplication.translate("ItemGoldContent", "You")
+    badgeWidth = textWidth(badgeFont, you) + 8
+    nameX = (23 if compact else 26) + iconSize + (7 if compact else 11)
+    valueWidth = max(50 if compact else 60, textWidth(number, "88,888") + 2)
+    # Reserve enough room for the widest champion including the local badge, then
+    # give the rest to a common bar scale. Long names elide before the badge.
+    nameWidth = max((textWidth(nameFont, player['championName']) +
+                     (badgeWidth + 6 if player['isLocal'] else 0) for player in players), default=0)
+    nameWidth = min(max(nameWidth + 3, 56), 98, colWidth - nameX - valueWidth - 52)
+    nameWidth = max(nameWidth, badgeWidth + 16)
+    barLeft = nameX + nameWidth + 10
+    barWidth = colWidth - valueWidth - (9 if compact else 21) - barLeft
+    maximum = max(players[0]['value'], 1) if players else 1
+    rows = []
+    for i, player in enumerate(players):
+        col, index = divmod(i, rowCount)
+        x = rect.x() + col * (colWidth + columnGap)
+        y = rect.y() + index * rowHeight
+        row = QRectF(x, y, colWidth, rowHeight)
+        rows.append(row)
+        cy = row.center().y()
+        team = colors[0 if player['isAlly'] else 1]
+        local = player['isLocal']
+        if local:
+            p.setPen(Qt.NoPen)
+            p.setBrush(tint(team, 40))
+            p.drawRoundedRect(row.adjusted(-7, 1, 7, -1), 6, 6)
+            p.setBrush(team)
+            p.drawRoundedRect(QRectF(x - 8, cy - 10, 3, 20), 1.5, 1.5)
+        elif index and not players[i - 1]['isLocal']:
+            p.setPen(QPen(pal['hairline'], .65))
+            p.drawLine(row.topLeft(), row.topRight())
+
+        color = pal['gold'] if i == 0 else pal['muted']
+        if not compact and i in (1, 2):
+            color = QColor('#CFD9E7' if i == 1 else '#EBAC83')
+        drawText(p, QRectF(x - 2, y, 20, rowHeight), str(i + 1), rankFont, color, Qt.AlignCenter)
+
+        icon = QRectF(x + (23 if compact else 26), cy - iconSize / 2, iconSize, iconSize)
+        name = player['championName'] or player['name'] or "?"
+        pixmap = icons.get(player['championName'])
+        p.save()
+        if player['isDead']:
+            p.setOpacity(.45)
+        if pixmap is None or pixmap.isNull():
+            p.setPen(QPen(team, 1))
+            p.setBrush(pal['hairline'])
+            p.drawRoundedRect(icon, 5, 5)
+            drawText(p, icon, name[0], nameFont, pal['ink'], Qt.AlignCenter)
+        elif compact:
+            drawChampion(p, pixmap, icon, team, ring=1, crop=4)
+        else:
+            drawRoundedPixmap(p, pixmap, icon, 5)
+            p.setPen(QPen(team, 1.5))
+            p.setBrush(Qt.NoBrush)
+            p.drawRoundedRect(icon, 5, 5)
+        p.restore()
+
+        available = nameWidth - (badgeWidth + 6 if local else 0)
+        display = QFontMetrics(nameFont).elidedText(name, Qt.ElideRight, int(available))
+        drawText(p, QRectF(x + nameX, y, available, rowHeight), display, nameFont,
+                 pal['muted'] if player['isDead'] else pal['ink'])
+        if local:
+            badge = QRectF(x + nameX + textWidth(nameFont, display) + 5, cy - 8, badgeWidth, 16)
+            p.setPen(Qt.NoPen)
+            p.setBrush(tint(team, 66))
+            p.drawRoundedRect(badge, 4, 4)
+            drawText(p, badge, you, badgeFont, pal['ink'], Qt.AlignCenter)
+
+        value = player['value']
+        if barWidth >= 8:
+            height = 5 if compact else 6.5
+            track = QRectF(x + barLeft, cy - height / 2, barWidth, height)
+            p.setPen(Qt.NoPen)
+            p.setBrush(pal['hairline'])
+            p.drawRoundedRect(track, 2.5, 2.5)
+            if value > 0:
+                track.setWidth(max(1, barWidth * value / maximum))
+                gradient = QLinearGradient(track.topLeft(), track.topRight())
+                gradient.setColorAt(0, team.darker(120))
+                gradient.setColorAt(1, team)
+                p.setBrush(gradient)
+                p.drawRoundedRect(track, 2.5, 2.5)
+        valueText = fitNumber(goldText(value), goldText(value, True), number, valueWidth)
+        drawText(p, QRectF(row.right() - valueWidth, y, valueWidth, rowHeight), valueText,
+                 number, pal['gold'] if not compact and not i else pal['ink'], RIGHT)
+    return rows
+
+
+def drawRankHeader(p, rect, count, pal, compact=False):
+    title = QCoreApplication.translate("ItemGoldContent", "Rankings")
+    countText = QCoreApplication.translate("ItemGoldContent", "%1 players").replace("%1", str(count))
+    titleFont = textFont(13 if compact else 15, True)
+    drawText(p, rect, title, titleFont, pal['ink'])
+    x = rect.x() + textWidth(titleFont, title) + 10
+    drawText(p, QRectF(x, rect.y(), 110, rect.height()), countText, textFont(12), pal['muted'])
+    valueText = QCoreApplication.translate("ItemGoldContent", "Item value")
+    font = textFont(12, True)
+    drawText(p, rect.adjusted(0, 0, -15, 0), valueText, font, pal['ink'], RIGHT)
+    x, cy = rect.right() - 26 - textWidth(font, valueText), rect.center().y()
+    p.setBrush(pal['gold'])
+    p.setPen(QPen(pal['sheet'], .75))
+    for dy in (4, 1, -2):
+        p.drawEllipse(QPointF(x, cy + dy), 6.5, 2.7)
+    p.setPen(QPen(pal['muted'], 1.4))
+    x = rect.right() - 5
+    p.drawLine(QPointF(x, cy - 5), QPointF(x, cy + 5))
+    for d in (-4, 4):
+        p.drawLine(QPointF(x, cy + 5), QPointF(x + d, cy + 1))
 
 
 def tipOwnedBy(widget):
@@ -90,7 +197,7 @@ class ItemGoldPanel(QWidget):
             elif summary is None and not self.isHidden():
                 self.__animateTo(0)
         except Exception as e:
-            logger.error(f"item gold panel update failed: {e!r}", TAG)
+            logger.error(f"item gold panel update failed: {type(e).__name__}", TAG)
 
     def __animateTo(self, height):
         self.ani.stop()
@@ -132,7 +239,7 @@ class ItemGoldContent(QWidget):
         self.update()
 
     def __loadIcons(self):
-        players = self.summary['allyPlayers'] + self.summary['enemyPlayers']
+        players = self.summary['rankings']
         for name in {p.get('championName') for p in players}:
             if not name or name in self._requested:
                 continue
@@ -155,11 +262,12 @@ class ItemGoldContent(QWidget):
                 self._requested.discard(name)  # retry on a later update
                 return
             self.icons[name] = pixmap
+            signalBus.liveChampionIconLoaded.emit(name, pixmap)
             self._version += 1
             self.update()
         except Exception as e:
             self._requested.discard(name)
-            logger.warning(f"champion icon for {name!r} failed: {e!r}", TAG)
+            logger.warning(f"champion icon load failed: {type(e).__name__}", TAG)
 
     # ---------------- painting ----------------
 
@@ -167,214 +275,51 @@ class ItemGoldContent(QWidget):
         if self.summary is None:
             return
         try:
-            p = QPainter(self)
-            p.drawPixmap(0, 0, cachedContent(self, self.__draw, (self._version,)))
-            p.end()
+            pixmap = cachedContent(self, self.__draw, (self._version,))
+            with QPainter(self) as p:
+                p.drawPixmap(0, 0, pixmap)
         except Exception as e:
-            logger.error(f"item gold panel paint failed: {e!r}", TAG)
+            logger.error(f"item gold panel paint failed: {type(e).__name__}", TAG)
 
     def __draw(self, p, pal):
-        s = self.summary
-        rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        summary = self.summary
+        chartWidth = min(340, max(264, self.width() * .32))
+        chartRect = QRectF(PAD + 4, 7, chartWidth, self.height() - 14)
         p.setPen(QPen(pal['hairline'], 1))
         p.setBrush(pal['sheet'])
-        p.drawRoundedRect(rect, 8, 8)
-        self.tips = []
+        p.drawRoundedRect(QRectF(self.rect()).adjusted(.5, .5, -.5, -.5), 8, 8)
+        drawChart(p, chartRect, summary, pal, compact=True)
 
-        self.__drawSummary(p, pal, s)
-
-        x = PAD + SUMMARY_W
+        divider = chartRect.right() + 14
         p.setPen(QPen(pal['hairline'], 1))
-        p.drawLine(int(x), PAD, int(x), self.height() - PAD)
-
-        left = x + 14
-        geo = self.__rowGeometry(self.width() - PAD - 6 - left)
-        if s['hasLanes']:
-            scale = max([abs(l['diff']) for l in s['lanes']] + [1500])
-            for i, lane in enumerate(s['lanes'][:ROWS]):
-                row = QRectF(left, PAD + i * ROW_H, geo['width'], ROW_H)
-                self.__drawLane(p, pal, row, geo, lane, scale)
-        else:
-            self.__drawRanked(p, pal, left, geo, s)
-
-    def __drawSummary(self, p, pal, s):
-        x, y, w = PAD + 6, PAD, SUMMARY_W - 22
-        ink, muted = pal['ink'], pal['muted']
-
-        drawText(p, QRectF(x, y, w, 16), self.tr("Item value").upper(), textFont(11, True),
-                 muted)
-        minutes, secs = divmod(int(s['gameTime']), 60)
-        drawText(p, QRectF(x, y, w, 16), f"{minutes}:{secs:02d}", numberFont(12, 500), muted,
-                 Qt.AlignRight | Qt.AlignVCenter)
-
-        drawText(p, QRectF(x, y + 17, w, 38), diffText(s['diff']), numberFont(30, 600),
-                 diffColor(s['diff'], ink))
-
-        win, lose = resultColor('win'), resultColor('lose')
-        total = max(s['allyTotal'] + s['enemyTotal'], 1)
-        bar = QRectF(x, y + 60, w, 5)
-        p.setPen(Qt.NoPen)
-        p.setBrush(tint(lose, 200))
-        p.drawRoundedRect(bar, 2.5, 2.5)
-        if s['allyTotal']:
-            p.save()
-            p.setClipRect(QRectF(bar.left(), bar.top(), bar.width() * s['allyTotal'] / total,
-                                 bar.height()))
-            p.setBrush(win)
-            p.drawRoundedRect(bar, 2.5, 2.5)
-            p.restore()
-
-        if s['localKnown']:
-            labels = (self.tr("Your team"), self.tr("Enemy team"))
-        else:
-            labels = (self.tr("Blue team"), self.tr("Red team"))
-        for j, (label, value, color) in enumerate(((labels[0], s['allyTotal'], win),
-                                                   (labels[1], s['enemyTotal'], lose))):
-            r = QRectF(x, y + 72 + j * 20, w, 18)
-            p.setPen(Qt.NoPen)
-            p.setBrush(color)
-            p.drawEllipse(QRectF(r.left(), r.center().y() - 4, 8, 8))
-            drawText(p, r.adjusted(14, 0, 0, 0), label, textFont(13), ink)
-            drawText(p, r, goldText(value), numberFont(15, 600), ink,
-                     Qt.AlignRight | Qt.AlignVCenter)
+        p.drawLine(QPointF(divider, PAD), QPointF(divider, self.height() - PAD))
+        x = divider + 17
+        w = self.width() - x - 17
+        players = summary['rankings']
+        drawRankHeader(p, QRectF(x, 5, w, 24), len(players), pal, compact=True)
+        rows = drawRankings(p, QRectF(x, 32, w, self.height() - 41), summary, self.icons, pal, columns=2)
 
         lines = [self.tr("Item value: total cost of the items each player holds "
                          "(not gold earned)."),
                  self.tr("Enemy items are what the scoreboard shows (last seen). "
                          "Unspent gold of other players is not available.")]
-        if s.get('currentGold') is not None:
-            lines.append(self.tr("Your unspent gold: {0}").format(goldText(s['currentGold'])))
-        if not s['localKnown']:
+        if summary['localKnown']:
+            teams = self.tr("Your team"), self.tr("Enemy team")
+        else:
+            teams = self.tr("Blue team"), self.tr("Red team")
             lines.append(self.tr("You are not on either team (spectating?): "
                                  "the difference is blue minus red."))
-        self.tips.append((QRectF(0, 0, PAD + SUMMARY_W, self.height()).toRect(),
-                          "\n".join(lines)))
-
-    def __rowGeometry(self, width):
-        labelW, iconS, valueW, diffW = 46, 20, 52, 70
-        side = iconS + 6 + 4 + valueW + 10
-        nameW = max(min((width - labelW - diffW - 2 * side - 2 * 60) / 2, 120), 56)
-        half = max((width - labelW - diffW - 2 * (side + nameW)) / 2, 24)
-        return {'labelW': labelW, 'iconS': iconS, 'valueW': valueW, 'diffW': diffW,
-                'nameW': nameW, 'half': half,
-                'width': labelW + 2 * (side + nameW) + 2 * half + diffW}
-
-    def __drawSide(self, p, pal, row, g, player, x, mirrored):
-        """icon + name + value; mirrored puts the value first (enemy side). Returns end x"""
-        ink, muted = pal['ink'], pal['muted']
-        cy = row.center().y()
-        iconS, nameW, valueW = g['iconS'], g['nameW'], g['valueW']
-        value = goldText(player['value']) if player else ""
-        if mirrored:
-            drawText(p, QRectF(x, row.top(), valueW, ROW_H), value, numberFont(14, 600), ink,
-                     Qt.AlignLeft | Qt.AlignVCenter)
-            x += valueW + 10
-        self.__drawIcon(p, pal, QRectF(x, cy - iconS / 2, iconS, iconS), player)
-        x += iconS + 6
-        self.__drawName(p, QRectF(x, row.top(), nameW, ROW_H), player, ink, muted)
-        x += nameW + 4
-        if not mirrored:
-            drawText(p, QRectF(x, row.top(), valueW, ROW_H), value, numberFont(14, 600), ink,
-                     Qt.AlignRight | Qt.AlignVCenter)
-            x += valueW + 10
-        return x
-
-    def __drawLane(self, p, pal, row, g, lane, scale):
-        ink, muted = pal['ink'], pal['muted']
-        ally, enemy = lane['ally'], lane['enemy']
-
-        drawText(p, QRectF(row.left(), row.top(), g['labelW'], ROW_H),
-                 translatePositionKey(lane['position']) or "", textFont(12), muted)
-        x = self.__drawSide(p, pal, row, g, ally, row.left() + g['labelW'], False)
-
-        # centre: bar half towards the ally, signed difference, bar half towards the enemy
-        cy = row.center().y()
-        half, diffW = g['half'], g['diffW']
-        leftBar = QRectF(x, cy - 2.5, half, 5)
-        rightBar = QRectF(x + half + diffW, cy - 2.5, half, 5)
-        p.setPen(Qt.NoPen)
-        p.setBrush(pal['hairline'])
-        p.drawRoundedRect(leftBar, 2.5, 2.5)
-        p.drawRoundedRect(rightBar, 2.5, 2.5)
-        if lane['diff']:
-            length = min(max(abs(lane['diff']) / scale * half, MIN_BAR_W), half)
-            p.setBrush(diffColor(lane['diff'], muted))
-            if lane['diff'] > 0:  # ahead: grows towards the ally
-                p.drawRoundedRect(QRectF(leftBar.right() - length, leftBar.top(), length, 5),
-                                  2.5, 2.5)
-            else:
-                p.drawRoundedRect(QRectF(rightBar.left(), rightBar.top(), length, 5), 2.5, 2.5)
-        drawText(p, QRectF(x + half, row.top(), diffW, ROW_H), diffText(lane['diff']),
-                 numberFont(15, 600), diffColor(lane['diff'], ink), Qt.AlignCenter)
-
-        self.__drawSide(p, pal, row, g, enemy, x + 2 * half + diffW + 10, True)
-
-        tip = [self.__who(ally), self.tr("vs") + " " + self.__who(enemy)]
-        tip += self.__deadLines(ally, enemy)
-        self.tips.append((row.toRect(), "\n".join(tip)))
-
-    def __drawRanked(self, p, pal, left, g, s):
-        """No lanes: each team's players by item value, side by side, no per-row diff"""
-        x0 = left + g['labelW']
-        centre = None
-        for i in range(ROWS):
-            row = QRectF(left, PAD + i * ROW_H, g['width'], ROW_H)
-            ally = s['allyPlayers'][i] if i < len(s['allyPlayers']) else None
-            enemy = s['enemyPlayers'][i] if i < len(s['enemyPlayers']) else None
-            x = self.__drawSide(p, pal, row, g, ally, x0, False)
-            centre = QRectF(x, PAD, 2 * g['half'] + g['diffW'], ROWS * ROW_H)
-            enemyX = x + 2 * g['half'] + g['diffW'] + 10
-            self.__drawSide(p, pal, row, g, enemy, enemyX, True)
-            for player, rect in ((ally, QRectF(left, row.top(), x - left, ROW_H)),
-                                 (enemy, QRectF(enemyX, row.top(), row.right() - enemyX,
-                                                ROW_H))):
-                if player:
-                    self.tips.append((rect.toRect(),
-                                      "\n".join([self.__who(player)] + self.__deadLines(player))))
-
-        if centre is not None:
-            font = textFont(12)
-            fm = QFontMetrics(font)
-            lines = [self.tr("No lanes in this mode"), self.tr("Players sorted by item value")]
-            for j, line in enumerate(lines):
-                r = QRectF(centre.left(), centre.center().y() - 19 + j * 20, centre.width(), 18)
-                drawText(p, r, fm.elidedText(line, Qt.ElideRight, int(r.width())), font,
-                         pal['muted'], Qt.AlignCenter)
-
-    def __who(self, player):
-        if not player:
-            return "—"
-        return f"{player['championName']} ({player['name']}): {goldText(player['value'])}"
-
-    def __deadLines(self, *players):
-        return [self.tr("{0} is dead (dimmed)").format(p['championName'])
-                for p in players if p and p.get('isDead')]
-
-    def __drawName(self, p, rect, player, ink, muted):
-        if not player:
-            return
-        font = textFont(13)
-        text = QFontMetrics(font).elidedText(player['championName'], Qt.ElideRight,
-                                             int(rect.width()))
-        drawText(p, rect, text, font, muted if player.get('isDead') else ink,
-                 Qt.AlignLeft | Qt.AlignVCenter)
-
-    def __drawIcon(self, p, pal, rect, player):
-        if not player:
-            return
-        pixmap = self.icons.get(player.get('championName'))
-        p.save()
-        if player.get('isDead'):
-            p.setOpacity(0.4)
-        if pixmap is None:
-            p.setPen(Qt.NoPen)
-            p.setBrush(pal['hairline'])
-            p.drawEllipse(rect)
-            drawText(p, rect, (player.get('championName') or "?")[:1], textFont(11, True),
-                     pal['muted'], Qt.AlignCenter)
-        else:
-            drawChampion(p, pixmap, rect, pal['gold'], ring=1, crop=4)
-        p.restore()
+        for label, key in zip(teams, ('allyTotal', 'enemyTotal')):
+            lines.append(f"{label}: {goldText(summary[key])}")
+        if summary.get('currentGold') is not None:
+            lines.append(self.tr("Your unspent gold: {0}").format(goldText(summary['currentGold'])))
+        self.tips = [(chartRect.toRect(), "\n".join(lines))]
+        for row, player in zip(rows, players):
+            team = teams[0 if player['isAlly'] else 1]
+            tip = [team, f"{player['championName']} ({player['name']}): {goldText(player['value'])}"]
+            if player['isDead']:
+                tip.append(self.tr("{0} is dead (dimmed)").format(player['championName']))
+            self.tips.append((row.toRect(), "\n".join(tip)))
 
     # ---------------- interaction ----------------
 

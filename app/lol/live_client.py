@@ -25,8 +25,11 @@ define `price` or `count`. Assumptions made here, stated so they can be revisite
 Data only: no view imports. UI updates go through signalBus.liveGameDataChanged.
 """
 import asyncio
+from collections import deque
+import math
 import re
 import time
+from typing import NamedTuple
 
 import aiohttp
 
@@ -108,51 +111,45 @@ def playerName(player) -> str:
             or player.get('summonerName') or "")
 
 
-def _sameName(a, b):
-    return bool(a) and bool(b) and a.lower() == b.lower()
+def _riotId(player):
+    name, tag = player.get('riotIdGameName'), player.get('riotIdTagLine')
+    return player.get('riotId') or (f"{name}#{tag}" if name and tag else "")
 
 
-def localTeam(data):
-    """Team ("ORDER" / "CHAOS") of the local player, or None when it can't be told
-    (spectating, or activePlayer missing)"""
-    data = data or {}
-    active = data.get('activePlayer') or {}
-    players = data.get('allPlayers') or []
-
-    keys = [active.get('riotId'), active.get('summonerName'), active.get('riotIdGameName')]
-    for key in keys:
+def _localPlayer(data):
+    """Match the full Riot ID first. A shared game name alone must never mark two players."""
+    active = (data or {}).get('activePlayer') or {}
+    players = [p for p in (data or {}).get('allPlayers') or []
+               if isinstance(p, dict) and p.get('team') in (ORDER, CHAOS)]
+    riotId = _riotId(active)
+    for key in (riotId, active.get('summonerName'), active.get('riotIdGameName'), riotId.split('#')[0]):
         if not key:
             continue
-        for player in players:
-            if not isinstance(player, dict):
+        matches = [p for p in players if any(key.casefold() == name.casefold() for name in
+                   (_riotId(p), p.get('summonerName'), p.get('riotIdGameName')) if name)]
+        if len(matches) == 1:
+            player = matches[0]
+            candidate = _riotId(player)
+            if '#' in riotId and '#' in candidate and candidate.casefold() != riotId.casefold():
                 continue
-            names = (player.get('riotId'), player.get('summonerName'),
-                     player.get('riotIdGameName'))
-            if any(_sameName(key, n) for n in names):
-                team = player.get('team')
-                if team in (ORDER, CHAOS):
-                    return team
-
-    # riotId "Name#TAG" against riotIdGameName "Name"
-    gameName = (active.get('riotId') or "").split('#')[0]
-    for player in players:
-        if isinstance(player, dict) and _sameName(gameName, player.get('riotIdGameName')):
-            if player.get('team') in (ORDER, CHAOS):
-                return player.get('team')
+            return player
     return None
 
 
+def localTeam(data):
+    """The local team, or None when spectating or identity is ambiguous."""
+    return (_localPlayer(data) or {}).get('team')
+
+
 def splitTeams(data):
-    ally, enemy = [], []
     team = localTeam(data) or ORDER
-    for player in (data or {}).get('allPlayers') or []:
-        if not isinstance(player, dict):
-            continue
-        if player.get('team') == team:
-            ally.append(player)
-        elif player.get('team') in (ORDER, CHAOS):
-            enemy.append(player)
-    return ally, enemy
+    players = [p for p in (data or {}).get('allPlayers') or [] if isinstance(p, dict)]
+    return _splitTeams(players, team)
+
+
+def _splitTeams(players, team):
+    return ([p for p in players if p.get('team') == team],
+            [p for p in players if p.get('team') in (ORDER, CHAOS) and p.get('team') != team])
 
 
 def teamTotal(players, fullPrice=None) -> int:
@@ -176,25 +173,20 @@ def _assignLanes(players):
     return slots
 
 
-def pairLanes(ally, enemy, fullPrice=None):
-    """
-    [{'position', 'ally', 'enemy', 'diff'}] for the five lanes; diff is ally - enemy item
-    value. 'position' is the lane name when either side's player reported it, else ""
-    (row in list order). Rows with nobody on either side are dropped
-    """
+def _laneSlots(ally, enemy):
     allySlots, enemySlots = _assignLanes(list(ally or [])), _assignLanes(list(enemy or []))
-    lanes = []
-    for i, lane in enumerate(LANES):
-        a, e = allySlots[i], enemySlots[i]
+    for lane, a, e in zip(LANES, allySlots, enemySlots):
         if a is None and e is None:
             continue
         known = any(((p or {}).get('position') or "").upper() == lane for p in (a, e))
-        lanes.append({
-            'position': lane if known else "",
-            'ally': a, 'enemy': e,
-            'diff': playerItemValue(a, fullPrice) - playerItemValue(e, fullPrice),
-        })
-    return lanes
+        yield lane if known else "", a, e
+
+
+def pairLanes(ally, enemy, fullPrice=None):
+    """Pair the original players by lane, using list order for any unknown positions."""
+    return [{'position': lane, 'ally': a, 'enemy': e,
+             'diff': playerItemValue(a, fullPrice) - playerItemValue(e, fullPrice)}
+            for lane, a, e in _laneSlots(ally, enemy)]
 
 
 def isEven(diff, a, b):
@@ -300,8 +292,9 @@ def summarizeGameData(data, fullPrice=None):
     if not players:
         return None
 
-    team = localTeam(data)
-    ally, enemy = splitTeams(data)
+    local = _localPlayer(data)
+    team = local['team'] if local is not None else None
+    ally, enemy = _splitTeams(players, team or ORDER)
     gameData = data.get('gameData') or {}
     gameMode = str(gameData.get('gameMode') or "").upper()
     if gameMode in EXCLUDED_MODES:
@@ -310,21 +303,31 @@ def summarizeGameData(data, fullPrice=None):
     if not ally or not enemy or len(ally) + len(enemy) != len(players):
         return None
 
-    allyTotal, enemyTotal = teamTotal(ally, fullPrice), teamTotal(enemy, fullPrice)
+    # Price each inventory once so every view uses the same values for this poll.
+    def rows(side, isAlly):
+        return [dict(_playerSummary(p, fullPrice), isLocal=p is local, isAlly=isAlly) for p in side]
+
+    allyRows, enemyRows = rows(ally, True), rows(enemy, False)
+    rankings = allyRows + enemyRows
+    # Ties stay put even when the API returns players in a different order.
+    rankings.sort(key=lambda p: (-p['value'], p['championName'], p['name'], not p['isAlly']))
+    allies = [p for p in rankings if p['isAlly']]
+    enemies = [p for p in rankings if not p['isAlly']]
+    allyTotal = sum(p['value'] for p in allies)
+    enemyTotal = sum(p['value'] for p in enemies)
     active = data.get('activePlayer') or {}
     gold = active.get('currentGold')
 
+    # Preserve the lane fields for existing consumers without changing rank order.
     lanes = []
-    for lane in pairLanes(ally, enemy, fullPrice):
-        a = _playerSummary(lane['ally'], fullPrice)
-        e = _playerSummary(lane['enemy'], fullPrice)
-        lanes.append({'position': lane['position'], 'diff': lane['diff'],
-                      'even': isEven(lane['diff'], (a or {}).get('value'),
-                                     (e or {}).get('value')),
+    for lane, a, e in _laneSlots(allyRows, enemyRows):
+        av, ev = (a or {}).get('value', 0), (e or {}).get('value', 0)
+        lanes.append({'position': lane, 'diff': av - ev, 'even': isEven(av - ev, av, ev),
                       'ally': a, 'enemy': e})
 
-    def ranked(team):
-        return sorted((_playerSummary(p, fullPrice) for p in team), key=lambda p: -p['value'])
+    gameTime = float(gameData.get('gameTime') or 0)
+    if not math.isfinite(gameTime):
+        return None
 
     return {
         'team': team or ORDER,
@@ -332,7 +335,7 @@ def summarizeGameData(data, fullPrice=None):
         'gameMode': gameMode,
         'mapNumber': _num(gameData.get('mapNumber')),
         'enemyRoster': _enemyRoster(team, enemy),
-        'gameTime': float(gameData.get('gameTime') or 0),
+        'gameTime': max(gameTime, 0.0),
         'allyTotal': allyTotal,
         'enemyTotal': enemyTotal,
         'diff': allyTotal - enemyTotal,
@@ -340,8 +343,9 @@ def summarizeGameData(data, fullPrice=None):
         # lane rows only mean something when the game reported every position
         'hasLanes': bool(lanes) and all(lane['position'] for lane in lanes),
         'lanes': lanes,
-        'allyPlayers': ranked(ally),
-        'enemyPlayers': ranked(enemy),
+        'rankings': rankings,
+        'allyPlayers': allies,
+        'enemyPlayers': enemies,
         'currentGold': float(gold) if isinstance(gold, (int, float)) else None,
     }
 
@@ -355,6 +359,40 @@ def resolveChampionId(championName, champs):
         if isinstance(name, str) and name.lower() == low:
             return championId
     return None
+
+
+class GoldCandle(NamedTuple):
+    start: int
+    open: int
+    high: int
+    low: int
+    close: int
+
+
+class GoldHistory:
+    """Observed team item-value differences, grouped by game time, never wall time."""
+
+    INTERVAL = 30
+
+    def __init__(self):
+        self.candles = deque(maxlen=240)  # up to two hours of samples
+        self.lastTime = 0
+        self.perspective = None
+
+    def sample(self, summary):
+        now, value = summary['gameTime'], summary['diff']
+        perspective = (summary['team'], summary['gameMode'], summary['mapNumber'])
+        if now < self.lastTime or perspective != self.perspective:
+            self.candles.clear()
+        self.lastTime, self.perspective = now, perspective
+        start = int(now) // self.INTERVAL * self.INTERVAL
+        if self.candles and self.candles[-1].start == start:
+            c = self.candles[-1]
+            self.candles[-1] = GoldCandle(start, c.open, max(value, c.high), min(value, c.low), value)
+        else:
+            # First sample of a new interval. Do not backfill missing intervals.
+            self.candles.append(GoldCandle(start, value, value, value, value))
+        return tuple(self.candles)
 
 
 # ---------------- network ----------------
@@ -426,6 +464,7 @@ class LiveClientPoller:
         self.onSample = None  # optional recording clock, independent of display deduplication
         self.task = None
         self.last = None
+        self.history = GoldHistory()
 
     @property
     def running(self):
@@ -434,6 +473,8 @@ class LiveClientPoller:
     def start(self):
         if self.running:
             return
+        self.last = None
+        self.history = GoldHistory()
         self.task = asyncio.ensure_future(self.__loop())
 
     def stop(self):
@@ -446,6 +487,7 @@ class LiveClientPoller:
                 asyncio.ensure_future(self.client.close())
             except RuntimeError:  # no event loop (shutdown)
                 pass
+        self.history = GoldHistory()
         self.__publish(None)
 
     async def aclose(self):
@@ -458,6 +500,7 @@ class LiveClientPoller:
             except BaseException:
                 pass
         await self.client.close()
+        self.history = GoldHistory()
         self.__publish(None)
 
     async def __loop(self):
@@ -489,6 +532,9 @@ class LiveClientPoller:
             return
         self.last = key
         try:
+            # Keep history separate from the display key and previous snapshots.
+            if summary is not None and 'diff' in summary:
+                summary = dict(summary, candles=self.history.sample(summary))
             self.onData(summary)
         except Exception as e:
             logger.error(f"live client update failed: {type(e).__name__}", TAG)

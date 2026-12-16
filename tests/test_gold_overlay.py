@@ -1,17 +1,18 @@
-"""Item value overlay lane rows (app/components/gold_overlay.py) and the in-app panel's
-difference texts: card size, column fit at real font metrics in all supported languages,
-the full-or-compact number rule, no "Even" anywhere, and a lane with a missing side.
-Offscreen only: nothing is shown, the widgets are painted into images."""
+"""Real offscreen paints of the combined leaderboard, chart, and in-app panel."""
+import asyncio
 import os
 import unittest
+from unittest.mock import AsyncMock, Mock, patch
 
-from PySide6.QtCore import QCoreApplication, QTranslator
-from PySide6.QtGui import QFont, QFontDatabase, QFontInfo, QFontMetrics, QImage, QPainter
+from PySide6.QtCore import QPoint, QRect, Qt, QTranslator
+from PySide6.QtGui import QColor, QFontDatabase, QFontInfo, QFontMetrics, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication
 
 from app.common.signals import signalBus
 from app.components import gold_overlay as G
-from app.components.design_tokens import resultColor
+from app.components import gold_display as D, item_gold_panel as IP
+from app.components.design_tokens import numberFont, palette, resultColor
+from app.components.paint import drawText
 from app.components.item_gold_panel import CONTENT_H, ItemGoldPanel, diffColor, diffText
 from app.lol import live_client as L
 
@@ -22,7 +23,7 @@ FONT_FILES = ("bahnschrift.ttf", "segoeui.ttf", "segoeuib.ttf", "msyh.ttc", "msy
               "malgun.ttf", "malgunbd.ttf", "YuGothR.ttc", "YuGothB.ttc")
 
 # fonts the column widths were measured with; elsewhere (macOS: DIN Alternate / PingFang SC)
-# the strict fit check is skipped, the full-or-compact rule is still checked
+# verify relative geometry and number formatting independently of the font
 MEASURED_NUMBER = {"Bahnschrift", "Segoe UI"}
 MEASURED_TEXT = {"Segoe UI"}
 
@@ -72,7 +73,7 @@ def summaryOf(pairs, local=True):
     return L.summarizeGameData(game(pairs, local))
 
 
-# the inputs the lane rows must fit
+# Inputs that previously drove the lane rows, including uneven teams.
 INPUTS = {
     "mockup": [(3200, 2750), (2100, 2400), (2900, 2900), (500, 725), (1400, 1300)],
     "five_digits": [(12345, 9876)] * 5,
@@ -84,50 +85,23 @@ INPUTS = {
     "four_digit_minus": [(1000, 9888), (1111, 9999)],
     "missing_sides": [(3200, 2750), (2100, None), (None, 2900)],
 }
-# totals and headline differences the top rows must fit
-TOTALS = (500, 10100, 99999, 123456)
-HEADLINES = (0, 25, -2469, -12345, -123456)
 
 
-class RecordingTranslator(QTranslator):
-    """Records every (context, source) looked up; translates nothing"""
-
-    def __init__(self):
-        super().__init__()
-        self.sources = []
-
-    def translate(self, context, source, disambiguation=None, n=-1):
-        self.sources.append((context, source))
-        return ""
-
-    def isEmpty(self):
-        return False
-
-
-def resolvedFamilies():
-    """(measured, description): measured when the number and text fonts resolve to the
-    families the widths were measured with. Exact strings and pixel fits are asserted only
-    then; elsewhere (macOS: DIN Alternate / PingFang SC) only the full-or-compact rule is"""
-    number = QFontInfo(G.laneFonts()["diff"]).family()
-    text = QFontInfo(G.laneFonts()["label"]).family()
-    measured = number in MEASURED_NUMBER and text in MEASURED_TEXT
-    return measured, f"number font {number!r}, text font {text!r}"
-
-
-class GoldOverlayLaneTest(unittest.TestCase):
+class GoldOverlayTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance()
         cls.overlay = G.GoldOverlay()
+        cls.panel = ItemGoldPanel()
 
     @classmethod
     def tearDownClass(cls):
-        # The overlay stays alive for the rest of the run (the class keeps it): its three
-        # cfg lambdas cannot be disconnected one by one, and a later test that changes those
-        # settings must not reach a deleted C++ object. Offscreen it can never be shown
-        signalBus.liveGameDataChanged.disconnect(cls.overlay.setSummary)
-        cls.overlay.setSummary(None)
+        for widget in (cls.panel, cls.overlay):
+            signalBus.liveGameDataChanged.disconnect(widget.setSummary)
+            widget.setSummary(None)
+            widget.close()
+            widget.deleteLater()
 
     def summary(self, pairs, local=True):
         s = summaryOf(pairs, local)
@@ -146,238 +120,272 @@ class GoldOverlayLaneTest(unittest.TestCase):
             p.end()
         return image
 
-    def cells(self, pairs, i=0):
-        return G.laneCells(self.summary(pairs)["lanes"][i])
+    def capture(self, summary, panelWidth=None, dark=True):
+        """Capture actual draws, including layout and font fallback, without opening a window."""
+        calls = []
 
-    def assertFormatted(self, text, full, compact, font, width):
-        """With the measured fonts the full form is expected; elsewhere whichever form the
-        full-or-compact rule picks for the font that resolved"""
-        measured, _ = resolvedFamilies()
-        if measured:
-            self.assertEqual(text, full)
-        else:
-            self.assertEqual(text, full if G.textWidth(font, full) <= width else compact)
+        def record(p, rect, string, font, color, align=Qt.AlignLeft | Qt.AlignVCenter):
+            calls.append((string, rect, font))
+            drawText(p, rect, string, font, color, align)
 
-    # ---------------- size and geometry (font-independent) ----------------
-
-    def test_size_for_one_and_five_lanes(self):
-        self.assertEqual(G.WIDTH, 220)
-        self.assertEqual(G.LANES_TOP, G.TOP_H + G.LANES_GAP + G.LANE_MARKS_H)
-        one, five = self.summary(INPUTS["single_lane"]), self.summary(INPUTS["mockup"])
-        self.assertTrue(one["hasLanes"] and five["hasLanes"])
-        self.assertEqual(G.overlayHeight(one), G.LANES_TOP + G.LANE_H + G.PAD)
-        self.assertEqual(G.overlayHeight(five), G.LANES_TOP + 5 * G.LANE_H + G.PAD)
-        for s in (one, five):
-            self.overlay.setSummary(s)
-            self.assertEqual((self.overlay.width(), self.overlay.height()),
-                             (G.WIDTH, G.overlayHeight(s)))
-
-    def test_no_lanes_gives_the_short_card(self):
-        data = game(INPUTS["mockup"])
-        for p in data["allPlayers"]:
-            p["position"] = ""
-        s = L.summarizeGameData(data)
-        self.assertFalse(s["hasLanes"])
-        image = self.paint(s)
-        self.assertEqual(self.overlay.height(), G.TOP_H + G.PAD)
-        # the column squares belong to the lane rows: none on the short card
-        marks = G.laneMarks()
-        for key, kind in (("ally", "win"), ("enemy", "lose")):
-            x = int(marks[key].center().x())
-            for y in range(int(marks[key].top()), min(int(marks[key].bottom()), image.height())):
-                self.assertNotEqual(image.pixelColor(x, y).rgb(), resultColor(kind).rgb(),
-                                    (key, y))
-
-    def test_columns_line_up_and_stay_inside_the_card(self):
-        cols = G.laneColumns(0)
-        order = [cols[k] for k in ("label", "ally", "diff", "enemy")]
-        self.assertEqual(order[0].left(), G.INNER_X)
-        self.assertEqual(order[-1].right(), G.WIDTH - G.INNER_X)
-        for a, b in zip(order, order[1:]):
-            self.assertEqual(b.left() - a.right(), G.COL_GAP)
-        # the difference is centred between the two value columns
-        self.assertEqual(cols["diff"].center().x() - cols["ally"].right(),
-                         cols["enemy"].left() - cols["diff"].center().x())
-        self.assertEqual(G.laneColumns(3)["ally"].top(), G.LANES_TOP + 3 * G.LANE_H)
-
-    def test_column_squares_sit_over_the_value_columns(self):
-        cols, marks = G.laneColumns(0), G.laneMarks()
-        hairline = G.TOP_H + G.LANES_GAP / 2
-        for key in ("ally", "enemy"):
-            mark = marks[key]
-            self.assertEqual((mark.width(), mark.height()), (G.LEGEND_MARK, G.LEGEND_MARK))
-            self.assertEqual(mark.center().x(), cols[key].center().x())
-            self.assertGreater(mark.top(), hairline)
-            self.assertLessEqual(mark.bottom(), cols[key].top())
-        # painted in the legend's colours, for a player and a spectator alike
-        for local in (True, False):
-            image = self.paint(self.summary(INPUTS["mockup"], local))
-            for key, kind in (("ally", "win"), ("enemy", "lose")):
-                centre = marks[key].center().toPoint()
-                self.assertEqual(image.pixelColor(centre).rgb(), resultColor(kind).rgb(),
-                                 (key, local))
-
-    # ---------------- fit ----------------
-
-    def assertCellsFit(self, summary):
-        measured, families = resolvedFamilies()
-        if not measured:
-            self.skipTest(f"column widths were measured with Bahnschrift / Segoe UI; this "
-                          f"platform resolves {families} (the full-or-compact rule is "
-                          f"covered by test_number_falls_back_to_compact)")
-        fonts = G.laneFonts()
-        for i, lane in enumerate(summary["lanes"]):
-            cols = G.laneColumns(i)
-            for key, (text, _) in G.laneCells(lane).items():
-                self.assertLessEqual(G.textWidth(fonts[key], text), cols[key].width(),
-                                     (key, text, families))
-                ink = QFontMetrics(fonts[key]).tightBoundingRect(text)
-                self.assertLessEqual(ink.height(), cols[key].height(), (key, text))
-
-    def assertTopFits(self, labels):
-        measured, families = resolvedFamilies()
-        if not measured:
-            self.skipTest(f"totals / headline fit measured with Bahnschrift / Segoe UI; "
-                          f"this platform resolves {families}")
-        fonts = G.topFonts()
-        for value in TOTALS:
-            for label in labels:
-                text = G.totalText(value, label)
-                self.assertLessEqual(G.textWidth(fonts["total"], text), G.totalSpace(label),
-                                     (label, text))
-        for diff in HEADLINES:
-            text = G.headlineText(diff)
-            self.assertLessEqual(G.textWidth(fonts["headline"], text), G.INNER_W, text)
-
-    def checkAllInputs(self):
-        for name, pairs in INPUTS.items():
-            for local in (True, False):
-                with self.subTest(name, local=local):
-                    s = self.summary(pairs, local)
-                    self.paint(s)
-                    self.assertCellsFit(s)
-        labels = [QCoreApplication.translate("GoldOverlay", label)
-                  for label in ("You", "Enemy", "Blue", "Red")]
-        with self.subTest("totals and headline"):
-            self.assertTopFits(labels)
-
-    def test_cells_fit_their_columns_in_english(self):
-        self.checkAllInputs()
-
-    def test_cells_fit_their_columns_in_chinese(self):
-        translator = QTranslator()
-        self.assertTrue(translator.load("Seraphine.zh_CN", I18N))
-        self.app.installTranslator(translator)
-        try:
-            self.assertEqual(self.cells([(1, 1)])["label"][0], "上路")
-            self.checkAllInputs()
-        finally:
-            self.app.removeTranslator(translator)
-
-    def test_cells_fit_other_languages(self):
-        for code in ("ja_JP", "ko_KR", "fr_FR"):
-            with self.subTest(locale=code):
-                translator = QTranslator()
-                self.assertTrue(translator.load("Seraphine." + code, I18N))
-                self.app.installTranslator(translator)
-                try:
-                    self.checkAllInputs()
-                finally:
-                    self.app.removeTranslator(translator)
-
-    # ---------------- number format ----------------
-
-    def test_numbers_are_written_in_full_when_they_fit(self):
-        value, diff = G.laneFonts()["ally"], G.laneFonts()["diff"]
-        cells = self.cells(INPUTS["five_digits"])
-        self.assertFormatted(cells["ally"][0], "12,345", "12.3k", value, G.LANE_VALUE_W)
-        self.assertFormatted(cells["diff"][0], "+2,469", "+2.5k", diff, G.LANE_DIFF_W)
-        self.assertFormatted(cells["enemy"][0], "9,876", "9.9k", value, G.LANE_VALUE_W)
-        self.assertFormatted(self.cells([(1000, 9888)])["diff"][0], "−8,888", "−8.9k", diff,
-                             G.LANE_DIFF_W)
-        self.assertEqual(self.cells([(500, 725)])["ally"][0], "500")  # no compact form
-
-    def test_totals_and_headline_are_written_in_full_when_they_fit(self):
-        top = G.topFonts()
-        for value, full, compact in ((10100, "10,100", "10.1k"), (99999, "99,999", "100.0k"),
-                                     (123456, "123,456", "123.5k")):
-            for label in ("You", "Enemy"):
-                self.assertFormatted(G.totalText(value, label), full, compact, top["total"],
-                                     G.totalSpace(label))
-        for diff, full, compact in ((25, "+25", "+25"), (2469, "+2,469", "+2.5k"),
-                                    (-12345, "−12,345", "−12.3k"),
-                                    (-123456, "−123,456", "−123.5k")):
-            self.assertFormatted(G.headlineText(diff), full, compact, top["headline"],
-                                 G.INNER_W)
-
-    def test_number_falls_back_to_compact(self):
-        font = G.laneFonts()["ally"]
-        self.assertEqual(G.fitNumber("12,345", "12.3k", font, 1), "12.3k")  # never elided
-        self.assertEqual(G.fitNumber("12,345", "12.3k", font, 1000), "12,345")
-        # a five-digit difference in the difference column: compact with the measured fonts
-        diff = G.laneFonts()["diff"]
-        for pairs, full, compact in (((28888, 500), "+28,388", "+28.4k"),
-                                     ((500, 28888), "−28,388", "−28.4k")):
-            text = self.cells([pairs])["diff"][0]
-            if resolvedFamilies()[0]:
-                self.assertEqual(text, compact)
+        with patch.object(D, 'drawText', record), patch.object(IP, 'drawText', record):
+            if panelWidth is None:
+                image = self.paint(summary)
             else:
-                fits = G.textWidth(diff, full) <= G.LANE_DIFF_W
-                self.assertEqual(text, full if fits else compact)
-        # a wider fallback font: Microsoft YaHei writes "28,888" wider than the value column
-        wide = QFont(["Microsoft YaHei"])
-        wide.setPixelSize(13)
-        if QFontInfo(wide).family() == "Microsoft YaHei":
-            self.assertEqual(G.fitNumber("28,888", "28.9k", wide, G.LANE_VALUE_W), "28.9k")
+                content = self.panel.content
+                content.resize(panelWidth, CONTENT_H)
+                content.setSummary(summary)
+                image = QImage(content.size(), QImage.Format_ARGB32_Premultiplied)
+                image.fill(0)
+                with QPainter(image) as p:
+                    content._ItemGoldContent__draw(p, palette(dark))
+        return image, calls
 
-    # ---------------- no "Even" ----------------
+    def test_all_ten_rows_and_natural_height_without_lanes(self):
+        for pairs in (INPUTS["single_lane"], INPUTS["mockup"], INPUTS["missing_sides"]):
+            data = game(pairs)
+            for p in data["allPlayers"]:
+                p["position"] = ""
+            summary = L.summarizeGameData(data)
+            self.assertFalse(summary["hasLanes"])
+            count = len(data['allPlayers'])
+            image, calls = self.capture(summary)
+            self.assertEqual(image.width(), G.WIDTH)
+            self.assertEqual(image.height(), G.RANK_TOP + round(count * G.ROW_H) + G.BOTTOM)
+            self.assertEqual(sum(s == "Annie" for s, _, _ in calls), count)
+            self.assertIn(f"{count} players", [s for s, _, _ in calls])
+        self.assertEqual(G.overlayHeight(summaryOf(INPUTS['mockup'])), 616)
 
-    def test_zero_and_tiny_differences_are_numbers(self):
-        # under 1,000 the full and compact forms are the same: font-independent
-        ink, win = G.COLORS["ink"], resultColor("win")
-        self.assertEqual(self.cells([(2900, 2900)])["diff"], ("0", ink))
-        self.assertEqual(self.cells([(1400, 1300)])["diff"], ("+100", win))
-        self.assertEqual(self.cells([(1300, 1400)])["diff"], ("−100", resultColor("lose")))
-        self.assertEqual(G.headlineText(0), "0")
+    def test_every_price_in_rank_order_without_lane_differences(self):
+        summary = self.summary(INPUTS['mockup'])
+        expected = ['3,200', '2,900', '2,900', '2,750', '2,400', '2,100', '1,400', '1,300', '725', '500']
+        for width in (None, 1000):
+            image, calls = self.capture(summary, width)
+            rows = [(s, r) for s, r, _ in calls if s in expected]
+            self.assertEqual([s for s, _ in rows], expected)
+            self.assertEqual([s for s, _, _ in calls].count("You"), 1)
+            self.assertNotIn("+450", [s for s, _, _ in calls])
+            self.assertFalse(any("TOP" in s for s, _, _ in calls))
+            for i, (_, rect) in enumerate(rows):
+                self.assertLessEqual(rect.right(), image.width())
+                self.assertLessEqual(rect.bottom(), image.height())
+                if width is not None and i == 5:
+                    self.assertGreater(rect.x(), rows[0][1].x())
+                    self.assertEqual(rect.y(), rows[0][1].y())
+                elif i:
+                    self.assertGreaterEqual(rect.y(), rows[i - 1][1].bottom())
+
+    def test_rank_moves_with_item_purchase_and_you_follows(self):
+        data = game([(500, 1000), (3500, 900)])
+        before = L.summarizeGameData(data)
+        data['allPlayers'][0]['items'].append({'price': 4000})
+        after = L.summarizeGameData(data)
+        for s, index in ((before, 3), (after, 0)):
+            _, calls = self.capture(s)
+            marker, = [r for text, r, _ in calls if text == "You"]
+            self.assertAlmostEqual(marker.center().y(), G.RANK_TOP + (index + .5) * G.ROW_H, places=1)
+            self.assertEqual(s['rankings'][index]['name'], 'Ally0')
+
+    def test_spectator_labels_and_colour_mapping_follow_the_snapshot(self):
+        for local in (True, False):
+            s = self.summary([(3100, 4400)], local)
+            image, calls = self.capture(s)
+            texts = [t for t, _, _ in calls]
+            self.assertEqual("You" in texts, local)
+            self.assertIn("Allies ahead" if local else "Blue ahead", texts)
+            self.assertIn("Enemies ahead" if local else "Red ahead", texts)
+            self.assertIn("−1,300", texts)
+            # First row is the opponent. Its value bar must match the negative candle.
+            for i, enemy in enumerate((True, False)):
+                y = int(G.RANK_TOP + (i + .5) * G.ROW_H)
+                # These points stay inside both fills even with the widest name and badge.
+                for x in (192, 200, 208):
+                    color = image.pixelColor(x, y)
+                    contrast = color.red() - color.blue()
+                    self.assertGreater(contrast if enemy else -contrast, 60, (i, x, color.name()))
+
+    def test_portraits_are_shared_and_missing_portraits_have_a_letter(self):
+        s = self.summary([(3200, 2100)])
+        self.overlay.icons.clear()
+        _, calls = self.capture(s)
+        self.assertEqual(sum(text == 'A' for text, _, _ in calls), 2)
+        pixmap = QPixmap(64, 64)
+        pixmap.fill(QColor('#00aa33'))
+        signalBus.liveChampionIconLoaded.emit('Annie', pixmap)
+        image, calls = self.capture(s)
+        self.assertFalse(any(text == 'A' for text, _, _ in calls))
+        self.assertEqual(image.pixelColor(57, int(G.RANK_TOP + G.ROW_H / 2)), QColor('#00aa33'))
+        self.overlay.icons.clear()
+
+    def test_icon_loader_retries_then_shares_one_portrait_for_all_rows(self):
+        s = self.summary([(3200, 2100)] * 5)
+        connector = Mock()
+        connector.manager.champs = {1: 'Annie'}
+        connector.getChampionIcon = AsyncMock(side_effect=['', 'app/resource/images/champion-0.png'])
+        content = IP.ItemGoldContent()
+        self.overlay.icons.clear()
+
+        async def load():
+            content.setSummary(s)
+            content.setSummary(s)
+            await asyncio.gather(*content._tasks)
+            self.assertNotIn('Annie', self.overlay.icons)
+            content.setSummary(s)
+            await asyncio.gather(*content._tasks)
+            content.setSummary(s)
+            self.assertFalse(content._tasks)
+            self.assertEqual(connector.getChampionIcon.await_count, 2)
+            connector.getChampionIcon.assert_awaited_with(1)
+            self.assertFalse(content.icons['Annie'].isNull())
+            self.assertEqual(content.icons['Annie'].cacheKey(), self.overlay.icons['Annie'].cacheKey())
+
+        try:
+            with patch('app.lol.connector.connector', connector):
+                asyncio.run(load())
+        finally:
+            self.overlay.icons.clear()
+            content.deleteLater()
+
+    def test_in_app_tooltips_belong_to_ranked_players(self):
+        s = self.summary([(1000, 3200), (2900, None)])
+        s['rankings'][0]['isDead'] = True
+        self.capture(s, 960)
+        tips = self.panel.content.tips
+        self.assertEqual(len(tips), 4)
+        self.assertIn("Your unspent gold: 300", tips[0][1])
+        self.assertIn("Your team: 3,900", tips[0][1])
+        self.assertIn("Enemy team: 3,200", tips[0][1])
+        self.assertIn("Enemy0", tips[1][1])
+        self.assertIn("is dead", tips[1][1])
+        for i, (r, tip) in enumerate(tips[1:]):
+            self.assertIn(s["rankings"][i]["name"], tip)
+            for other, _ in tips[i + 2:]:
+                self.assertFalse(r.intersects(other))
+
+    def test_chart_draws_the_observed_wicks_without_inventing_history(self):
+        s = self.summary([(3100, 3000)])
+        s['gameTime'] = 1500
+        s['candles'] = (
+            L.GoldCandle(0, 10, 1000, -750, 90),
+            L.GoldCandle(750, 40, 80, -450, -200),
+            L.GoldCandle(1500, -100, 100, -100, 100),
+        )
+        with patch.object(D, '_drawCandle', wraps=D._drawCandle) as draw:
+            _, calls = self.capture(s)
+        centers = sorted({c.args[1] for c in draw.call_args_list})
+        self.assertEqual(len(centers), 3)
+        self.assertAlmostEqual(centers[1] - centers[0], centers[2] - centers[1])
+        opening, high, low, close = draw.call_args_list[0].args[2]
+        self.assertLess(high, close)
+        self.assertLess(close, opening)
+        self.assertLess(opening, low)
+        texts = [t for t, _, _ in calls]
+        for text in ("0:00", "5:00", "10:00", "15:00", "20:00", "25:00", "+100", "30s candles"):
+            self.assertIn(text, texts)
+
+    def test_zero_and_tiny_differences_stay_numeric(self):
+        for a, b, expected in [(2900, 2900, "0"), (1400, 1300, "+100"), (1300, 1400, "−100")]:
+            s = self.summary([(a, b)])
+            _, calls = self.capture(s)
+            self.assertIn(expected, [text for text, _, _ in calls])
+            self.assertNotIn('Even', [text for text, _, _ in calls])
+        ink = G.COLORS['ink']
         self.assertEqual(diffColor(0, ink), ink)
-        self.assertEqual(diffColor(1, ink), win)
+        self.assertEqual(diffColor(1, ink), resultColor("win"))
+        self.assertEqual(diffColor(-1, ink), resultColor("lose"))
         self.assertEqual(diffText(0, True), "0")
 
-    def test_overlay_and_panel_never_ask_for_even(self):
-        recorder = RecordingTranslator()
-        self.app.installTranslator(recorder)
-        panel = ItemGoldPanel()
-        try:
-            panel.content.resize(1100, CONTENT_H)
-            for pairs in (INPUTS["zero_difference"], INPUTS["tiny_difference"],
-                          INPUTS["mockup"]):
-                s = self.summary(pairs)
-                self.paint(s)
-                panel.content.setSummary(s)
-                self.assertFalse(panel.content.grab().isNull())
-            self.assertTrue(any(src == "Item value" for _, src in recorder.sources))
-            self.assertNotIn("Even", [src for _, src in recorder.sources])
-        finally:
-            self.app.removeTranslator(recorder)
-            signalBus.liveGameDataChanged.disconnect(panel.setSummary)
-            panel.deleteLater()
+    def test_exact_and_compact_gold_when_space_is_tight(self):
+        font = numberFont(15, 600)
+        for value, full, compact in [(12345, "12,345", "12.3k"), (123456, "123,456", "123.5k")]:
+            self.assertEqual(D.goldText(value), full)
+            self.assertEqual(D.goldText(value, True), compact)
+            self.assertEqual(D.fitNumber(full, compact, font, D.textWidth(font, full)), full)
+            self.assertEqual(D.fitNumber(full, compact, font, 1), compact)
+        self.assertEqual(diffText(-28388, True), "−28.4k")
+        self.assertEqual(diffText(25, True), "+25")
+        _, calls = self.capture(self.summary(INPUTS['five_digits']))
+        self.assertEqual([s for s, _, _ in calls].count('12,345'), 5)
 
-    # ---------------- missing side ----------------
+    def test_all_languages_fit_and_keep_the_local_badge(self):
+        for locale, badge in [("en_US", "You"), ("zh_CN", "我"), ("fr_FR", "Vous"),
+                              ("ko_KR", "나"), ("ja_JP", "自分")]:
+            translator = QTranslator()
+            if locale != "en_US":
+                self.assertTrue(translator.load("Seraphine." + locale, I18N))
+                self.app.installTranslator(translator)
+            try:
+                for local in (True, False):
+                    for width in (None, 835, 1100):
+                        with self.subTest(locale=locale, local=local, width=width):
+                            s = self.summary(INPUTS['mockup'], local)
+                            s['rankings'][0]['championName'] = 'Nunu & Willump'
+                            image, calls = self.capture(s, width)
+                            self.assertEqual(sum(t == badge for t, _, _ in calls), int(local))
+                            self.assertTrue(any('…' in t or 'Nunu & Willump' in t for t, _, _ in calls))
+                            for text, rect, font in calls:
+                                self.assertGreaterEqual(rect.left(), 0, text)
+                                self.assertLessEqual(rect.right(), image.width() + 1, text)
+                                if QFontInfo(font).family() in MEASURED_NUMBER | MEASURED_TEXT:
+                                    metrics = QFontMetrics(font)
+                                    self.assertLessEqual(metrics.horizontalAdvance(text), rect.width() + 1,
+                                                         (text, rect))
+                                    self.assertLessEqual(metrics.tightBoundingRect(text).height(),
+                                                         rect.height() + 1, text)
+            finally:
+                if locale != "en_US":
+                    self.app.removeTranslator(translator)
 
-    def test_missing_side_draws_dashes(self):
-        muted, value = G.COLORS["muted"], G.laneFonts()["ally"]
-        s = self.summary(INPUTS["missing_sides"])
-        self.assertTrue(s["hasLanes"])
-        self.assertIsNone(s["lanes"][1]["enemy"])
-        self.assertIsNone(s["lanes"][2]["ally"])
-        enemyMissing, allyMissing = G.laneCells(s["lanes"][1]), G.laneCells(s["lanes"][2])
-        self.assertFormatted(enemyMissing["ally"][0], "2,100", "2.1k", value, G.LANE_VALUE_W)
-        self.assertEqual(enemyMissing["enemy"], (G.MISSING, muted))
-        self.assertEqual(enemyMissing["diff"], (G.MISSING, muted))
-        self.assertEqual(allyMissing["ally"], (G.MISSING, muted))
-        self.assertEqual(allyMissing["diff"], (G.MISSING, muted))
-        self.assertFormatted(allyMissing["enemy"][0], "2,900", "2.9k", value, G.LANE_VALUE_W)
-        self.paint(s)
+    def test_multiple_inputs_and_both_themes_draw_without_truncating_amounts(self):
+        for label, pairs in INPUTS.items():
+            for local in (True, False):
+                for width, dark in ((None, True), (920, False), (1100, True)):
+                    with self.subTest(label=label, local=local, width=width):
+                        s = self.summary(pairs, local)
+                        _, calls = self.capture(s, width, dark)
+                        texts = [t for t, _, _ in calls]
+                        for value in [v for pair in pairs for v in pair if v is not None]:
+                            self.assertIn(D.goldText(value), texts)
+                        self.assertTrue(diffText(s['diff']) in texts or diffText(s['diff'], True) in texts)
+                        self.assertNotIn("Even", texts)
+                        self.assertNotIn("—", texts)
+
+    def test_chart_keeps_custom_team_colours_and_rounds_the_scale_up(self):
+        custom = (QColor('#126833'), QColor('#840875'))
+        with patch.object(D, 'resultColor', side_effect=custom):
+            self.assertEqual(D.teamColors(G.COLORS), (custom[0].lighter(130), custom[1].lighter(135)))
+        self.assertEqual(D._scale(0), 500)
+        self.assertEqual(D._scale(2840), 3000)
+        for value in (10, 501, 1100, 4999, 9999, 12600, 35000, 100001):
+            self.assertGreaterEqual(D._scale(value), value)
+        ticks = list(D._timeTicks(0, 43200, 165))
+        self.assertEqual(ticks[-1], 43200)
+        self.assertLessEqual(len(ticks), 5)
+
+    def test_chart_handles_long_and_flat_games(self):
+        h = L.GoldHistory()
+        s = self.summary([(0, 0)] * 5)
+        for i in range(240):
+            s['gameTime'] = i * 30
+            s['candles'] = h.sample(s)
+        for width in (None, 835):
+            _, calls = self.capture(s, width)
+            self.assertIn('119:30', [text for text, _, _ in calls])
+            self.assertTrue(all(rect.width() > 0 for _, rect, _ in calls))
+
+    def test_fit_to_short_screen_keeps_the_entire_ranking(self):
+        screen = Mock()
+        screen.availableGeometry.return_value = QRect(0, 0, 860, 510)
+        self.overlay.setSummary(self.summary(INPUTS['mockup']))
+        with patch.object(G, 'QGuiApplication') as app:
+            app.screenAt.return_value = screen
+            app.primaryScreen.return_value = screen
+            self.overlay._GoldOverlay__placeOnScreen(QPoint(850, 505))
+        self.assertTrue(screen.availableGeometry().contains(self.overlay.frameGeometry()))
+        self.assertEqual(self.overlay.height(), 510)
+        self.assertAlmostEqual(self.overlay.width() / self.overlay.height(), 360 / 616, places=2)
+        self.overlay.setSummary(None)
+        self.assertFalse(self.overlay.isVisible())
 
     def test_saved_position_near_the_right_edge_stays_on_screen(self):
         from app.common.config import cfg

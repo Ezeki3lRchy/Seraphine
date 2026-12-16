@@ -455,7 +455,7 @@ If champions set by lane are not available, default settings will be used.</sour
     </message>
     <message>
         <source>In game, a small window over the game shows the item value difference (total cost of held items); borderless or windowed mode only</source>
-        <translation>게임 중 보유 아이템 총가격 차이를 작은 창에 표시합니다. 테두리 없음 또는 창 모드에서만 사용할 수 있습니다</translation>
+        <translation type="vanished">게임 중 보유 아이템 총가격 차이를 작은 창에 표시합니다. 테두리 없음 또는 창 모드에서만 사용할 수 있습니다</translation>
     </message>
     <message>
         <source>Item value overlay opacity</source>
@@ -546,6 +546,10 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     <message>
         <source>Make your game config unchangeable</source>
         <translation>계정을 바꿔도 게임 설정을 유지합니다</translation>
+    </message>
+    <message>
+        <source>Show the team lead over time and rank all players by item value in borderless or windowed mode</source>
+        <translation>테두리 없음 또는 창 모드에서 팀 간 골드 차이 추이와 전체 플레이어의 아이템 가치 순위를 표시합니다</translation>
     </message>
     <message>
         <source>Game settings backups</source>
@@ -2422,6 +2426,33 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     </message>
 </context>
 <context>
+    <name>GoldChart</name>
+    <message>
+        <source>Team gold difference</source>
+        <translation>팀 골드 차이</translation>
+    </message>
+    <message>
+        <source>Allies ahead</source>
+        <translation>아군 우세</translation>
+    </message>
+    <message>
+        <source>Enemies ahead</source>
+        <translation>적군 우세</translation>
+    </message>
+    <message>
+        <source>Blue ahead</source>
+        <translation>블루 우세</translation>
+    </message>
+    <message>
+        <source>Red ahead</source>
+        <translation>레드 우세</translation>
+    </message>
+    <message>
+        <source>30s candles</source>
+        <translation>30초봉</translation>
+    </message>
+</context>
+<context>
     <name>GoldOverlay</name>
     <message>
         <source>Item value</source>
@@ -2429,19 +2460,19 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     </message>
     <message>
         <source>You</source>
-        <translation>아군</translation>
+        <translation type="vanished">아군</translation>
     </message>
     <message>
         <source>Enemy</source>
-        <translation>적군</translation>
+        <translation type="vanished">적군</translation>
     </message>
     <message>
         <source>Blue</source>
-        <translation>블루</translation>
+        <translation type="vanished">블루</translation>
     </message>
     <message>
         <source>Red</source>
-        <translation>레드</translation>
+        <translation type="vanished">레드</translation>
     </message>
 </context>
 <context>
@@ -2603,6 +2634,18 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <translation>아이템 가치는 각 플레이어가 보유한 아이템의 가격 합계로, 획득 골드와 다릅니다.</translation>
     </message>
     <message>
+        <source>You</source>
+        <translation>나</translation>
+    </message>
+    <message>
+        <source>Rankings</source>
+        <translation>전체 순위</translation>
+    </message>
+    <message>
+        <source>%1 players</source>
+        <translation>%1명</translation>
+    </message>
+    <message>
         <source>Enemy items are what the scoreboard shows (last seen). Unspent gold of other players is not available.</source>
         <translation>적 아이템은 점수판에서 마지막으로 확인한 상태입니다. 다른 플레이어의 미사용 골드는 알 수 없습니다.</translation>
     </message>
@@ -2616,15 +2659,15 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     </message>
     <message>
         <source>vs</source>
-        <translation>대</translation>
+        <translation type="vanished">대</translation>
     </message>
     <message>
         <source>No lanes in this mode</source>
-        <translation>이 모드에는 라인이 없습니다</translation>
+        <translation type="vanished">이 모드에는 라인이 없습니다</translation>
     </message>
     <message>
         <source>Players sorted by item value</source>
-        <translation>아이템 가치순으로 정렬</translation>
+        <translation type="vanished">아이템 가치순으로 정렬</translation>
     </message>
     <message>
         <source>{0} is dead (dimmed)</source>

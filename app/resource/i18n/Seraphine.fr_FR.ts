@@ -455,7 +455,7 @@ Ils seront utilisés si les champions de votre poste sont indisponibles.</transl
     </message>
     <message>
         <source>In game, a small window over the game shows the item value difference (total cost of held items); borderless or windowed mode only</source>
-        <translation>Afficher en jeu l’écart de valeur totale des objets possédés dans une petite fenêtre. Mode fenêtré ou sans bordures uniquement.</translation>
+        <translation type="vanished">Afficher en jeu l’écart de valeur totale des objets possédés dans une petite fenêtre. Mode fenêtré ou sans bordures uniquement.</translation>
     </message>
     <message>
         <source>Item value overlay opacity</source>
@@ -546,6 +546,10 @@ Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et
     <message>
         <source>Make your game config unchangeable</source>
         <translation>Conserver les paramètres de jeu en changeant de compte</translation>
+    </message>
+    <message>
+        <source>Show the team lead over time and rank all players by item value in borderless or windowed mode</source>
+        <translation>Afficher l’évolution de l’écart et le classement par valeur des objets en mode fenêtré ou sans bordures</translation>
     </message>
     <message>
         <source>Game settings backups</source>
@@ -2422,6 +2426,33 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     </message>
 </context>
 <context>
+    <name>GoldChart</name>
+    <message>
+        <source>Team gold difference</source>
+        <translation>Écart d’or des équipes</translation>
+    </message>
+    <message>
+        <source>Allies ahead</source>
+        <translation>Alliés devant</translation>
+    </message>
+    <message>
+        <source>Enemies ahead</source>
+        <translation>Ennemis devant</translation>
+    </message>
+    <message>
+        <source>Blue ahead</source>
+        <translation>Bleus devant</translation>
+    </message>
+    <message>
+        <source>Red ahead</source>
+        <translation>Rouges devant</translation>
+    </message>
+    <message>
+        <source>30s candles</source>
+        <translation>Bougies de 30 s</translation>
+    </message>
+</context>
+<context>
     <name>GoldOverlay</name>
     <message>
         <source>Item value</source>
@@ -2429,19 +2460,19 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     </message>
     <message>
         <source>You</source>
-        <translation>Vous</translation>
+        <translation type="vanished">Vous</translation>
     </message>
     <message>
         <source>Enemy</source>
-        <translation>Ennemis</translation>
+        <translation type="vanished">Ennemis</translation>
     </message>
     <message>
         <source>Blue</source>
-        <translation>Bleu</translation>
+        <translation type="vanished">Bleu</translation>
     </message>
     <message>
         <source>Red</source>
-        <translation>Rouge</translation>
+        <translation type="vanished">Rouge</translation>
     </message>
 </context>
 <context>
@@ -2603,6 +2634,18 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <translation>Valeur totale des objets détenus par chaque joueur, indépendamment de l’or gagné.</translation>
     </message>
     <message>
+        <source>You</source>
+        <translation>Vous</translation>
+    </message>
+    <message>
+        <source>Rankings</source>
+        <translation>Classement</translation>
+    </message>
+    <message>
+        <source>%1 players</source>
+        <translation>%1 joueurs</translation>
+    </message>
+    <message>
         <source>Enemy items are what the scoreboard shows (last seen). Unspent gold of other players is not available.</source>
         <translation>Les objets ennemis sont ceux du tableau des scores à la dernière apparition. Le solde d’or des autres joueurs est inconnu.</translation>
     </message>
@@ -2616,15 +2659,15 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     </message>
     <message>
         <source>vs</source>
-        <translation>vs</translation>
+        <translation type="vanished">vs</translation>
     </message>
     <message>
         <source>No lanes in this mode</source>
-        <translation>Ce mode n’a pas de voies</translation>
+        <translation type="vanished">Ce mode n’a pas de voies</translation>
     </message>
     <message>
         <source>Players sorted by item value</source>
-        <translation>Joueurs triés par valeur d’objets</translation>
+        <translation type="vanished">Joueurs triés par valeur d’objets</translation>
     </message>
     <message>
         <source>{0} is dead (dimmed)</source>

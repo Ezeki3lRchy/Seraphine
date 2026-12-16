@@ -6,6 +6,14 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.30
+- The game info panel and **Item value overlay** now rank all ten players together by the value of their held items, highest first.
+  A **You** badge follows your champion as the rankings change.
+- The team lead chart shows how the difference changes over time.
+  Each 30-second candle shows the opening, highest, lowest and closing values observed during that interval.
+- Enable **Auxiliary Functions → Overlays → Item value overlay** in borderless or windowed mode.
+  Enemy item values reflect the last known inventory, and unspent gold is excluded.
+
 ### v1.4.29
 - In **Settings → Functions → OBS recordings**, select **Auto-record matches** and choose **Save and connect**.
   Keep OBS running to record your games automatically from loading until five seconds after the match ends.

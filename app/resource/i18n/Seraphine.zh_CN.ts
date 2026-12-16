@@ -568,198 +568,208 @@ If champions set by lane are not available, default settings will be used.</sour
 <context>
     <name>AuxiliaryInterface</name>
     <message>
+        <location filename="../../view/auxiliary_interface.py" line="53"/>
         <source>Ready check and champion select</source>
         <translation>准备确认与英雄选择</translation>
     </message>
     <message>
+        <location filename="../../view/auxiliary_interface.py" line="54"/>
         <source>Matchmaking and post-game</source>
         <translation>匹配与赛后操作</translation>
     </message>
     <message>
+        <location filename="../../view/auxiliary_interface.py" line="55"/>
         <source>Overlays</source>
         <translation>局内面板</translation>
     </message>
     <message>
+        <location filename="../../view/auxiliary_interface.py" line="55"/>
         <source>In-game panels</source>
         <translation>悬浮窗与冷却账本</translation>
     </message>
     <message>
+        <location filename="../../view/auxiliary_interface.py" line="56"/>
         <source>Profile and chat</source>
         <translation>个人资料与聊天</translation>
     </message>
     <message>
+        <location filename="../../view/auxiliary_interface.py" line="57"/>
         <source>Game settings and client tools</source>
         <translation>游戏设置与客户端工具</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="81"/>
+        <location filename="../../view/auxiliary_interface.py" line="256"/>
         <source>Game settings backups</source>
         <translation>游戏设置备份</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="83"/>
+        <location filename="../../view/auxiliary_interface.py" line="257"/>
         <source>Save the game&apos;s settings (key bindings, smart cast, graphics, sound) and put them back later, e.g. after switching accounts</source>
         <translation>保存游戏内设置（按键、智能施法、画面、声音），之后可以导入回来，例如切换账号后</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="42"/>
+        <location filename="../../view/auxiliary_interface.py" line="45"/>
         <source>Auxiliary Functions</source>
         <translation>其他功能</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="44"/>
+        <location filename="../../view/auxiliary_interface.py" line="56"/>
         <source>Profile</source>
         <translation>个人主页</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="53"/>
+        <location filename="../../view/auxiliary_interface.py" line="187"/>
+        <source>Show the team lead over time and rank all players by item value in borderless or windowed mode</source>
+        <translation>在无边框或窗口模式下显示双方经济差走势和全场装备价值排行</translation>
+    </message>
+    <message>
+        <location filename="../../view/auxiliary_interface.py" line="221"/>
         <source>Online status</source>
         <translation>个人签名</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="54"/>
+        <location filename="../../view/auxiliary_interface.py" line="222"/>
         <source>Set your profile online status</source>
         <translation>修改你个人卡片的的签名</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="57"/>
+        <location filename="../../view/auxiliary_interface.py" line="225"/>
         <source>Profile background</source>
         <translation>个人主页背景</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="58"/>
+        <location filename="../../view/auxiliary_interface.py" line="226"/>
         <source>Set your profile background skin</source>
         <translation>修改你的个人主页背景皮肤图片</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="60"/>
+        <location filename="../../view/auxiliary_interface.py" line="228"/>
         <source>Profile tier</source>
         <translation>段位展示</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="61"/>
+        <location filename="../../view/auxiliary_interface.py" line="229"/>
         <source>Set your tier showed in your profile card</source>
         <translation>修改你个人卡片显示的段位</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="64"/>
+        <location filename="../../view/auxiliary_interface.py" line="232"/>
         <source>Online Availability</source>
         <translation>在线状态</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="65"/>
+        <location filename="../../view/auxiliary_interface.py" line="233"/>
         <source>Set your online Availability</source>
         <translation>修改你的在线状态</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="68"/>
+        <location filename="../../view/auxiliary_interface.py" line="236"/>
         <source>Remove challenge tokens</source>
         <translation>卸下勋章</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="69"/>
+        <location filename="../../view/auxiliary_interface.py" line="237"/>
         <source>Remove all challenge tokens from your profile</source>
         <translation>卸下你个人卡片中的所有勋章</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="46"/>
+        <location filename="../../view/auxiliary_interface.py" line="54"/>
         <source>Game</source>
         <translation>游戏</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="87"/>
+        <location filename="../../view/auxiliary_interface.py" line="186"/>
         <source>Item value overlay</source>
         <translation>装备价值悬浮窗</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="92"/>
+        <location filename="../../view/auxiliary_interface.py" line="191"/>
         <source>Item value overlay opacity</source>
         <translation>装备价值悬浮窗不透明度</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="93"/>
+        <location filename="../../view/auxiliary_interface.py" line="192"/>
         <source>Opacity of the item value overlay, in percent</source>
         <translation>装备价值悬浮窗的不透明度（百分比）</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="95"/>
+        <location filename="../../view/auxiliary_interface.py" line="194"/>
         <source>Lock item value overlay</source>
         <translation>锁定装备价值悬浮窗</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="96"/>
+        <location filename="../../view/auxiliary_interface.py" line="195"/>
         <source>Lock the overlay&apos;s position and let clicks pass through it to the game</source>
         <translation>锁定悬浮窗的位置，并让鼠标点击穿透到游戏</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="99"/>
+        <location filename="../../view/auxiliary_interface.py" line="198"/>
         <source>Cooldown ledger</source>
         <translation>冷却账本</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="103"/>
+        <location filename="../../view/auxiliary_interface.py" line="199"/>
         <source>On Summoner&apos;s Rift, shows one row per enemy. Click an ability, summoner spell or item you see used to time its usual cooldown.
 You start every timer yourself; nothing is detected. Times are approximate: they use the level and items you last saw.</source>
         <translation>在召唤师峡谷中显示独立面板，每名敌人一行。看到敌人使用技能、召唤师技能或装备时点击，即可按常规冷却开始计时。
 计时需要你手动开始，不会自动检测；时间仅供参考，按最近一次看到的敌人等级和装备计算。</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="112"/>
+        <location filename="../../view/auxiliary_interface.py" line="211"/>
         <source>Cooldown ledger size</source>
         <translation>冷却账本大小</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="113"/>
+        <location filename="../../view/auxiliary_interface.py" line="212"/>
         <source>Size of the cooldown ledger panel, in percent of its normal size</source>
         <translation>冷却账本面板的大小，以正常大小的百分比表示</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="128"/>
+        <location filename="../../view/auxiliary_interface.py" line="154"/>
         <source>Create 5v5 practice lobby</source>
         <translation>创建 5v5 练习模式</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="138"/>
+        <location filename="../../view/auxiliary_interface.py" line="164"/>
         <source>Auto honor</source>
         <translation>自动点赞</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="139"/>
+        <location filename="../../view/auxiliary_interface.py" line="165"/>
         <source>Use all honor votes after a match, prioritizing your party</source>
         <translation>对局结束时自动用完点赞票，优先点赞组队队友</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="142"/>
+        <location filename="../../view/auxiliary_interface.py" line="168"/>
         <source>Auto play again</source>
         <translation>自动再来一局</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="143"/>
+        <location filename="../../view/auxiliary_interface.py" line="169"/>
         <source>Return to the lobby after a match. Honor voting may require auto honor.</source>
         <translation>对局结束后回到房间。可能需要先开启自动点赞以完成点赞投票</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="154"/>
+        <location filename="../../view/auxiliary_interface.py" line="107"/>
         <source>Auto accept</source>
         <translation>自动接受对局</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="148"/>
+        <location filename="../../view/auxiliary_interface.py" line="173"/>
         <source>Spectate</source>
         <translation>观战</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="89"/>
         <source>In game, a small window over the game shows the item value difference (total cost of held items); borderless or windowed mode only</source>
-        <translation>游戏中在游戏画面上方用小窗口显示装备价值差（每名玩家当前持有装备的总价），仅支持无边框或窗口模式</translation>
+        <translation type="vanished">游戏中在游戏画面上方用小窗口显示装备价值差（每名玩家当前持有装备的总价），仅支持无边框或窗口模式</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="149"/>
+        <location filename="../../view/auxiliary_interface.py" line="174"/>
         <source>Spectate live game of summoner in the same environment</source>
         <translation>观战同大区玩家正在进行的游戏</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="167"/>
+        <location filename="../../view/auxiliary_interface.py" line="120"/>
         <source>Auto select champion</source>
         <translation>自动亮起英雄</translation>
     </message>
@@ -768,42 +778,42 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <translation type="obsolete">在盲选开始时自动亮起英雄</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="77"/>
+        <location filename="../../view/auxiliary_interface.py" line="72"/>
         <source>Lock config</source>
         <translation>锁定游戏设置</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="78"/>
+        <location filename="../../view/auxiliary_interface.py" line="73"/>
         <source>Make your game config unchangeable</source>
         <translation>让你的游戏设置不会因为切换账号而改变</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="156"/>
+        <location filename="../../view/auxiliary_interface.py" line="109"/>
         <source>Accept a match after the delay you choose</source>
         <translation>在你设置的秒数之后自动接受对局匹配</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="129"/>
+        <location filename="../../view/auxiliary_interface.py" line="155"/>
         <source>Only bots can be added to the lobby</source>
         <translation>只能添加人机玩家</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="134"/>
+        <location filename="../../view/auxiliary_interface.py" line="160"/>
         <source>Auto reconnect</source>
         <translation>自动重连</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="135"/>
+        <location filename="../../view/auxiliary_interface.py" line="161"/>
         <source>Automatically reconnect when disconnected</source>
         <translation>当你掉线退出游戏时自动重新连接</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="116"/>
+        <location filename="../../view/auxiliary_interface.py" line="261"/>
         <source>Fix client window</source>
         <translation>修复客户端窗口</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="118"/>
+        <location filename="../../view/auxiliary_interface.py" line="263"/>
         <source>Fix incorrect client window size caused by DirectX 9 (need UAC)</source>
         <translation>修复客户端错误的窗口大小（需要管理员权限）</translation>
     </message>
@@ -816,27 +826,27 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <translation type="obsolete">向玩家发送好友请求</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="168"/>
+        <location filename="../../view/auxiliary_interface.py" line="121"/>
         <source>Pick your preferred champion when your turn starts</source>
         <translation>在你的选择开始时自动亮起英雄</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="179"/>
+        <location filename="../../view/auxiliary_interface.py" line="132"/>
         <source>Auto ban champion</source>
         <translation>自动禁用英雄</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="180"/>
+        <location filename="../../view/auxiliary_interface.py" line="133"/>
         <source>Ban your preferred champion when the ban phase starts</source>
         <translation>在你的禁用环节开始时自动禁用英雄</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="48"/>
+        <location filename="../../view/auxiliary_interface.py" line="53"/>
         <source>Ban / Pick</source>
         <translation>英雄选择</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="72"/>
+        <location filename="../../view/auxiliary_interface.py" line="240"/>
         <source>Remove prestige crest</source>
         <translation>卸下头像框</translation>
     </message>
@@ -846,32 +856,32 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <translation type="obsolete">卸下你的召唤师头像框（需要召唤师等级大于等于 525）</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="161"/>
+        <location filename="../../view/auxiliary_interface.py" line="114"/>
         <source>Auto accept swaps</source>
         <translation>自动接受交换请求</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="163"/>
+        <location filename="../../view/auxiliary_interface.py" line="116"/>
         <source>Accept pick order swaps or champion trades during champion select</source>
         <translation>自动接受队友的交换楼层或英雄的请求</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="50"/>
+        <location filename="../../view/auxiliary_interface.py" line="57"/>
         <source>Client</source>
         <translation>客户端</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="122"/>
+        <location filename="../../view/auxiliary_interface.py" line="267"/>
         <source>Restart client</source>
         <translation>重启客户端</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="123"/>
+        <location filename="../../view/auxiliary_interface.py" line="268"/>
         <source>Restart the LOL client without re queuing</source>
         <translation>重启客户端而不需要重新排队</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="74"/>
+        <location filename="../../view/auxiliary_interface.py" line="242"/>
         <source>Remove prestige crest from your profile icon (need your summoner level &gt;= 525)</source>
         <translation>卸下你的召唤师头像框（需要召唤师等级大于等于 525）</translation>
     </message>
@@ -2641,10 +2651,42 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     </message>
 </context>
 <context>
+    <name>GoldChart</name>
+    <message>
+        <location filename="../../components/gold_display.py" line="65"/>
+        <source>Team gold difference</source>
+        <translation>团队经济差</translation>
+    </message>
+    <message>
+        <location filename="../../components/gold_display.py" line="82"/>
+        <source>Allies ahead</source>
+        <translation>我方领先</translation>
+    </message>
+    <message>
+        <location filename="../../components/gold_display.py" line="83"/>
+        <source>Enemies ahead</source>
+        <translation>敌方领先</translation>
+    </message>
+    <message>
+        <location filename="../../components/gold_display.py" line="85"/>
+        <source>Blue ahead</source>
+        <translation>蓝方领先</translation>
+    </message>
+    <message>
+        <location filename="../../components/gold_display.py" line="86"/>
+        <source>Red ahead</source>
+        <translation>红方领先</translation>
+    </message>
+    <message>
+        <location filename="../../components/gold_display.py" line="87"/>
+        <source>30s candles</source>
+        <translation>30 秒 K 线</translation>
+    </message>
+</context>
+<context>
     <name>GoldOverlay</name>
     <message>
-        <location filename="../../components/gold_overlay.py" line="175"/>
-        <location filename="../../components/gold_overlay.py" line="287"/>
+        <location filename="../../components/gold_overlay.py" line="68"/>
         <source>Item value</source>
         <translation>装备价值</translation>
     </message>
@@ -2653,24 +2695,20 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="vanished">持平</translation>
     </message>
     <message>
-        <location filename="../../components/gold_overlay.py" line="298"/>
         <source>You</source>
-        <translation>我方</translation>
+        <translation type="vanished">我方</translation>
     </message>
     <message>
-        <location filename="../../components/gold_overlay.py" line="298"/>
         <source>Enemy</source>
-        <translation>敌方</translation>
+        <translation type="vanished">敌方</translation>
     </message>
     <message>
-        <location filename="../../components/gold_overlay.py" line="300"/>
         <source>Blue</source>
-        <translation>蓝色方</translation>
+        <translation type="vanished">蓝色方</translation>
     </message>
     <message>
-        <location filename="../../components/gold_overlay.py" line="300"/>
         <source>Red</source>
-        <translation>红色方</translation>
+        <translation type="vanished">红色方</translation>
     </message>
 </context>
 <context>
@@ -2842,7 +2880,7 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>ItemGoldContent</name>
     <message>
-        <location filename="../../components/item_gold_panel.py" line="204"/>
+        <location filename="../../components/item_gold_panel.py" line="147"/>
         <source>Item value</source>
         <translation>装备价值</translation>
     </message>
@@ -2851,32 +2889,47 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="vanished">持平</translation>
     </message>
     <message>
-        <location filename="../../components/item_gold_panel.py" line="228"/>
+        <location filename="../../components/item_gold_panel.py" line="307"/>
         <source>Your team</source>
         <translation>我方</translation>
     </message>
     <message>
-        <location filename="../../components/item_gold_panel.py" line="228"/>
+        <location filename="../../components/item_gold_panel.py" line="307"/>
         <source>Enemy team</source>
         <translation>敌方</translation>
     </message>
     <message>
-        <location filename="../../components/item_gold_panel.py" line="230"/>
+        <location filename="../../components/item_gold_panel.py" line="309"/>
         <source>Blue team</source>
         <translation>蓝色方</translation>
     </message>
     <message>
-        <location filename="../../components/item_gold_panel.py" line="230"/>
+        <location filename="../../components/item_gold_panel.py" line="309"/>
         <source>Red team</source>
         <translation>红色方</translation>
     </message>
     <message>
-        <location filename="../../components/item_gold_panel.py" line="242"/>
+        <location filename="../../components/item_gold_panel.py" line="302"/>
         <source>Item value: total cost of the items each player holds (not gold earned).</source>
         <translation>装备价值：每名玩家当前持有装备的总价（不是获得的金币）。</translation>
     </message>
     <message>
-        <location filename="../../components/item_gold_panel.py" line="245"/>
+        <location filename="../../components/item_gold_panel.py" line="51"/>
+        <source>You</source>
+        <translation>我</translation>
+    </message>
+    <message>
+        <location filename="../../components/item_gold_panel.py" line="141"/>
+        <source>Rankings</source>
+        <translation>全场排行</translation>
+    </message>
+    <message>
+        <location filename="../../components/item_gold_panel.py" line="142"/>
+        <source>%1 players</source>
+        <translation>%1 人</translation>
+    </message>
+    <message>
+        <location filename="../../components/item_gold_panel.py" line="304"/>
         <source>Enemy items are what the scoreboard shows (last seen). Unspent gold of other players is not available.</source>
         <translation>敌方装备以计分板显示为准（最后一次看到的状态）。无法获取其他玩家未花费的金币。</translation>
     </message>
@@ -2885,32 +2938,29 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation type="vanished">差值低于 {0} 金币或较大一方的 {1}% 时视为持平。</translation>
     </message>
     <message>
-        <location filename="../../components/item_gold_panel.py" line="246"/>
+        <location filename="../../components/item_gold_panel.py" line="315"/>
         <source>Your unspent gold: {0}</source>
         <translation>你未花费的金币：{0}</translation>
     </message>
     <message>
-        <location filename="../../components/item_gold_panel.py" line="249"/>
+        <location filename="../../components/item_gold_panel.py" line="310"/>
         <source>You are not on either team (spectating?): the difference is blue minus red.</source>
         <translation>你不在任何一方（观战中？）：差值为蓝色方减红色方。</translation>
     </message>
     <message>
-        <location filename="../../components/item_gold_panel.py" line="312"/>
         <source>vs</source>
-        <translation>vs</translation>
+        <translation type="vanished">vs</translation>
     </message>
     <message>
-        <location filename="../../components/item_gold_panel.py" line="338"/>
         <source>No lanes in this mode</source>
-        <translation>该模式没有分路</translation>
+        <translation type="vanished">该模式没有分路</translation>
     </message>
     <message>
-        <location filename="../../components/item_gold_panel.py" line="339"/>
         <source>Players sorted by item value</source>
-        <translation>玩家按装备价值排序</translation>
+        <translation type="vanished">玩家按装备价值排序</translation>
     </message>
     <message>
-        <location filename="../../components/item_gold_panel.py" line="350"/>
+        <location filename="../../components/item_gold_panel.py" line="321"/>
         <source>{0} is dead (dimmed)</source>
         <translation>{0} 已阵亡（变暗显示）</translation>
     </message>
