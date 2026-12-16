@@ -357,11 +357,14 @@ class RecordingService:
                 return revision
 
             try:
-                if local:
-                    connection = await asyncio.to_thread(obs_setup.read_connection)
-                    port, password = connection.port, connection.password
-                stream = obs_client.events(port, password, capture=capture, control=control, discover=local)
+                # A disabled or missing local profile can fail before a socket exists.
+                # The recording policy must still learn about that disconnect.
+                stream = None
                 try:
+                    if local:
+                        connection = await asyncio.to_thread(obs_setup.read_connection)
+                        port, password = connection.port, connection.password
+                    stream = obs_client.events(port, password, capture=capture, control=control, discover=local)
                     async for kind, payload in stream:
                         if kind == 'directory':
                             detected = await self._directory(payload, port)
@@ -392,7 +395,8 @@ class RecordingService:
                     # Their remux settings are unknown, so only link those files.
                     for revision, observed in captured.items():
                         await inbox.put((revision, observed, 'remux'))
-                    await stream.aclose()
+                    if stream is not None:
+                        await stream.aclose()
             except obs_setup.SetupError as exc:
                 self.notify(exc.code, '')
                 return

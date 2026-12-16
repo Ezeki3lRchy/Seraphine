@@ -311,6 +311,30 @@ class LocalSettingsTest(RecordingFixture):
             read.assert_not_called()
         self.assertEqual(self.connections, 0)
 
+    async def test_disabled_profile_warns_once_if_already_in_a_game(self):
+        cfg.set(cfg.obsAutoRecord, True, save=False)
+        self._game()
+        self.service.configure()
+        await self._expect('connecting')
+        await self._expect('autoUnavailable')
+        await self._expect('disabled')
+        self._game()
+        self.assertTrue(self.states.empty())
+        self.assertEqual(self.connections, 0)
+        self.assertEqual(self.requests, [])
+
+    async def test_profile_missing_before_a_game_still_warns_on_game_start(self):
+        cfg.set(cfg.obsAutoRecord, True, save=False)
+        self.settings.unlink()
+        self.service.configure()
+        await self._expect('connecting')
+        await self._expect('missing')
+        self._game()
+        await self._expect('autoUnavailable')
+        self.assertTrue(self.states.empty())
+        self.assertEqual(self.connections, 0)
+        self.assertEqual(self.requests, [])
+
     async def test_bad_directory_or_failed_save_cannot_start_recording(self):
         rec.obs_setup.enable_server()
         cfg.set(cfg.obsFolder, str(self.root), save=False)
