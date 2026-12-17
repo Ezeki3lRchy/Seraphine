@@ -5837,6 +5837,34 @@ when they are used by Seraphine, which will cost more time</source>
         <source>Could not export timeline. Check that it contains markers or tags.</source>
         <translation>書き出せません。タイムラインにマーカーまたはタグがあるか確認してください。</translation>
     </message>
+    <message>
+        <source>Could not verify the recording. Refresh the library.</source>
+        <translation>録画を確認できませんでした。ライブラリを更新してください。</translation>
+    </message>
+    <message>
+        <source>The recording has changed. Refresh the library before deleting it.</source>
+        <translation>録画が変更されました。削除する前にライブラリを更新してください。</translation>
+    </message>
+    <message>
+        <source>Could not move the original video. The library entry was kept.</source>
+        <translation>元の動画を移動できませんでした。ライブラリの項目は残っています。</translation>
+    </message>
+    <message>
+        <source>The original video was moved to the system trash, but the library could not be updated. Refresh the library.</source>
+        <translation>元の動画をごみ箱に移動しましたが、ライブラリの更新に失敗しました。ライブラリを更新してください。</translation>
+    </message>
+    <message>
+        <source>Could not delete the recording. Refresh the library.</source>
+        <translation>録画を削除できませんでした。ライブラリを更新してください。</translation>
+    </message>
+    <message>
+        <source>Library entry deleted. The original video was left untouched.</source>
+        <translation>ライブラリの項目を削除しました。元の動画はそのまま残っています。</translation>
+    </message>
+    <message>
+        <source>Library entry deleted and original video moved to the system trash.</source>
+        <translation>ライブラリの項目を削除し、元の動画をごみ箱に移動しました。</translation>
+    </message>
 </context>
 <context>
     <name>ReviewPlayer</name>
@@ -6296,6 +6324,53 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Link OBS in Settings or add an existing video. You can review it without the game client.</source>
         <translation>設定で OBS に接続するか、既存の動画を追加してください。ゲームクライアントなしで振り返ることができます。</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>削除</translation>
+    </message>
+</context>
+<context>
+    <name>RemovalDialog</name>
+    <message>
+        <source>Delete recording?</source>
+        <translation>この録画を削除しますか？</translation>
+    </message>
+    <message>
+        <source>Original video</source>
+        <translation>元の動画</translation>
+    </message>
+    <message>
+        <source>This permanently deletes the library entry, notes, clips, favorites, markers and game links for this recording.</source>
+        <translation>この録画のライブラリ項目、メモ、クリップ、お気に入り、マーカー、試合との関連付けが完全に削除されます。</translation>
+    </message>
+    <message>
+        <source>This affects all %1 linked games.</source>
+        <translation>関連付けられた %1 試合すべてに影響します。</translation>
+    </message>
+    <message>
+        <source>Also move the original video to the Recycle Bin</source>
+        <translation>元の動画もごみ箱に移動する</translation>
+    </message>
+    <message>
+        <source>Also move the original video to the Trash</source>
+        <translation>元の動画もゴミ箱に移動する</translation>
+    </message>
+    <message>
+        <source>The original video is kept unless you select this option.</source>
+        <translation>チェックを入れない限り、元の動画は残ります。</translation>
+    </message>
+    <message>
+        <source>The original video cannot be moved to the system trash. Only library data can be deleted.</source>
+        <translation>元の動画をごみ箱に移動できません。削除できるのはライブラリのデータだけです。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>削除</translation>
     </message>
 </context>
 </TS>

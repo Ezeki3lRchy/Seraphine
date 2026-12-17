@@ -5837,6 +5837,34 @@ Le chargement pourra prendre plus de temps.</translation>
         <source>Could not export timeline. Check that it contains markers or tags.</source>
         <translation>Export impossible. Vérifiez que la chronologie contient des repères ou des tags.</translation>
     </message>
+    <message>
+        <source>Could not verify the recording. Refresh the library.</source>
+        <translation>Impossible de vérifier la vidéo. Actualisez la médiathèque.</translation>
+    </message>
+    <message>
+        <source>The recording has changed. Refresh the library before deleting it.</source>
+        <translation>La vidéo a été modifiée. Actualisez la médiathèque avant de la supprimer.</translation>
+    </message>
+    <message>
+        <source>Could not move the original video. The library entry was kept.</source>
+        <translation>Impossible de déplacer la vidéo originale. Son entrée dans la médiathèque a été conservée.</translation>
+    </message>
+    <message>
+        <source>The original video was moved to the system trash, but the library could not be updated. Refresh the library.</source>
+        <translation>La vidéo originale est dans la Corbeille, mais la médiathèque n’a pas pu être mise à jour. Actualisez-la.</translation>
+    </message>
+    <message>
+        <source>Could not delete the recording. Refresh the library.</source>
+        <translation>Impossible de supprimer la vidéo. Actualisez la médiathèque.</translation>
+    </message>
+    <message>
+        <source>Library entry deleted. The original video was left untouched.</source>
+        <translation>Entrée supprimée de la médiathèque. La vidéo originale est intacte.</translation>
+    </message>
+    <message>
+        <source>Library entry deleted and original video moved to the system trash.</source>
+        <translation>Entrée supprimée de la médiathèque et vidéo originale placée dans la Corbeille.</translation>
+    </message>
 </context>
 <context>
     <name>ReviewPlayer</name>
@@ -6296,6 +6324,53 @@ Le chargement pourra prendre plus de temps.</translation>
     <message>
         <source>Link OBS in Settings or add an existing video. You can review it without the game client.</source>
         <translation>Connectez OBS dans les paramètres ou ajoutez une vidéo existante. Le client du jeu est facultatif.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+</context>
+<context>
+    <name>RemovalDialog</name>
+    <message>
+        <source>Delete recording?</source>
+        <translation>Supprimer cette vidéo ?</translation>
+    </message>
+    <message>
+        <source>Original video</source>
+        <translation>Vidéo originale</translation>
+    </message>
+    <message>
+        <source>This permanently deletes the library entry, notes, clips, favorites, markers and game links for this recording.</source>
+        <translation>L’entrée de cette vidéo dans la médiathèque, ses notes, extraits, favoris, repères et liens avec les parties seront définitivement supprimés.</translation>
+    </message>
+    <message>
+        <source>This affects all %1 linked games.</source>
+        <translation>Les %1 parties associées sont toutes concernées.</translation>
+    </message>
+    <message>
+        <source>Also move the original video to the Recycle Bin</source>
+        <translation>Placer aussi la vidéo originale dans la Corbeille</translation>
+    </message>
+    <message>
+        <source>Also move the original video to the Trash</source>
+        <translation>Placer aussi la vidéo originale dans la Corbeille</translation>
+    </message>
+    <message>
+        <source>The original video is kept unless you select this option.</source>
+        <translation>La vidéo originale sera conservée si vous laissez cette case décochée.</translation>
+    </message>
+    <message>
+        <source>The original video cannot be moved to the system trash. Only library data can be deleted.</source>
+        <translation>Impossible de placer la vidéo originale dans la Corbeille. Seules les données de la médiathèque peuvent être supprimées.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
     </message>
 </context>
 </TS>

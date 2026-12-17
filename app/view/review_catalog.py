@@ -29,6 +29,7 @@ def _recording_title(item):
 class ReviewCatalog(QWidget):
     reload = Signal()
     openItem = Signal(object)
+    deleteItem = Signal(object)
     playPage = Signal(object)
     chooseFolder = Signal()
     importVideo = Signal()
@@ -108,6 +109,7 @@ class ReviewCatalog(QWidget):
         layout.addWidget(self.explanation)
         self.list = ReviewList()
         self.list.chosen.connect(self._choose)
+        self.list.deleteRequested.connect(self.deleteItem.emit)
         layout.addWidget(self.list, 1)
 
         self.empty = QWidget()
@@ -261,8 +263,12 @@ class ReviewCatalog(QWidget):
             badge = ''
             if entry.clips:
                 badge = self.tr("1 clip") if entry.clips == 1 else self.tr("%1 clips").replace('%1', str(entry.clips))
-            return Row(title, detail, entry, badge, 'clip' if badge else '')
+            return Row(title, detail, entry, badge, 'clip' if badge else '', delete=self.tr("Delete"))
         raise TypeError("Unknown library entry")
+
+    def canDelete(self, item):
+        return (self.mode == 'all' and not self._searchTimer.isActive() and isinstance(item, Item)
+                and any(entry is item for entry in self.entries))
 
     def _notes(self, count):
         return self.tr("1 note") if count == 1 else self.tr("%1 notes").replace('%1', str(count))

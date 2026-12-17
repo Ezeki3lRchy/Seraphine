@@ -6,6 +6,12 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.33
+- In **Media library → Recordings**, choose **Delete** beside a video to remove its library entry.
+  The original stays on disk unless you select the Recycle Bin or Trash option.
+  Confirming permanently removes the notes, clips, favorites, markers and game links for the entire recording.
+  Use **Back up this profile** first if you want to keep this data.
+
 ### v1.4.32
 - Fixed a duplicate OP.GG tier list request after a cancelled lookup.
   If a retry finishes before the earlier request closes, Seraphine now keeps the new result in the cache.

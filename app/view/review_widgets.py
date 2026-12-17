@@ -5,11 +5,11 @@ import re
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
-from PySide6.QtWidgets import (QAbstractItemView, QFrame, QListWidget, QListWidgetItem,
+from PySide6.QtWidgets import (QAbstractItemView, QFrame, QHBoxLayout, QListWidget, QListWidgetItem, QPushButton,
                                QStyle, QStyledItemDelegate, QToolTip, QWidget)
 
 from app.common.qfluentwidgets import (FluentIcon, TransparentToolButton, ToolTipFilter, ToolTipPosition,
-                                       isDarkTheme, themeColor)
+                                       isDarkTheme, qconfig, themeColor)
 
 
 def clock_text(ms, precise=False):
@@ -86,6 +86,26 @@ class Row:
     badge: str = ''
     kind: str = ''
     icon: FluentIcon = FluentIcon.MOVIE
+    delete: str = ''
+
+
+class _DeleteButton(QPushButton):
+    def __init__(self, text, view):
+        super().__init__(view.deleteIcon, text)
+        self.view = view
+        self.setFocusPolicy(Qt.StrongFocus)
+
+    def focusInEvent(self, event):
+        super().focusInEvent(event)
+        point = self.mapTo(self.view.viewport(), self.rect().center())
+        self.view.scrollTo(self.view.indexAt(point))
+
+    def keyPressEvent(self, event):
+        # The selected row can differ from the button reached by tabbing.
+        if event.key() in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Delete):
+            self.click()
+            return
+        super().keyPressEvent(event)
 
 
 class _Delegate(QStyledItemDelegate):
@@ -134,6 +154,10 @@ class _Delegate(QStyledItemDelegate):
             painter.drawRoundedRect(tile, 9, 9)
             row.icon.render(painter, tile.adjusted(11, 11, -11, -11))
             FluentIcon.CHEVRON_RIGHT.render(painter, QRectF(end - 5, cy - 6, 12, 12))
+            if row.delete:
+                actions = self.parent().indexWidget(index)
+                if actions:
+                    end = bounds.right() - actions.sizeHint().width() - 12
             if row.badge:
                 badge_width = min(210, QFontMetrics(self.badge).horizontalAdvance(row.badge) + 4)
                 _line(painter, QRectF(end - badge_width - 19, cy - 11, badge_width, 22),
@@ -148,11 +172,13 @@ class _Delegate(QStyledItemDelegate):
 
 class ReviewList(QListWidget):
     chosen = Signal(object)
+    deleteRequested = Signal(object)
 
     def __init__(self, compact=False):
         super().__init__()
         self.setFrameShape(QFrame.NoFrame)
-        self.setStyleSheet("QListWidget {background: transparent; border: none; outline: none;}")
+        self._theme()
+        qconfig.themeChangedFinished.connect(self._theme)
         self.setItemDelegate(_Delegate(self, compact))
         self.setMouseTracking(True)
         self.setUniformItemSizes(True)
@@ -161,7 +187,25 @@ class ReviewList(QListWidget):
         self.setSelectionMode(QAbstractItemView.SingleSelection)
         self.itemClicked.connect(self._choose)
 
+    def _theme(self):
+        # Share the icon and style across a whole page of keyboard-accessible actions.
+        background, border, hover, focus = (('#3c3c3f', '#525257', '#484850', '#7acbff') if isDarkTheme()
+                                            else ('#ffffff', '#d9dde2', '#eef5fa', '#126dad'))
+        self.setStyleSheet('QListWidget {background: transparent; border: none; outline: none;}'
+                           f'QPushButton {{background: {background}; color: {ink().name()}; border: 1px solid {border};'
+                           'border-radius: 5px; padding: 6px 12px; font-size: 14px; outline: none;}'
+                           f'QPushButton:hover {{background: {hover};}}'
+                           f'QPushButton:focus {{border: 2px solid {focus}; padding: 5px 11px;}}')
+        self.deleteIcon = FluentIcon.DELETE.icon()
+        for button in self.findChildren(_DeleteButton):
+            button.setIcon(self.deleteIcon)
+
     def keyPressEvent(self, event):
+        if event.key() == Qt.Key_Delete and self.currentItem():
+            row = self.currentItem().data(Qt.UserRole)
+            if row.delete:
+                self.deleteRequested.emit(row.data)
+                return
         if event.key() in (Qt.Key_Return, Qt.Key_Enter) and self.currentItem():
             self._choose(self.currentItem())
             return
@@ -181,6 +225,16 @@ class ReviewList(QListWidget):
                 item.setData(Qt.AccessibleTextRole, description)
                 item.setToolTip(escape(description))
                 self.addItem(item)
+                if row.delete:
+                    actions = QWidget()
+                    layout = QHBoxLayout(actions)
+                    layout.setContentsMargins(0, 0, 44, 0)
+                    layout.addStretch()
+                    button = _DeleteButton(row.delete, self)
+                    button.setAccessibleName(row.delete + ' · ' + description)
+                    button.clicked.connect(lambda checked=False, data=row.data: self.deleteRequested.emit(data))
+                    layout.addWidget(button)
+                    self.setItemWidget(item, actions)
         finally:
             self.setUpdatesEnabled(True)
 

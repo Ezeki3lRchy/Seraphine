@@ -94,6 +94,7 @@ class Job:
     stopped: float
     result: Optional[dict]
     blocked: bool = False
+    stamp: str = ''
 
 
 @dataclass(frozen=True)
@@ -269,12 +270,19 @@ class RecordingLibrary:
                         blocked = True
                     else:
                         if moved:
-                            db.execute("UPDATE recordings SET state='saved' WHERE id=?", (row['id'],))
-                            if recovered is not None:
+                            # A different process could have completed and removed this
+                            # recording while we checked the target outside a transaction.
+                            saved = db.execute("""UPDATE recordings SET state='saved'
+                                WHERE id=? AND folder=? AND state='waiting' AND stamp=? AND target=? AND stopped=?
+                                AND EXISTS (SELECT 1 FROM recording_matches WHERE recording=recordings.id
+                                            AND server=? AND game_id=? AND account=?)""",
+                                (row['id'], str(self.folder), row['stamp'], row['target'], row['stopped'],
+                                 server, row['game_id'], account))
+                            if saved.rowcount == 1 and recovered is not None:
                                 recovered.add(match)
                             continue
                 result = json.loads(row['result']) if row['result'] else None
-                jobs.append(Job(row['id'], match, row['stopped'], result, blocked))
+                jobs.append(Job(row['id'], match, row['stopped'], result, blocked, row['stamp']))
             return jobs
 
     def _moved(self, row):
@@ -316,17 +324,28 @@ class RecordingLibrary:
                 logger.warning(f"recording access: {type(exc).__name__}", "OBS")
         return tuple(clips)
 
+    def _waiting(self, db, job):
+        # SQLite may reuse the highest id after a completed recording is removed.
+        # A job captured by another process must still identify this game and file.
+        return db.execute("""SELECT r.* FROM recordings r JOIN recording_matches m ON m.recording=r.id
+                             WHERE r.id=? AND r.folder=? AND r.state='waiting' AND r.stopped=?
+                               AND m.server=? AND m.game_id=? AND m.account=? AND (?='' OR r.stamp=?)""",
+                          (job.id, str(self.folder), job.stopped, job.match.server, job.match.game_id,
+                           job.match.account, job.stamp, job.stamp)).fetchone()
+
     def keep(self, job):
         with closing(self._open()) as db, db:
-            db.execute("UPDATE recordings SET state='linked' WHERE id=? AND state='waiting'", (job.id,))
+            db.execute("BEGIN IMMEDIATE")
+            if self._waiting(db, job) is not None:
+                db.execute("UPDATE recordings SET state='linked' WHERE id=?", (job.id,))
 
     def finish(self, job, result, cancelled=None):
         """Commit the intended destination first, so a crash after the move is recoverable."""
         if not valid_folder(self.folder):
             return 'folder', ''
         with closing(self._open()) as db, db:
-            row = db.execute("SELECT * FROM recordings WHERE id=? AND folder=? AND state='waiting'",
-                             (job.id, str(self.folder))).fetchone()
+            db.execute("BEGIN IMMEDIATE")
+            row = self._waiting(db, job)
             if row is None:
                 return 'uncertain', ''
             # A lock can interrupt the final commit after the move. A retry
@@ -336,7 +355,10 @@ class RecordingLibrary:
                 return 'saved', row['target']
             try:
                 source = self._path(row['source'])
-                state, name = self._rename(db, row, source, result, cancelled)
+                move = self._rename(db, row, source, result, cancelled, job)
+                if move is None:
+                    return 'uncertain', ''
+                state, name = move
             except (ValueError, FileNotFoundError):
                 state, name = 'uncertain', ''
             if state == 'paused':
@@ -344,7 +366,7 @@ class RecordingLibrary:
             db.execute("UPDATE recordings SET state=? WHERE id=?", (state, job.id))
             return state, name
 
-    def _rename(self, db, row, source, result, cancelled):
+    def _rename(self, db, row, source, result, cancelled, job):
         if _identity(_stamp(source)) != row['stamp']:
             return 'uncertain', ''
         # Both APIs give gameCreation in milliseconds. Reject an impossible overlap
@@ -368,6 +390,11 @@ class RecordingLibrary:
                            (target.name, json.dumps(result, ensure_ascii=False), row['id']))
                 db.commit()
                 planned = target.name
+                # The durable plan briefly released our write lock.
+                db.execute("BEGIN IMMEDIATE")
+                current = self._waiting(db, job)
+                if current is None or current['stamp'] != row['stamp'] or current['target'] != planned:
+                    return None
             if _identity(_stamp(source)) != row['stamp']:
                 return 'uncertain', ''
             if cancelled is not None and cancelled.is_set():

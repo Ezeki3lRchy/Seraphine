@@ -243,6 +243,20 @@ Manually added videos and recordings made before event tracking can still use no
 - Use **Export timeline as subtitles** to save an SRT file with event names and tags.
   Private note text stays out of subtitles.
 
+### Delete a recording
+
+In **Media library → Recordings**, choose **Delete** on the recording's row and check the full path.
+If you want to keep your notes, choose **Cancel** and use **Back up this profile** first.
+
+- Leave the box unchecked to keep the original video.
+- To remove the video too, check **Also move the original video to the Recycle Bin** on Windows or **Also move the original video to the Trash** on macOS.
+  If Seraphine cannot verify the file, you can still remove the library entry.
+
+Choose **Delete** to confirm.
+This permanently removes the recording's notes, clip ranges, favorites, event markers, timing adjustments and links to **every game in that file**.
+Other recordings and exported backups stay intact.
+Restoring a video from the Recycle Bin or Trash alone does not restore its library data.
+
 ### Moving a library
 
 Use **Back up this profile** for a JSON export of finalized recordings in the selected folder, including notes, tags, time ranges and the account hash.

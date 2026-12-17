@@ -7342,6 +7342,34 @@ when they are used by Seraphine, which will cost more time</source>
         <source>Could not export timeline. Check that it contains markers or tags.</source>
         <translation>无法导出时间轴，请检查是否有事件或标签。</translation>
     </message>
+    <message>
+        <source>Could not verify the recording. Refresh the library.</source>
+        <translation>无法核实录像信息，请刷新媒体库。</translation>
+    </message>
+    <message>
+        <source>The recording has changed. Refresh the library before deleting it.</source>
+        <translation>录像已变更，请刷新媒体库后再删除。</translation>
+    </message>
+    <message>
+        <source>Could not move the original video. The library entry was kept.</source>
+        <translation>无法移动原视频，已保留媒体库条目。</translation>
+    </message>
+    <message>
+        <source>The original video was moved to the system trash, but the library could not be updated. Refresh the library.</source>
+        <translation>原视频已移至系统回收站，但媒体库更新失败，请刷新媒体库。</translation>
+    </message>
+    <message>
+        <source>Could not delete the recording. Refresh the library.</source>
+        <translation>无法删除录像，请刷新媒体库。</translation>
+    </message>
+    <message>
+        <source>Library entry deleted. The original video was left untouched.</source>
+        <translation>已删除媒体库条目，原视频未作改动。</translation>
+    </message>
+    <message>
+        <source>Library entry deleted and original video moved to the system trash.</source>
+        <translation>已删除媒体库条目，原视频已移至系统回收站。</translation>
+    </message>
 </context>
 <context>
     <name>ReviewPlayer</name>
@@ -7801,6 +7829,53 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Link OBS in Settings or add an existing video. You can review it without the game client.</source>
         <translation>在设置中连接 OBS，或添加已有视频。无需启动游戏客户端也能复盘。</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+</context>
+<context>
+    <name>RemovalDialog</name>
+    <message>
+        <source>Delete recording?</source>
+        <translation>删除这段录像？</translation>
+    </message>
+    <message>
+        <source>Original video</source>
+        <translation>原视频</translation>
+    </message>
+    <message>
+        <source>This permanently deletes the library entry, notes, clips, favorites, markers and game links for this recording.</source>
+        <translation>此操作将永久删除这段录像的媒体库条目、笔记、片段、收藏、标记和对局关联。</translation>
+    </message>
+    <message>
+        <source>This affects all %1 linked games.</source>
+        <translation>关联的 %1 场对局都会受到影响。</translation>
+    </message>
+    <message>
+        <source>Also move the original video to the Recycle Bin</source>
+        <translation>同时将原视频移至回收站</translation>
+    </message>
+    <message>
+        <source>Also move the original video to the Trash</source>
+        <translation>同时将原视频移至废纸篓</translation>
+    </message>
+    <message>
+        <source>The original video is kept unless you select this option.</source>
+        <translation>不勾选此项将保留原视频。</translation>
+    </message>
+    <message>
+        <source>The original video cannot be moved to the system trash. Only library data can be deleted.</source>
+        <translation>无法将原视频移至系统回收站，只能删除媒体库数据。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
     </message>
 </context>
 </TS>

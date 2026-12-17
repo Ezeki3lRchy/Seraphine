@@ -5837,6 +5837,34 @@ when they are used by Seraphine, which will cost more time</source>
         <source>Could not export timeline. Check that it contains markers or tags.</source>
         <translation>내보낼 수 없습니다. 타임라인에 마커나 태그가 있는지 확인하세요.</translation>
     </message>
+    <message>
+        <source>Could not verify the recording. Refresh the library.</source>
+        <translation>녹화 영상을 확인할 수 없습니다. 라이브러리를 새로 고치세요.</translation>
+    </message>
+    <message>
+        <source>The recording has changed. Refresh the library before deleting it.</source>
+        <translation>녹화 영상이 변경되었습니다. 삭제하기 전에 라이브러리를 새로 고치세요.</translation>
+    </message>
+    <message>
+        <source>Could not move the original video. The library entry was kept.</source>
+        <translation>원본 영상을 이동할 수 없어 라이브러리 항목을 그대로 두었습니다.</translation>
+    </message>
+    <message>
+        <source>The original video was moved to the system trash, but the library could not be updated. Refresh the library.</source>
+        <translation>원본 영상을 휴지통으로 옮겼지만 라이브러리를 업데이트하지 못했습니다. 라이브러리를 새로 고치세요.</translation>
+    </message>
+    <message>
+        <source>Could not delete the recording. Refresh the library.</source>
+        <translation>녹화 영상을 삭제할 수 없습니다. 라이브러리를 새로 고치세요.</translation>
+    </message>
+    <message>
+        <source>Library entry deleted. The original video was left untouched.</source>
+        <translation>라이브러리 항목을 삭제했습니다. 원본 영상은 그대로 두었습니다.</translation>
+    </message>
+    <message>
+        <source>Library entry deleted and original video moved to the system trash.</source>
+        <translation>라이브러리 항목을 삭제하고 원본 영상을 휴지통으로 옮겼습니다.</translation>
+    </message>
 </context>
 <context>
     <name>ReviewPlayer</name>
@@ -6296,6 +6324,53 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Link OBS in Settings or add an existing video. You can review it without the game client.</source>
         <translation>설정에서 OBS를 연결하거나 기존 동영상을 추가하세요. 게임 클라이언트 없이도 복기할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>삭제</translation>
+    </message>
+</context>
+<context>
+    <name>RemovalDialog</name>
+    <message>
+        <source>Delete recording?</source>
+        <translation>녹화 영상을 삭제하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Original video</source>
+        <translation>원본 영상</translation>
+    </message>
+    <message>
+        <source>This permanently deletes the library entry, notes, clips, favorites, markers and game links for this recording.</source>
+        <translation>이 녹화 영상의 라이브러리 항목과 메모, 클립, 즐겨찾기, 마커 및 게임 연결 정보가 영구적으로 삭제됩니다.</translation>
+    </message>
+    <message>
+        <source>This affects all %1 linked games.</source>
+        <translation>연결된 %1게임 모두에 영향을 줍니다.</translation>
+    </message>
+    <message>
+        <source>Also move the original video to the Recycle Bin</source>
+        <translation>원본 영상도 휴지통으로 이동</translation>
+    </message>
+    <message>
+        <source>Also move the original video to the Trash</source>
+        <translation>원본 영상도 휴지통으로 이동</translation>
+    </message>
+    <message>
+        <source>The original video is kept unless you select this option.</source>
+        <translation>이 옵션을 선택하지 않으면 원본 영상은 그대로 유지됩니다.</translation>
+    </message>
+    <message>
+        <source>The original video cannot be moved to the system trash. Only library data can be deleted.</source>
+        <translation>원본 영상을 휴지통으로 이동할 수 없습니다. 라이브러리 데이터만 삭제할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>삭제</translation>
     </message>
 </context>
 </TS>

@@ -16,9 +16,10 @@ from app.components.seraphine_interface import SeraphineInterface
 from app.lol.connector import connector
 from app.lol.recording_library import VIDEO_SUFFIXES
 from app.lol.recording_match import account_key
-from app.lol.recording_review import LOCAL, PAGE_SIZE, Moment, Profile, ReviewLibrary
-from app.lol.recordings import _retry_disk
+from app.lol.recording_review import LOCAL, PAGE_SIZE, Moment, Profile, RemovalCommitError, ReviewLibrary, TrashError
+from app.lol.recordings import _disk, _retry_disk
 from app.view.review_catalog import ReviewCatalog
+from app.view.review_removal import RemovalDialog
 
 
 async def reviewOffline(app, closed):
@@ -56,6 +57,7 @@ class MediaInterface(SeraphineInterface):
         self.job = None
         self._jobs = set()
         self._busy = False
+        self._removing = False
         self._closed = False
         self._pendingMatch = None
         self._reel = []
@@ -85,6 +87,7 @@ class MediaInterface(SeraphineInterface):
         self.stack.addWidget(self.catalog)
         self.catalog.reload.connect(self.reload)
         self.catalog.openItem.connect(self.openItem)
+        self.catalog.deleteItem.connect(self._deleteItem)
         self.catalog.playPage.connect(self._playPage)
         self.catalog.chooseFolder.connect(self._chooseFolder)
         self.catalog.importVideo.connect(self._chooseVideo)
@@ -170,6 +173,8 @@ class MediaInterface(SeraphineInterface):
             self.reload()
 
     def hideEvent(self, event):
+        if isinstance(self.dialog, RemovalDialog):
+            self.dialog.reject()
         if self.player:
             self.player.suspend()
         if not self._busy and self.job is not None and not self.job.done():
@@ -185,9 +190,11 @@ class MediaInterface(SeraphineInterface):
         if self.job and not self.job.done():
             self.job.cancel()
         self.job = None
-        self._busy = False
+        # Once confirmed, a removal must finish and notify every affected match
+        # even when the active profile or folder changes mid-transaction.
+        self._busy = self._removing
         if self.catalog:
-            self.catalog.setEnabled(True)
+            self.catalog.setEnabled(not self._busy)
 
     async def aclose(self):
         self._closed = True
@@ -245,6 +252,8 @@ class MediaInterface(SeraphineInterface):
     def reload(self):
         if self._closed or self.catalog is None or self._busy or self.stack.currentWidget() is not self.catalog:
             return
+        if isinstance(self.dialog, RemovalDialog):
+            self.dialog.reject()
         c = self.catalog
         if not self.folder:
             def recent(folder):
@@ -287,12 +296,93 @@ class MediaInterface(SeraphineInterface):
             profiles, profile, entries, reviewed = result
             self._dirty = False
             c.setProfiles(profiles, profile, owner)
+            if offset and not entries and mode == 'all':
+                c.offset = max(0, offset - PAGE_SIZE) if profile == selected else 0
+                self.reload()
+                return
             c.render(entries, reviewed)
             auto, self._pendingMatch = self._pendingMatch, None
             if auto and match == auto and len(entries) == 1 and self.isVisible():
                 self.openItem(entries[0])
 
         self._run(page, loaded, self.tr("Could not read the recording index. Refresh to retry."))
+
+    def _canDelete(self, item):
+        if (self._closed or self._busy or not self.isVisible() or self.dialog is not None
+                or self.stack.currentWidget() is not self.catalog or not self.catalog.canDelete(item)):
+            return False
+        profile = Profile(item.match.account, item.match.server)
+        return (profile == self.catalog.profile and (not self.owner or profile in (LOCAL, self.owner))
+                and item.clip.path.parent == self.folder)
+
+    def _deleteItem(self, item):
+        if not self._canDelete(item) or self.job and not self.job.done():
+            return
+        library = ReviewLibrary(self.folder)
+
+        def confirm(removal):
+            if not self._canDelete(item):
+                return
+            dialog = RemovalDialog(removal, self)
+
+            def finished(result):
+                if self.dialog is not dialog:
+                    return
+                self.dialog = None
+                if result != RemovalDialog.Accepted or not self._canDelete(item):
+                    return
+                trash = removal.can_trash and dialog.trash.isChecked()
+                self._busy = self._removing = True
+                self.catalog.setEnabled(False)
+                task = asyncio.create_task(self._remove(library, removal, trash, self.owner))
+                self._jobs.add(task)
+                task.add_done_callback(self._jobs.discard)
+
+            self.dialog = dialog
+            dialog.finished.connect(finished)
+            dialog.open()
+
+        self._run(lambda: library.prepare_removal(item), confirm,
+                  self.tr("Could not verify the recording. Refresh the library."), busy=True)
+
+    async def _remove(self, library, removal, trash, owner):
+        # Never retry a destructive operation, even on a transient database lock.
+        try:
+            matches = await _disk(lambda: library.remove_recording(removal, trash=trash))
+        except Exception as exc:
+            logger.warning(f"media library removal: {type(exc).__name__}", "OBS")
+            ok = False
+            matches = ()
+            if isinstance(exc, RemovalCommitError):
+                # The metadata remains, but these match buttons lost a playable video.
+                matches = removal.matches
+                message = self.tr(
+                    "The original video was moved to the system trash, but the library could not be updated. Refresh the library.")
+            elif isinstance(exc, TrashError):
+                message = self.tr("Could not move the original video. The library entry was kept.")
+            elif isinstance(exc, ValueError):
+                message = self.tr("The recording has changed. Refresh the library before deleting it.")
+            else:
+                message = self.tr("Could not delete the recording. Refresh the library.")
+        else:
+            ok = True
+            message = (self.tr("Library entry deleted and original video moved to the system trash.") if trash
+                       else self.tr("Library entry deleted. The original video was left untouched."))
+        # Keep the busy guard up while our own _linked receives these signals.
+        for match in matches:
+            signalBus.recordingLinksChanged.emit(match)
+        self._removing = False
+        if self._closed or not shiboken6.isValid(self):
+            return
+        self._unlock()
+        self._dirty = True
+        if self.folder == removal.item.clip.path.parent and self.owner == owner:
+            if ok:
+                # Do not leave deleted rows actionable if the next read fails.
+                self.catalog.render(())
+            self._notice(message, ok)
+        if self.isVisible():
+            self.reload()
 
     def openItem(self, entry, advance=False):
         moment = entry if isinstance(entry, Moment) else None

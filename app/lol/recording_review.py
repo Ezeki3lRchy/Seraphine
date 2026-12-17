@@ -1,11 +1,14 @@
 """Local media catalogue and user edits. Call on a worker thread, never on a paint path."""
 from contextlib import closing, contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+import hashlib
 import json
 from pathlib import Path
 import re
 import secrets
 from uuid import uuid4
+
+from PySide6.QtCore import QFile
 
 from .recording_events import KINDS, MAX_MS, Marker, Span, Track
 from .recording_library import Clip, RecordingLibrary, _SCHEMA, _identity, _stamp, valid_folder
@@ -19,6 +22,7 @@ _FINAL = "r.state IN ('saved', 'linked', 'remux')"
 _JOIN = "recordings r CROSS JOIN recording_matches m ON m.recording=r.id"
 _SCOPE = f"{_FINAL} AND r.folder=? AND m.account=? AND m.server=?"
 _NOTE_SCOPE = "n.recording=r.id AND n.game_id=m.game_id"
+_DEPENDENTS = ('review_notes', 'review_offsets', 'recording_tracks')
 
 
 @dataclass(frozen=True)
@@ -43,6 +47,51 @@ class Item:
     @property
     def key(self):
         return self.clip.id, self.match.game_id
+
+
+@dataclass(frozen=True)
+class Removal:
+    item: Item
+    matches: tuple[Match, ...]
+    can_trash: bool
+    _snapshot: bytes = field(default=b'', repr=False)
+
+
+class TrashError(RuntimeError):
+    """The original's move to system trash could not be confirmed. Keep the index."""
+
+
+class RemovalCommitError(RuntimeError):
+    """The video moved to trash, but the index transaction failed."""
+
+
+def _original_available(folder, clip):
+    try:
+        if not valid_folder(folder):
+            return False
+        info = _stamp(clip.path)
+        return bool(info.st_ino) and _identity(info) == clip.stamp
+    except (OSError, ValueError, RuntimeError):
+        # A missing, replaced or inaccessible video may still have obsolete metadata.
+        return False
+
+
+def _trash_original(folder, clip):
+    try:
+        video = QFile(str(clip.path))
+        if not _original_available(folder, clip) or video.moveToTrash() is not True:
+            raise TrashError("Could not trash recording")
+        # A Windows shell operation can report success even when aborted.
+        # Only a missing source confirms the move. exists() can hide access errors.
+        try:
+            clip.path.lstat()
+        except FileNotFoundError:
+            return
+    except TrashError:
+        raise
+    except Exception as exc:
+        raise TrashError("Could not confirm recording move") from exc
+    raise TrashError("Recording still present")
 
 
 @dataclass(frozen=True)
@@ -151,7 +200,7 @@ def _put_note(db, key, note):
 
 class ReviewLibrary(RecordingLibrary):
     @contextmanager
-    def connection(self, *, create=False, write=False):
+    def connection(self, *, create=False, write=False, exclusive=False):
         if not create and not self.db.is_file():
             raise FileNotFoundError("Recording index unavailable")
         if create:
@@ -161,8 +210,71 @@ class ReviewLibrary(RecordingLibrary):
             if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='review_notes'").fetchone():
                 db.executescript(_SCHEMA)
             db.create_function('fold', 1, str.casefold, deterministic=True)
-            db.execute('BEGIN IMMEDIATE' if write else 'BEGIN')
+            db.execute('BEGIN EXCLUSIVE' if exclusive else 'BEGIN IMMEDIATE' if write else 'BEGIN')
             yield db
+
+    def _removal(self, db, item):
+        clip = item.clip
+        row = db.execute(f"""SELECT r.*,{_NAME} AS name FROM recordings r
+                             WHERE r.id=? AND r.folder=? AND {_FINAL}""",
+                         (clip.id, str(self.folder))).fetchone()
+        if (row is None or row['started'] != item.started or row['stamp'] != clip.stamp
+                or not isinstance(row['name'], str) or re.search(r'[\x00-\x1f/\\\u202a-\u202e\u2066-\u2069]', row['name'])
+                or str(self._path(row['name'])) != str(clip.path)
+                or not self.folder.is_absolute() or '..' in self.folder.parts
+                or str(self.folder).startswith(('//', '\\\\'))):
+            raise ValueError("Recording changed")
+        matches = tuple(Match(*m) for m in db.execute(
+            "SELECT server,game_id,account FROM recording_matches WHERE recording=? ORDER BY rowid", (clip.id,)))
+        # A finalized recording belongs to one profile. Notes are keyed only by game
+        # within a recording, so mixed owners cannot be disambiguated or authorized.
+        if item.match not in matches or len({(m.server, m.account) for m in matches}) != 1:
+            raise ValueError("Recording link changed")
+
+        # Pin edits on every linked game, including changes that leave note counts unchanged.
+        # Only the digest crosses the confirmation dialog, never the notes themselves.
+        snapshot = hashlib.sha256(repr((str(self.db), tuple(row), item.match, matches)).encode())
+        for table in _DEPENDENTS:
+            snapshot.update(table.encode())
+            for entry in db.execute(f"SELECT * FROM {table} WHERE recording=? ORDER BY rowid", (clip.id,)):
+                snapshot.update(repr(tuple(entry)).encode())
+
+        # UNIQUE(folder, stamp) can still admit the same file under two spellings of a folder.
+        shared = db.execute("SELECT 1 FROM recordings WHERE stamp=? AND id<>? LIMIT 1",
+                            (clip.stamp, clip.id)).fetchone()
+        can_trash = shared is None and _original_available(self.folder, clip) and QFile.supportsMoveToTrash()
+        return Removal(item, matches, can_trash, snapshot.digest())
+
+    def prepare_removal(self, item: Item) -> Removal:
+        """Preview the entire recording, including links outside the current filter."""
+        with self.connection() as db:
+            return self._removal(db, item)
+
+    def remove_recording(self, removal: Removal, *, trash=False) -> tuple[Match, ...]:
+        """Execute one confirmed plan once. Never retry the filesystem operation."""
+        if type(trash) is not bool or not isinstance(removal, Removal):
+            raise ValueError("Invalid removal")
+        moved = False
+        try:
+            # In rollback journal mode an existing reader can block COMMIT.
+            # Obtain the exclusive lock before any irreversible external effect.
+            with self.connection(write=True, exclusive=trash) as db:
+                if self._removal(db, removal.item) != removal or (trash and not removal.can_trash):
+                    raise ValueError("Recording changed")
+                clip = removal.item.clip
+                for table in (*_DEPENDENTS, 'recording_matches'):
+                    db.execute(f"DELETE FROM {table} WHERE recording=?", (clip.id,))
+                if db.execute("DELETE FROM recordings WHERE id=?", (clip.id,)).rowcount != 1:
+                    raise ValueError("Recording changed")
+                # Stage every SQL change first. A failed move rolls back all of them.
+                if trash:
+                    _trash_original(self.folder, clip)
+                    moved = True
+        except Exception as exc:
+            if moved:
+                raise RemovalCommitError("Recording moved to trash, index not committed") from exc
+            raise
+        return removal.matches
 
     def add_local(self, path):
         """Index one explicitly selected existing video. Do not scan, move or claim OBS files."""
