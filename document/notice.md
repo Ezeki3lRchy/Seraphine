@@ -6,6 +6,11 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.34
+- After you browse match history in **Career**, you may see a one-time invitation to star Seraphine.
+  Choose **Open GitHub** to visit the project, or **No thanks** to dismiss the invitation.
+  Opening the project leaves the choice to star it to you.
+
 ### v1.4.33
 - In **Media library → Recordings**, choose **Delete** beside a video to remove its library entry.
   The original stays on disk unless you select the Recycle Bin or Trash option.
