@@ -1794,16 +1794,16 @@ class LolClientConnector(QObject):
         return await res.json()
 
     # @retry()
-    async def getGameStatus(self):
+    async def getGameStatus(self, *, fallback='None'):
+        """Use the idle phase by default. Callers that need a confirmed phase can pass fallback=None."""
         res = await self.__get("/lol-gameflow/v1/gameflow-phase")
         status = res.status
         res = await res.text()
 
-        # a phase is a JSON string; an error answer (gameflow not ready) is reported as
-        # the idle phase "None" rather than as a phase name made of its JSON
+        # A phase is a JSON string. The client may answer with an error object while starting.
         if status != 200 or len(res) < 2 or not (res.startswith('"') and res.endswith('"')):
-            logger.warning(f"gameflow phase answered {status}, using 'None'", TAG)
-            return 'None'
+            logger.warning(f"gameflow phase answered {status}, using fallback", TAG)
+            return fallback
 
         return res[1:-1]
 

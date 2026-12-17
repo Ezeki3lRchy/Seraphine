@@ -390,6 +390,7 @@ class CareerInterface(SeraphineInterface):
 
     def setLoadingPageEnabled(self, enable):
         if enable:
+            self.historyReady = False
             self.historyFilters.closePopups()
         self.gameInfoArea.delegate.vScrollBar.resetValue(0)
         self.gameInfoArea.verticalScrollBar().setSliderPosition(0)
@@ -717,6 +718,8 @@ class CareerInterface(SeraphineInterface):
             self.detailsTask = asyncio.create_task(
                 self.__updateGameDetails(puuid, rankInfo, list(self.games.get('games', [])),
                                          (info.get('name'), info.get('tagLine'))))
+        # Error paths also hide the spinner, sometimes with the previous profile still painted.
+        self.historyReady = bool(games.get('games'))
 
     async def __updateGameDetails(self, puuid, rankInfo, games, riotId=None):
         """

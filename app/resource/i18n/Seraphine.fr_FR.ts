@@ -6373,4 +6373,31 @@ Le chargement pourra prendre plus de temps.</translation>
         <translation>Supprimer</translation>
     </message>
 </context>
+<context>
+    <name>StarInvitation</name>
+    <message>
+        <source>Enjoying Seraphine?</source>
+        <translation>Seraphine vous plaît ?</translation>
+    </message>
+    <message>
+        <source>You can give it a Star on GitHub.</source>
+        <translation>Vous pouvez lui donner une étoile sur GitHub.</translation>
+    </message>
+    <message>
+        <source>Open GitHub</source>
+        <translation>Ouvrir GitHub</translation>
+    </message>
+    <message>
+        <source>No thanks</source>
+        <translation>Non merci</translation>
+    </message>
+    <message>
+        <source>Could not open GitHub. Copy this link instead.</source>
+        <translation>Impossible d’ouvrir GitHub. Copiez plutôt ce lien.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+</context>
 </TS>

@@ -481,6 +481,12 @@ Before using this program, please make sure you have **read**, **understood**, a
   - https://github.com/microsoft/fluentui-system-icons/blob/main/icons_regular.md
 
 ## Help us improve Seraphine 😘
+
+After you browse match history in **Career**, you may see a one-time invitation to star Seraphine.
+Choose **Open GitHub** to visit the project and decide there whether to select **Star**.
+Choose **No thanks** or press **Esc** to dismiss it.
+The invitation stays dismissed across updates as long as you keep your settings.
+
 If you hit any bug or unexpected behavior, please open an [issue](https://github.com/Ezeki3lRchy/Seraphine/issues) (search first to see whether it's already been discussed). Feature requests and changes are equally welcome — [PRs](https://github.com/Ezeki3lRchy/Seraphine/pulls) are very welcome!
 
 ## Acknowledgments 🥳

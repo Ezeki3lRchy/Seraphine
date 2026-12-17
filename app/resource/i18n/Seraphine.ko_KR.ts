@@ -6373,4 +6373,31 @@ when they are used by Seraphine, which will cost more time</source>
         <translation>삭제</translation>
     </message>
 </context>
+<context>
+    <name>StarInvitation</name>
+    <message>
+        <source>Enjoying Seraphine?</source>
+        <translation>Seraphine이 마음에 드시나요?</translation>
+    </message>
+    <message>
+        <source>You can give it a Star on GitHub.</source>
+        <translation>GitHub에서 Star로 응원할 수 있어요.</translation>
+    </message>
+    <message>
+        <source>Open GitHub</source>
+        <translation>GitHub 열기</translation>
+    </message>
+    <message>
+        <source>No thanks</source>
+        <translation>아니요, 괜찮아요</translation>
+    </message>
+    <message>
+        <source>Could not open GitHub. Copy this link instead.</source>
+        <translation>GitHub를 열 수 없습니다. 대신 이 링크를 복사하세요.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+</context>
 </TS>

@@ -484,6 +484,12 @@ Seraphine is not endorsed by Riot Games and does not reflect the views or opinio
   - https://github.com/microsoft/fluentui-system-icons/blob/main/icons_regular.md
 
 ## 帮助我们改进 Seraphine 😘
+
+在「生涯」浏览战绩后，你可能会看到一次给 Seraphine 点 Star 的邀请。
+选择「打开 GitHub」会进入项目主页，是否点 Star 由你决定。
+选择「不用了，谢谢」或按 Esc 即可关闭邀请。
+只要保留本机设置，更新后也不会再次提醒。
+
 使用过程中遇到任何 BUG 或不符合预期的行为，欢迎提出 [issue](https://github.com/Ezeki3lRchy/Seraphine/issues)（请先善用搜索，看看是否已有相关讨论）。功能上的添加或修改建议同样欢迎，[PR](https://github.com/Ezeki3lRchy/Seraphine/pulls) 大欢迎！
 
 ## 致谢 🥳

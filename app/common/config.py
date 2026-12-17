@@ -214,6 +214,7 @@ class Config(QConfig):
         "Functions", "RevealHiddenTeammates", True, BoolValidator())
 
     lastNoticeSha = ConfigItem("Other", "LastNoticeSha", "")
+    starInvitationSeen = ConfigItem("Other", "StarInvitationSeen", False, BoolValidator())
 
     enableCloseToTray = ConfigItem(
         "General", "EnableCloseToTray", None, OptionsValidator([None, True, False]))

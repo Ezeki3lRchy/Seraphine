@@ -7878,4 +7878,31 @@ when they are used by Seraphine, which will cost more time</source>
         <translation>删除</translation>
     </message>
 </context>
+<context>
+    <name>StarInvitation</name>
+    <message>
+        <source>Enjoying Seraphine?</source>
+        <translation>喜欢 Seraphine 吗？</translation>
+    </message>
+    <message>
+        <source>You can give it a Star on GitHub.</source>
+        <translation>可以在 GitHub 上给它点个 Star。</translation>
+    </message>
+    <message>
+        <source>Open GitHub</source>
+        <translation>打开 GitHub</translation>
+    </message>
+    <message>
+        <source>No thanks</source>
+        <translation>不用了，谢谢</translation>
+    </message>
+    <message>
+        <source>Could not open GitHub. Copy this link instead.</source>
+        <translation>无法打开 GitHub，请复制此链接。</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+</context>
 </TS>

@@ -379,10 +379,54 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
         self.fake._MainWindow__unlockInterface.assert_called_once()
         self.ended.assert_not_awaited()
 
+    async def test_only_a_confirmed_idle_answer_qualifies_for_an_invitation(self):
+        from app.lol.connector import connector
+
+        self.conn.getGameStatus = connector.getGameStatus
+        self.fake._MainWindow__onGameStatusChanged = lambda status: (
+            self.mw.MainWindow._MainWindow__onGameStatusChanged(self.fake, status))
+        self.fake._MainWindow__onGameEnd = mock.AsyncMock()
+        self.fake.opggWindow.setStaysOnTopEnabled = mock.Mock()
+        self.fake.setWindowTitle = mock.Mock()
+        self.enterContext(mock.patch.object(self.mw, 'liveClientPoller'))
+        for code, body, expected in ((200, '"None"', 'None'), (503, '"InProgress"', None),
+                                     (200, '{"errorCode":"RPC_ERROR"}', None)):
+            with self.subTest(code=code, body=body):
+                response = mock.Mock(status=code, text=mock.AsyncMock(return_value=body))
+                self.fake._MainWindow__syncUpdaterGameStatus.reset_mock()
+                self.fake._MainWindow__onGameEnd.reset_mock()
+                with mock.patch.object(connector, '_LolClientConnector__get',
+                                       mock.AsyncMock(return_value=response)) as get:
+                    await self.started()
+                get.assert_awaited_once_with('/lol-gameflow/v1/gameflow-phase')
+                self.assertEqual(self.fake._gameStatus, expected)
+                self.assertFalse(self.fake.isGaming)
+                self.fake._MainWindow__onGameEnd.assert_awaited_once()
+                self.assertEqual(self.fake._MainWindow__syncUpdaterGameStatus.call_args_list,
+                                 [mock.call('None'), mock.call('None')])
+                self.assertEqual(self.hooked, [])
+
+    async def test_live_phase_during_startup_wins_over_an_unavailable_phase(self):
+        self.conn.getGameStatus.return_value = None
+        self.aramGate.clear()
+        task = self.started()
+        for _ in range(20):
+            if self.fake._MainWindow__unlockInterface.called:
+                break
+            await asyncio.sleep(0)
+        self.fake._MainWindow__unlockInterface.assert_called_once()
+        self.fake._gameStatusSeq += 1
+        self.fake._gameStatus = 'InProgress'
+        self.aramGate.set()
+        await task
+        self.statusChanged.assert_not_awaited()
+        self.assertEqual(self.fake._gameStatus, 'InProgress')
+
     async def test_live_game_during_install_folder_read_wins_over_earlier_lobby(self):
         ready, release = asyncio.Event(), asyncio.Event()
 
-        async def status():
+        async def status(*, fallback):
+            self.assertIsNone(fallback)
             ready.set()
             return 'Lobby'
 

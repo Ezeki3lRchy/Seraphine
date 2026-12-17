@@ -21,6 +21,7 @@ from qfluentwidgets.common.style_sheet import updateStyleSheet
 from app.view.start_interface import StartInterface
 from app.view.setting_interface import SettingInterface
 from app.view.career_interface import CareerInterface
+from app.view.star_invitation import StarInvitation
 from app.view.saved_players_interface import SavedPlayersInterface
 from app.view.media_interface import MediaInterface
 from app.view.game_info_interface import GameInfoInterface
@@ -182,6 +183,7 @@ class MainWindow(FluentWindow):
 
         self.__initInterface()
         self.__initNavigation()
+        self.__initStarInvitation()
         # The listener can report an absent client on its very first poll.
         self.__conncetSignalToSlot()
         self.__initListener()
@@ -204,6 +206,26 @@ class MainWindow(FluentWindow):
         autostart.repair()
 
         self.__silentStart()
+
+    def __initStarInvitation(self):
+        if cfg.get(cfg.starInvitationSeen):
+            return
+        page = self.careerInterface
+        invitation = StarInvitation(page, self.__canInvite)
+        page.vBoxLayout.addWidget(invitation)
+        self.showNoticeMessageBox.connect(invitation.dismiss)
+        self.showUpdateMessageBox.connect(invitation.dismiss)
+        self.periodicUpdateFound.connect(invitation.dismiss)
+
+    def __canInvite(self):
+        page = self.careerInterface
+        return (self.isClientProcessRunning and self.searchInterface.isEnabled() and page.historyReady
+                and page.detailPanel is None and self._gameStatus in ('None', 'Lobby') and not self.isGaming
+                and not self.checkUpdateThread.isRunning() and not self.checkNoticeThread.isRunning()
+                and not self.updateBoxOpen and not self.manualCheckBusy and self.periodicCheckThread is None
+                and not self.backgroundUpdater.isBusy() and not self._applyingUpdate
+                and self._updateProgressBar is None and self._updateReadyBar is None
+                and not any(bar.isVisible() for bar in self.findChildren(InfoBar)))
 
     def __createLedger(self):
         """The cooldown ledger's database (bundled baseline + cache + the user's priorities,
@@ -397,7 +419,7 @@ class MainWindow(FluentWindow):
         self._lobbyEnemyShown = False
         # Bumped by every lobby refresh; only the newest refresh may paint
         self._lobbyRefreshSeq = 0
-        # Last gameflow status seen by __onGameStatusChanged (None until the first one)
+        # None means unknown, while the string 'None' is the confirmed idle phase.
         self._gameStatus = None
         # Bumped by every __onGameStatusChanged: events run as concurrent tasks, and after
         # an await only the newest may commit isGaming / the title / the champ select start
@@ -1250,9 +1272,9 @@ class MainWindow(FluentWindow):
         # A live phase can arrive after the status read but before the folder read finishes.
         statusSeq = self._gameStatusSeq
         folder, status = await asyncio.gather(connector.getInstallFolder(),
-                                              connector.getGameStatus())
+                                              connector.getGameStatus(fallback=None))
         if self._gameStatusSeq == statusSeq:
-            self.__syncUpdaterGameStatus(status)
+            self.__syncUpdaterGameStatus('None' if status is None else status)
 
         self.__setLolInstallFolder(folder)
 
@@ -1547,12 +1569,15 @@ class MainWindow(FluentWindow):
         # After an await only the newest event may commit state (see current()).
         self._gameStatusSeq += 1
         seq = self._gameStatusSeq
+        self._gameStatus = status
+        # Keep the existing idle fallback for game handlers, but don't use it to invite the player.
+        if status is None:
+            status = 'None'
         perf_log.phase(status)
 
         def current():
             return seq == self._gameStatusSeq
 
-        self._gameStatus = status  # read by __doLobbyRefresh (LOBBY_REFRESH_STATUSES)
         # first, before any await: a starting game must pause the update download
         self.__syncUpdaterGameStatus(status)
         signalBus.recordingContext.emit(status, None)
