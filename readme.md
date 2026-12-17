@@ -4,8 +4,8 @@
 </p>
 
 <p align='center'>
-  <b>Mature · Complete · Native — the League of Legends assistant for Mac players</b><br>
-  Match history · champ-select automation · all 10 players in Solo/Duo, even in Streamer Mode · one-click OP.GG runes &amp; builds · ARAM buffs — everything you get on Windows, now on macOS
+  <b>Seraphine for Windows and macOS</b><br>
+  League of Legends match history · Champion select · In-game panels · OBS recording and review
 </p>
 
 <div align="center">
@@ -21,17 +21,20 @@
   <b>English</b> · <a href="readme.zh-CN.md">简体中文</a>
 </p>
 
-> This repository is a **cross-platform fork** of [Zzaphkiel/Seraphine](https://github.com/Zzaphkiel/Seraphine): it keeps all of the original features, migrates the UI from PyQt5 to **PySide6**, and adds **native macOS support** (`.app` / `.dmg` packaging and a platform-aware self-updater). Windows behavior matches upstream.
+This fork of [Zzaphkiel/Seraphine](https://github.com/Zzaphkiel/Seraphine) uses PySide6 and ships native packages for Windows and macOS.
+See the [release notes](document/notice.md) for changes by version.
 
 ## Highlights ✨
 - 🎮 **Champ select on autopilot**: auto-accept matches, auto-pick and auto-ban in champ select, auto-accept champion-swap requests.
-- 🕵️ **All 10 players in Solo/Duo — even with Streamer Mode on**: ranked champ select hides your teammates' names, and Streamer Mode hides them from you as well. Seraphine still shows who they are, with rank, win rate and recent games, the moment champ select starts, and adds the five opponents as soon as the game loads.
+- **Solo/Duo scouting** shows allies during champion select when Seraphine can identify them, including in Streamer Mode.
+  Opponents appear as the game loads.
 - 📊 **Auto-scout every lobby**: the same player cards in normal queues, Flex, ARAM and custom games, plus on-demand lookups for any same-server summoner.
 - 🧠 **One-click OP.GG runes &amp; builds**: auto-show tier lists, builds and skill order, apply runes in one click; ARAM champion buffs shown automatically.
 - ⏱️ **In-game panels** include a team lead chart with a match-wide item value ranking and a cooldown ledger for enemy abilities, summoner spells (including Hexflash) and items.
   Click an ability, spell or item to start its timer.
   Both overlays are off by default.
-- 📈 **OP.GG-style Career page**: a 0–10 score and the average rank of every game, play style and per-champion statistics for the season, and a list of saved players.
+- **Career** shows match scores, average ranks where available, play style and champion statistics for the season.
+- **Recording and review** lets you [connect OBS](#link-obs-recordings-to-your-matches) or [review an existing video](#review-a-recording) with notes, favorites and clips.
 - 🍏 **Native macOS / Apple Silicon**: drag the `.dmg` and go, in-app **Update and Restart**, no Windows environment required.
 
 <p align='center'>
@@ -80,6 +83,14 @@ python main.py
 
 > `python main.py --version` prints the version without launching the client — handy as a smoke test. Full functionality requires a logged-in League of Legends client (LCU); CN-server match history additionally needs a CN client session (an SGP token).
 
+### Connect to League
+
+Open the League client yourself or select an installation on the waiting screen and choose **Start LOL Client**.
+On Windows, Seraphine supports Riot and Tencent installations.
+If Riot Client opens and asks you to start the game, select **Play** there.
+If the launcher is missing or the wrong installation opens, check **Settings → General → Client Path**.
+On macOS, select the `League of Legends.app` bundle.
+
 ### Choose the interface language
 
 Seraphine starts in English on a fresh install and keeps your saved language when you update.
@@ -89,7 +100,9 @@ Open **Settings → Personalization → Language**, choose **English**, **简体
 Champion names and other text supplied by the League client may stay in the client’s language.
 
 ### Uninstalling Seraphine 😑
-Delete the program folder, then remove the config directory for your platform:
+Close Seraphine and remove the program folder or app.
+The configuration directory also holds your local recording index, notes and clip ranges.
+[Back up your library](#moving-a-library) before deleting that directory if you want to keep your review work.
 
 | Platform | Config directory |
 |----------|------------------|
@@ -118,7 +131,8 @@ Delete the program folder, then remove the config directory for your platform:
 
   - Game features
     - Create a 5v5 custom practice lobby ✅
-    - Spectate same-server players' live games ✅
+    - Spectate a same-server player under **Auxiliary Functions → Game → Spectate**.
+      Use **LCU API** unless the connected Tencent server supplies the spectator credentials required by **CMD**.
     - Lock in-game settings ✅
     - Back up in-game settings and import them again ✅
 
@@ -142,9 +156,11 @@ Delete the program folder, then remove the config directory for your platform:
 1. If OBS has never run, open it once and exit completely.
 2. In Seraphine, open **Settings → Functions → OBS recordings**.
    Select **Auto-record matches** for automatic start and stop, or leave it off to use your usual hotkeys.
-   Choose **Set up OBS** and confirm.
    If the WebSocket server is off, close OBS before setup.
-3. Start OBS and wait for **Connected** before starting a game.
+   Choose **Set up OBS** and confirm.
+   If you already set up OBS, choose **Save and connect** after changing the automatic recording or renaming options.
+3. Start OBS and check the status in Seraphine before starting a game.
+   When OBS is ready, the card reads **Connected. Waiting for a recording.**
    Keep both apps running until the match result is available.
 4. In your own match details, choose **Review in Seraphine** beside **Copy game ID**.
    The movie icon still opens the system player and lets you choose between recordings.
@@ -186,10 +202,28 @@ Before playback, Seraphine checks the folder, file identity, size and modificati
 
 ## Review a recording
 
-Open **Media library** in the sidebar, or start `Seraphine.exe --review` to use the same library offline without the game, OBS or update listeners.
-Choose **Add video** to index an existing local file without renaming it.
-The folder button changes the library view independently of where OBS saves recordings.
-Local profiles share the Windows or macOS user's configuration and are accessible offline.
+Open **Media library** in the sidebar and choose a recording, or select **Add video** to index a local file without renaming it.
+**Choose a library folder** changes the view without changing where OBS saves recordings.
+Local profiles share the current operating system user's configuration.
+
+For offline review, run `.\Seraphine.exe --review` from the Windows installation folder, `/Applications/Seraphine.app/Contents/MacOS/Seraphine --review` on macOS or `python main.py --review` from source.
+This opens the library without starting the League, OBS or update listeners.
+
+### Playback controls
+
+A video opened from **Recordings** starts paused.
+Once it loads, press **Space** to play or pause.
+
+| Action | Control |
+| --- | --- |
+| Jump back or forward five seconds | Press **Tab** until the timeline has focus, then use **Left** or **Right**. The **−5 s** and **+5 s** buttons do the same. |
+| Change playback speed | Select **0.25×**, **0.5×**, **0.75×**, **1×**, **1.5×** or **2×**. |
+| Adjust automatic event markers | When events are available, **−1 s** and **+1 s** shift their timing for this game and recording. Playback stays at the same position. |
+
+Space is reserved for typing while you edit a note.
+Choose **System player** if the built-in player cannot play or seek through the recording.
+
+### Events, notes and clips
 
 While recording, Seraphine uses its existing [Live Client data](https://developer.riotgames.com/docs/lol#live-client-data-api) to estimate event times.
 Personal kills, deaths and assists require an identifiable player.
@@ -198,8 +232,8 @@ Pauses are excluded and gaps in observation can leave missing events, particular
 One continuous recording can link to several games if each has a separate observed time range for the same account and server.
 Manually added videos and recordings made before event tracking can still use notes and clips.
 
-- Select an event to replay the preceding four seconds.
-  Timing adjustments apply only to automatic markers for this game in this video.
+- Select an event to start playback up to four seconds before it happened.
+  Use **Reset event timing** to undo marker adjustments.
 - Use **Add note** to record a decision, or **Save clip** to set its start and end.
   **Play these clips** plays the current page in order using the original files.
   Clips store time ranges and do not render a new video.
@@ -222,12 +256,15 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
 
 ## What this fork changes 🔧
 > For readers who care about the internals, or who come from upstream.
-- **Native macOS support**: every Windows-only path (win32 / winreg / window handles) is funneled through a cross-platform shim in [`app/common/platform.py`](app/common/platform.py); on macOS it is implemented natively (Qt, `open`, app-bundle paths), while the Windows path is preserved byte-for-byte.
+- **Native macOS support** uses the [platform helpers](app/common/platform.py) to locate the app bundle and connect to the client.
+  Some window controls are specific to Windows.
 - **PySide6 migration**: the UI framework moved from PyQt5 to PySide6 + [PySide6-Fluent-Widgets](https://github.com/zhiyiYo/PyQt-Fluent-Widgets).
 - **Platform-aware self-update**: the built-in updater reads this repository's [Releases](https://github.com/Ezeki3lRchy/Seraphine/releases) and downloads only the installer that matches your OS (`.dmg` on macOS, `.7z` on Windows) — it never pushes the other platform's package to you. Updates are checked at start-up and then once an hour while Seraphine keeps running (in the packaged app with **Download updates automatically** on; not during a game), and can also be checked manually from Settings. In the packaged app a new version is **downloaded, verified (SHA-256) and prepared in the background** (never while you are in champ select or in a game), with its progress shown on the Settings "Check for updates now" card and in a small info bar you can close without stopping the download; a download interrupted by a game continues where it stopped once the game ends. Once it is ready the card's button becomes **Restart to update**. Seraphine then only asks you to restart ("Restart now" / "Later"); a prepared update survives a restart of the app and is offered again without downloading. On Windows, when you are exactly one version behind, Seraphine downloads only the changed files after checking that they fit your install; if they do not, or anything about that smaller download fails, it downloads the full package instead. Installing an update on Windows backs up and copies only the files that actually changed, so it is quicker. If applying the update fails (for example a file is locked), the previous version is restored and relaunched, and Seraphine offers to retry with the already downloaded package. Releases that are not newer than the running version or carry no SHA-256 digest, and installs in a folder Seraphine cannot write to, use the update dialog instead. Turn off **Download updates automatically** in Settings to always get the old update dialog. Versions up to 1.4.5 cannot update themselves on Windows (their "Update and Restart" button is disabled), so download a newer release once by hand.
 - **Automatic release**: pushing a `VERSION` bump to `main` makes [GitHub Actions](.github/workflows/release.yml) build `Seraphine.7z` (Windows) and `Seraphine.dmg` (macOS) and publish both in one Release, so installed copies on both platforms offer the update on their next start.
 - **One-command releases**: [`release_mac.sh`](release_mac.sh) and [`release_win.ps1`](release_win.ps1) handle the whole flow by hand — bump version → build the `.dmg` / `.7z` → verify → publish a GitHub Release.
-- **History by mode**: with *Settings → Functions → Filter history by mode* on, the lobby / champ select / in-game page only shows each player's games in the mode you are in (Solo/Duo shows Solo/Duo only, Flex shows Flex only, ARAM shows ARAM only, ...). A non-ranked mode a player has no recent games in falls back to their latest games.
+- **Filter history by mode** in **Settings → Functions** limits player cards in Game Information to matches in the current queue.
+  In Solo/Duo and Flex, the recent games list stays empty if the loaded history contains no game in that queue.
+  Other filtered queues fall back to the most recent games across modes.
 - **Match score**: every match row and the match detail page show an OP.GG-style 0–10 score next to the MVP / SVP / rank badge. Ranked games (Solo/Duo, Flex) are scored by a small model fitted to OP.GG's real scores (ported from [lol-friends-ladder](https://github.com/ignaciomigliaro/lol-friends-ladder); about 0.3 average error on its held-out games). It needs each game's result from Riot's match server, one extra request per game. Other modes, and ranked games whose result can't be fetched, use Seraphine's own formula (kill participation, damage, KDA, damage taken, gold, vision).
 - **Insight tags**: each player card on the lobby / champ select / in-game page shows small tags — **Main champion** when the picked champion is the player's top mastery champion (100k+ points) or at least 40% of their recent games (4+ games), and a **win / loss streak** tag from 3 games in a row. Hover a tag to see why it is shown.
 - **Live item value** ranks all players together by the total cost of their held items, highest first, and marks your champion with **You**.
@@ -243,7 +280,8 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
 - **Cooldown ledger** (off by default; turn it on in *Auxiliary Functions → Overlays → Cooldown ledger*, and set its size there with *Cooldown ledger size*): on Summoner's Rift, a separate small panel with one row per enemy (top, jungle, mid, bottom, support) and a cell for each of their abilities (Q W E R), both summoner spells and up to three items with an active (plus Teleport on the top row when the top laner does not carry it). When you see an enemy use one of them, click its cell to start a timer of its usual cooldown: Q W E R count down the seconds left, spells and items show the game time they come back; a second click cancels it. **You start every timer yourself; nothing is detected.** The times are rough: they use the enemy's level and items as last seen in the game's Live Client Data API, and runes, stacks and cooldown refunds are not counted. Ability, summoner spell and item cooldowns come from Riot's Data Dragon and the game client's data (via CommunityDragon), skill orders from OP.GG, rebuilt once per patch; the app refreshes the skill orders of the enemies in your game from OP.GG in the background. An enemy who carries Flash and has the Inspiration rune tree also gets a **Hexflash** cell next to the summoner spells (20 s, counted down in seconds, separate from the Flash timer); the game only tells the app the rune tree, not the rune, so the cell is there whether or not they took Hextech Flashtraption. An ability or spell with charges (Smite, Vel'Koz W, Caitlyn W) times one charge coming back. Abilities without a fixed cooldown (passives, toggles, and Veigar W, whose cooldown shrinks with his stacks) have no timer. The panel takes clicks and never takes focus from the game; its lock corner is the same lock as the item value overlay (unlocked = drag it). It is hidden in every other mode.
 - **Play style view**: the Career page has an **Overview / Play style** switch. Play style breaks down this season's sample (the same games the Performance panel uses, no extra requests: up to 200 on non-CN servers, up to 150 on CN) into games, win rate, KDA, play time and champion pool; per-minute damage / CS / gold / vision and kill participation; position share; main-champion and top-3 / top-5 focus; blue vs red side; champion classes; weekday and hour-of-day activity; and the recent games' average score with MVP / SVP counts. Filter by All / Solo/Duo / Flex; hover any number for how it is computed.
 - **Champions view**: a third Career switch item, **Champions**, lists this season's games per champion — games with a win / loss bar, win rate, KDA with average K / D / A, kill participation, average score (ranked games), lane lead (share of games ahead of the lane opponent in gold and XP after laning), damage per minute and team share, vision and wards, CS and gold per game and per minute, and multi-kills — under an *All champions* total. Click a column to sort, click a champion to see the same figures against each lane opponent. Same sample and queue filter as Play style; Arena is left out. On the client's own match list fallback (no full game data) matchups, score, lane lead and kill participation are not available.
-- **Full-season Career statistics on non-CN servers**: the season sample behind Performance, Play style and Champions now comes from Riot's match server — up to 200 games of this season in a handful of requests — instead of the client's short local match list.
+- **Season statistics** in Career use up to 200 games from Riot's match service outside China or up to 150 games through Tencent SGP in China.
+  If those sources are unavailable, Seraphine can use the League client's shorter history.
 - **Both teams in custom lobbies**: in a custom game lobby the game info page already loads both teams — your team under **Ally**, the other team under **Enemy** (a spectator sees Team 1 / Team 2). Bots and spectators are skipped, players who join or switch teams update the page, and only newly joined players are looked up.
 - **Jungle pathing**: on the game info page, each player who jungles this game (jungle position or Smite, on either team) gets a **Jungle** section, worked out from the timelines of their recent jungle games: which camp they start on for each side (and how often they start in the enemy jungle), how the first 14 minutes split between the top half, mid and the bottom half of the map, how often they gank at level 3 and 4, and how often their team takes the first dragon. It shows the games on the champion they picked when there are any, otherwise all their jungle games; one timeline request per game, loaded in the background. The method is ported from League Akari (MIT).
 - **Premade groups and saved notes**: on the game info page, players who were on the same team in at least 5 of their recent loaded games are marked as one premade group, and a party the client reports is always shown. Your note on a saved player shows on their card. Ported from League Akari (MIT).
@@ -262,7 +300,9 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
 ## FAQ 🧐
 
 ### Q: Will using Seraphine get my account banned 😨?
-The app's features are built **entirely** on the League of Legends client API (LCU). It does **not** read or tamper with the client, game files, code, or memory in any way (see the [Disclaimer](#disclaimer-) below). So using only Seraphine is very unlikely to get you banned — but there is **no guarantee**.
+Seraphine uses the League client API, Live Client Data and external services for different features.
+The app cannot guarantee that an account will avoid penalties.
+See the [disclaimer](#disclaimer) below.
 
 ### Q: What if I really do get banned?
 Appeal, or wait it out 😭
@@ -273,24 +313,33 @@ That's Gatekeeper quarantining an unsigned app. Run `xattr -cr /Applications/Ser
 ### Q: Seraphine can't find the League of Legends client on macOS?
 It scans `/Applications/League of Legends.app` and `~/Applications/League of Legends.app` automatically. If it's installed elsewhere, set the client path manually in Settings (point it at the `.app` bundle).
 
-### Q: Why can't the client connect / features don't work / the career page spins forever / match history is delayed?
-All match-history data comes from the League client's own API; Seraphine just displays it. If something doesn't work or is delayed, the cause is almost always the League servers themselves — usually nothing to do with Seraphine.
+### Why does a player have a rank but no recent games?
 
-### Q: Why don't you show total games / overall win rate for a specific mode or champion?
-The League client doesn't expose that data — we can't do it 🥲
+Seraphine loads rank and history separately.
+Check **Settings → Functions → Filter history by mode** and compare the player's recent games in **Career**.
+A filtered ranked history with no matches and a failed history request can both leave the list empty.
+With no games to summarize, the card can show **Recent 0.00 KDA** even for an active player.
 
-### Q: Why does the client crash sometimes?
-We suspect the client can't handle certain HTTP requests (it shatters at a touch).
+### Where can I see a champion's win rate?
+
+Open **Career → Champions** and select the queue you want to review.
+The figures cover the available season sample, which may be shorter than the player's full history.
+
+### What should I report if the client disconnects or crashes?
+
+Include the Seraphine version, operating system and the action immediately before the problem.
+Omit client tokens, passwords and player identifiers from screenshots or logs.
 
 ## Building it yourself 📂
 
 ### Windows (`.7z`)
 Use Python 3.12 to create a virtual environment for the build.
-The build requirements pin PySide6 6.12.0 and PyInstaller 6.x.
+The build uses the versions pinned in [requirements-build.txt](requirements-build.txt) and [requirements.txt](requirements.txt).
+
 ```powershell
 python -m venv .build-venv-win
-.build-venv-win\Scripts\activate
-pip install -r requirements-build.txt
+.\.build-venv-win\Scripts\Activate.ps1
+python -m pip install -r requirements-build.txt
 ```
 [`requirements-build.txt`](requirements-build.txt) is [`requirements.txt`](requirements.txt) plus the pinned PyInstaller; it is also what the CI builds install.
 Build with [`Seraphine.win.spec`](Seraphine.win.spec) (the counterpart of macOS [`Seraphine.spec`](Seraphine.spec): EXE with `logo.ico`, keeps the Windows-only `fix_lcu_window.exe`, bundles `app/resource` as datas):
@@ -306,9 +355,11 @@ python tools\check_archive.py dist\Seraphine.7z dist\Seraphine
 ```
 
 ### macOS (`.dmg`)
-In your virtual environment install the build requirements, then run [`make_mac.sh`](make_mac.sh):
+[make_mac.sh](make_mac.sh) uses the `venv` directory at the repository root and verifies both bundle version fields against `VERSION` before creating the disk image.
+
 ```shell
-pip install -r requirements-build.txt
+python3.12 -m venv venv
+venv/bin/python -m pip install -r requirements-build.txt
 ./make_mac.sh
 ```
 The script uses [`Seraphine.spec`](Seraphine.spec) to build `Seraphine.app` and produces `dist/Seraphine.dmg` with an `/Applications` drag target (unsigned).
@@ -320,43 +371,63 @@ Edit the `.ts` files under `app/resource/i18n` in Qt Linguist (`pyside6-linguist
 Run `python tools/update_translations.py --compile` and include both the changed `.ts` sources and compiled `.qm` files in your commit.
 
 ### One-command macOS release (maintainers)
-[`release_mac.sh`](release_mac.sh) automates: bump `VERSION` → build the `.dmg` → verify the frozen build reports the new version → publish to this repo's Releases (`Ezeki3lRchy/Seraphine`, which the in-app updater reads), using your local `gh` login. `--push` is required: the release tag points at the bump commit, so it is pushed right before the release is created:
+[release_mac.sh](release_mac.sh) bumps the version, builds and verifies the app, then pushes the commit and publishes the disk image using your GitHub CLI login.
+In the release examples, replace `X.Y.Z` with the intended version and supply your release notes.
+
 ```shell
-./release_mac.sh 1.2.3 --notes-file NOTES.md --push
+./release_mac.sh X.Y.Z --notes-file NOTES.md --push
 ```
 Use `--dry-run` to preview every step without changing anything.
 
 ### One-command Windows release (maintainers)
-[`release_win.ps1`](release_win.ps1) is the Windows counterpart of `release_mac.sh`: bump `VERSION` → build with `Seraphine.win.spec` → generate `filelist.txt` + `filemanifest.txt` and pack `Seraphine.7z` (native 7-Zip when installed, else `py7zr`) → check the archive extracts with `py7zr` to exactly the build → verify the frozen build's `--version` and `--selftest` → publish to this repo's Releases (`Ezeki3lRchy/Seraphine`) using your local `gh` login. Before publishing it installs the new package over the previous release with the updater of every version that can update itself (and the new one) and stops if any of them would not produce exactly the new build. A created release gets `Seraphine.7z` first and `Seraphine.filemanifest.txt` in a second upload; replacing an existing release's `Seraphine.7z` first removes that version's delta (`Seraphine-<base>-to-<version>.delta`), which only the automatic release workflow builds. When it creates the release from a new bump commit, `-Push` is required (the tag points at that commit, pushed right before the release is created):
-```powershell
-.\release_win.ps1 1.2.3 -NotesFile NOTES.md -Push
-```
-The two platforms use a **decoupled release** model: a **single Release** per version tag carries both `Seraphine.7z` (Windows) and `Seraphine.dmg` (macOS); the updater only reads `/releases/latest` and picks the asset matching the OS. So:
-- if the version's Release already exists (e.g. macOS shipped it first), the script `gh release upload --clobber`s the `.7z` onto the existing Release and **skips** the `VERSION` bump (`config.py` already holds the target version);
-- otherwise it creates the version's Release.
+[release_win.ps1](release_win.ps1) builds and checks the archive, tests upgrades from the previous Windows package with each supported updater, and runs the frozen app's `--version` and `--selftest` checks.
+It publishes the package before its manifest and removes any obsolete delta when replacing a package.
+Only the automatic release workflow builds a new delta.
+Use `-Venv` for the environment created above and `-Push` when creating a release from a new version commit.
 
-Never use a separate `-win`-style tag — it would steal "latest" and break the other platform's updater. `-DryRun` rehearses a release of the current `VERSION` end to end without publishing: it really builds, packs, checks the archive and runs the frozen exe, skips the version bump and every `gh` call, only warns about a dirty tree, and prints the push and publish it would do (`.\release_win.ps1 1.2.3 -DryRun -AllowDirty`, with `1.2.3` the current `VERSION`). `-NoManifest` packs without `filemanifest.txt` (escape hatch).
+```powershell
+.\release_win.ps1 X.Y.Z -NotesFile NOTES.md -Venv .\.build-venv-win -Push
+```
+Both platforms share one release per version.
+If the target version is already in `app/common/config.py`, the script skips the version bump.
+It creates a release if needed or uploads to the existing one.
+
+Use one version tag for both platforms so each updater sees the same latest release.
+For a local rehearsal, read the current version from the repository.
+
+```powershell
+$version = python tools/read_version.py
+.\release_win.ps1 $version -DryRun -Venv .\.build-venv-win
+```
+
+The rehearsal builds, packs and tests the current version without bumping it, pushing or publishing.
+It reads release data and downloads the previous Windows package for the update test.
+When authenticated, it uses `gh` for read-only lookups.
+Otherwise it uses local tags for dependency versions and the public GitHub API for the previous package.
+Use `-NoManifest` only when deliberately building without a manifest.
 
 **Automatic alternative:** you don't have to run the script at all. Change `VERSION` in `app/common/config.py`, commit and push to `main`; the `release` workflow ([`.github/workflows/release.yml`](.github/workflows/release.yml)) builds `Seraphine.7z` and `Seraphine.dmg` and publishes them as that version's Release (or uploads them onto the Release if it already exists). A file the Release already has is not built again, so it does nothing when both are there. Running it by hand (`gh workflow run release.yml`) fills in whichever file the current version's Release is missing.
 
 The automatic release (`release.yml`) builds beside the tests and publishes each part only when its own checks pass: the Windows package after its tests, its build and an update test over the previous release; the macOS package after its tests and build; the Windows delta (changed files only, for users exactly one version behind) only with the Windows package and after its own equivalence and update checks — a failed delta never holds back the full package. If a release's update code misbehaves in the field: delete the `.delta` asset (every client takes the full package), set `noDelta` / `noResume` in `document/ver.json`, or set `"noManifest": true` in `tools/release_flags.json` in the next release's version-bump commit.
 
-To build without publishing, the `build-windows` and `build-macos` workflows ([`.github/workflows/build_windows.yml`](.github/workflows/build_windows.yml), [`.github/workflows/build_macos.yml`](.github/workflows/build_macos.yml), `workflow_dispatch`) run the same build / pack / verify steps on a hosted runner and publish nothing (for macOS, use `build_macos.yml`, `Seraphine-mac-X.Y.Z` and `Seraphine.dmg` below). Bump and push `VERSION` first, then:
-```shell
-gh workflow run build_windows.yml -f version=X.Y.Z
-gh run download <run-id> -n Seraphine-win-X.Y.Z -D /tmp/win
-gh release upload vX.Y.Z /tmp/win/Seraphine.7z --repo Ezeki3lRchy/Seraphine --clobber
-```
+### Build without publishing
+
+Run [build_windows.yml](.github/workflows/build_windows.yml) or [build_macos.yml](.github/workflows/build_macos.yml) manually in GitHub Actions.
+Choose a ref that already contains the requested `VERSION`.
+Pushing a version change to `main` triggers the separate release workflow.
+Download the `Seraphine-win-X.Y.Z` or `Seraphine-mac-X.Y.Z` artifact from the completed build.
 
 ## Riot disclaimer 📢
 Seraphine is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
-## Disclaimer 🛡️
+## Disclaimer
 This program consists of source code open-sourced on GitHub and the binaries uploaded to Releases or official groups. This section aims to give users a fuller, more detailed understanding of the program and its possible risks, so they can make an informed risk assessment before and during use.
 
 1. The program's purpose is to provide **out-of-game** assistance for a better experience. We do not encourage or support anything that violates Riot's or Tencent's rules, or that could make the game environment unfair.
 2. The implementation complies with the [Riot Policies](https://developer.riotgames.com/policies/general), and the features comply with the requirements of the *League of Legends* game-plugin convention.
-3. The program is built on Riot's League Client Update (LCU) API. Its code and behavior contain no intrusive techniques, and in principle do not damage the integrity of the client or game — including, but not limited to, modifying client files or reading/writing game-process memory.
+3. Seraphine reads game data through the League client and related services.
+   Optional settings controls can make `PersistedSettings.json` read-only or replace it when you import a backup.
+   OBS setup can enable the local WebSocket server with your confirmation.
 4. We do our best to keep the program and the game client stable, but during specific game environments and Riot/Tencent service updates (e.g. anti-cheat or other protection updates), using the program may negatively affect your experience, such as client crashes or account bans.
 5. You bear all consequences of using this program. We are not responsible for any direct or indirect loss arising from its use. When deciding to use it, you should fully consider and bear all resulting risks and consequences yourself.
 6. We reserve the right to amend this disclaimer at any time; please check this page periodically for the latest information.

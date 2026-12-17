@@ -4,8 +4,8 @@
 </p>
 
 <p align='center'>
-  <b>成熟 · 完整 · 原生 —— 属于 Mac 玩家的英雄联盟助手</b><br>
-  战绩查询 · 选英雄自动化 · 单双排开着主播模式也能看 10 人 · OP.GG 一键符文出装 · ARAM Buff —— Windows 上有的，macOS 上一样有
+  <b>适用于 Windows 和 macOS 的 Seraphine</b><br>
+  英雄联盟战绩查询 · 英雄选择 · 局内面板 · OBS 录制与复盘
 </p>
 
 <div align="center">
@@ -21,17 +21,20 @@
   <b>简体中文</b> · <a href="readme.md">English</a>
 </p>
 
-> 本仓库是 [Zzaphkiel/Seraphine](https://github.com/Zzaphkiel/Seraphine) 的 **跨平台分支**：在保留原版全部功能的基础上，将界面从 PyQt5 迁移到 **PySide6**，新增了 **原生 macOS 支持**（`.app` / `.dmg` 打包、平台感知的自更新）。Windows 行为与上游保持一致。
+本项目是 [Zzaphkiel/Seraphine](https://github.com/Zzaphkiel/Seraphine) 的跨平台分支，采用 PySide6，提供 Windows 和 macOS 原生安装包。
+各版本的具体改动见[更新说明](document/notice.md)。
 
 ## 亮点速览 ✨
 - 🎮 **选英雄全自动**：找到对局自动接受，进入 BP 自动选 / 禁英雄，自动接受换英雄请求。
-- 🕵️ **单双排也能看到 10 个人——开着主播模式也一样**：排位选人阶段队友的名字是隐藏的，开启主播模式后连你自己也看不到。Seraphine 依然会在进入英雄选择的那一刻显示他们是谁，以及段位、胜率和近期战绩；游戏加载后再补上对面 5 人。
+- **单双排对局信息**会在英雄选择阶段显示已识别的队友，即使开启了主播模式也可查看。
+  对手信息在游戏加载时显示。
 - 📊 **所有对局自动查战绩**：匹配、灵活组排、大乱斗和自定义对局都是同样的玩家卡片，同大区召唤师战绩随手查。
 - 🧠 **OP.GG 一键符文出装**：自动显示英雄排行、出装与加点，一键写入符文；大乱斗自动显示英雄 Buff。
 - ⏱️ **对局内面板**包括显示双方经济走势和全场装备价值排行的悬浮窗，以及冷却账本。
   点击冷却账本中的敌方技能、召唤师技能（包括海克斯闪现）或装备，即可开始计时。
   两个悬浮窗默认关闭。
-- 📈 **OP.GG 风格的生涯页**：每局的 0–10 评分和平均段位，本赛季的玩法风格和按英雄统计，以及收藏玩家列表。
+- **生涯**展示对局评分、可获取的平均段位、本赛季的玩法风格和各英雄的战绩。
+- **录制与复盘**支持[关联 OBS](#将-obs-录像关联到对局) 或[打开已有录像](#复盘录像)，方便写笔记、收藏画面和保存片段。
 - 🍏 **原生 macOS / Apple Silicon**：`.dmg` 拖入即用，应用内一键「更新并重启」，全程无需任何 Windows 环境。
 
 <p align='center'>
@@ -80,6 +83,14 @@ python main.py
 
 > `python main.py --version` 可在不启动客户端的情况下打印版本号，用于冒烟测试。完整功能需要登录中的英雄联盟客户端（LCU）；国服战绩还额外依赖 CN 客户端会话（SGP token）。
 
+### 连接英雄联盟客户端
+
+可以自行打开英雄联盟客户端，也可以在等待连接的页面选择安装目录，点击「启动客户端」。
+Windows 支持 Riot 和腾讯两种安装方式。
+如果 Riot 客户端提示你启动游戏，请点击「开始游戏」。
+如果找不到启动器或打开了错误的客户端，请检查「设置 → 通用 → 客户端路径」。
+在 macOS 上，选择 `League of Legends.app` 应用包。
+
 ### 选择界面语言
 
 首次使用 Seraphine 时，界面默认为英文，更新时会保留已保存的语言设置。
@@ -89,7 +100,9 @@ python main.py
 英雄名称等由英雄联盟客户端提供的文字可能仍以客户端的语言显示。
 
 ### 卸载 Seraphine 😑
-删除程序文件夹，并删除对应平台的配置目录：
+退出 Seraphine 后，删除程序文件夹或应用。
+下方配置目录还保存了本地录像索引、笔记和片段的起止时间。
+如果要保留复盘数据，请在删除配置目录前[备份媒体库](#迁移媒体库)。
 
 | 平台 | 配置目录 |
 |------|----------|
@@ -118,7 +131,8 @@ python main.py
 
   - 游戏功能
     - 创建 5v5 自定义训练模式房间 ✅
-    - 观战同大区玩家正在进行的游戏 ✅
+    - 在「其他功能 → 游戏 → 观战」中观战同大区玩家。
+      推荐选择「LCU API」，只有连接的腾讯服务器能提供观战凭据时才可用「命令行」（CMD）。
     - 锁定游戏内设置 ✅
     - 备份游戏内设置并重新导入 ✅
 
@@ -145,7 +159,9 @@ python main.py
    想继续用原来的热键控制录制，保持不勾选即可。
    如果 WebSocket 服务尚未开启，请完全退出 OBS。
    点击「一键配置 OBS」并确认。
-3. 启动 OBS，看到「已连接」后再开始游戏。
+   已完成配置后，修改自动录制或改名选项需要点击「保存并连接」。
+3. 启动 OBS，在开始对局前查看 Seraphine 中的连接状态。
+   OBS 就绪后，卡片会显示「已连接，等待开始录制。」
    在赛后战绩返回前，请保持两个应用运行。
 4. 打开自己的对局详情，点击对局 ID 旁的「在 Seraphine 中复盘」。
    影片图标仍可用系统默认播放器打开录像，录了多段时可以从菜单中选择。
@@ -187,10 +203,28 @@ Seraphine 不扫描录像目录，不覆盖已有视频，也不改写视频内�
 
 ## 复盘录像
 
-从侧边栏打开「媒体库」，也可以用 `Seraphine.exe --review` 单独离线复盘，无需启动游戏、OBS 连接或更新检查。
-点击「添加录像」即可收录本地视频，保留原文件名。
-切换媒体库目录不会修改 OBS 录制目录。
-本地档案保存在当前 Windows 或 macOS 用户的配置目录中，离线也可以查看。
+从侧边栏打开「媒体库」，选择一段录像，或点击「添加录像」收录已有的本地视频并保留原文件名。
+「选择媒体库目录」只切换当前查看的文件夹，OBS 的录制目录保持不变。
+本地档案保存在当前系统用户的配置目录中。
+
+如需离线复盘，在 Windows 安装目录下运行 `.\Seraphine.exe --review`，在 macOS 上运行 `/Applications/Seraphine.app/Contents/MacOS/Seraphine --review`，从源码运行时使用 `python main.py --review`。
+此模式直接打开媒体库，无需启动游戏客户端、连接 OBS 或检查更新。
+
+### 播放控制
+
+从「录像」列表打开视频后，播放器默认暂停。
+加载完成后按空格键即可播放或暂停。
+
+| 操作 | 方法 |
+| --- | --- |
+| 后退或前进 5 秒 | 按 **Tab** 将焦点移到录像时间轴，再按左、右方向键，也可以点击 **−5 s** 或 **+5 s**。 |
+| 调整播放速度 | 可选 **0.25×**、**0.5×**、**0.75×**、**1×**、**1.5×** 或 **2×**。 |
+| 校准自动事件标记 | 有自动事件时，**−1 s** 和 **+1 s** 只移动当前录像中本局的事件标记，播放位置保持不变。 |
+
+编辑笔记时，空格键用于输入空格。
+如果内置播放器无法播放录像或跳转到指定时间，可以选择「系统播放器」。
+
+### 事件、笔记和片段
 
 录制时，Seraphine 复用已有的 [Live Client 数据](https://developer.riotgames.com/docs/lol#live-client-data-api) 估算事件时间。
 确认本人身份后才会标记个人击杀、死亡和助攻，小龙、大龙等事件则按全局记录。
@@ -198,8 +232,8 @@ Seraphine 不扫描录像目录，不覆盖已有视频，也不改写视频内�
 如果一段连续录像包含同一账号、同一服务器的多场对局，且每局都采集到了独立的时间范围，就可以从各局分别打开。
 手动添加的旧录像也可以写笔记和保存片段。
 
-- 点击自动事件，从事发前 4 秒开始回放。
-  时间校准只影响这段录像中当前对局的自动标记。
+- 点击自动事件，可从事发前最多 4 秒开始回放。
+  点击「重置事件时间」可撤销对自动标记的时间校准。
 - 使用「添加笔记」记录判断，或用「保存片段」指定起止时间。
   「连播本页片段」会按顺序播放原录像中的对应区间。
   片段只保存起止时间，不生成新视频。
@@ -219,12 +253,15 @@ Seraphine 不扫描录像目录，不覆盖已有视频，也不改写视频内�
 
 ## 这个分支做了哪些改动 🔧
 > 给关心实现、或来自上游的读者。
-- **原生 macOS 支持**：所有 Windows 专有逻辑（win32 / winreg / 窗口句柄）被收敛进 [`app/common/platform.py`](app/common/platform.py) 的跨平台垫片，macOS 上以 Qt / `open` / 包内路径等原生方式实现，Windows 路径逐字保留。
+- **原生 macOS 支持**通过[平台适配模块](app/common/platform.py)定位应用包并连接客户端。
+  部分窗口控制功能仅适用于 Windows。
 - **PySide6 迁移**：界面框架由 PyQt5 切换为 PySide6 + [PySide6-Fluent-Widgets](https://github.com/zhiyiYo/PyQt-Fluent-Widgets)。
 - **平台感知的自更新**：内置更新器读取本仓库的 [Releases](https://github.com/Ezeki3lRchy/Seraphine/releases)，并只下载与当前系统匹配的安装包（macOS 取 `.dmg`，Windows 取 `.7z`），不会把另一个平台的包推给你。启动时会自动检查更新，之后 Seraphine 一直开着时每小时再检查一次（打包版且开启 **自动下载更新** 时；对局中不检查），也可以在设置页手动检查。打包版会在 **后台下载、校验（SHA-256）并准备好新版本**（选人和对局中不会下载），下载进度显示在设置页「立即检查更新」卡片上和一个可关闭的提示条中（关闭提示条不会中断下载）；对局开始时暂停的下载会在对局结束后从中断处继续；准备好后卡片上的按钮会变成 **重启以更新**。之后只提示你重启（「立即重启」/「稍后」）；准备好的更新在重启应用后依然保留，会直接再次提示而不重新下载。在 Windows 上，如果你正好落后一个版本，Seraphine 只下载有变化的文件，并先确认它们与你的安装相符；不相符或这个较小的下载出现任何问题时，会改为下载完整安装包。Windows 上安装更新时只备份和复制真正有变化的文件，因此更快。如果应用更新失败（例如有文件被占用），会还原并重新启动旧版本，并提示你用已下载好的安装包重试。不比当前版本新、或没有 SHA-256 摘要的发布，以及安装在 Seraphine 无法写入的文件夹时，仍走更新对话框。在设置中关闭 **自动下载更新** 即始终使用原来的更新对话框。Windows 上 1.4.5 及更早版本无法自行更新（「更新并重启」按钮是灰的），需要手动下载一次更新的版本。
 - **自动发版**：把升 `VERSION` 的提交推到 `main`，[GitHub Actions](.github/workflows/release.yml) 就会自动打出 `Seraphine.7z`（Windows）和 `Seraphine.dmg`（macOS）并发布到同一个 Release，两个平台已安装的程序下次启动即提示更新。
 - **一键发布脚本**：[`release_mac.sh`](release_mac.sh) 与 [`release_win.ps1`](release_win.ps1) 可手动完成「升版本 → 打 `.dmg` / `.7z` → 校验 → 发布到 GitHub Release」全流程。
-- **按模式过滤战绩**：打开 *设置 → 功能 → 按模式过滤战绩* 后，大厅 / 英雄选择 / 对局中的对局信息页只显示每名玩家在当前模式下的对局（单双只看单双，灵活只看灵活，大乱斗只看大乱斗……）。非排位模式下某位玩家近期没有该模式的对局时，退回显示其最近的对局。
+- **按模式过滤战绩**位于「设置 → 功能」，开启后「对局信息」中的玩家卡片会按当前队列筛选战绩。
+  在单双排和灵活排位中，如果已加载的战绩没有该队列的对局，近期战绩列表会留空。
+  其他启用了筛选的队列遇到这种情况时，会显示该玩家最近的各模式对局。
 - **对局评分**：战绩列表的每一行和对局详情页都会显示类似 OP.GG 的 0–10 评分，位于 MVP / SVP / 名次标记旁。排位局（单双、灵活）用一个拟合 OP.GG 真实评分的小模型打分（移植自 [lol-friends-ladder](https://github.com/ignaciomigliaro/lol-friends-ladder)，在其留出对局上平均误差约 0.3），需要从 Riot 对局服务器取每局结算数据，每局多一个请求。其他模式，以及取不到结算数据的排位局，用 Seraphine 自己的公式（参团率、伤害、KDA、承伤、金币、视野）。
 - **玩家标签**：大厅 / 英雄选择 / 对局中的对局信息页，每名玩家的卡片上会显示小标签——所选英雄是其熟练度第一（10 万分以上）或占其近期对局至少 40%（至少 4 局）时显示 **绝活英雄**，连续 3 局起显示 **连胜 / 连败**。鼠标悬停在标签上可查看依据。
 - **实时装备价值**按每位玩家当前所持装备的总价从高到低排列全场玩家，用「我」标出自己的英雄。
@@ -239,15 +276,22 @@ Seraphine 不扫描录像目录，不覆盖已有视频，也不改写视频内�
 - **冷却账本**（默认关闭，在 *其他功能 → 局内面板 → 冷却账本* 中开启，面板大小在同一处的 *冷却账本大小* 中调整）：在召唤师峡谷中显示一个单独的小面板，每名敌人一行（上路、打野、中路、下路、辅助），每行有他的技能（Q W E R）、两个召唤师技能和最多三件带主动效果的装备（上路敌人没带传送时，第一行另有一个传送格）。看到敌人使用其中之一时，点击对应的格子，即按其常规冷却时间开始计时：Q W E R 显示剩余秒数，召唤师技能和装备显示它们恢复时的游戏时间；再点一次即取消。**每个计时都由你自己开始，不会自动检测。** 时间只是粗略值：使用的是游戏 Live Client Data API 中最后一次看到的敌人等级和装备，不计入符文、层数和冷却返还。技能、召唤师技能和装备的冷却时间来自 Riot 的 Data Dragon 和游戏客户端数据（经由 CommunityDragon），加点顺序来自 OP.GG，每个版本重建一次；应用会在后台从 OP.GG 更新本局敌人的加点顺序。带闪现且符文中有启迪系的敌人，在召唤师技能旁边还有一个**海克斯闪现**格（20 秒，显示剩余秒数，与闪现的计时互不影响）；游戏只提供符文系别而不提供具体符文，所以无论对方是否点了海克斯科技闪现罗网，这个格子都会出现。有充能的技能和召唤师技能（惩戒、维克兹 W、凯特琳 W）计时的是一层充能恢复的时间。没有固定冷却的技能（被动、开关类技能，以及冷却随层数缩短的维迦 W）没有计时。面板会响应点击，但从不抢走游戏的焦点；它角上的锁与装备价值悬浮窗共用同一个锁（解锁时可拖动）。其他模式下不显示。
 - **玩法风格视图**：生涯页新增 **Overview / Play style（概览 / 玩法风格）** 切换。玩法风格基于本赛季样本（与 Performance 面板同一批，不额外请求：非国服最多 200 局，国服最多 150 局）统计：局数、胜率、KDA、游戏时长与英雄池；每分钟伤害 / 补刀 / 金币 / 视野与参团率；位置分布；本命英雄及前 3 / 前 5 英雄占比；蓝 / 红方胜率；英雄定位；按星期与时段的活跃度；以及近期对局的平均评分与 MVP / SVP 次数。可按 全部 / 单双排 / 灵活排位 筛选，鼠标悬停在数字上可查看计算方式。
 - **英雄视图**：生涯页切换新增第三项 **Champions（英雄）**，按英雄列出本赛季对局：局数与胜负条、胜率、KDA 与场均击杀 / 死亡 / 助攻、参团率、平均评分（排位局）、对线领先率（对线期结束时金币和经验都领先对位的局数占比）、每分钟伤害与团队伤害占比、视野与插眼 / 排眼 / 控制守卫、场均与每分钟补刀和金币、多杀次数，顶部为“全部英雄”汇总行。点击列标题排序，点击英雄展开它对每个对位英雄的同样数据。与玩法风格使用同一样本和队列筛选，不含斗魂竞技场；只能使用客户端本地战绩列表时（没有完整对局数据）不提供对位、评分、对线领先率和参团率。
-- **非国服生涯赛季统计改用完整赛季**：Performance、玩法风格和英雄视图背后的赛季样本改从 Riot 对局服务器获取 —— 少量请求即可拿到本赛季最多 200 局，而不是客户端本地的短战绩列表。
+- **赛季统计**在非国服通过 Riot 对局服务获取最多 200 场对局，在国服通过腾讯 SGP 获取最多 150 场。
+  如果对应服务不可用，Seraphine 可以使用客户端提供的较短战绩列表。
 - **自定义房间显示双方**：在自定义对局的房间里，对局信息页就会加载双方队伍——自己所在的队伍在 **友方**，另一队在 **敌方**（观战者看到的是队伍 1 / 队伍 2）。机器人和观战者不查询；有人加入或换队时页面随之更新，只查询新加入的玩家。
 - **打野路线（开野预测）**：对局信息页上，这一局打野的玩家（分路是打野或带惩戒，双方都算）会多一块 **打野** 信息，来自他最近几局打野对局的 timeline：在蓝色方和红色方各从哪个营地开野（以及开局入侵对面野区的次数），前 14 分钟在上半区、中路、下半区各占多少，3 级和 4 级抓人的次数，以及首条小龙的比例。有他当前所选英雄的对局时只看这些对局，否则看全部打野对局；每局一个 timeline 请求，在后台加载。计算方法移植自 League Akari（MIT）。
 - **开黑识别和玩家备注**：对局信息页上，最近已加载的对局里至少 5 局在同一队的玩家会被标成同一个开黑小队，客户端给出的组队信息总会显示；你给收藏玩家写的备注会显示在他的卡片上。移植自 League Akari（MIT）。
 - **战绩筛选**：生涯页的战绩可以按胜负、时间、英雄、位置和一起玩过的玩家筛选；“纯净样本”只看 10 分钟以上的匹配对局，排除重开、中止和人机对局。移植自 League Akari（MIT）。
-- **赛后和聊天自动化**（默认全部关闭，在“辅助功能”里）：自动点赞、自动再来一局、自动匹配、状态为“离开”时自动回复，以及大乱斗开局提示你的队伍在蓝色方还是红色方。移植自 League Akari（MIT）。
+- **赛后和聊天自动化**位于「其他功能」，各项默认关闭。
+  可选自动点赞、自动再来一局、自动匹配、离开时自动回复，以及大乱斗开局时提示队伍所在的红蓝方。
+  这些功能移植自 League Akari（MIT）。
 - **收藏玩家**：在生涯或战绩查询页面点击玩家名字旁的星标即可收藏；侧边栏的 **收藏的玩家** 页面列出收藏的玩家（最多 100 名），显示最近一次看到的段位和你自己写的简短备注，点击一行即可打开该玩家的生涯，不用再输入 Riot ID。拖动行可调整顺序，可按名字或备注筛选。列表只保存在本机（与 `config.json` 同目录的 `saved_players.json`），游戏客户端关闭时也能查看；打开玩家需要客户端，当前客户端加载不到的玩家（其他服务器，或已删除的账号）保留最后一次看到的名字。
 - **对局平均段位**：生涯页战绩列表的每一行在数据下方显示该局的平均段位（徽章、段位和小段），与 OP.GG 相同。显示的是对局当时的段位，来自 OP.GG；OP.GG 没有数据时（例如国服），使用 Seraphine 在对局开始时记录的段位，否则按玩家当前段位估算并以“≈”标注。灵活排位对局按灵活排位段位计算，其余队列按单双排段位；未定级的玩家不计入。
-- **不同账号共用游戏设置**：每次登录时，英雄联盟客户端会用该账号自己的那份设置替换游戏的设置文件（按键、智能施法、画面、声音）。*其他功能 → 客户端 → 锁定游戏内设置* 把这个文件设为只读，就不会被替换；现在 Riot 安装（国服以外的服务器）上也能用了，以前这个开关在那里是灰的。旁边的 *游戏设置备份* 可以给当前设置起个名字保存下来，之后再导入（只能在游戏没有运行时导入；导入前的设置会保存为“上次导入前”，可以撤销）。备份保存在 `config.json` 同目录的 `game_settings/` 中。
+- **不同账号共用游戏设置**可以保留按键、智能施法、画面和声音等配置。
+  在「其他功能 → 客户端 → 锁定游戏设置」中可将设置文件设为只读，支持腾讯和 Riot 安装目录。
+  「游戏设置备份」可保存当前设置，并在游戏未运行时导入原有备份。
+  导入前会保留原有的有效设置，以便撤销。
+  备份保存在 `config.json` 同目录的 `game_settings/` 中。
 - **开机自动启动**：*设置 → 通用* 中的开关，默认关闭。打开后，登录电脑时 Seraphine 会自动启动（Windows：注册表 `Run` 键下的当前用户项，不需要管理员权限；macOS：当前用户的 LaunchAgent）。只在打包版中可用，从源码运行时开关显示“不可用”。想让它启动后只留在托盘，请同时打开 *静默启动*。
 - **排到对局不抢前台**（Windows，默认关闭）：找到对局时，英雄联盟客户端会自己把窗口弹到前台，外部程序无法阻止。打开 *自动接受对局* 卡片（*其他功能 → 英雄选择*）上的开关后，Seraphine 会在它弹出后立刻把它最小化，焦点回到你原来使用的窗口；客户端仍会闪现一下。进入英雄选择时，或者自动接受失败时，客户端会重新显示；你本来就在看客户端时，不会被最小化。
 - **重新设计的悬浮提示**：装备、符文、评分、图表等悬浮提示改用跟随浅色 / 深色主题的卡片样式，不再是系统原生提示框。
@@ -258,7 +302,9 @@ Seraphine 不扫描录像目录，不覆盖已有视频，也不改写视频内�
 ## 常见问题 FAQ 🧐
 
 ### Q：我会因为使用 Seraphine 而被封号吗 😨？
-本程序的功能**完全**基于英雄联盟客户端 API（LCU）实现，**不含任何**对客户端、游戏文件本体、代码或内存的读取与破坏行为（详见下方[套盾环节](#套盾环节-)）。因此仅使用 Seraphine 时极大概率不会被封号，但**并不保证**一定不会。
+Seraphine 的不同功能会使用英雄联盟客户端 API、Live Client 数据和外部服务。
+使用本程序无法保证账号不受处罚。
+详见下方的[免责声明](#免责声明)。
 
 ### Q：真的被封号了怎么办？
 申诉或等待解封吧 😭
@@ -269,24 +315,33 @@ Seraphine 不扫描录像目录，不覆盖已有视频，也不改写视频内�
 ### Q：macOS 上找不到英雄联盟客户端？
 程序会自动扫描 `/Applications/League of Legends.app` 与 `~/Applications/League of Legends.app`。若装在别处，请在设置中手动指定客户端路径（指向 `.app` 包即可）。
 
-### Q：为什么客户端无法连接 / 功能无法使用 / 生涯界面无限转圈 / 战绩更新有延迟？
-战绩相关数据均由英雄联盟客户端接口提供，程序只负责展示。遇到无法使用或更新延迟，原因基本出在英雄联盟服务器本身，与 Seraphine 大概率无关~
+### 为什么有些玩家有段位，却没有近期战绩？
 
-### Q：为什么不提供某模式 / 某英雄的总场次与总胜率？
-英雄联盟客户端没有提供相关数据接口，我们做不到哇~
+Seraphine 会分别加载段位和战绩。
+请检查「设置 → 功能 → 按模式过滤战绩」，再对照该玩家「生涯」中的近期对局。
+排位筛选没有匹配的对局，或战绩请求失败，都可能导致列表留空。
+此时卡片可能显示「近期 0.00 KDA」，仅凭这个数字无法判断玩家实际表现。
 
-### Q：客户端为什么有时候会闪退？
-我们怀疑客户端无法承载某些 HTTP 访问（它一碰就碎）。
+### 在哪里查看某个英雄的胜率？
+
+打开「生涯 → 英雄」，选择想查看的队列。
+统计范围取决于已获取的赛季样本，可能只涵盖部分对局。
+
+### 客户端断开连接或闪退时，应该反馈哪些信息？
+
+请提供 Seraphine 版本、操作系统以及出现问题前的操作。
+分享截图或日志前，请移除客户端令牌、密码和玩家标识。
 
 ## 自己打包可执行文件 📂
 
 ### Windows（`.7z`）
 请用 Python 3.12 创建打包用的虚拟环境。
-构建依赖文件已指定 PySide6 6.12.0 和 PyInstaller 6.x 的版本。
+构建时使用 [requirements-build.txt](requirements-build.txt) 和 [requirements.txt](requirements.txt) 中指定的依赖版本。
+
 ```powershell
 python -m venv .build-venv-win
-.build-venv-win\Scripts\activate
-pip install -r requirements-build.txt
+.\.build-venv-win\Scripts\Activate.ps1
+python -m pip install -r requirements-build.txt
 ```
 [`requirements-build.txt`](requirements-build.txt) 就是 [`requirements.txt`](requirements.txt) 加上固定版本的 PyInstaller，CI 构建也使用它。
 用 [`Seraphine.win.spec`](Seraphine.win.spec) 打包（它对应 macOS 的 [`Seraphine.spec`](Seraphine.spec)：带 `logo.ico` 的 EXE、保留 Windows 专用的 `fix_lcu_window.exe`、把 `app/resource` 作为 datas 打入）：
@@ -302,9 +357,11 @@ python tools\check_archive.py dist\Seraphine.7z dist\Seraphine
 ```
 
 ### macOS（`.dmg`）
-在虚拟环境下安装构建依赖，然后运行 [`make_mac.sh`](make_mac.sh)：
+[make_mac.sh](make_mac.sh) 使用仓库根目录下的 `venv`，在生成磁盘映像前检查应用包中的两个版本字段是否与 `VERSION` 一致。
+
 ```shell
-pip install -r requirements-build.txt
+python3.12 -m venv venv
+venv/bin/python -m pip install -r requirements-build.txt
 ./make_mac.sh
 ```
 脚本使用 [`Seraphine.spec`](Seraphine.spec) 打出 `Seraphine.app`，并制作带 `/Applications` 拖拽目标的 `dist/Seraphine.dmg`（未签名）。
@@ -316,45 +373,65 @@ pip install -r requirements-build.txt
 运行 `python tools/update_translations.py --compile` 编译翻译，并同时提交修改过的 `.ts` 源文件和生成的 `.qm` 文件。
 
 ### 一键发布 macOS 版本（维护者）
-[`release_mac.sh`](release_mac.sh) 自动完成：升 `VERSION` → 打 `.dmg` → 校验冻结产物版本号 → 用本地 `gh` 登录发布到本仓库的 Releases（`Ezeki3lRchy/Seraphine`，应用内更新器从这里读取）。必须带 `--push`：发布的 tag 指向升版本的提交，因此会在创建 Release 前先推送：
+[release_mac.sh](release_mac.sh) 会更新版本、构建并校验应用，再推送提交并通过已登录的 GitHub CLI 发布磁盘映像。
+请将发布示例中的 `X.Y.Z` 替换为目标版本号，并准备好发布说明。
+
 ```shell
-./release_mac.sh 1.2.3 --notes-file NOTES.md --push
+./release_mac.sh X.Y.Z --notes-file NOTES.md --push
 ```
 `--dry-run` 可在不实际改动的情况下预览每一步。
 
 ### 一键发布 Windows 版本（维护者）
-[`release_win.ps1`](release_win.ps1) 是 `release_mac.sh` 的 Windows 对应版：升 `VERSION` → 用 `Seraphine.win.spec` 打包 → 生成 `filelist.txt` + `filemanifest.txt` 并打 `Seraphine.7z`（装有原生 7-Zip 时用它，否则用 `py7zr`）→ 检查压缩包能被 `py7zr` 完整还原为构建目录 → 校验冻结产物 `--version` 与 `--selftest` → 用本地 `gh` 登录发布到本仓库的 Releases（`Ezeki3lRchy/Seraphine`）。发布前，它会用每个能自更新的版本（以及新版本）的更新器把新安装包安装到上一个版本之上，只要有一个结果与新构建不完全一致就停止。新建 Release 时先上传 `Seraphine.7z`，再单独上传 `Seraphine.filemanifest.txt`；替换已有 Release 的 `Seraphine.7z` 时，会先删除该版本的增量包（`Seraphine-<基础版本>-to-<版本>.delta`，只有自动发布工作流会构建它）。若由新的升版本提交创建 Release，必须带 `-Push`（tag 指向该提交，会在创建 Release 前先推送）：
-```powershell
-.\release_win.ps1 1.2.3 -NotesFile NOTES.md -Push
-```
-两平台采用 **解耦发布**：同一个版本 tag 的 **一个 Release** 同时挂 `Seraphine.7z`（Windows）与 `Seraphine.dmg`（macOS），更新器只读 `/releases/latest` 并按系统挑选对应资产。因此：
-- 若该版本 Release 已存在（例如 macOS 先发了），脚本会 `gh release upload --clobber` 把 `.7z` **追加** 到既有 Release，并 **跳过** `VERSION` 升级（此时 `config.py` 里已是目标版本）；
-- 若尚不存在，则新建该版本 Release。
+[release_win.ps1](release_win.ps1) 会构建并检查压缩包，用各个受支持的更新器测试从上一版 Windows 安装包升级，并对打包后的程序运行 `--version` 和 `--selftest`。
+脚本先上传安装包，再上传清单，替换已有安装包时会先移除旧的增量包。
+只有自动发布工作流会生成新的增量包。
+用 `-Venv` 指定上面创建的虚拟环境，从新的版本提交创建发布时需要加上 `-Push`。
 
-切勿另起 `-win` 之类的独立 tag——那会抢走 “latest”，破坏另一平台的更新。`-DryRun` 会对当前 `VERSION` 完整演练一次发布但不发布：真实构建、打包、检查压缩包并运行冻结产物，跳过升版本与所有 `gh` 调用，工作区不干净只给警告，推送与发布只打印将执行的命令（`.\release_win.ps1 1.2.3 -DryRun -AllowDirty`，其中 `1.2.3` 为当前 `VERSION`）。`-NoManifest` 打包时不生成 `filemanifest.txt`（应急开关）。
+```powershell
+.\release_win.ps1 X.Y.Z -NotesFile NOTES.md -Venv .\.build-venv-win -Push
+```
+两个平台共用同一版本的 Release。
+如果 `app/common/config.py` 中已是目标版本，脚本会跳过版本修改。
+脚本会将文件上传到已有的 Release，必要时创建新的 Release。
+
+两个平台共用一个版本标签，让各自的更新器都能找到最新发布。
+本地演练时，直接从仓库读取当前版本号。
+
+```powershell
+$version = python tools/read_version.py
+.\release_win.ps1 $version -DryRun -Venv .\.build-venv-win
+```
+
+演练会实际构建、打包并测试当前版本，跳过版本修改、推送和发布。
+更新测试需要读取发布信息并下载上一版 Windows 安装包。
+如果 `gh` 已登录，脚本会用它执行只读查询。
+否则，脚本会从本地标签读取依赖版本，通过 GitHub 公开 API 查找上一版安装包。
+只有明确需要省略清单时才使用 `-NoManifest`。
 
 **自动发版：** 也可以完全不跑脚本。修改 `app/common/config.py` 里的 `VERSION`，提交并推送到 `main`，工作流 `release`（[`.github/workflows/release.yml`](.github/workflows/release.yml)）会自动打出 `Seraphine.7z` 和 `Seraphine.dmg` 并发布为该版本的 Release（若 Release 已存在则上传到其上）。Release 已有的文件不会重新打包，两个都在时不做任何事。手动运行（`gh workflow run release.yml`）会补上当前版本 Release 缺少的文件。
 
 自动发布（`release.yml`）与测试并行构建，每一部分只在自己的检查通过后发布：Windows 安装包需要它的测试、构建以及在上一版本之上的更新测试；macOS 安装包需要它的测试与构建；Windows 增量包（只含变化的文件，供正好落后一个版本的用户使用）只随 Windows 安装包发布，并且要通过自己的等价性检查与更新测试——增量包失败绝不会拦住完整安装包。若某个版本的更新代码在用户处出问题：删除 Release 上的 `.delta` 资源（所有客户端改用完整安装包）、在 `document/ver.json` 中设置 `noDelta` / `noResume`，或在下一个版本的升版本提交里把 `tools/release_flags.json` 设为 `"noManifest": true`。
 
-只想打包不发布？GitHub Actions 工作流 `build-windows` 和 `build-macos`（[`.github/workflows/build_windows.yml`](.github/workflows/build_windows.yml)、[`.github/workflows/build_macos.yml`](.github/workflows/build_macos.yml)，`workflow_dispatch` 手动触发）会在托管 runner 上执行同样的打包 / 校验步骤，且不发布任何东西（macOS 把下面的命令换成 `build_macos.yml`、`Seraphine-mac-X.Y.Z` 和 `Seraphine.dmg`）。先升级并推送 `VERSION`，然后：
-```shell
-gh workflow run build_windows.yml -f version=X.Y.Z
-gh run download <run-id> -n Seraphine-win-X.Y.Z -D /tmp/win
-gh release upload vX.Y.Z /tmp/win/Seraphine.7z --repo Ezeki3lRchy/Seraphine --clobber
-```
+### 仅构建，不发布
+
+在 GitHub Actions 中手动运行 [build_windows.yml](.github/workflows/build_windows.yml) 或 [build_macos.yml](.github/workflows/build_macos.yml)。
+选择已包含目标 `VERSION` 的分支或标签。
+向 `main` 推送版本变更会触发独立的自动发布工作流。
+构建完成后，下载 `Seraphine-win-X.Y.Z` 或 `Seraphine-mac-X.Y.Z` 产物。
 
 ## Riot 声明 📢
 Seraphine is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
 **参考译文**：Seraphine 未经 Riot Games 认可，也不代表 Riot Games 或任何官方参与制作或管理 Riot Games 产品的人的观点或意见。Riot Games 及其所有相关产物均为 Riot Games, Inc 的商标或注册商标。
 
-## 套盾环节 🛡️
+## 免责声明
 本程序为在 GitHub 仓库开源的代码，以及在 Release 或官方群组中上传的二进制文件。本环节旨在让用户更全面详尽地了解本程序及可能风险，以便在使用前及过程中做出充分的风险评估和明智决策。
 
 1. 本程序的目的是通过为玩家提供**游戏外**辅助功能，从而提供更好的游戏体验。我们不鼓励、不支持任何违反 Riot 及腾讯规定、或可能导致游戏环境不公平的行为。
 2. 本程序的代码实现遵守 [Riot Policies](https://developer.riotgames.com/policies/general)，提供的功能符合 [《英雄联盟》游戏插件公约](https://lol.qq.com/webplat/info/news_version3/152/4579/4581/m3106/201509/381618.shtml) 的要求。
-3. 本程序基于 Riot 提供的 League Client Update（LCU）API 开发，其代码与行为均不含任何侵入性手段，理论上不会破坏客户端及游戏完整性，包括但不限于客户端文件内容的修改或游戏进程内存的读写等。
+3. Seraphine 通过英雄联盟客户端和相关服务读取游戏数据。
+   启用设置锁定可将 `PersistedSettings.json` 设为只读，导入备份时会替换该文件。
+   经你确认后，OBS 配置功能可以开启本机 WebSocket 服务。
 4. 我们尽力保证程序本体及游戏客户端的稳定性，但在具体游戏环境以及 Riot / 腾讯服务更新（如反作弊系统等保护手段更新）的过程中，使用本程序可能对您的游戏体验产生负面影响，如客户端崩溃、账号封禁等。
 5. 使用本程序所产生的一切后果由您自行承担，我们不对任何直接或间接损失负责。用户在决定使用本程序时，应充分考虑并自行承担由此产生的所有风险和后果。
 6. 我们保留随时修改本免责声明的权利，请定期查阅以获取最新信息。
