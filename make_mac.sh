@@ -12,6 +12,19 @@ PYINSTALLER=venv/bin/pyinstaller
 echo "==> building Seraphine.app (PyInstaller)"
 "$PYINSTALLER" --noconfirm Seraphine.spec
 
+echo "==> checking the version in Seraphine.app"
+version=$("$PY" tools/read_version.py)
+"$PY" - "$version" <<'PY'
+import plistlib
+import sys
+
+with open('dist/Seraphine.app/Contents/Info.plist', 'rb') as f:
+    info = plistlib.load(f)
+for key in ('CFBundleShortVersionString', 'CFBundleVersion'):
+    if info.get(key) != sys.argv[1]:
+        sys.exit(f"{key} is {info.get(key)!r}, expected {sys.argv[1]!r}")
+PY
+
 echo "==> stripping quarantine on local build"
 xattr -cr dist/Seraphine.app || true
 

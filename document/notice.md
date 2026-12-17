@@ -9,6 +9,7 @@ Custom build with extra features. The source is public; source and compiled rele
 ### v1.4.32
 - Fixed a duplicate OP.GG tier list request after a cancelled lookup.
   If a retry finishes before the earlier request closes, Seraphine now keeps the new result in the cache.
+- On macOS, Finder now shows the same version as Seraphine.
 
 ### v1.4.31
 - In **Settings → Functions → OBS recordings**, choose **Set up OBS** to use the recording folder and connection settings from OBS.

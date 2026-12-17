@@ -14,9 +14,17 @@ Counterpart of Seraphine.win.spec, adapted for macOS:
 """
 
 import os
+import subprocess
+import sys
+
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 block_cipher = None
+
+# Read the same version as the release workflow without importing the app.
+version = subprocess.check_output(
+    [sys.executable, os.path.join(SPECPATH, 'tools', 'read_version.py')], text=True
+).strip()
 
 # --- Bundle the app/resource tree, excluding runtime-downloaded / source-only files ---
 # Excluded from the bundle:
@@ -110,8 +118,8 @@ app = BUNDLE(
     info_plist={
         'CFBundleName': 'Seraphine',
         'CFBundleDisplayName': 'Seraphine',
-        'CFBundleShortVersionString': '1.1.8',
-        'CFBundleVersion': '1.1.8',
+        'CFBundleShortVersionString': version,
+        'CFBundleVersion': version,
         'NSHighResolutionCapable': True,
         'LSMinimumSystemVersion': '10.13',
     },
