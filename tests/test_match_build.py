@@ -461,3 +461,47 @@ class TimelineEventsTest(unittest.TestCase):
         self.assertFalse(mb.timelineCoversDetail({'frames': []}, detail))
         self.assertFalse(mb.timelineCoversDetail(None, detail))
         self.assertFalse(mb.timelineCoversDetail(full, None))
+
+    def test_timeline_does_not_cover_players_without_puuid(self):
+        # bots have no puuid, so their ids cannot be matched and remapped kills would land on others
+        detail = {'participantIdentities': [{'participantId': 1, 'player': {'puuid': 'a'}},
+                                            {'participantId': 2, 'player': {'puuid': ''}}]}
+        sgp = {'participants': [{'participantId': 2, 'puuid': 'a'}, {'participantId': 1, 'puuid': ''}]}
+        self.assertFalse(mb.timelineCoversDetail(sgp, detail))
+
+
+class LoadGameBuildDataEventsTest(unittest.TestCase):
+    """The events row of loadGameBuildData requests Riot's match server timeline at most once"""
+
+    def run_load(self, localTimeline, sgpTimeline, detail=None):
+        import asyncio
+        from unittest import mock
+        from app.lol import tools
+        from app.lol.connector import connector
+        calls = []
+
+        async def value(result):
+            return result
+
+        async def sgp(gameId):
+            calls.append(gameId)
+            return sgpTimeline
+
+        with mock.patch.multiple(connector, create=True,
+                                 getGameSummaryViaSgpQuietly=lambda gameId: value(None),
+                                 getGameDetailByGameIdQuietly=lambda gameId: value(detail),
+                                 getGameTimelineQuietly=lambda gameId: value(localTimeline),
+                                 getGameTimelineViaSgpQuietly=sgp):
+            out = asyncio.run(tools.loadGameBuildData(1))
+        return out, calls
+
+    def test_failed_request_is_not_repeated(self):
+        out, calls = self.run_load(None, None)
+        self.assertEqual(calls, [1])
+        self.assertEqual(out['events'], [])
+
+    def test_local_events_need_no_extra_request(self):
+        kill = {'type': 'CHAMPION_KILL', 'killerId': 1, 'victimId': 6, 'timestamp': MIN}
+        out, calls = self.run_load(timeline(kill), None)
+        self.assertEqual(calls, [1])           # only the build-data request made before the events row
+        self.assertEqual([e['killer'] for e in out['events']], [1])

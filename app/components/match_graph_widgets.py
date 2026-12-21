@@ -617,7 +617,7 @@ class EventCard(QWidget):
         right = self.width() - PAD - GraphCard.GUTTER
         return left, max(right, left + 10)
 
-    def x(self, minute):
+    def xOf(self, minute):
         left, right = self.plotSpan()
         return left + min(max(minute / self.duration(), 0), 1) * (right - left)
 
@@ -642,10 +642,10 @@ class EventCard(QWidget):
                     mine.append((event, 'death', event['killer']))
                 elif self.focus in event['assists']:
                     mine.append((event, 'assist', event['victim']))
-            levels = packLevels([self.x(e['minute']) for e, _, _ in mine], self.ICON + 2,
+            levels = packLevels([self.xOf(e['minute']) for e, _, _ in mine], self.ICON + 2,
                                 self.PLAYER_LEVELS)
             for (event, role, other), level in zip(mine, levels):
-                cx = self.x(event['minute'])
+                cx = self.xOf(event['minute'])
                 cy = band.top() + level * self.LEVEL + self.LEVEL / 2
                 rect = QRectF(cx - self.ICON / 2, cy - self.ICON / 2, self.ICON, self.ICON)
                 out.append(('player', rect, event, (role, other)))
@@ -658,7 +658,7 @@ class EventCard(QWidget):
             for teamId, sign in ((100, -1), (200, 1)):
                 items = [e for e in self.events
                          if e['kind'] in kinds and (self.eventTeam(e) or 100) == teamId]
-                xs = [self.x(e['minute']) for e in items]
+                xs = [self.xOf(e['minute']) for e in items]
                 for event, cx, level in zip(items, xs, packLevels(xs, size + 1, levels)):
                     cy = mid + sign * (level * step + step / 2)
                     hit = max(size, 10)
@@ -766,7 +766,7 @@ class EventCard(QWidget):
         top = list(bands.values())[0][1].top()
         bottom = list(bands.values())[-1][1].bottom()
         for minute in range(0, int(duration) + 1, step):
-            xx = round(self.x(minute)) + 0.5
+            xx = round(self.xOf(minute)) + 0.5
             p.setPen(QPen(pal['hairline'], 1))
             p.drawLine(QPointF(xx, top), QPointF(xx, bottom))
             drawText(p, QRectF(xx - 24, bottom + 4, 48, 16), f"{minute}m", numberFont(11, 500),

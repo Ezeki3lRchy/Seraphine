@@ -1609,8 +1609,10 @@ async def loadGameBuildData(gameId):
     # LCU 时间线没有购买 / 加点事件时, 改用 Riot 对局服务器的完整时间线
     timeline = localTimeline
     sgpTimeline = None
+    sgpRequested = False
     if not hasBuildEvents(timeline):
         sgpTimeline = await connector.getGameTimelineViaSgpQuietly(gameId)
+        sgpRequested = True
         if hasBuildEvents(sgpTimeline):
             timeline = remapTimelineParticipants(sgpTimeline, detail)
 
@@ -1644,10 +1646,11 @@ async def loadGameBuildData(gameId):
     # participants 对得上全部玩家 (否则换编号后会把击杀算到别人头上)
     events = parseTimelineEvents(localTimeline)
     if not events:
-        if sgpTimeline is None:
+        if not sgpRequested:
             sgpTimeline = await connector.getGameTimelineViaSgpQuietly(gameId)
         if timelineCoversDetail(sgpTimeline, detail):
-            events = parseTimelineEvents(remapTimelineParticipants(sgpTimeline, detail))
+            remapped = timeline if timeline is not localTimeline else remapTimelineParticipants(sgpTimeline, detail)
+            events = parseTimelineEvents(remapped)
 
     return {'builds': builds, 'itemIcons': itemIcons, 'hasTimeline': hasBuildEvents(timeline),
             'series': series, 'events': events}

@@ -107,12 +107,15 @@ def remapTimelineParticipants(timeline, detail):
 
 def timelineCoversDetail(timeline, detail):
     """Riot 对局服务器时间线的 participants 是否包含对局详情的每名玩家 (按 puuid); 只有这样换过编号的
-    击杀事件才不会算错人"""
+    击杀事件才不会算错人. 对局详情里有玩家没有 puuid (例如人机) 时无法确认, 返回 False"""
     if not isinstance(timeline, dict):
         return False
+    identities = [i for i in (detail or {}).get('participantIdentities') or [] if isinstance(i, dict)]
     puuids = set(_participantIdsByPuuid(detail))
+    if not puuids or len(puuids) != len(identities):
+        return False
     sgp = {p.get('puuid') for p in timeline.get('participants') or [] if isinstance(p, dict)}
-    return bool(puuids) and puuids <= sgp
+    return puuids <= sgp
 
 
 def _intOrNone(value):
