@@ -6,6 +6,14 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.35
+- A match's **Graphs** view now has a **Timeline** card under the graph, on the same time axis.
+  One row shows the kills, deaths and assists of the player last selected in the graph, by default you.
+  One row shows every champion kill, with blue side above the line and red side below.
+  One row shows dragons, barons, heralds, voidgrubs, Atakhan, towers and inhibitors.
+  Hover a marker for the time, the players involved and the gold difference between the teams at that moment.
+  It works for past games without a recording.
+
 ### v1.4.34
 - After you browse match history in **Career**, you may see a one-time invitation to star Seraphine.
   Choose **Open GitHub** to visit the project, or **No thanks** to dismiss the invitation.
