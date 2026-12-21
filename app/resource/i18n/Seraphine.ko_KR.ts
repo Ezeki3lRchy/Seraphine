@@ -1598,6 +1598,93 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     </message>
 </context>
 <context>
+    <name>EventCard</name>
+    <message>
+        <source>Blue team</source>
+        <translation>블루 팀</translation>
+    </message>
+    <message>
+        <source>Red team</source>
+        <translation>레드 팀</translation>
+    </message>
+    <message>
+        <source>Champion kills</source>
+        <translation>챔피언 처치</translation>
+    </message>
+    <message>
+        <source>Objectives</source>
+        <translation>오브젝트</translation>
+    </message>
+    <message>
+        <source>{0} killed {1}</source>
+        <translation>{0}이(가) {1} 처치</translation>
+    </message>
+    <message>
+        <source>{0} was executed</source>
+        <translation>{0} 처형됨</translation>
+    </message>
+    <message>
+        <source>{0} was killed</source>
+        <translation>{0} 처치됨</translation>
+    </message>
+    <message>
+        <source>Assists: {0}</source>
+        <translation>어시스트: {0}</translation>
+    </message>
+    <message>
+        <source>Gold: even</source>
+        <translation>골드: 동률</translation>
+    </message>
+    <message>
+        <source>Gold: {0} +{1}</source>
+        <translation>골드: {0} +{1}</translation>
+    </message>
+    <message>
+        <source>Inhibitor destroyed</source>
+        <translation>억제기 파괴</translation>
+    </message>
+    <message>
+        <source>Tower destroyed</source>
+        <translation>포탑 파괴</translation>
+    </message>
+    <message>
+        <source>Dragon</source>
+        <translation>드래곤</translation>
+    </message>
+    <message>
+        <source>Baron Nashor</source>
+        <translation>내셔 남작</translation>
+    </message>
+    <message>
+        <source>Rift Herald</source>
+        <translation>협곡의 전령</translation>
+    </message>
+    <message>
+        <source>Voidgrub</source>
+        <translation>공허 유충</translation>
+    </message>
+    <message>
+        <source>Atakhan</source>
+        <translation>아타칸</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>타임라인</translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation>처치</translation>
+    </message>
+    <message>
+        <source>Death</source>
+        <translation>데스</translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation>어시스트</translation>
+    </message>
+</context>
+<context>
     <name>ExceptionMessageBox</name>
     <message>
         <source>Copy to clipboard and exit</source>

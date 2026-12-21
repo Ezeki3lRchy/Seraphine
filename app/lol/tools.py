@@ -15,7 +15,7 @@ from .jungle import (SMITE_SPELL_ID, isAnalyzableGame, isJungleGame, jungleSampl
 from .chat_reveal import mergeHiddenTeammates, revealStats, isHiddenSlot
 from .match_build import (parseGameBuilds, buildItemIds, hasBuildEvents,
                           remapTimelineParticipants, statPerksFromSummary,
-                          parseTimelineSeries)
+                          parseTimelineSeries, parseTimelineEvents, timelineCoversDetail)
 from ..common.config import cfg
 from ..common.logger import logger
 from ..lol.connector import connector
@@ -1595,7 +1595,8 @@ async def loadGameBuildData(gameId):
     对局详情 "出装" / "图表" 视图的数据, 从不抛异常:
         {'builds': {participantId: {'itemGroups', 'skills', 'runes'}},
          'itemIcons': {itemId: 本地图标路径}, 'hasTimeline': 时间线里有出装 / 加点事件,
-         'series': match_build.parseTimelineSeries 的结果 (每分钟的经济 / 经验 / 补刀) 或 None}
+         'series': match_build.parseTimelineSeries 的结果 (每分钟的经济 / 经验 / 补刀) 或 None,
+         'events': match_build.parseTimelineEvents 的结果 (击杀 / 野怪 / 建筑, 可能为空)}
     符文来自对局详情的 perk0..5 (总能拿到), 属性碎片来自 Riot 对局服务器的 SUMMARY (拿不到就不显示),
     出装 / 加点来自时间线 (LCU 的没有时用 Riot 对局服务器的)
     """
@@ -1607,6 +1608,7 @@ async def loadGameBuildData(gameId):
 
     # LCU 时间线没有购买 / 加点事件时, 改用 Riot 对局服务器的完整时间线
     timeline = localTimeline
+    sgpTimeline = None
     if not hasBuildEvents(timeline):
         sgpTimeline = await connector.getGameTimelineViaSgpQuietly(gameId)
         if hasBuildEvents(sgpTimeline):
@@ -1636,8 +1638,16 @@ async def loadGameBuildData(gameId):
             # debug: connector's retry already reports it; removed items in old matches have no icon
             logger.debug(f"loadGameBuildData: item icon failed: {type(e).__name__}", TAG)
 
-
     await gatherOrCancel(*(loadIcon(itemId) for itemId in buildItemIds(builds)))
 
+    # 事件条: 本地时间线的编号本来就是对局详情的; 没有事件时用 Riot 对局服务器的时间线, 前提是它的
+    # participants 对得上全部玩家 (否则换编号后会把击杀算到别人头上)
+    events = parseTimelineEvents(localTimeline)
+    if not events:
+        if sgpTimeline is None:
+            sgpTimeline = await connector.getGameTimelineViaSgpQuietly(gameId)
+        if timelineCoversDetail(sgpTimeline, detail):
+            events = parseTimelineEvents(remapTimelineParticipants(sgpTimeline, detail))
+
     return {'builds': builds, 'itemIcons': itemIcons, 'hasTimeline': hasBuildEvents(timeline),
-            'series': series}
+            'series': series, 'events': events}

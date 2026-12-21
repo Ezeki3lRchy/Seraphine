@@ -301,6 +301,18 @@ class RemapTimelineParticipantsTest(unittest.TestCase):
         # input untouched
         self.assertEqual(original["frames"][0]["events"][0]["participantId"], 1)
 
+    def test_kill_participants_are_remapped(self):
+        tl = self.timeline()
+        tl["frames"][0]["events"] = [
+            {"type": "CHAMPION_KILL", "participantId": 0, "killerId": 1, "victimId": 2,
+             "assistingParticipantIds": [2, 3], "timestamp": 5},
+            {"type": "CHAMPION_KILL", "participantId": 0, "killerId": 0, "victimId": 3,
+             "timestamp": 6}]
+        events = mb.remapTimelineParticipants(tl, self.detail)["frames"][0]["events"]
+        self.assertEqual((events[0]["killerId"], events[0]["victimId"]), (2, 1))
+        self.assertEqual(events[0]["assistingParticipantIds"], [1])   # the stranger is dropped
+        self.assertEqual((events[1]["killerId"], events[1]["victimId"]), (0, None))
+
     def test_identity_mapping_returns_same_object(self):
         tl = self.timeline()
         tl["participants"] = [{"participantId": 1, "puuid": "a"}, {"participantId": 2, "puuid": "b"}]
@@ -390,3 +402,62 @@ class TimelineSeriesTest(unittest.TestCase):
         self.assertEqual(remapped['frames'][1]['participantFrames']['1']['participantId'], 1)
         # input untouched
         self.assertEqual(sgp['frames'][1]['participantFrames']['1']['totalGold'], 1111)
+
+
+class TimelineEventsTest(unittest.TestCase):
+
+    def test_live_lcu_shape(self):
+        out = mb.parseTimelineEvents(LCU_TIMELINE)
+        self.assertEqual([e['kind'] for e in out], ['kill', 'monster', 'building'])
+        kill, monster, building = out
+        self.assertEqual((kill['killer'], kill['victim'], kill['assists']), (5, 9, [4]))
+        self.assertAlmostEqual(kill['minute'], 83653 / MIN)
+        # LCU monsters carry no killerTeamId: the view decides by the killer's team
+        self.assertEqual((monster['monster'], monster['team'], monster['killer']), ('DRAGON', None, 2))
+        # teamId of a building is the side that lost it
+        self.assertEqual((building['team'], building['building']), (200, 'TOWER_BUILDING'))
+
+    def test_match_v5_fields_and_execution(self):
+        tl = timeline(
+            {'type': 'CHAMPION_KILL', 'killerId': 0, 'victimId': 3, 'timestamp': 1000},
+            {'type': 'ELITE_MONSTER_KILL', 'killerId': 7, 'killerTeamId': 200,
+             'monsterType': 'DRAGON', 'monsterSubType': 'FIRE_DRAGON', 'timestamp': 2000},
+            {'type': 'BUILDING_KILL', 'killerId': 0, 'teamId': 200,
+             'buildingType': 'INHIBITOR_BUILDING', 'timestamp': 3000})
+        kill, monster, building = mb.parseTimelineEvents(tl)
+        self.assertEqual((kill['killer'], kill['assists']), (0, []))
+        self.assertEqual((monster['team'], monster['subType']), (200, 'FIRE_DRAGON'))
+        self.assertEqual((building['team'], building['killer'], building['building']),
+                         (100, 0, 'INHIBITOR_BUILDING'))
+
+    def test_skips_unusable_events(self):
+        tl = timeline(
+            {'type': 'CHAMPION_KILL', 'killerId': 1, 'victimId': None, 'timestamp': 1},
+            {'type': 'CHAMPION_KILL', 'killerId': 1, 'victimId': 6},              # no time
+            {'type': 'ELITE_MONSTER_KILL', 'killerId': 1, 'timestamp': 2},        # no monster
+            {'type': 'BUILDING_KILL', 'teamId': 0, 'timestamp': 3},
+            buy(1, 1055, 4), {'type': 'CHAMPION_KILL', 'killerId': 1, 'victimId': 6,
+                              'assistingParticipantIds': [None, 2], 'timestamp': 5})
+        out = mb.parseTimelineEvents(tl)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]['assists'], [2])
+        self.assertEqual(mb.parseTimelineEvents(None), [])
+        self.assertEqual(mb.parseTimelineEvents({'frames': []}), [])
+
+    def test_unknown_killer_is_not_an_execution(self):
+        tl = timeline({'type': 'CHAMPION_KILL', 'killerId': None, 'victimId': 6, 'timestamp': 1},
+                      {'type': 'CHAMPION_KILL', 'victimId': 7, 'timestamp': 2},
+                      {'type': 'CHAMPION_KILL', 'killerId': 0, 'victimId': 8, 'timestamp': 3})
+        self.assertEqual([e['killer'] for e in mb.parseTimelineEvents(tl)], [-1, -1, 0])
+
+    def test_timeline_covers_detail(self):
+        detail = {'participantIdentities': [{'participantId': 1, 'player': {'puuid': 'a'}},
+                                            {'participantId': 2, 'player': {'puuid': 'b'}}]}
+        full = {'participants': [{'participantId': 1, 'puuid': 'b'},
+                                 {'participantId': 2, 'puuid': 'a'}]}
+        partial = {'participants': [{'participantId': 1, 'puuid': 'a'}]}
+        self.assertTrue(mb.timelineCoversDetail(full, detail))
+        self.assertFalse(mb.timelineCoversDetail(partial, detail))
+        self.assertFalse(mb.timelineCoversDetail({'frames': []}, detail))
+        self.assertFalse(mb.timelineCoversDetail(None, detail))
+        self.assertFalse(mb.timelineCoversDetail(full, None))

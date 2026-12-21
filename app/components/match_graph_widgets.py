@@ -1,6 +1,7 @@
 """
 对局详情的 "图表" 视图, 仿 OP.GG 对局的 Etc. 页: 每名英雄每分钟的经济 / 经验 / 补刀 (/ 对英雄伤害)
-曲线. 数据为 app.lol.match_build.parseTimelineSeries 的结果.
+曲线. 数据为 app.lol.match_build.parseTimelineSeries 的结果. 下方的事件条 (EventCard) 画
+match_build.parseTimelineEvents 的击杀 / 目标, 横轴与折线图对齐.
 
 - 指标切换 (分段) + 两队各 5 个英雄头像开关, 头像开关同时就是图例;
 - 未选中的英雄画成淡灰的背景线 (看得出所选英雄在全场的位置); 选中的最多 3 个, 用校验过色盲
@@ -10,17 +11,19 @@
 - 悬浮: 竖线吸附到最近的一帧, 标出所选英雄在该帧的点, 读数框列出各英雄的数值 (按大小排).
 底图 (坐标轴 / 线 / 标注 / 开关) 缓存成 pixmap, 悬浮层每次画在缓存之上, 鼠标移动不重画底图.
 """
+import html
 import math
 
-from PySide6.QtCore import Qt, QRectF, QPointF, QEvent
+from PySide6.QtCore import Qt, QRectF, QPointF, QEvent, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QFontMetrics, QPixmap
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QSizePolicy
 
 from app.components.rich_tooltip import RichToolTip
 
 from app.common.qfluentwidgets import isDarkTheme
-from app.components.design_tokens import numberFont, textFont, tint, palette
-from app.components.match_build_widgets import MessageCard, drawCard, PAD
+from app.components.design_tokens import (numberFont, textFont, tint, palette, resultColor,
+                                         deathsColor)
+from app.components.match_build_widgets import MessageCard, drawCard, PAD, TITLE_H
 from app.components.paint import drawText, drawRoundedPixmap, drawChampion
 from app.components.scoreboard import cachedContent
 
@@ -59,6 +62,9 @@ def clockText(minutes):
 
 class GraphCard(QWidget):
     """指标切换 + 英雄开关 + 折线图, 一张自绘卡片"""
+
+    # 最近选中的英雄 (都取消时为默认的当前玩家), 事件条跟着它
+    focusChanged = Signal(object)
 
     SEG_Y, SEG_H = 14, 30
     LABEL_Y = 60
@@ -147,6 +153,7 @@ class GraphCard(QWidget):
             self.slots[pid] = next(s for s in range(MAX_SELECTED) if s not in used)
             self.order.append(pid)
         self.refresh()
+        self.focusChanged.emit(self.order[-1] if self.order else self.defaultPid)
 
     # ---------------- 几何 ----------------
 
@@ -459,8 +466,373 @@ class GraphCard(QWidget):
                      pal['muted'])
 
 
+def packLevels(xs, gap, levels):
+    """
+    按 x 从小到大排好的标记 -> 每个标记放第几层 (0 起): 放进第一个与上一个标记相距不少于 gap 的层;
+    都放不下时放进最后一个标记最靠左的层 (允许重叠, 层数不再增加)
+    """
+    last = [None] * levels
+    out = []
+    for x in xs:
+        level = next((i for i, prev in enumerate(last) if prev is None or x - prev >= gap), None)
+        if level is None:
+            level = min(range(levels), key=lambda i: last[i])
+        last[level] = x
+        out.append(level)
+    return out
+
+
+def teamGoldDiff(series, team1, team2, minute):
+    """minute 时刻 team1 减 team2 的总经济 (相邻两帧之间线性插值); 没有曲线数据返回 None"""
+    if not series or not series.get('minutes'):
+        return None
+    minutes = series['minutes']
+
+    def gold(pid):
+        values = (series['series'].get(pid) or {}).get('gold')
+        if not values:
+            return 0
+        if minute <= minutes[0]:
+            return values[0]
+        for i in range(1, len(minutes)):
+            if minute <= minutes[i]:
+                span = minutes[i] - minutes[i - 1]
+                t = (minute - minutes[i - 1]) / span if span > 0 else 1
+                return values[i - 1] + (values[i] - values[i - 1]) * t
+        return values[-1]
+
+    return round(sum(gold(pid) for pid in team1) - sum(gold(pid) for pid in team2))
+
+
+# 事件条的蓝 / 红色方 (取自目标图标 tower-100 / tower-200 的主色)
+SIDE_COLORS = {100: QColor('#0A96AA'), 200: QColor('#BE1E37')}
+
+OBJECTIVE_IMAGES = {'DRAGON': 'dragon', 'BARON_NASHOR': 'baron', 'RIFTHERALD': 'herald',
+                    'TOWER_BUILDING': 'tower', 'INHIBITOR_BUILDING': 'inhibitor'}
+
+
+class EventCard(QWidget):
+    """
+    图表卡下方的事件条, 横轴与折线图对齐 (同样的左右留白):
+    - 所选玩家一行 (图表里最近选中的英雄, 默认当前玩家): 他的击杀 / 阵亡 / 助攻, 画成对方英雄的头像 (击杀与助攻是被击杀者, 阵亡是击杀者),
+      描边颜色区分三种; 挨得太近时上下错开;
+    - 全场击杀一行: 每次击杀一个点, 蓝方在中线上方, 红方在下方;
+    - 目标一行: 龙 / 男爵 / 先锋 / 塔 / 水晶 (其它野怪画成带字母的圆点), 同样按队伍分在中线两侧.
+    悬浮标记显示时间, 涉及的玩家, 以及那一刻两队的经济差.
+    """
+
+    ICON, LEVEL, PLAYER_LEVELS = 20, 23, 3
+    DOT_R, DOT_STEP, DOT_LEVELS = 3.5, 8, 3
+    OBJ, OBJ_STEP, OBJ_LEVELS = 18, 20, 2
+    LABEL_H, ROW_GAP, X_LABEL_H = 20, 10, 22
+    _pixmaps = {}
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        self.setMouseTracking(True)
+        self.events = []
+        self.series = None
+        self.focus = None
+        self.players = {}            # participantId -> (QPixmap, name)
+        self.teamOf = {}             # participantId -> 100 / 200
+        self.teamNames = {100: self.tr("Blue team"), 200: self.tr("Red team")}
+        self._markers = self._markersKey = None
+        self._cache = self._cacheKey = None
+        self.setFixedHeight(self.contentHeight())
+
+    # ---------------- 数据 ----------------
+
+    def setPlayers(self, team1, team2, currentPid):
+        self.players, self.teamOf = {}, {}
+        for teamId, summoners in ((100, team1), (200, team2)):
+            for s in summoners:
+                pid = s.get('participantId')
+                self.players[pid] = (QPixmap(s.get('championIcon') or ''),
+                                     s.get('summonerName') or '')
+                self.teamOf[pid] = teamId
+        self.setFocusPlayer(currentPid)
+
+    def setFocusPlayer(self, pid):
+        """第一行画谁的击杀 / 阵亡 / 助攻 (不在这局里的编号 = 不画这一行)"""
+        self.focus = pid if pid in self.players else None
+        self.refresh()
+
+    def setData(self, events, series):
+        self.events = list(events or [])
+        self.series = series
+        self.refresh()
+
+    def refresh(self):
+        self.setFixedHeight(self.contentHeight())
+        self._markersKey = self._cacheKey = None
+        self.update()
+
+    def duration(self):
+        if self.series and self.series.get('minutes'):
+            return max(self.series['minutes'][-1], 1e-6)
+        return max((e['minute'] for e in self.events), default=1) or 1
+
+    @staticmethod
+    def teamColor(teamId):
+        """按蓝 / 红色方着色, 与目标图标 (dragon-100 / -200 等) 的颜色一致, 不随胜负变"""
+        return SIDE_COLORS[teamId]
+
+    def eventTeam(self, event):
+        """拿下这次击杀 / 目标的一方, 不知道时为 None"""
+        if event['kind'] == 'kill':
+            team = self.teamOf.get(event['killer'])
+            if team is None and event['victim'] in self.teamOf:
+                team = 300 - self.teamOf[event['victim']]   # 被处决 / 击杀者不明: 算在对面
+            return team
+        return event.get('team') or self.teamOf.get(event['killer'])
+
+    # ---------------- 几何 ----------------
+
+    def rows(self):
+        """[(key, 标签, 带高)], 从上到下"""
+        rows = []
+        if self.focus is not None:
+            rows.append(('player', self.players[self.focus][1], self.PLAYER_LEVELS * self.LEVEL))
+        rows.append(('kills', self.tr("Champion kills"), 2 * self.DOT_LEVELS * self.DOT_STEP + 4))
+        rows.append(('objectives', self.tr("Objectives"), 2 * self.OBJ_LEVELS * self.OBJ_STEP))
+        return rows
+
+    def bands(self):
+        """{key: (标签矩形 y, 带的 QRectF)}"""
+        plot = self.plotSpan()
+        y, out = TITLE_H, {}
+        for key, _, height in self.rows():
+            band = QRectF(plot[0], y + self.LABEL_H, plot[1] - plot[0], height)
+            out[key] = (y, band)
+            y = band.bottom() + self.ROW_GAP
+        return out
+
+    def contentHeight(self):
+        """卡片高度只取决于有几行 (所选玩家那行可能没有), 与宽度无关"""
+        return int(list(self.bands().values())[-1][1].bottom() + self.X_LABEL_H + PAD)
+
+    def plotSpan(self):
+        left = PAD + GraphCard.AXIS_W
+        right = self.width() - PAD - GraphCard.GUTTER
+        return left, max(right, left + 10)
+
+    def x(self, minute):
+        left, right = self.plotSpan()
+        return left + min(max(minute / self.duration(), 0), 1) * (right - left)
+
+    def markers(self):
+        """[(kind, QRectF, event, extra)] 按绘制顺序; 宽度或数据变化时重算"""
+        key = (self.width(), id(self.events), self.focus, id(self.series))
+        if self._markersKey == key:
+            return self._markers
+
+        bands = self.bands()
+        out = []
+
+        if 'player' in bands:
+            band = bands['player'][1]
+            mine = []
+            for event in self.events:
+                if event['kind'] != 'kill':
+                    continue
+                if event['killer'] == self.focus:
+                    mine.append((event, 'kill', event['victim']))
+                elif event['victim'] == self.focus:
+                    mine.append((event, 'death', event['killer']))
+                elif self.focus in event['assists']:
+                    mine.append((event, 'assist', event['victim']))
+            levels = packLevels([self.x(e['minute']) for e, _, _ in mine], self.ICON + 2,
+                                self.PLAYER_LEVELS)
+            for (event, role, other), level in zip(mine, levels):
+                cx = self.x(event['minute'])
+                cy = band.top() + level * self.LEVEL + self.LEVEL / 2
+                rect = QRectF(cx - self.ICON / 2, cy - self.ICON / 2, self.ICON, self.ICON)
+                out.append(('player', rect, event, (role, other)))
+
+        for key, size, step, levels in (('kills', 2 * self.DOT_R, self.DOT_STEP, self.DOT_LEVELS),
+                                        ('objectives', self.OBJ, self.OBJ_STEP, self.OBJ_LEVELS)):
+            band = bands[key][1]
+            mid = band.center().y()
+            kinds = ('kill',) if key == 'kills' else ('monster', 'building')
+            for teamId, sign in ((100, -1), (200, 1)):
+                items = [e for e in self.events
+                         if e['kind'] in kinds and (self.eventTeam(e) or 100) == teamId]
+                xs = [self.x(e['minute']) for e in items]
+                for event, cx, level in zip(items, xs, packLevels(xs, size + 1, levels)):
+                    cy = mid + sign * (level * step + step / 2)
+                    hit = max(size, 10)
+                    rect = QRectF(cx - hit / 2, cy - hit / 2, hit, hit)
+                    out.append((key, rect, event, teamId if self.eventTeam(event) else None))
+
+        self._markers, self._markersKey = out, key
+        return out
+
+    # ---------------- 提示 ----------------
+
+    def name(self, pid):
+        return html.escape(self.players.get(pid, (None, ''))[1] or '?')
+
+    def tooltip(self, event):
+        lines = [f"<b>{clockText(event['minute'])}</b>"]
+        if event['kind'] == 'kill':
+            if event['killer'] > 0:
+                lines.append(self.tr("{0} killed {1}").format(self.name(event['killer']),
+                                                              self.name(event['victim'])))
+            elif event['killer'] == 0:
+                lines.append(self.tr("{0} was executed").format(self.name(event['victim'])))
+            else:
+                lines.append(self.tr("{0} was killed").format(self.name(event['victim'])))
+            if event['assists']:
+                lines.append(self.tr("Assists: {0}").format(
+                    ", ".join(self.name(pid) for pid in event['assists'])))
+        else:
+            what = self.objectiveName(event)
+            team = self.eventTeam(event)
+            who = self.teamNames.get(team, "")
+            if event['killer'] > 0:
+                who = f"{who} · {self.name(event['killer'])}" if who else self.name(event['killer'])
+            lines.append(f"{what} · {who}" if who else what)
+
+        team1 = [pid for pid, team in self.teamOf.items() if team == 100]
+        team2 = [pid for pid, team in self.teamOf.items() if team == 200]
+        diff = teamGoldDiff(self.series, team1, team2, event['minute'])
+        if diff is not None:
+            if diff == 0:
+                lines.append(self.tr("Gold: even"))
+            else:
+                leader = self.teamNames[100 if diff > 0 else 200]
+                lines.append(self.tr("Gold: {0} +{1}").format(leader, compactNumber(abs(diff))))
+        return "<br>".join(lines)
+
+    def objectiveName(self, event):
+        if event['kind'] == 'building':
+            return self.tr("Inhibitor destroyed") if event['building'] == 'INHIBITOR_BUILDING' \
+                else self.tr("Tower destroyed")
+        names = {'DRAGON': self.tr("Dragon"), 'BARON_NASHOR': self.tr("Baron Nashor"),
+                 'RIFTHERALD': self.tr("Rift Herald"), 'HORDE': self.tr("Voidgrub"),
+                 'ATAKHAN': self.tr("Atakhan")}
+        return names.get(event['monster'],
+                         html.escape(str(event['monster']).replace('_', ' ').title()))
+
+    def event(self, e):
+        if e.type() == QEvent.ToolTip:
+            pos = QPointF(e.pos())
+            hits = [m for m in self.markers() if m[1].adjusted(-2, -2, 2, 2).contains(pos)]
+            if hits:
+                kind, rect, event, _ = min(hits, key=lambda m: (m[1].center() - pos).manhattanLength())
+                RichToolTip.showText(e.globalPos(), self.tooltip(event), self, rect.toRect())
+                return True
+            RichToolTip.hideText()
+            e.ignore()
+            return True
+        return super().event(e)
+
+    # ---------------- 绘制 ----------------
+
+    @classmethod
+    def objectivePixmap(cls, image, teamId):
+        path = f"app/resource/images/{image}-{teamId}.png"
+        if path not in cls._pixmaps:
+            cls._pixmaps[path] = QPixmap(path)
+        return cls._pixmaps[path]
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        key = (id(self.events), self.focus, id(self.series))
+        p.drawPixmap(0, 0, cachedContent(self, self.__draw, key))
+        p.end()
+
+    def roleColor(self, role, pal):
+        if role == 'kill':
+            return resultColor('win')
+        if role == 'death':
+            return deathsColor()
+        return pal['muted']
+
+    def __draw(self, p, pal):
+        drawCard(p, self.rect(), pal)
+        drawText(p, QRectF(PAD, 14, 300, 20), self.tr("Timeline"), textFont(14, True), pal['ink'])
+
+        bands = self.bands()
+        if 'player' in bands:
+            self.drawLegend(p, pal)
+
+        # 整分钟竖线, 间距不小于 48px (与折线图一致)
+        left, right = self.plotSpan()
+        duration = self.duration()
+        pxPerMin = (right - left) / duration
+        step = next((s for s in (1, 2, 5, 10) if s * pxPerMin >= 48), 10)
+        top = list(bands.values())[0][1].top()
+        bottom = list(bands.values())[-1][1].bottom()
+        for minute in range(0, int(duration) + 1, step):
+            xx = round(self.x(minute)) + 0.5
+            p.setPen(QPen(pal['hairline'], 1))
+            p.drawLine(QPointF(xx, top), QPointF(xx, bottom))
+            drawText(p, QRectF(xx - 24, bottom + 4, 48, 16), f"{minute}m", numberFont(11, 500),
+                     pal['muted'], Qt.AlignCenter)
+
+        labels = {key: label for key, label, _ in self.rows()}
+        for key, (labelY, band) in bands.items():
+            drawText(p, QRectF(band.left(), labelY, band.width(), self.LABEL_H - 4),
+                     QFontMetrics(textFont(12, True)).elidedText(labels[key], Qt.ElideRight, 240),
+                     textFont(12, True), pal['muted'])
+            if key != 'player':
+                p.setPen(QPen(pal['hairline'], 1))
+                mid = round(band.center().y()) + 0.5
+                p.drawLine(QPointF(band.left(), mid), QPointF(band.right(), mid))
+
+        for kind, rect, event, extra in self.markers():
+            if kind == 'player':
+                role, other = extra
+                pixmap = self.players.get(other, (None, ''))[0]
+                if pixmap is not None and not pixmap.isNull():
+                    drawChampion(p, pixmap, rect, self.roleColor(role, pal), 2, crop=3)
+                else:
+                    p.setPen(QPen(self.roleColor(role, pal), 2))
+                    p.setBrush(pal['hairline'])
+                    p.drawEllipse(rect.adjusted(1, 1, -1, -1))
+            elif kind == 'kills':
+                color = self.teamColor(extra) if extra else pal['muted']
+                p.setPen(Qt.NoPen)
+                p.setBrush(color)
+                p.drawEllipse(rect.center(), self.DOT_R, self.DOT_R)
+            else:
+                self.drawObjective(p, pal, rect.center(), event, extra)
+
+    def drawObjective(self, p, pal, center, event, teamId):
+        image = OBJECTIVE_IMAGES.get(event.get('monster') or event.get('building'))
+        rect = QRectF(center.x() - self.OBJ / 2, center.y() - self.OBJ / 2, self.OBJ, self.OBJ)
+        pixmap = self.objectivePixmap(image, teamId) if image and teamId else None
+        if pixmap is not None and not pixmap.isNull():
+            p.drawPixmap(rect.toRect(), pixmap)
+            return
+        # 没有图标的野怪 (虚空巢虫 / 阿塔坎 / 不认识的): 队伍色圆点 + 首字母
+        p.setPen(Qt.NoPen)
+        p.setBrush(self.teamColor(teamId) if teamId else pal['muted'])
+        p.drawEllipse(rect.adjusted(2, 2, -2, -2))
+        drawText(p, rect, (event.get('monster') or '?')[:1], numberFont(10, 700),
+                 QColor(255, 255, 255), Qt.AlignCenter)
+
+    def drawLegend(self, p, pal):
+        font = textFont(12)
+        metrics = QFontMetrics(font)
+        items = [(self.tr("Kill"), 'kill'), (self.tr("Death"), 'death'),
+                 (self.tr("Assist"), 'assist')]
+        x = self.width() - PAD
+        for label, role in reversed(items):
+            w = metrics.horizontalAdvance(label)
+            x -= w
+            drawText(p, QRectF(x, 14, w + 2, 20), label, font, pal['muted'])
+            x -= 16
+            p.setPen(QPen(self.roleColor(role, pal), 2))
+            p.setBrush(Qt.NoBrush)
+            p.drawEllipse(QPointF(x + 5, 24), 5, 5)
+            x -= 14
+
+
 class MatchGraphView(QWidget):
-    """图表视图: 提示卡 (加载中 / 没有数据) 或图表卡. 数据为 loadGameBuildData 的返回值"""
+    """图表视图: 提示卡 (加载中 / 没有数据) 或图表卡 + 事件条. 数据为 loadGameBuildData 的返回值"""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -469,21 +841,27 @@ class MatchGraphView(QWidget):
         self.vBoxLayout.setSpacing(12)
         self.messageCard = MessageCard()
         self.graphCard = GraphCard()
-        for card in (self.messageCard, self.graphCard):
+        self.eventCard = EventCard()
+        self.graphCard.focusChanged.connect(self.eventCard.setFocusPlayer)
+        for card in (self.messageCard, self.graphCard, self.eventCard):
             self.vBoxLayout.addWidget(card)
             card.setVisible(False)
 
     def setPlayers(self, team1, team2, labels, currentPid):
         self.graphCard.setPlayers(team1, team2, labels, currentPid)
+        self.eventCard.setPlayers(team1, team2, currentPid)
 
     def setLoading(self):
         self.graphCard.setVisible(False)
+        self.eventCard.setVisible(False)
         self.messageCard.setMessage(self.tr("Loading graphs..."), quiet=True)
         self.messageCard.setVisible(True)
 
     def setData(self, data):
         series = (data or {}).get('series')
+        events = (data or {}).get('events') or []
         self.graphCard.setSeries(series)
+        self.eventCard.setData(events, series)
         if series:
             self.messageCard.setVisible(False)
         else:
@@ -491,3 +869,4 @@ class MatchGraphView(QWidget):
                                         self.tr("The match timeline has no per-minute data."))
             self.messageCard.setVisible(True)
         self.graphCard.setVisible(bool(series))
+        self.eventCard.setVisible(bool(events))

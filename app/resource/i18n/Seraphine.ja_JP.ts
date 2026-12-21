@@ -1598,6 +1598,93 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     </message>
 </context>
 <context>
+    <name>EventCard</name>
+    <message>
+        <source>Blue team</source>
+        <translation>ブルーチーム</translation>
+    </message>
+    <message>
+        <source>Red team</source>
+        <translation>レッドチーム</translation>
+    </message>
+    <message>
+        <source>Champion kills</source>
+        <translation>チャンピオンキル</translation>
+    </message>
+    <message>
+        <source>Objectives</source>
+        <translation>オブジェクト</translation>
+    </message>
+    <message>
+        <source>{0} killed {1}</source>
+        <translation>{0} が {1} をキル</translation>
+    </message>
+    <message>
+        <source>{0} was executed</source>
+        <translation>{0} が処刑された</translation>
+    </message>
+    <message>
+        <source>{0} was killed</source>
+        <translation>{0} がキルされた</translation>
+    </message>
+    <message>
+        <source>Assists: {0}</source>
+        <translation>アシスト：{0}</translation>
+    </message>
+    <message>
+        <source>Gold: even</source>
+        <translation>ゴールド：互角</translation>
+    </message>
+    <message>
+        <source>Gold: {0} +{1}</source>
+        <translation>ゴールド：{0} +{1}</translation>
+    </message>
+    <message>
+        <source>Inhibitor destroyed</source>
+        <translation>インヒビター破壊</translation>
+    </message>
+    <message>
+        <source>Tower destroyed</source>
+        <translation>タワー破壊</translation>
+    </message>
+    <message>
+        <source>Dragon</source>
+        <translation>ドラゴン</translation>
+    </message>
+    <message>
+        <source>Baron Nashor</source>
+        <translation>バロンナッシャー</translation>
+    </message>
+    <message>
+        <source>Rift Herald</source>
+        <translation>リフトヘラルド</translation>
+    </message>
+    <message>
+        <source>Voidgrub</source>
+        <translation>ヴォイドグラブ</translation>
+    </message>
+    <message>
+        <source>Atakhan</source>
+        <translation>アタカン</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>タイムライン</translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation>キル</translation>
+    </message>
+    <message>
+        <source>Death</source>
+        <translation>デス</translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation>アシスト</translation>
+    </message>
+</context>
+<context>
     <name>ExceptionMessageBox</name>
     <message>
         <source>Copy to clipboard and exit</source>

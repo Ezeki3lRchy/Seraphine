@@ -1598,6 +1598,93 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     </message>
 </context>
 <context>
+    <name>EventCard</name>
+    <message>
+        <source>Blue team</source>
+        <translation>Équipe bleue</translation>
+    </message>
+    <message>
+        <source>Red team</source>
+        <translation>Équipe rouge</translation>
+    </message>
+    <message>
+        <source>Champion kills</source>
+        <translation>Éliminations de champions</translation>
+    </message>
+    <message>
+        <source>Objectives</source>
+        <translation>Objectifs</translation>
+    </message>
+    <message>
+        <source>{0} killed {1}</source>
+        <translation>{0} a éliminé {1}</translation>
+    </message>
+    <message>
+        <source>{0} was executed</source>
+        <translation>{0} a été exécuté</translation>
+    </message>
+    <message>
+        <source>{0} was killed</source>
+        <translation>{0} a été éliminé</translation>
+    </message>
+    <message>
+        <source>Assists: {0}</source>
+        <translation>Assistances : {0}</translation>
+    </message>
+    <message>
+        <source>Gold: even</source>
+        <translation>Or : égalité</translation>
+    </message>
+    <message>
+        <source>Gold: {0} +{1}</source>
+        <translation>Or : {0} +{1}</translation>
+    </message>
+    <message>
+        <source>Inhibitor destroyed</source>
+        <translation>Inhibiteur détruit</translation>
+    </message>
+    <message>
+        <source>Tower destroyed</source>
+        <translation>Tourelle détruite</translation>
+    </message>
+    <message>
+        <source>Dragon</source>
+        <translation>Dragon</translation>
+    </message>
+    <message>
+        <source>Baron Nashor</source>
+        <translation>Baron Nashor</translation>
+    </message>
+    <message>
+        <source>Rift Herald</source>
+        <translation>Héraut de la Faille</translation>
+    </message>
+    <message>
+        <source>Voidgrub</source>
+        <translation>Larve du Néant</translation>
+    </message>
+    <message>
+        <source>Atakhan</source>
+        <translation>Atakhan</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Chronologie</translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation>Élimination</translation>
+    </message>
+    <message>
+        <source>Death</source>
+        <translation>Mort</translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation>Assistance</translation>
+    </message>
+</context>
+<context>
     <name>ExceptionMessageBox</name>
     <message>
         <source>Copy to clipboard and exit</source>

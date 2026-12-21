@@ -7,7 +7,7 @@
   副系 3 行, 选中与否; 有 statPerk0..2 时再加属性碎片 3 行).
 
 - 时间线每分钟一帧的 participantFrames -> 每名玩家的经济 / 经验 / 补刀 (/ 对英雄伤害) 曲线
-  ("图表" 视图).
+  ("图表" 视图); 时间线的击杀 / 野怪 / 建筑事件 -> "图表" 视图下方的事件条.
 
 注意: 目前 LCU 的 /lol-match-history/v1/game-timelines/{gameId} 实测只有 CHAMPION_KILL /
 ELITE_MONSTER_KILL / BUILDING_KILL 事件, 没有 ITEM_* / SKILL_LEVEL_UP; 这时改用 Riot 对局服务器
@@ -55,8 +55,9 @@ def _participantIdsByPuuid(detail):
 def remapTimelineParticipants(timeline, detail):
     """
     SGP 时间线 (participants: [{participantId, puuid}]) 的 participantId 按 puuid 换成 LCU 对局详情
-    (participantIdentities) 里的 participantId: 事件的 participantId 与每帧 participantFrames 的键
-    都换. 对不上的事件 (以及 participantId 0 的系统事件) 不会被归到任何玩家, 对不上的帧数据丢掉.
+    (participantIdentities) 里的 participantId: 事件的 participantId / killerId / victimId /
+    assistingParticipantIds 与每帧 participantFrames 的键都换. 对不上的玩家变成 None (助攻里直接去掉),
+    编号 0 (系统事件, 小兵 / 防御塔击杀) 保持 0, 对不上的帧数据丢掉.
     返回新的时间线, 不修改输入
     """
     if not isinstance(timeline, dict) or not isinstance(detail, dict):
@@ -73,17 +74,20 @@ def remapTimelineParticipants(timeline, detail):
     if not mapping or all(k == v for k, v in mapping.items()):
         return timeline
 
+    def remapId(pid):
+        # 对不上的玩家: 不能留着原编号, 否则会被算到同号的另一个人身上
+        return mapping.get(pid) if pid else pid
+
     frames = []
     for frame in timeline.get('frames') or []:
         events = []
         for event in frame.get('events') or []:
-            pid = event.get('participantId')
-            if pid in mapping:
-                event = dict(event, participantId=mapping[pid])
-            elif pid:
-                # 对不上的玩家: 不能留着原编号, 否则会被算到同号的另一个人身上
-                event = dict(event, participantId=None)
-            events.append(event)
+            changes = {key: remapId(event[key]) for key in ('participantId', 'killerId', 'victimId')
+                       if event.get(key)}
+            if isinstance(event.get('assistingParticipantIds'), list):
+                changes['assistingParticipantIds'] = [
+                    mapping[pid] for pid in event['assistingParticipantIds'] if pid in mapping]
+            events.append(dict(event, **changes) if changes else event)
         frame = dict(frame, events=events)
 
         participantFrames = frame.get('participantFrames')
@@ -99,6 +103,16 @@ def remapTimelineParticipants(timeline, detail):
         frames.append(frame)
 
     return dict(timeline, frames=frames)
+
+
+def timelineCoversDetail(timeline, detail):
+    """Riot 对局服务器时间线的 participants 是否包含对局详情的每名玩家 (按 puuid); 只有这样换过编号的
+    击杀事件才不会算错人"""
+    if not isinstance(timeline, dict):
+        return False
+    puuids = set(_participantIdsByPuuid(detail))
+    sgp = {p.get('puuid') for p in timeline.get('participants') or [] if isinstance(p, dict)}
+    return bool(puuids) and puuids <= sgp
 
 
 def _intOrNone(value):
@@ -375,6 +389,49 @@ def parseTimelineSeries(timeline):
 
     return {'minutes': [(frame.get('timestamp') or 0) / 60000 for frame in frames],
             'metrics': metrics, 'series': series}
+
+
+def parseTimelineEvents(timeline):
+    """
+    时间线里的击杀与目标 ("图表" 视图下方的事件条), 按时间排序:
+        {'kind': 'kill', 'minute', 'killer', 'victim', 'assists': [participantId]}
+        {'kind': 'monster', 'minute', 'killer', 'team', 'monster', 'subType'}
+        {'kind': 'building', 'minute', 'killer', 'team', 'building'}
+    minute 为分钟 (浮点). killer 0 = 没有玩家参与 (被处决 / 小兵推掉的塔); -1 = 击杀者不明 (缺这个字段,
+    或换编号时对不上, remapTimelineParticipants 把它记成 None).
+    team 是拿下目标的一方 (100 / 200): 野怪取 killerTeamId, 没有时为 None (交给界面按 killer 所在队伍
+    判断); 建筑的 teamId 是被推掉的一方, 换成对面. 没有可用事件返回 []
+    """
+    def pid(value):
+        return value if isinstance(value, int) and value > 0 else 0
+
+    def killerOf(event):
+        killer = event.get('killerId')
+        return -1 if killer is None else pid(killer)
+
+    out = []
+    for event in timelineEvents(timeline):
+        kind, timestamp = event.get('type'), event.get('timestamp')
+        if not isinstance(timestamp, (int, float)) or timestamp < 0:
+            continue
+        minute = timestamp / 60000
+        if kind == 'CHAMPION_KILL':
+            victim = pid(event.get('victimId'))
+            if not victim:
+                continue
+            assists = [a for a in event.get('assistingParticipantIds') or [] if pid(a)]
+            out.append({'kind': 'kill', 'minute': minute, 'killer': killerOf(event),
+                        'victim': victim, 'assists': assists})
+        elif kind == 'ELITE_MONSTER_KILL' and event.get('monsterType'):
+            team = event.get('killerTeamId')
+            out.append({'kind': 'monster', 'minute': minute, 'killer': killerOf(event),
+                        'team': team if team in (100, 200) else None,
+                        'monster': event['monsterType'], 'subType': event.get('monsterSubType')})
+        elif kind == 'BUILDING_KILL' and event.get('teamId') in (100, 200):
+            out.append({'kind': 'building', 'minute': minute, 'killer': killerOf(event),
+                        'team': 300 - event['teamId'],
+                        'building': event.get('buildingType') or 'TOWER_BUILDING'})
+    return out
 
 
 def buildItemIds(builds):

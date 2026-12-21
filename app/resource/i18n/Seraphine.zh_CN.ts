@@ -2088,6 +2088,93 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     </message>
 </context>
 <context>
+    <name>EventCard</name>
+    <message>
+        <source>Blue team</source>
+        <translation>蓝色方</translation>
+    </message>
+    <message>
+        <source>Red team</source>
+        <translation>红色方</translation>
+    </message>
+    <message>
+        <source>Champion kills</source>
+        <translation>英雄击杀</translation>
+    </message>
+    <message>
+        <source>Objectives</source>
+        <translation>目标</translation>
+    </message>
+    <message>
+        <source>{0} killed {1}</source>
+        <translation>{0} 击杀了 {1}</translation>
+    </message>
+    <message>
+        <source>{0} was executed</source>
+        <translation>{0} 被处决</translation>
+    </message>
+    <message>
+        <source>{0} was killed</source>
+        <translation>{0} 被击杀</translation>
+    </message>
+    <message>
+        <source>Assists: {0}</source>
+        <translation>助攻：{0}</translation>
+    </message>
+    <message>
+        <source>Gold: even</source>
+        <translation>经济：持平</translation>
+    </message>
+    <message>
+        <source>Gold: {0} +{1}</source>
+        <translation>经济：{0} +{1}</translation>
+    </message>
+    <message>
+        <source>Inhibitor destroyed</source>
+        <translation>摧毁召唤水晶</translation>
+    </message>
+    <message>
+        <source>Tower destroyed</source>
+        <translation>摧毁防御塔</translation>
+    </message>
+    <message>
+        <source>Dragon</source>
+        <translation>巨龙</translation>
+    </message>
+    <message>
+        <source>Baron Nashor</source>
+        <translation>纳什男爵</translation>
+    </message>
+    <message>
+        <source>Rift Herald</source>
+        <translation>峡谷先锋</translation>
+    </message>
+    <message>
+        <source>Voidgrub</source>
+        <translation>虚空巢虫</translation>
+    </message>
+    <message>
+        <source>Atakhan</source>
+        <translation>阿塔坎</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>时间线</translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation>击杀</translation>
+    </message>
+    <message>
+        <source>Death</source>
+        <translation>阵亡</translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation>助攻</translation>
+    </message>
+</context>
+<context>
     <name>ExceptionMessageBox</name>
     <message>
         <location filename="../../components/message_box.py" line="403"/>
