@@ -129,7 +129,7 @@ STATE_CALLS = (
       "/lol-champ-select/v1/ongoing-swap/7/clear")),
     ("reroll", lambda: connector.reroll(),
      ("/lol-champ-select/v1/session/my-selection/reroll",)),
-    ("createRunePage", lambda: connector.createRunePage("Test", 8000, 8100, [1, 2, 3]),
+    ("setRunePage", lambda: connector.setRunePage("Test", 8000, 8100, [1, 2, 3]),
      ("/lol-perks/v1/pages",)),
     ("setOnlineAvailability", lambda: connector.setOnlineAvailability("chat"),
      ("/lol-chat/v1/me",)),

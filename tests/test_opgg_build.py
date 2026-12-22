@@ -12,7 +12,9 @@ import unittest
 from unittest import mock
 
 from app.lol import opgg as opggModule
+from app.lol.connector import isReported
 from app.lol.opgg import OpggDataParser
+from tests.test_connector_state_changes import _Handler, _LcuTestCase
 
 FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
 
@@ -317,6 +319,69 @@ class BuildWidgetsTest(unittest.TestCase):
         late.setData(self.res['items']['lateItems'])
         self.render(late)
         self.assertEqual(len(late._tips), len(self.res['items']['lateItems']))
+
+
+class SetRunePageButtonTest(_LcuTestCase):
+    """The "Set rune page" button, clicked, down to the requests the game client gets"""
+
+    PAGES = "/lol-perks/v1/pages"
+    OLD_PAGE = {"id": 7, "name": "My page", "isDeletable": True, "primaryStyleId": 8200,
+                "subStyleId": 8300, "selectedPerkIds": [4, 5, 6]}
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        from PySide6.QtWidgets import QApplication
+        cls.app = QApplication.instance() or QApplication([])
+
+    def click(self, create, clicks=1):
+        """Clicks the button; returns the button's states while the click's task ran and the
+        exceptions that reached sys.excepthook"""
+        from app.view.opgg_build_interface import ChampionPerksWidget
+
+        _Handler.plan = {"/lol-perks/v1/currentpage": [(200, self.OLD_PAGE)],
+                         self.PAGES: list(create), f"{self.PAGES}/7": [(204, None)]}
+        self.widget = widget = ChampionPerksWidget()
+        self.button = widget.setRuneButton
+        widget.data = [{'primaryId': 8000, 'secondaryId': 8100, 'perks': [1, 2, 3]}]
+        widget.summary = {'name': 'Yunara'}
+        enabled, raised = set(), []
+
+        async def go():
+            for _ in range(clicks):
+                self.button.click()
+            tasks = asyncio.all_tasks() - {asyncio.current_task()}
+            await asyncio.sleep(0)
+            while any(not t.done() for t in tasks):
+                enabled.add(self.button.isEnabled())
+                await asyncio.sleep(0)
+            await asyncio.sleep(0)
+
+        with mock.patch('sys.excepthook', lambda ty, value, tb: raised.append(value)):
+            _, exc = self._run(go)
+        self.assertIsNone(exc)
+        return enabled, raised
+
+    def requests(self):
+        return [(s[0], s[2] and s[2]["name"]) for s in _Handler.seen]
+
+    def test_refused_page_leaves_the_old_one_and_is_reported(self):
+        _, raised = self.click([(400, None), (400, None), (200, {"id": 8})])
+
+        # the last request puts the player's page back
+        self.assertEqual(self.requests()[-1], ("POST", "My page"))
+        # raised once and marked, so the policy adds no second notice
+        self.assertEqual([isReported(e) for e in raised], [True])
+        self.assertTrue(self.button.isEnabled())
+
+    def test_two_clicks_make_one_page(self):
+        enabled, raised = self.click([(200, {"id": 8})], clicks=2)
+
+        self.assertEqual(self.requests(), [("GET", None), ("POST", "Seraphine: Yunara"),
+                                           ("DELETE", None)])
+        self.assertEqual(enabled, {False})
+        self.assertEqual(raised, [])
+        self.assertTrue(self.button.isEnabled())
 
 
 if __name__ == '__main__':

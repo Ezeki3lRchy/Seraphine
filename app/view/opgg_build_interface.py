@@ -239,11 +239,18 @@ class ChampionPerksWidget(PaintedCard):
         self.selectedIndex = index
         self.__showPage(index)
 
-    @asyncSlot(bool)
-    async def __onSetRunePageButtonClicked(self, _):
+    @asyncSlot()
+    async def __onSetRunePageButtonClicked(self):
+        # a second click can arrive before the first one's coroutine has started
+        if not self.setRuneButton.isEnabled():
+            return
+
         data = self.data[self.selectedIndex]
         name = "Seraphine" + self.tr(": ") + self.summary['name']
 
-        await connector.deleteCurrentRunePage()
-        await connector.createRunePage(
-            name, data['primaryId'], data['secondaryId'], data['perks'])
+        self.setRuneButton.setEnabled(False)
+        try:
+            await connector.setRunePage(
+                name, data['primaryId'], data['secondaryId'], data['perks'])
+        finally:
+            self.setRuneButton.setEnabled(True)

@@ -6,6 +6,7 @@ it again, however many calls ran since.
 No request is made: the failing calls raise fake exceptions.
 """
 import asyncio
+import logging
 import os
 import unittest
 from types import SimpleNamespace
@@ -72,26 +73,40 @@ class RedactionTest(unittest.TestCase):
         self.assertTrue(any('getSomething' in r for r in LOG_RECORDS))
         self.assertEqual(leaked(), [])
 
-    def test_delete_rune_page_failure_is_logged_without_the_repr(self):
-        async def go():
-            connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = asyncio.Semaphore(4)
-            try:
-                with mock.patch.object(connector, 'getCurrentRunePage',
-                                       mock.AsyncMock(side_effect=LeakyError())):
-                    await connector.deleteCurrentRunePage()
-            finally:
-                connector.semaphore = connector.stateSemaphore = connector.iconSemaphore = None
+    def logWarnings(self):
+        seraphine = logging.getLogger("Seraphine")
+        self.addCleanup(seraphine.setLevel, seraphine.level)
+        seraphine.setLevel(logging.WARNING)
 
-        asyncio.run(go())
-        self.assertTrue(any('deleteCurrentRunePage error LeakyError' in r for r in LOG_RECORDS))
+    def test_rune_page_failures_are_logged_without_the_repr(self):
+        self.logWarnings()
+
+        def answer(status):
+            return mock.Mock(status=status, ok=status < 400, json=mock.AsyncMock(return_value={
+                "id": 7, "name": "My page", "isDeletable": True, "primaryStyleId": 8200,
+                "subStyleId": 8300, "selectedPerkIds": [4, 5, 6]}))
+
+        def session(post, delete):
+            return mock.Mock(get=mock.AsyncMock(return_value=answer(200)),
+                             post=mock.AsyncMock(side_effect=post),
+                             delete=mock.AsyncMock(side_effect=delete))
+
+        async def go(lcuSess):
+            with mock.patch.multiple(connector, lcuSess=lcuSess,
+                                     stateSemaphore=asyncio.Semaphore(1)):
+                await connector.setRunePage("Test", 8000, 8100, [1, 2, 3])
+
+        asyncio.run(go(session([answer(200)], [LeakyError()])))
+        self.assertTrue(any('old rune page not deleted: LeakyError(status=200)' in r
+                            for r in LOG_RECORDS))
+        with self.assertRaises(connector_module.RunePageError):
+            asyncio.run(go(session([answer(400), answer(500), LeakyError()], [answer(204)])))
+        self.assertTrue(any('old rune page not restored: LeakyError(status=200)' in r
+                            for r in LOG_RECORDS))
         self.assertEqual(leaked(), [])
 
     def test_quiet_lookups_do_not_log_the_puuid(self):
-        import logging
-        seraphine = logging.getLogger("Seraphine")
-        level = seraphine.level
-        seraphine.setLevel(logging.WARNING)
-        self.addCleanup(seraphine.setLevel, level)
+        self.logWarnings()
 
         async def go():
             # no session: the request fails inside the try and is only logged

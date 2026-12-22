@@ -9,20 +9,25 @@ import os
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import aiohttp
 
-from app.lol.connector import connector, retry
+from app.common.signals import signalBus
+from app.lol import connector as connector_module
+from app.lol.connector import connector, isReported, retry
 from app.lol.exceptions import SummonerGamesNotFound, SummonerNotFound
 
 
 class _Handler(BaseHTTPRequestHandler):
     # path -> list of planned answers, consumed one per request; "drop" closes the
-    # connection after reading the request, without answering
+    # connection after reading the request, without answering; "hold" does so once `gate`
+    # is set
     plan = {}
     seen = []
+    gate = threading.Event()
 
     def log_message(self, *args):
         pass
@@ -35,7 +40,9 @@ class _Handler(BaseHTTPRequestHandler):
 
         answers = _Handler.plan.get(self.path.split("?")[0]) or [(404, {"errorCode": "NOT_FOUND"})]
         answer = answers.pop(0) if len(answers) > 1 else answers[0]
-        if answer == "drop":
+        if answer == "hold":
+            _Handler.gate.wait(10)
+        if answer in ("drop", "hold"):
             self.close_connection = True
             return
 
@@ -144,15 +151,146 @@ class RetryDecoratorTest(_LcuTestCase):
         self.assertEqual(len(calls), 5)
 
 
-class StateChangeReplayTest(_LcuTestCase):
+CURRENT = "/lol-perks/v1/currentpage"
+PAGES = "/lol-perks/v1/pages"
+OLD_PAGE = {"id": 7, "name": "My page", "isDeletable": True, "primaryStyleId": 8200,
+            "subStyleId": 8300, "selectedPerkIds": [4, 5, 6], "current": True}
+OLD_BODY = {"name": "My page", "primaryStyleId": 8200, "subStyleId": 8300,
+            "selectedPerkIds": [4, 5, 6], "current": True}
+NEW_BODY = {"name": "Test", "primaryStyleId": 8000, "subStyleId": 8100,
+            "selectedPerkIds": [1, 2, 3], "current": True}
+MADE = (200, {"id": 8})
+FULL = (400, {"errorCode": "RPC_ERROR", "httpStatus": 400, "message": "Max pages reached"})
+GET_OLD = ("GET", CURRENT, None)
+POST_NEW = ("POST", PAGES, NEW_BODY)
+POST_OLD = ("POST", PAGES, OLD_BODY)
+DELETE_OLD = ("DELETE", f"{PAGES}/7", None)
 
-    def test_create_rune_page_is_not_replayed_after_the_request_was_sent(self):
+
+class SetRunePageTest(_LcuTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.notices = []
+        slot = lambda name, exc: self.notices.append((name, exc))  # noqa: E731
+        signalBus.lcuApiExceptionRaised.connect(slot)
+        self.addCleanup(signalBus.lcuApiExceptionRaised.disconnect, slot)
+
+    def setPage(self, create, delete=((204, None),), current=(200, OLD_PAGE)):
+        """setRunePage against the planned answers; returns the exception"""
+        _Handler.plan = {CURRENT: [current], PAGES: list(create), f"{PAGES}/7": list(delete)}
+        return self._run(lambda: connector.setRunePage("Test", 8000, 8100, [1, 2, 3]))[1]
+
+    def assertRefused(self, exc, step, status):
+        self.assertIsInstance(exc, connector_module.RunePageError)
+        self.assertEqual(str(exc), f"{step} rune page: HTTP {status}")
+        self.assertEqual(exc.status, status)
+        self.assertEqual(self.notices, [("setRunePage", exc)])
+        self.assertTrue(isReported(exc))
+
+    def test_old_page_is_deleted_after_the_new_one_was_created(self):
+        self.assertIsNone(self.setPage([MADE]))
+        self.assertEqual(_Handler.seen, [GET_OLD, POST_NEW, DELETE_OLD])
+
+    def test_no_current_page_only_creates(self):
+        self.assertIsNone(self.setPage([MADE], current=(404, {"httpStatus": 404})))
+        self.assertEqual(_Handler.seen, [GET_OLD, POST_NEW])
+
+    def test_page_that_cannot_be_deleted_is_kept(self):
+        self.assertIsNone(self.setPage([MADE], current=(200, {**OLD_PAGE, "isDeletable": False})))
+        self.assertEqual(_Handler.seen, [GET_OLD, POST_NEW])
+
+    def test_old_page_makes_room_when_every_slot_is_used(self):
+        self.assertIsNone(self.setPage([FULL, MADE]))
+        self.assertEqual(_Handler.seen, [GET_OLD, POST_NEW, DELETE_OLD, POST_NEW])
+        self.assertEqual(self.notices, [])
+
+    def test_old_page_is_restored_when_the_new_one_is_refused_twice(self):
+        exc = self.setPage([FULL, (500, None), MADE])
+        self.assertEqual(_Handler.seen, [GET_OLD, POST_NEW, DELETE_OLD, POST_NEW, POST_OLD])
+        self.assertRefused(exc, "create", 500)
+
+    def test_old_page_is_restored_when_the_second_create_is_dropped(self):
+        exc = self.setPage([FULL, "drop", MADE])
+        self.assertEqual(_Handler.seen, [GET_OLD, POST_NEW, DELETE_OLD, POST_NEW, POST_OLD])
+        self.assertIsInstance(exc, aiohttp.ServerDisconnectedError)
+
+    def test_old_page_is_restored_when_the_second_create_is_cancelled(self):
+        _Handler.plan = {CURRENT: [(200, OLD_PAGE)], PAGES: [FULL, "hold", MADE],
+                         f"{PAGES}/7": [(204, None)]}
+        self.addCleanup(_Handler.gate.clear)
+        self.addCleanup(_Handler.gate.set)
+
+        async def cancelled():
+            task = asyncio.ensure_future(connector.setRunePage("Test", 8000, 8100, [1, 2, 3]))
+            for _ in range(500):
+                if len(_Handler.seen) == 4:
+                    break
+                await asyncio.sleep(0.01)
+            task.cancel()
+            await task
+
+        _, exc = self._run(cancelled)
+
+        self.assertIsInstance(exc, asyncio.CancelledError)
+        self.assertEqual(_Handler.seen, [GET_OLD, POST_NEW, DELETE_OLD, POST_NEW, POST_OLD])
+        self.assertEqual(self.notices, [])
+
+    def test_failed_restore_still_raises_the_failure_of_the_new_page(self):
+        exc = self.setPage([FULL, (500, None), (503, None)])
+        self.assertEqual(_Handler.seen, [GET_OLD, POST_NEW, DELETE_OLD, POST_NEW, POST_OLD])
+        self.assertRefused(exc, "create", 500)
+
+    def test_refused_delete_changes_nothing_else(self):
+        exc = self.setPage([FULL], delete=[(403, None)])
+        self.assertEqual(_Handler.seen, [GET_OLD, POST_NEW, DELETE_OLD])
+        self.assertRefused(exc, "delete", 403)
+
+    def test_old_page_is_restored_when_the_delete_gets_no_answer(self):
+        exc = self.setPage([FULL, MADE], delete=["drop"])
+        self.assertEqual(_Handler.seen[:3], [GET_OLD, POST_NEW, DELETE_OLD])
+        self.assertEqual([s for s in _Handler.seen if s[0] == "POST"], [POST_NEW, POST_OLD])
+        self.assertIsInstance(exc, aiohttp.ServerDisconnectedError)
+
+    def test_delete_sent_twice_by_aiohttp_counts_as_deleted(self):
+        self.assertIsNone(self.setPage([FULL, MADE], delete=["drop", (404, None)]))
+        self.assertEqual(_Handler.seen, [GET_OLD, POST_NEW, DELETE_OLD, DELETE_OLD, POST_NEW])
+
+    def test_first_create_is_not_replayed_and_deletes_nothing_when_dropped(self):
         # the client got the POST, then the connection drops before an answer
-        _Handler.plan = {"/lol-perks/v1/pages": ["drop", (200, {"id": 1})]}
-        _, exc = self._run(lambda: connector.createRunePage("Test", 8000, 8100, [1, 2, 3]))
+        exc = self.setPage(["drop", MADE])
+        self.assertEqual(_Handler.seen, [GET_OLD, POST_NEW])
+        self.assertIsInstance(exc, aiohttp.ServerDisconnectedError)
+        self.assertEqual(self.notices, [("setRunePage", exc)])
 
-        self.assertIsNotNone(exc)
-        self.assertEqual([s[:2] for s in _Handler.seen], [("POST", "/lol-perks/v1/pages")])
+    def test_first_create_answered_with_a_server_error_deletes_nothing(self):
+        for status in (500, 503):
+            with self.subTest(status=status):
+                _Handler.seen = []
+                self.notices = []
+                exc = self.setPage([(status, None)])
+                self.assertEqual(_Handler.seen, [GET_OLD, POST_NEW])
+                self.assertRefused(exc, "create", status)
+
+    def test_refusal_without_a_deletable_page_raises(self):
+        for current in ((200, {**OLD_PAGE, "isDeletable": False}), (404, None)):
+            with self.subTest(current=current):
+                _Handler.seen = []
+                self.notices = []
+                exc = self.setPage([FULL], current=current)
+                self.assertEqual(_Handler.seen, [GET_OLD, POST_NEW])
+                self.assertRefused(exc, "create", 400)
+
+    def test_failed_delete_after_the_create_is_one_warning(self):
+        for delete in ((500, None), "drop"):
+            with self.subTest(delete=delete), \
+                    mock.patch.object(connector_module.logger, "warning") as warning:
+                self.assertIsNone(self.setPage([MADE], delete=[delete]))
+                self.assertEqual(warning.call_count, 1)
+        self.assertEqual(self.notices, [])
+
+
+class StateChangeReplayTest(_LcuTestCase):
 
     def test_reroll_is_not_replayed_after_the_request_was_sent(self):
         path = "/lol-champ-select/v1/session/my-selection/reroll"

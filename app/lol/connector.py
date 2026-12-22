@@ -7,7 +7,6 @@ import re
 import subprocess
 import threading
 import time
-import traceback
 from asyncio import CancelledError
 from collections import OrderedDict, deque
 from urllib.parse import quote
@@ -76,6 +75,15 @@ REPORTED_ATTR = '_seraphineReported'
 
 def isReported(e):
     return getattr(e, REPORTED_ATTR, False) is True
+
+
+class RunePageError(Exception):
+    """The client refused a step ("create" / "delete") of setRunePage"""
+
+    def __init__(self, step, status):
+        super().__init__(f"{step} rune page: HTTP {status}")
+        self.step = step
+        self.status = status
 
 
 def needLcu():
@@ -1820,33 +1828,33 @@ class LolClientConnector(QObject):
 
         return await res.json()
 
-    async def getCurrentRunePage(self):
-        res = await self.__get("/lol-perks/v1/currentpage")
+    async def __createRunePage(self, page):
+        res = await self.__post("/lol-perks/v1/pages", data=page)
+        res.release()
+        if not res.ok:
+            raise RunePageError("create", res.status)
 
-        return await res.json()
-
-    # one attempt: after a delete went through, a replay deletes the next current page
-    @retry(1)
-    async def deleteCurrentRunePage(self):
-        try:
-            page = await self.getCurrentRunePage()
-
-            res = None
-            if page.get('isDeletable'):
-                id = page['id']
-
-                res = await self.__delete(f"/lol-perks/v1/pages/{id}")
-                res = await res.json()
-
-        except Exception as e:
-            stack = traceback.format_exc()
-            logger.error(
-                f"deleteCurrentRunePage error {errorSummary(e)}, {stack = }", TAG)
+    async def __deleteRunePage(self, id):
+        res = await self.__delete(f"/lol-perks/v1/pages/{id}")
+        res.release()
+        # 404: the page is gone (aiohttp sends a DELETE again after a dropped connection)
+        if not res.ok and res.status != 404:
+            raise RunePageError("delete", res.status)
 
     # one attempt: a replay after the client already created the page makes a duplicate
     @retry(1, lane='state')
-    async def createRunePage(self, name, primaryId, secondaryId, perks):
-        body = {
+    async def setRunePage(self, name, primaryId, secondaryId, perks):
+        """
+        Replaces the current rune page. The old page is deleted once the new one exists. If the
+        client refuses the new one with a 4xx status (every page slot is in use), the old page is
+        deleted first, and created again when the new one still fails
+        """
+        res = await self.__get("/lol-perks/v1/currentpage")
+        old = await res.json() if res.status == 200 else None
+        if old is not None and not old['isDeletable']:
+            old = None
+
+        page = {
             "name": name,
             "primaryStyleId": primaryId,
             "subStyleId": secondaryId,
@@ -1854,8 +1862,34 @@ class LolClientConnector(QObject):
             "current": True
         }
 
-        res = await self.__post("/lol-perks/v1/pages", data=body)
-        res = await res.json()
+        try:
+            await self.__createRunePage(page)
+        except RunePageError as e:
+            # 5xx: the client cannot create pages now, so it could not restore the old one either
+            if old is None or e.status >= 500:
+                raise
+        else:
+            if old is not None:
+                try:
+                    await self.__deleteRunePage(old['id'])
+                except Exception as e:
+                    logger.warning(f"old rune page not deleted: {errorSummary(e)}", TAG)
+            return
+
+        backup = {key: old[key] for key in page if key != "current"}
+        backup["current"] = True
+
+        try:
+            await self.__deleteRunePage(old['id'])
+            await self.__createRunePage(page)
+        except (Exception, CancelledError) as e:
+            # a refused delete left the old page in place
+            if not (isinstance(e, RunePageError) and e.step == "delete"):
+                try:
+                    await self.__createRunePage(backup)
+                except Exception as err:
+                    logger.error(f"old rune page not restored: {errorSummary(err)}", TAG)
+            raise
 
     async def spectate(self, summonerName):
         info = await self.getSummonerByName(summonerName)
