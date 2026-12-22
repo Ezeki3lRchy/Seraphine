@@ -1,12 +1,11 @@
 """Embedded review player, constructed only after a local video is selected."""
-from html import escape
-
 from PySide6.QtCore import Qt, QUrl, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget
 
-from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, ComboBox, FluentIcon, PrimaryPushButton,
+from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, ComboBox, FluentIcon, PlainTextEdit, PrimaryPushButton,
                                        PushButton, StrongBodyLabel, SubtitleLabel, TransparentPushButton)
+from app.components.elided_text import ElidedText
 from app.lol.recording_events import Marker
 from app.lol.recording_review import MAX_MS, Note
 from app.view.review_editor import NoteEditor
@@ -66,8 +65,7 @@ class ReviewPlayer(QWidget):
         self.back = tool(FluentIcon.LEFT_ARROW, self.tr("Back to library"), self.goBack.emit)
         header.addWidget(self.back)
         self.title = SubtitleLabel()
-        self.title.setTextFormat(Qt.PlainText)
-        self.title.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self._titleText = ElidedText(self.title)
         header.addWidget(self.title, 1)
         self.chapters = tool(FluentIcon.DOCUMENT, self.tr("Export timeline as subtitles"), self.exportChapters.emit)
         header.addWidget(self.chapters)
@@ -98,7 +96,7 @@ class ReviewPlayer(QWidget):
         self.forward = TransparentPushButton("+5 s")
         for button, amount, label in ((self.rewind, -5000, self.tr("Back 5 seconds")),
                                       (self.forward, 5000, self.tr("Forward 5 seconds"))):
-            button.setFixedWidth(50)
+            button.setMinimumWidth(50)
             button.setAccessibleName(label)
             button.clicked.connect(lambda checked=False, step=amount: self.seek(self.media.position() + step))
         self.elapsed = CaptionLabel('00:00 / 00:00')
@@ -162,10 +160,11 @@ class ReviewPlayer(QWidget):
         self.empty.setWordWrap(True)
         right.addWidget(self.list, 1)
         right.addWidget(self.empty, 1)
-        self.detail = CaptionLabel()
-        self.detail.setTextFormat(Qt.PlainText)
-        self.detail.setWordWrap(True)
-        self.detail.setMaximumHeight(72)
+        self.detail = PlainTextEdit()
+        self.detail.setReadOnly(True)
+        self.detail.setMaximumHeight(90)
+        self.detail.hide()
+        self.detail.textChanged.connect(lambda: self.detail.setVisible(not self.detail.document().isEmpty()))
         right.addWidget(self.detail)
         actions = QHBoxLayout()
         self.editButton = PushButton(FluentIcon.EDIT, self.tr("Edit"))
@@ -196,23 +195,13 @@ class ReviewPlayer(QWidget):
         self._selected = selected
         self._advance = advance
         self._autoplay = True
-        self._title()
+        self._titleText.setText(review.item.clip.path.name)
         self._message(self.tr("Loading recording…"))
         self.filter.setCurrentIndex(0)
         self._cancelEdit()
         self.refresh(review)
         self._controls()
         self.media.setSource(QUrl.fromLocalFile(str(review.item.clip.path)))
-
-    def _title(self):
-        if self.review is not None:
-            name = self.review.item.clip.path.name
-            self.title.setText(self.title.fontMetrics().elidedText(name, Qt.ElideMiddle, self.title.width() - 2))
-            self.title.setToolTip(escape(name))
-
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        self._title()
 
     def _message(self, text):
         self.video.setCurrentWidget(self.message)
@@ -329,14 +318,14 @@ class ReviewPlayer(QWidget):
         self._resetQueue()
         self.activeNote = entry if isinstance(entry, Note) else None
         if self.activeNote:
-            self.detail.setText(entry.note or entry.tag)
+            self.detail.setPlainText(entry.note or entry.tag)
             if entry.end_ms is not None and entry.end_ms <= self.duration:
                 self._playClip(entry, autoplay=autoplay)
             else:
                 self.media.pause()
                 self.seek(entry.position_ms)
         elif isinstance(entry, Marker):
-            self.detail.setText(self.tr("Starting 4 seconds before the event."))
+            self.detail.setPlainText(self.tr("Starting 4 seconds before the event."))
             self.seek(entry.video_ms - 4000)
             if autoplay:
                 self.media.play()
@@ -432,7 +421,7 @@ class ReviewPlayer(QWidget):
         self.list.clear()
         self.scrubber.points = ()
         self._tick(0)
-        self.title.clear()
+        self._titleText.setText("")
         self.detail.clear()
         self.editor.note.clear()
         self.editor.tag.clear()

@@ -1,4 +1,5 @@
 import asyncio
+from html import escape
 import subprocess
 
 from qasync import asyncSlot
@@ -7,7 +8,7 @@ from shiboken6 import isValid
 from PySide6.QtCore import Qt, QRectF, QTimer, QVariantAnimation
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (QHBoxLayout, QLabel, QWidget, QVBoxLayout,
-                             QSpacerItem, QSizePolicy)
+                             QSpacerItem, QSizePolicy, QStyle)
 
 from app.common.qfluentwidgets import InfoBar, InfoBarPosition, PushButton, ComboBox, themeColor
 from app.components.seraphine_interface import SeraphineInterface
@@ -61,6 +62,19 @@ class _FolderComboBox(ComboBox):
     def setText(self, text):
         # The button treats & as a mnemonic. Keep the menu and currentText raw.
         super().setText(text.replace("&", "&&"))
+        self.setToolTip(f"<qt>{escape(text)}</qt>" if text else "")
+
+    def minimumSizeHint(self):
+        hint = super().minimumSizeHint()
+        hint.setWidth(min(hint.width(), 160))
+        return hint
+
+    def initStyleOption(self, option):
+        super().initStyleOption(option)
+        # Elide only what Qt paints, using the space inside the button's padding.
+        width = self.style().subElementRect(QStyle.SE_PushButtonContents, option, self).width()
+        path = option.text.replace("&&", "&")
+        option.text = option.fontMetrics.elidedText(path, Qt.ElideMiddle, width).replace("&", "&&")
 
 
 class StartInterface(SeraphineInterface):
@@ -84,6 +98,7 @@ class StartInterface(SeraphineInterface):
         self.vBoxLayout = QVBoxLayout(self)
 
         self.pathComboBox = _FolderComboBox()
+        self.pathComboBox.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
         self.pathLayout = QHBoxLayout()
 
         self.__initWidget()

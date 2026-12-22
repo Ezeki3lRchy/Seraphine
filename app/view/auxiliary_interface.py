@@ -17,15 +17,16 @@ from app.common.qfluentwidgets import (SettingCardGroup, SwitchSettingCard, Expa
                                        SettingCard, LineEdit, PlainTextEdit, PushButton, RangeSettingCard,
                                        setCustomStyleSheet, ComboBox, SwitchButton, ConfigItem,
                                        qconfig, IndicatorPosition, InfoBar, InfoBarPosition,
-                                       SpinBox, ExpandGroupSettingCard, TransparentToolButton,
+                                       ExpandGroupSettingCard, TransparentToolButton,
                                        FluentIcon, Flyout, FlyoutAnimationType, MessageBox, ToolTipFilter,
                                        ToolTipPosition, MessageBoxBase, SubtitleLabel, BodyLabel)
 from app.common.style_sheet import StyleSheet
 from app.components.champion_icon_widget import RoundIcon
+from app.components.elided_text import ElidedText
 from app.components.message_box import MultiChampionSelectMsgBox
 from app.components.multi_champion_select import ChampionSelectFlyout, SplashesFlyout
 from app.components.seraphine_interface import SeraphineInterface
-from app.components.setting_cards import DeferredEditorCard
+from app.components.setting_cards import DeferredEditorCard, SettingSpinBox
 from app.lol.batch import fetchIndexed
 from app.lol.connector import connector
 from app.lol.exceptions import SummonerNotFound, SummonerNotInGame
@@ -384,7 +385,7 @@ class AutoMatchmakingCard(AutomationCard):
 
     @staticmethod
     def makeSpinBox(item):
-        box = SpinBox()
+        box = SettingSpinBox()
         box.setRange(*item.range)
         box.setValue(cfg.get(item))
         box.setMinimumWidth(190)
@@ -1151,7 +1152,7 @@ class AutoAcceptMatchingCard(DeferredEditorCard):
         self.inputLayout = QHBoxLayout(self.inputWidget)
 
         self.secondsLabel = QLabel(self.tr("Delay seconds after match made:"))
-        self.lineEdit = SpinBox()
+        self.lineEdit = SettingSpinBox()
 
         self.switchButtonWidget = QWidget(self.view)
         self.switchButtonLayout = QHBoxLayout(self.switchButtonWidget)
@@ -1449,7 +1450,8 @@ class GameSettingsBackupRow(QWidget):
         self.name = backup['name']
 
         self.hBoxLayout = QHBoxLayout(self)
-        self.nameLabel = QLabel(label)
+        self.nameLabel = BodyLabel()
+        self.nameText = ElidedText(self.nameLabel, label)
         self.timeLabel = BodyLabel(time.strftime("%Y-%m-%d %H:%M", time.localtime(backup['time'])))
         self.importButton = PushButton(self.tr("Import"))
         self.deleteButton = TransparentToolButton(FluentIcon.DELETE)
@@ -1458,8 +1460,7 @@ class GameSettingsBackupRow(QWidget):
             ToolTipFilter(self.deleteButton, 500, ToolTipPosition.TOP))
 
         self.hBoxLayout.setContentsMargins(48, 10, 44, 10)
-        self.hBoxLayout.addWidget(self.nameLabel)
-        self.hBoxLayout.addStretch(1)
+        self.hBoxLayout.addWidget(self.nameLabel, 1)
         self.hBoxLayout.addWidget(self.timeLabel)
         self.hBoxLayout.addSpacing(16)
         self.hBoxLayout.addWidget(self.importButton)
@@ -1483,6 +1484,16 @@ class GameSettingsBackupCard(ExpandGroupSettingCard):
         self.backupButton = PushButton(self.tr("Back up now"))
         self.backupButton.setMinimumWidth(100)
         self.addWidget(self.backupButton)
+        # A translated description can need two lines beside the backup button.
+        # Give the label space to wrap and centre the title and description as a pair.
+        header = self.card
+        header.contentLabel.setWordWrap(True)
+        header.hBoxLayout.setStretchFactor(header.vBoxLayout, 4)
+        header.hBoxLayout.setAlignment(Qt.Alignment())
+        header.vBoxLayout.setAlignment(Qt.Alignment())
+        header.vBoxLayout.setAlignment(header.contentLabel, Qt.Alignment())
+        header.vBoxLayout.insertStretch(0)
+        header.vBoxLayout.addStretch()
 
         self.emptyWidget = QWidget(self.view)
         emptyLayout = QHBoxLayout(self.emptyWidget)
@@ -2032,7 +2043,7 @@ class AutoBanChampionCard(DeferredEditorCard):
         self.buttonsCfgWidget = QWidget(self.view)
         self.buttonsCfgLayout = QGridLayout(self.buttonsCfgWidget)
         self.delayLabel = QLabel(self.tr("Ban after a delay of seconds:"))
-        self.delaySpinBox = SpinBox()
+        self.delaySpinBox = SettingSpinBox()
         self.enableLabel = QLabel(self.tr("Enable:"))
         self.enableSwitchButton = SwitchButton(
             indicatorPos=IndicatorPosition.RIGHT)

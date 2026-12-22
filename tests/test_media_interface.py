@@ -186,6 +186,23 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(p.review)
         self.outside.openUrl.assert_not_called()
 
+    async def test_long_review_note_scrolls_without_covering_the_edit_action(self):
+        item = self.add()
+        text = "Frame <1>\n" + "W" * 2000
+        self.db.change(item, None, Note(4000, "Vision", text))
+        self.view.resize(820, 620)
+        p = await self.open_one()
+        p.jump(p.review.notes[0])
+        self.app.processEvents()
+        self.assertTrue(p.detail.isVisible())
+        self.assertTrue(p.detail.isReadOnly())
+        self.assertEqual(p.detail.toPlainText(), text)
+        self.assertGreater(p.detail.verticalScrollBar().maximum(), 0)
+        self.assertLess(p.detail.geometry().bottom(), p.editButton.y())
+        self.assertTrue(p.feed.rect().contains(p.editButton.geometry()))
+        p.filter.setCurrentIndex(1)
+        self.assertFalse(p.detail.isVisible())
+
     async def test_editor_validation_save_update_delete_and_trim(self):
         item = self.add()
         p = await self.open_one()

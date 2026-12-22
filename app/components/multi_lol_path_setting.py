@@ -1,11 +1,11 @@
 
 from PySide6.QtCore import (Qt, Signal, QSize)
-from PySide6.QtWidgets import (QHBoxLayout, QSpacerItem,
-                             QSizePolicy, QFileDialog)
+from PySide6.QtWidgets import QHBoxLayout, QFileDialog
 from app.common.qfluentwidgets import (TransparentToolButton, FluentIcon, BodyLabel, InfoBarPosition, InfoBar, ToolTipFilter)
 
 
 from app.components.draggable_widget import DraggableItem, ItemsDraggableWidget
+from app.components.elided_text import ElidedText
 
 
 class PathTabItem(DraggableItem):
@@ -16,7 +16,8 @@ class PathTabItem(DraggableItem):
         super().__init__(parent=parent)
 
         self.hBoxLayout = QHBoxLayout(self)
-        self.label = BodyLabel(path)
+        self.label = BodyLabel()
+        self.path = ElidedText(self.label, path)
 
         self.editButton = TransparentToolButton(FluentIcon.EDIT)
         self.closeButton = TransparentToolButton(FluentIcon.CLOSE)
@@ -50,11 +51,7 @@ class PathTabItem(DraggableItem):
         self.hBoxLayout.setContentsMargins(13, 0, 13, 0)
         self.hBoxLayout.setSpacing(3)
 
-        self.hBoxLayout.addWidget(
-            self.label, alignment=Qt.AlignLeft | Qt.AlignVCenter)
-
-        self.hBoxLayout.addSpacerItem(QSpacerItem(
-            0, 0, QSizePolicy.Expanding, QSizePolicy.Fixed))
+        self.hBoxLayout.addWidget(self.label, 1)
         self.hBoxLayout.addWidget(
             self.editButton, alignment=Qt.AlignRight | Qt.AlignVCenter)
         self.hBoxLayout.addWidget(
@@ -89,12 +86,12 @@ class PathDraggableWidget(ItemsDraggableWidget):
         self._removeItem(item)
 
     def getCurrentPaths(self):
-        return [item.label.text() for item in self.items]
+        return [item.path.fullText for item in self.items]
 
     def editItem(self, item: PathTabItem):
         path = QFileDialog.getExistingDirectory(
             self, self.tr("Choose folder"),
-            item.label.text())
+            item.path.fullText)
 
         if not path:
             return
@@ -104,7 +101,7 @@ class PathDraggableWidget(ItemsDraggableWidget):
             self.__showEditErrorInfo(path)
             return
 
-        item.label.setText(path)
+        item.path.setText(path)
 
     def __showEditErrorInfo(self, path):
         InfoBar.error(self.tr("Editing failed"),

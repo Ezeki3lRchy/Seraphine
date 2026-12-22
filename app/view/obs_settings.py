@@ -9,19 +9,10 @@ from PySide6.QtWidgets import QFileDialog, QGridLayout, QHBoxLayout, QLineEdit, 
 from app.common.config import cfg
 from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, CheckBox, ExpandGroupSettingCard,
                                        FluentIcon, InfoBar, InfoBarPosition, LineEdit,
-                                       MessageBoxBase, PrimaryPushButton, PushButton, SpinBox, SubtitleLabel)
+                                       MessageBoxBase, PrimaryPushButton, PushButton, SubtitleLabel)
 from app.common.signals import signalBus
+from app.components.setting_cards import SettingSpinBox
 from app.lol import obs_setup
-
-
-class _PortBox(SpinBox):
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        # Qt 6.12 can shrink the editor to one pixel when this card expands.
-        # Restore the Fluent inset and leave room for both step buttons.
-        editor = self.lineEdit()
-        if editor.width() < editor.fontMetrics().horizontalAdvance(str(self.maximum())) + 4:
-            editor.setGeometry(self.rect().adjusted(11, 1, -81, -1))
 
 
 class ObsSettingsCard(ExpandGroupSettingCard):
@@ -72,7 +63,7 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         grid.addWidget(self.setupButton, 0, 0)
         grid.addWidget(self.guide, 0, 1, 1, 2)
 
-        self.port = _PortBox()
+        self.port = SettingSpinBox()
         self.port.setRange(*cfg.obsPort.range)
         self.port.setValue(cfg.get(cfg.obsPort))
         self.password = LineEdit()

@@ -1,14 +1,14 @@
 """Browse local recordings, saved ranges and explicitly tagged mistakes."""
 from datetime import datetime
-from html import escape
 import re
 
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer, Signal
-from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, ComboBox, FluentIcon, IconWidget,
                                        LineEdit, Pivot, PrimaryPushButton, PushButton, TitleLabel,
                                        TransparentPushButton)
+from app.components.elided_text import ElidedText
 from app.lol.recording_review import LOCAL, PAGE_SIZE, Item, Moment, Pattern
 from app.view.review_widgets import ReviewList, Row, clock_text, tool
 
@@ -59,7 +59,7 @@ class ReviewCatalog(QWidget):
         header.setSpacing(8)
         header.addWidget(TitleLabel(self.tr("Media library")), 1)
         self.source = ComboBox()
-        self.source.setFixedWidth(154)
+        self.source.setMinimumWidth(154)
         self.source.setAccessibleName(self.tr("Review profile"))
         self.source.currentIndexChanged.connect(self._profile)
         header.addWidget(self.source)
@@ -76,8 +76,7 @@ class ReviewCatalog(QWidget):
         folder = tool(FluentIcon.FOLDER, self.tr("Choose a library folder"), self.chooseFolder.emit)
         location.addWidget(folder)
         self.location = CaptionLabel()
-        self.location.setTextFormat(Qt.PlainText)
-        self.location.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self._locationText = ElidedText(self.location)
         location.addWidget(self.location, 1)
         self.scope = TransparentPushButton(FluentIcon.CLOSE, self.tr("Clear filter"))
         self.scope.clicked.connect(self.clearScope)
@@ -212,16 +211,8 @@ class ReviewCatalog(QWidget):
         self.source.setVisible(bool(profiles))
 
     def setLocation(self, folder):
-        self._folder = str(folder) if folder else self.tr("Choose your OBS folder or add a local video.")
-        self.location.setToolTip(escape(self._folder))
-        self.location.setText(self.location.fontMetrics().elidedText(self._folder, Qt.ElideMiddle, self.location.width()))
+        self._locationText.setText(str(folder) if folder else self.tr("Choose your OBS folder or add a local video."))
         self.restore.setEnabled(bool(folder))
-
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        if hasattr(self, '_folder'):
-            self.location.setText(self.location.fontMetrics().elidedText(
-                self._folder, Qt.ElideMiddle, max(120, self.width() - 215)))
 
     def _choose(self, value):
         if isinstance(value, Pattern):

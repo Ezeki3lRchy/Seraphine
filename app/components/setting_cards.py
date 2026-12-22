@@ -5,7 +5,7 @@ from app.common.qfluentwidgets import (FluentIconBase, ExpandGroupSettingCard,
                                        ConfigItem, qconfig, PushButton, SpinBox, BodyLabel,
                                        ColorDialog, LineEdit, SwitchButton,
                                        IndicatorPosition, SwitchSettingCard, setThemeColor)
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QEvent, Qt, Signal
 from PySide6.QtGui import QIcon, QColor
 from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QGridLayout)
 
@@ -13,6 +13,26 @@ from app.common.icons import Icon
 from app.common.config import cfg
 from app.common.signals import signalBus
 from app.components.animation_frame import ColorAnimationFrame
+
+
+class SettingSpinBox(SpinBox):
+    """Keep the value visible when a card expands or the theme changes."""
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._fitEditor()
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() in (QEvent.StyleChange, QEvent.FontChange):
+            self._fitEditor()
+
+    def _fitEditor(self):
+        # Qt 6.12 can shrink the editor to one pixel. Restore the Fluent
+        # inset and leave room for both step buttons when that happens.
+        editor = self.lineEdit()
+        if editor.width() < editor.fontMetrics().horizontalAdvance(str(self.maximum())) + 4:
+            editor.setGeometry(self.rect().adjusted(11, 1, -81, -1))
 
 
 class DeferredEditorCard(ExpandGroupSettingCard):
@@ -49,7 +69,7 @@ class LineEditSettingCard(DeferredEditorCard):
         self.inputLayout = QHBoxLayout(self.inputWidget)
 
         self.hintLabel = QLabel(self._hint)
-        self.lineEdit = SpinBox(self)
+        self.lineEdit = SettingSpinBox(self)
 
         self.buttonWidget = QWidget(self.view)
         self.buttonLayout = QHBoxLayout(self.buttonWidget)
