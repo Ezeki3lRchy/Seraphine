@@ -3,7 +3,7 @@ import traceback
 
 from qasync import asyncSlot
 from PySide6.QtGui import QColor, QPainter, QIcon, QShowEvent, QGuiApplication
-from PySide6.QtCore import Qt, Signal, QSize, QRectF, QEvent
+from PySide6.QtCore import Qt, Signal, QSize, QRectF, QEvent, QSignalBlocker
 from PySide6.QtWidgets import (QHBoxLayout, QStackedWidget, QWidget, QLabel,
                              QFrame, QVBoxLayout)
 
@@ -150,6 +150,9 @@ class OpggWindow(OpggWindowBase):
 
         self.filterLock = False
 
+        # 出装页上的数据对应的筛选项和英雄，正在加载或加载失败时为 `None`
+        self.loadedBuild = None
+
         self.__initWindow()
         self.__initLayout()
 
@@ -245,10 +248,13 @@ class OpggWindow(OpggWindowBase):
         这 `ComboBox` 居然没提供通过 `userData` 设置当前项的函数，我帮它实现一个
 
         虽然这函数是 $O(n)$ 的，但 `ComboBox` 提供的 `setCurrentText()` 也是 $O(n)$ 的 ^^
+
+        不触发自动刷新：`__onFilterTextChanged` 是异步的槽函数，等它执行时 `filterLock` 可能已经解开了
         """
 
         index = comboBox.findData(data)
-        comboBox.setCurrentIndex(index)
+        with QSignalBlocker(comboBox):
+            comboBox.setCurrentIndex(index)
 
     def __initLayout(self):
         self.filterLayout.addWidget(self.toggleButton)
@@ -345,16 +351,10 @@ class OpggWindow(OpggWindowBase):
         current = self.stackedWidget.currentWidget()
 
         self.setAutoRefreshEnabled(False)
-        await self.updateAndSwitchTo(current, current)
+        await self.updateAndSwitchTo(current)
 
     @asyncSlot(int, str, str)
     async def __toChampionBuildInterface(self, championId, mode, pos):
-        if championId == self.buildInterface.getCurrentChampionId() and \
-                (mode == "" or mode == self.modeComboBox.currentData()):
-            self.setCurrentInterface(self.buildInterface)
-            return
-
-        self.setAutoRefreshEnabled(False)
         self.buildInterface.setCurrentChampionId(championId)
 
         if mode:
@@ -363,10 +363,19 @@ class OpggWindow(OpggWindowBase):
         if pos:
             self.__setComboBoxCurrentData(self.positionComboBox, pos)
 
-        current = self.stackedWidget.currentWidget()
-        await self.updateAndSwitchTo(current, self.buildInterface)
+        if self.__selectedBuild() == self.loadedBuild:
+            self.setCurrentInterface(self.buildInterface)
+            return
 
-    async def updateAndSwitchTo(self, current, to):
+        self.setAutoRefreshEnabled(False)
+        await self.updateAndSwitchTo(self.buildInterface)
+
+    def __selectedBuild(self):
+        return (self.modeComboBox.currentData(), self.regionComboBox.currentData(),
+                self.tierComboBox.currentData(), self.positionComboBox.currentData(),
+                self.buildInterface.getCurrentChampionId())
+
+    async def updateAndSwitchTo(self, to):
         """
         这个函数做三件事情：
 
@@ -381,7 +390,7 @@ class OpggWindow(OpggWindowBase):
         self.setCurrentInterface(self.waitingInterface)
 
         # 如果是在出错的界面请求的更新，则需要知道是因为刷新了啥才进入到的出错界面
-        if current is self.errorInterface:
+        if to is self.errorInterface:
             # 将目标界面置为进入错误界面之前的界面
             to = self.errorInterface.getFromInterface()
 
@@ -465,11 +474,9 @@ class OpggWindow(OpggWindowBase):
         self.tierInterface.tierList.updateList(res)
 
     async def __updateBuildInterface(self):
-        mode = self.modeComboBox.currentData()
-        region = self.regionComboBox.currentData()
-        tier = self.tierComboBox.currentData()
-        position = self.positionComboBox.currentData()
-        championId = self.buildInterface.getCurrentChampionId()
+        selected = self.__selectedBuild()
+        mode, region, tier, position, championId = selected
+        self.loadedBuild = None
 
         # 只有在排位模式下，可以选择对应的分路
         if mode != 'ranked':
@@ -495,16 +502,14 @@ class OpggWindow(OpggWindowBase):
         # 若英雄没有在特定位置下的数据，则根据得到的数据重新设置一下位置的 combo box
         if (pos := data['data']['summary']['position']) != position \
                 and mode == 'ranked':
-
-            # 在设置之前需要锁住 combo box changed 的槽函数，防止它自动刷新
-            self.setAutoRefreshEnabled(False)
             self.__setComboBoxCurrentData(self.positionComboBox, pos)
-            self.setAutoRefreshEnabled(True)
+            selected = (mode, region, tier, pos, championId)
 
         self.versionLabel.setText(self.tr("Version: ") + data['version'])
+        self.loadedBuild = selected
 
-    @asyncSlot(bool)
-    async def __onDebugButtonClicked(self, _):
+    @asyncSlot()
+    async def __onDebugButtonClicked(self):
         await opgg.start()
         await connector.autoStart()
         await ChampionAlias.checkAndUpdate()

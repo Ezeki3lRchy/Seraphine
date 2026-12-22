@@ -59,7 +59,6 @@ from app.lol.tools import (parseAllyGameInfo, parseLobbyGameInfo, parseGameInfoB
                            parseEnemyChampSelectInfo, visibleEnemies,
                            lobbyHistoryQueueFilter, splitCustomLobbyTeams, withSessionSpells,
                            separateTeams)
-from app.lol.aram import AramBuff
 from app.lol.champions import ChampionAlias
 from app.lol.opgg import opgg
 from app.lol.live_client import liveClientPoller
@@ -434,6 +433,10 @@ class MainWindow(FluentWindow):
         self._allyGameInfoCache = {}
         self._champSelectEpoch = 0
         self._champSelectReady = False
+        # Champ-select session events run as concurrent tasks too: the number of the newest
+        # one, and of the newest one shown on the Game Information page
+        self._champSelectSeq = 0
+        self._champSelectShownSeq = 0
         self._revealRefreshing = False
         self._lastRevealRefresh = 0.0
         self._revealParticipantCount = 0
@@ -1208,10 +1211,10 @@ class MainWindow(FluentWindow):
         if started is None:
             return
 
-        championsInit, aramInitT, status, statusSeq = started
-        await asyncio.gather(championsInit, aramInitT)
-        # The downloads above can be slow: a websocket event that arrived meanwhile is newer
-        # than the status fetched before them, and replaying that would supersede it
+        championsInit, status, statusSeq = started
+        await championsInit
+        # The download above can be slow: a websocket event that arrived meanwhile is newer
+        # than the status fetched before it, and replaying that would supersede it
         if self._gameStatusSeq != statusSeq:
             return
 
@@ -1257,7 +1260,7 @@ class MainWindow(FluentWindow):
         """
         The start-up steps, up to unlocking the interface. Returns None when the connector
         did not start (the listener retries), else what __onLolClientStarted finishes with:
-        (championsInit, aramInitT, status, statusSeq)
+        (championsInit, status, statusSeq)
         """
         logger.info(f"League of Legends client started: {pid}", TAG)
         # game state unknown until fetched below: no update download / prompt meanwhile
@@ -1289,8 +1292,6 @@ class MainWindow(FluentWindow):
         # the connected client's own folder: cfg.lolFolder[0] may be another install
         self.auxiliaryFuncInterface.lockConfigCard.loadNowMode(folder)
 
-        # 加载大乱斗buff -- By Hpero4
-        aramInitT = asyncio.create_task(AramBuff.checkAndUpdate())
         championsInit = asyncio.create_task(ChampionAlias.checkAndUpdate())
 
         asyncio.create_task(self.opggWindow.initWindow())
@@ -1323,10 +1324,7 @@ class MainWindow(FluentWindow):
         # ---- 240413 ---- By Hpero4
 
         self.__unlockInterface()
-        return championsInit, aramInitT, status, statusSeq
-
-        # Note 如果你希望测试大乱斗的数据弹框, 参考这个 -- By Hpero4
-        # self.careerInterface.icon.aramInfo = AramBuff.getInfoByChampionId(75)
+        return championsInit, status, statusSeq
 
     async def __startConnector(self, pid):
         try:
@@ -1360,6 +1358,7 @@ class MainWindow(FluentWindow):
         # Invalidate all roster callbacks before dropping player tags.
         self._gameStatusSeq += 1
         self._champSelectEpoch += 1
+        self.championSelection.reset()
         self._lobbyRefreshSeq += 1
         self._gameStatus = None
         self._lobbyRefreshTimer.stop()
@@ -1595,6 +1594,12 @@ class MainWindow(FluentWindow):
         if status != 'ChampSelect':
             self._champSelectReady = False
             self._champSelectEpoch += 1
+            # When a champ select ends, not when one begins: its first session events can come
+            # before this event (Seraphine started in the middle of one), and a reset then
+            # would drop the automatic ban or lock-in they started. An unreadable phase
+            # (None) says nothing about it either
+            if self._gameStatus is not None:
+                self.championSelection.reset()
 
         if status == 'None':
             title = self.tr("Home")
@@ -1841,7 +1846,6 @@ class MainWindow(FluentWindow):
 
     # 进入英雄选择界面时触发
     async def __onChampionSelectBegin(self):
-        self.championSelection.reset()
         self.gameInfoInterface.resetPlayerTags()
         self.gameInfoInterface.resetJungleRoles()
 
@@ -1955,6 +1959,8 @@ class MainWindow(FluentWindow):
     @asyncSlot(dict)
     async def __onChampSelectChanged(self, data):
         data = data['data']
+        self._champSelectSeq += 1
+        seq = self._champSelectSeq
 
         # Smite picked or dropped: the jungle sections follow. Before any await, so the
         # sessions are applied in the order they came (an older one cannot finish last)
@@ -1972,8 +1978,16 @@ class MainWindow(FluentWindow):
             if await func(data, self.championSelection):
                 break
 
+        # An event that waited (the ban delay, an icon download) ends after newer ones: the
+        # page already shows a newer session
+        if seq < self._champSelectShownSeq:
+            return
+
         # 更新头像
         await self.gameInfoInterface.updateAllyIcon(data['myTeam'])
+        if seq < self._champSelectShownSeq:
+            return
+        self._champSelectShownSeq = seq
 
         # 更新楼层顺序
         self.gameInfoInterface.updateAllySummonersOrder(data['myTeam'])

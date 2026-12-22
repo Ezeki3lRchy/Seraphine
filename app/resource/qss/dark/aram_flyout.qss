@@ -9,7 +9,8 @@
 #shieldIncreaseLabel,
 #abilityHasteLabel,
 #tenacityLabel,
-#descriptionLabel {
+#attackSpeedLabel,
+#energyRegenerationLabel {
     color: white;
     font: 14px 'Microsoft YaHei', 'Segoe UI';
 }
@@ -21,16 +22,13 @@
 #shieldIncreaseValueLabel,
 #abilityHasteValueLabel,
 #tenacityValueLabel,
-#descriptionLabel {
+#attackSpeedValueLabel,
+#energyRegenerationValueLabel {
+    color: white;
     font: 14px 'Microsoft YaHei', 'Segoe UI';
 }
 
 #powerByLabel {
     font: 12px 'Microsoft YaHei', 'Segoe UI';
     color: gray;
-}
-
-#descriptionLabel {
-    border-top: 1px solid rgba(0, 0, 0, 80);
-    margin-top: 10px;
 }

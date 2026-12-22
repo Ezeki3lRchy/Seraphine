@@ -133,6 +133,23 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
         self.fake.opggWindow.show.assert_not_called()
         self.assertFalse(self.fake._champSelectReady)
 
+    async def test_automation_starts_over_when_champ_select_ends(self):
+        # not when it begins: a session event may have started a ban before this event
+        reset = self.fake.championSelection.reset
+        await self.event('ReadyCheck')
+        reset.reset_mock()
+        await self.event('ChampSelect')
+        await self.event(None)  # the phase could not be read
+        reset.assert_not_called()
+
+        self.careerGate = asyncio.Event()
+        dodge = self.event('Lobby')
+        await self.settle()
+        reset.assert_called_once_with()  # at once, not after the career page
+        self.careerGate.set()
+        await dodge
+        reset.assert_called_once_with()
+
     async def test_game_start_is_not_delayed_and_not_undone_by_champ_select(self):
         self.conn.queueId = 1700  # Arena: __onGameStart returns before painting
         self.conn.gates['getChampSelectSession'] = asyncio.Event()
@@ -251,14 +268,14 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
         self.ended = mock.AsyncMock()
         self.statusChanged = mock.AsyncMock()
         self.startConnector = mock.AsyncMock(return_value=True)
-        self.aramGate = asyncio.Event()
-        self.aramGate.set()
+        self.aliasGate = asyncio.Event()
+        self.aliasGate.set()
 
         fake = SimpleNamespace(
             _gameStatusSeq=0, _clientStartFailures={},
             # read by the real __onGameStatusChanged (test_failing_status_replay_...)
             tr=lambda text: text, _gameStatus=None,
-            _champSelectReady=False, _champSelectEpoch=0,
+            _champSelectReady=False, _champSelectEpoch=0, championSelection=mock.Mock(),
             CLIENT_START_RETRIES=MW.CLIENT_START_RETRIES, CLIENT_START_RETRY_DELAY=0,
             backgroundUpdater=mock.Mock(),
             processListener=SimpleNamespace(runningPid=77),
@@ -282,16 +299,15 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
                 setattr(fake, name, (lambda real: lambda *a: real(fake, *a))(real))
         self.fake = fake
 
-        async def aram():
-            await self.aramGate.wait()
+        async def alias():
+            await self.aliasGate.wait()
 
         conn = SimpleNamespace(getInstallFolder=mock.AsyncMock(return_value='C:/LoL'),
                                getGameStatus=mock.AsyncMock(return_value='ChampSelect'))
         self.conn = conn
         for target, value in (('connector', conn),
                               ('opgg', SimpleNamespace(start=noop)),
-                              ('AramBuff', SimpleNamespace(checkAndUpdate=aram)),
-                              ('ChampionAlias', SimpleNamespace(checkAndUpdate=noop))):
+                              ('ChampionAlias', SimpleNamespace(checkAndUpdate=alias))):
             patcher = mock.patch.object(mw, target, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -408,7 +424,7 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_live_phase_during_startup_wins_over_an_unavailable_phase(self):
         self.conn.getGameStatus.return_value = None
-        self.aramGate.clear()
+        self.aliasGate.clear()
         task = self.started()
         for _ in range(20):
             if self.fake._MainWindow__unlockInterface.called:
@@ -417,7 +433,7 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
         self.fake._MainWindow__unlockInterface.assert_called_once()
         self.fake._gameStatusSeq += 1
         self.fake._gameStatus = 'InProgress'
-        self.aramGate.set()
+        self.aliasGate.set()
         await task
         self.statusChanged.assert_not_awaited()
         self.assertEqual(self.fake._gameStatus, 'InProgress')
@@ -446,13 +462,13 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
         self.statusChanged.assert_not_awaited()
         self.fake._MainWindow__unlockInterface.assert_called_once()
 
-    async def test_live_event_during_the_downloads_wins_over_the_replay(self):
-        self.aramGate.clear()
+    async def test_live_event_during_the_download_wins_over_the_replay(self):
+        self.aliasGate.clear()
         task = self.started()
         for _ in range(20):
             await asyncio.sleep(0)
         self.fake._gameStatusSeq += 1  # a websocket GameStart was handled meanwhile
-        self.aramGate.set()
+        self.aliasGate.set()
         await task
         self.statusChanged.assert_not_awaited()
 

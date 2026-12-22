@@ -28,8 +28,16 @@
         <translation>강인함: </translation>
     </message>
     <message>
-        <source>Powered by: jddld.com</source>
-        <translation>데이터 제공: jddld.com</translation>
+        <source>Attack Speed: </source>
+        <translation>공격 속도: </translation>
+    </message>
+    <message>
+        <source>Energy Regeneration: </source>
+        <translation>기력 회복: </translation>
+    </message>
+    <message>
+        <source>Powered by: League of Legends Wiki (patch %1)</source>
+        <translation>데이터 제공: League of Legends Wiki(%1 패치)</translation>
     </message>
 </context>
 <context>

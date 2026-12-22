@@ -29,7 +29,7 @@ See the [release notes](document/notice.md) for changes by version.
 - **Solo/Duo scouting** shows allies during champion select when Seraphine can identify them, including in Streamer Mode.
   Opponents appear as the game loads.
 - 📊 **Auto-scout every lobby**: the same player cards in normal queues, Flex, ARAM and custom games, plus on-demand lookups for any same-server summoner.
-- 🧠 **One-click OP.GG runes &amp; builds**: auto-show tier lists, builds and skill order, apply runes in one click; ARAM champion buffs shown automatically.
+- 🧠 **One-click OP.GG runes &amp; builds**: auto-show tier lists, builds and skill order, apply runes in one click; ARAM champion buffs when you hover a teammate's portrait in champ select.
 - ⏱️ **In-game panels** include a team lead chart with a match-wide item value ranking and a cooldown ledger for enemy abilities, summoner spells (including Hexflash) and items.
   Click an ability, spell or item to start its timer.
   Both overlays are off by default.
@@ -125,7 +125,7 @@ The configuration directory also holds your local recording index, notes and cli
     - Auto-accept champion-swap / position-swap requests from teammates ✅
 
   - External data display
-    - Show ARAM champion buff info automatically ✅
+    - Show ARAM champion buffs when you hover a teammate's portrait in champ select ✅
     - Show OPGG champion tier list automatically ✅
     - Show OPGG builds & skill order, set runes in one click ✅
 
@@ -501,7 +501,7 @@ If you hit any bug or unexpected behavior, please open an [issue](https://github
       <img src="https://contrib.rocks/image?repo=Zzaphkiel/Seraphine">
     </a>
   </p>
-- Thanks to [大乱斗之家](http://www.jddld.com) for the ARAM buff-info service.
+- The ARAM champion buff numbers come from the [League of Legends Wiki](https://wiki.leagueoflegends.com/en-us/Module:ChampionData/data) ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)), with multipliers converted to percentages. The data file `app/resource/aram/aram_buffs.json` stays under that license.
 
 ## License ⚖️
 - For non-commercial use, Seraphine is licensed under [GPLv3](https://github.com/Ezeki3lRchy/Seraphine/blob/main/LICENSE).

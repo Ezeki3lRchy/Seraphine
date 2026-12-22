@@ -532,7 +532,7 @@ def getMacLolClientVersion():
     """macOS: 解析真实客户端版本 (无 PE 版本信息可读).
 
     优先从 .app bundle 内的 product.json 读取版本; 解析不到时 **抛出异常**
-    (不返回 sentinel) —— 调用方 (aram.py / champions.py 的 __needUpdate) 以
+    (不返回 sentinel) —— 调用方 (champions.py 的 __needUpdate) 以
     `except: return True` 包裹本调用做缓存失效判断, 抛出可还原 Windows 失败时
     "强制更新" 的语义; 返回 sentinel 反而会导致每次启动重复下载或静默使用过期数据.
     见 plan Stage-3 / R8.

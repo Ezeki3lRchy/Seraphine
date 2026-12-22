@@ -27,10 +27,6 @@
         <source>Tenacity: </source>
         <translation type="obsolete">韧性：</translation>
     </message>
-    <message>
-        <source>Powered by: jddld.com</source>
-        <translation type="obsolete">数据来源：jddld.com</translation>
-    </message>
 </context>
 <context>
     <name>AramFlyoutView</name>
@@ -65,9 +61,19 @@
         <translation>韧性：</translation>
     </message>
     <message>
-        <location filename="../../components/profile_level_icon_widget.py" line="217"/>
-        <source>Powered by: jddld.com</source>
-        <translation>数据来源：jddld.com</translation>
+        <location filename="../../components/profile_level_icon_widget.py" line="218"/>
+        <source>Attack Speed: </source>
+        <translation>攻击速度：</translation>
+    </message>
+    <message>
+        <location filename="../../components/profile_level_icon_widget.py" line="220"/>
+        <source>Energy Regeneration: </source>
+        <translation>能量回复：</translation>
+    </message>
+    <message>
+        <location filename="../../components/profile_level_icon_widget.py" line="367"/>
+        <source>Powered by: League of Legends Wiki (patch %1)</source>
+        <translation>数据来源：League of Legends Wiki（版本 %1）</translation>
     </message>
 </context>
 <context>

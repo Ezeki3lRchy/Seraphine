@@ -10,6 +10,7 @@ from app.common.qfluentwidgets import (ProgressRing, ToolTipFilter, ToolTipPosit
 from app.components.color_label import ColorLabel
 from app.components.tool_tip import CustomToolTip
 from app.common.style_sheet import StyleSheet
+from app.lol.connector import connector
 
 
 class ProgressArc(ProgressRing):
@@ -151,10 +152,19 @@ class RoundLevelAvatar(QWidget):
     def updateAramInfo(self, info):
         self.aramInfo = info
 
-        if not self.mFlyout or not info:
+        if not self.mFlyout:
+            return
+
+        if not info:
+            self.mFlyout.fadeOut()
+            self.mFlyout = None
             return
 
         self.mFlyout.view.updateInfo(info)
+        # rows can appear or disappear, and the name changes the width
+        self.mFlyout.view.layout().activate()
+        self.mFlyout.adjustSize()
+        self.mFlyout.move(self.mFlyout.getPosition())
 
     def enterEvent(self, a0):
         if not self.aramInfo or self.mFlyout:
@@ -163,6 +173,8 @@ class RoundLevelAvatar(QWidget):
         view = AramFlyoutView(self.aramInfo)
 
         self.mFlyout = CustomToolTip(view, self)
+        # no leaveEvent comes when the portrait is deleted under the mouse
+        self.destroyed.connect(self.mFlyout.close)
         self.mFlyout.show()
 
         super().enterEvent(a0)
@@ -179,19 +191,19 @@ class AramFlyoutView(FlyoutViewBase):
     def __init__(self, info, parent=None):
         super().__init__(parent=parent)
 
-        self.damageDealt = 0
-        self.damageReceived = 0
-        self.healingIncrease = 0
-        self.shieldIncrease = 0
+        self.damageDealt = 100
+        self.damageReceived = 100
+        self.healingIncrease = 100
+        self.shieldIncrease = 100
         self.abilityHaste = 0
         self.tenacity = 0
-        self.description = ""
-        self.catName = ""
+        self.attackSpeed = 100
+        self.energyRegeneration = 100
 
         self.vBoxLayout = QVBoxLayout(self)
         self.gridBox = QGridLayout()
 
-        self.titleLabel = QLabel(parent=self)  # 英雄名字(带称号)
+        self.titleLabel = QLabel(parent=self)  # 英雄名字
         self.damageDealtLabel = QLabel(
             self.tr('Damage Dealt: '), parent=self)  # 造成伤害的权重
         self.damageReceivedLabel = QLabel(
@@ -204,6 +216,10 @@ class AramFlyoutView(FlyoutViewBase):
             self.tr('Ability Haste: '), parent=self)  # 技能急速的权重, 是正向属性, 值越大cd越短
         self.tenacityLabel = QLabel(
             self.tr('Tenacity: '), parent=self)  # 韧性的权重
+        self.attackSpeedLabel = QLabel(
+            self.tr('Attack Speed: '), parent=self)  # 总攻速的权重, 仅有调整时显示
+        self.energyRegenerationLabel = QLabel(
+            self.tr('Energy Regeneration: '), parent=self)  # 能量回复的权重, 仅有调整时显示
 
         self.damageDealtValueLabel = ColorLabel(parent=self)  # 造成伤害的权重
         self.damageReceivedValueLabel = ColorLabel(parent=self)  # 受到伤害的权重
@@ -212,9 +228,10 @@ class AramFlyoutView(FlyoutViewBase):
         self.abilityHasteValueLabel = ColorLabel(
             parent=self)  # 技能急速的权重, 是正向属性, 值越大cd越短
         self.tenacityValueLabel = ColorLabel(parent=self)  # 韧性的权重
+        self.attackSpeedValueLabel = ColorLabel(parent=self)  # 总攻速的权重
+        self.energyRegenerationValueLabel = ColorLabel(parent=self)  # 能量回复的权重
 
-        self.descriptionLabel = QLabel(parent=self)  # 额外调整
-        self.powerByLabel = QLabel(self.tr("Powered by: jddld.com"))
+        self.powerByLabel = QLabel(parent=self)
 
         self.updateInfo(info)
 
@@ -232,6 +249,8 @@ class AramFlyoutView(FlyoutViewBase):
         self.shieldIncreaseLabel.setObjectName("shieldIncreaseLabel")
         self.abilityHasteLabel.setObjectName("abilityHasteLabel")
         self.tenacityLabel.setObjectName("tenacityLabel")
+        self.attackSpeedLabel.setObjectName("attackSpeedLabel")
+        self.energyRegenerationLabel.setObjectName("energyRegenerationLabel")
 
         self.damageDealtValueLabel.setObjectName("damageDealtValueLabel")
         self.damageReceivedValueLabel.setObjectName("damageReceivedValueLabel")
@@ -240,8 +259,10 @@ class AramFlyoutView(FlyoutViewBase):
         self.shieldIncreaseValueLabel.setObjectName("shieldIncreaseValueLabel")
         self.abilityHasteValueLabel.setObjectName("abilityHasteValueLabel")
         self.tenacityValueLabel.setObjectName("tenacityValueLabel")
+        self.attackSpeedValueLabel.setObjectName("attackSpeedValueLabel")
+        self.energyRegenerationValueLabel.setObjectName(
+            "energyRegenerationValueLabel")
 
-        self.descriptionLabel.setObjectName("descriptionLabel")
         self.powerByLabel.setObjectName("powerByLabel")
 
         self.titleLabel.setVisible(True)
@@ -254,7 +275,6 @@ class AramFlyoutView(FlyoutViewBase):
 
         self.titleLabel.setAlignment(Qt.AlignCenter)
         self.powerByLabel.setAlignment(Qt.AlignCenter)
-        self.descriptionLabel.setWordWrap(True)
 
     def __initLayout(self):
         self.vBoxLayout.setSizeConstraint(QVBoxLayout.SetMinimumSize)
@@ -265,7 +285,6 @@ class AramFlyoutView(FlyoutViewBase):
 
         self.vBoxLayout.addWidget(self.titleLabel)
         self.vBoxLayout.addLayout(self.gridBox)
-        self.vBoxLayout.addWidget(self.descriptionLabel)
         self.vBoxLayout.addWidget(self.powerByLabel)
 
         self.gridBox.addWidget(self.damageDealtLabel, 0, 0, Qt.AlignLeft)
@@ -284,12 +303,22 @@ class AramFlyoutView(FlyoutViewBase):
             self.abilityHasteValueLabel, 2, 1, Qt.AlignRight)
         self.gridBox.addWidget(self.tenacityLabel, 2, 2, Qt.AlignLeft)
         self.gridBox.addWidget(self.tenacityValueLabel, 2, 3, Qt.AlignRight)
+        self.gridBox.addWidget(self.attackSpeedLabel, 3, 0, Qt.AlignLeft)
+        self.gridBox.addWidget(self.attackSpeedValueLabel, 3, 1, Qt.AlignRight)
+        self.gridBox.addWidget(
+            self.energyRegenerationLabel, 4, 0, Qt.AlignLeft)
+        self.gridBox.addWidget(
+            self.energyRegenerationValueLabel, 4, 1, Qt.AlignRight)
 
     def __updateStyle(self):
         """
         数据更新时调用一下, 把样式更新
         """
-        self.descriptionLabel.setVisible(bool(self.description))
+        for label, valueLabel, value in (
+                (self.attackSpeedLabel, self.attackSpeedValueLabel, self.attackSpeed),
+                (self.energyRegenerationLabel, self.energyRegenerationValueLabel, self.energyRegeneration)):
+            label.setVisible(value != 100)
+            valueLabel.setVisible(value != 100)
 
         self.damageDealtValueLabel.setType(
             self.__getColor(self.damageDealt, 100))
@@ -303,6 +332,10 @@ class AramFlyoutView(FlyoutViewBase):
             self.__getColor(self.abilityHaste, 0))
         self.tenacityValueLabel.setType(
             self.__getColor(self.tenacity, 0))
+        self.attackSpeedValueLabel.setType(
+            self.__getColor(self.attackSpeed, 100))
+        self.energyRegenerationValueLabel.setType(
+            self.__getColor(self.energyRegeneration, 100))
 
     def __getColor(self, val, criterion, isPositive=True) -> str:
         """
@@ -320,27 +353,31 @@ class AramFlyoutView(FlyoutViewBase):
         return "text"
 
     def updateInfo(self, info):
-        self.catName = info.get("catname", "").replace("-", " - ")
-        self.damageDealt = int(info.get("zcsh", "100"))
-        self.damageReceived = int(info.get("sdsh", "100"))
-        self.healingIncrease = int(info.get("zlxl", "100"))
-        self.shieldIncrease = int(info.get("hdxn", "100"))
-        self.abilityHaste = int(info.get("jnjs", "0"))
-        self.tenacity = int(info.get("renxing", "0"))
-        self.description = info.get("description", "")
+        """@param info: AramBuff.getInfoByChampionId"""
+        self.damageDealt = info["damageDealt"]
+        self.damageReceived = info["damageReceived"]
+        self.healingIncrease = info["healing"]
+        self.shieldIncrease = info["shielding"]
+        self.abilityHaste = info["abilityHaste"]
+        self.tenacity = info["tenacity"]
+        self.attackSpeed = info["attackSpeed"]
+        self.energyRegeneration = info["energyRegeneration"]
 
-        if self.description:
-            self.description = self.description.replace(
-                "(", "（").replace(")", "）")
-            self.descriptionLabel.setText(self.description)
+        # the client's name for the champion; the data's English one while it is not connected
+        champs = getattr(connector.manager, 'champs', None) or {}
+        self.titleLabel.setText(champs.get(info["championId"], info["name"]))
+        self.powerByLabel.setText(self.tr(
+            "Powered by: League of Legends Wiki (patch %1)").replace("%1", info["patch"]))
 
-        self.titleLabel.setText(self.catName)
         self.damageDealtValueLabel.setText(f"{self.damageDealt}%")
         self.damageReceivedValueLabel.setText(f"{self.damageReceived}%")
         self.healingIncreaseValueLabel.setText(f"{self.healingIncrease}%")
         self.shieldIncreaseValueLabel.setText(f"{self.shieldIncrease}%")
         self.abilityHasteValueLabel.setText(f"{self.abilityHaste}")
-        self.tenacityValueLabel.setText(f"{self.tenacity}")
+        self.tenacityValueLabel.setText(f"{self.tenacity}%")
+        self.attackSpeedValueLabel.setText(f"{self.attackSpeed}%")
+        self.energyRegenerationValueLabel.setText(
+            f"{self.energyRegeneration}%")
 
         self.__updateStyle()
 

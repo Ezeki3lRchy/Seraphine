@@ -70,6 +70,8 @@ def _selftest():
             'app/resource/qss',
             # the cooldown ledger's database and lane icons
             'app/resource/ledger/ledger_baseline.json',
+            # the ARAM balance numbers
+            'app/resource/aram/aram_buffs.json',
         ] + [f'app/resource/images/icon-position-{lane}.svg'
              for lane in ('top', 'jng', 'mid', 'bot', 'sup')]
         if platform.IS_WINDOWS:

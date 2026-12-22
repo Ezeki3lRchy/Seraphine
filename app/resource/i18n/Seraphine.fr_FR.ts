@@ -28,8 +28,16 @@
         <translation>Ténacité&#xa0;: </translation>
     </message>
     <message>
-        <source>Powered by: jddld.com</source>
-        <translation>Données de jddld.com</translation>
+        <source>Attack Speed: </source>
+        <translation>Vitesse d’attaque&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Energy Regeneration: </source>
+        <translation>Régénération d’énergie&#xa0;: </translation>
+    </message>
+    <message>
+        <source>Powered by: League of Legends Wiki (patch %1)</source>
+        <translation>Données de League of Legends Wiki (patch %1)</translation>
     </message>
 </context>
 <context>

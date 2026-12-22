@@ -40,11 +40,10 @@ class TestRunIsolationTest(unittest.TestCase):
         root = os.path.normcase(os.path.abspath(override))
 
         from app.common import config
-        from app.lol import aram, champions, rank_history
+        from app.lol import champions, rank_history
         derived = {
             'config.LOCAL_PATH': config.LOCAL_PATH,
             'rank_history.storePath': rank_history.storePath,
-            'AramBuff.ARAM_CFG_PATH': aram.AramBuff.ARAM_CFG_PATH,
             'ChampionAlias.CHAMPION_CFG_PATH': champions.ChampionAlias.CHAMPION_CFG_PATH,
         }
         for name, path in derived.items():

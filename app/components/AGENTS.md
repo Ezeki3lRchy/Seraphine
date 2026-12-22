@@ -15,7 +15,7 @@ etc.) with no top-level window logic of its own.
 | `avatar_widget.py` | Summoner avatar display |
 | `champion_icon_widget.py` | Champion portrait icon |
 | `multi_champion_select.py` | Multi-champion picker |
-| `profile_level_icon_widget.py` | Summoner level badge |
+| `profile_level_icon_widget.py` | Summoner level badge, and `AramFlyoutView`: the ARAM balance card shown while the mouse is on a champion portrait. `updateAramInfo(info)` updates an open card, `None` closes it; the card also closes when its portrait is deleted |
 | `summoner_name_button.py` | Clickable summoner-name button (jumps to career) |
 | `multi_lol_path_setting.py` | Multi-client LoL install-path setting |
 | `setting_cards.py` | Fluent setting cards for the settings interface |

@@ -29,7 +29,7 @@
 - **单双排对局信息**会在英雄选择阶段显示已识别的队友，即使开启了主播模式也可查看。
   对手信息在游戏加载时显示。
 - 📊 **所有对局自动查战绩**：匹配、灵活组排、大乱斗和自定义对局都是同样的玩家卡片，同大区召唤师战绩随手查。
-- 🧠 **OP.GG 一键符文出装**：自动显示英雄排行、出装与加点，一键写入符文；大乱斗自动显示英雄 Buff。
+- 🧠 **OP.GG 一键符文出装**：自动显示英雄排行、出装与加点，一键写入符文；大乱斗选人时把鼠标停在队友头像上可查看英雄 Buff。
 - ⏱️ **对局内面板**包括显示双方经济走势和全场装备价值排行的悬浮窗，以及冷却账本。
   点击冷却账本中的敌方技能、召唤师技能（包括海克斯闪现）或装备，即可开始计时。
   两个悬浮窗默认关闭。
@@ -125,7 +125,7 @@ Windows 支持 Riot 和腾讯两种安装方式。
     - 自动接受来自队友的交换英雄 / 楼层请求 ✅
 
   - 外部数据显示
-    - 自动显示大乱斗英雄 Buff 信息 ✅
+    - 大乱斗选人时把鼠标停在队友头像上，显示英雄 Buff 信息 ✅
     - 自动显示 OPGG 英雄排行 ✅
     - 自动显示 OPGG 英雄出装加点，一键设置符文 ✅
 
@@ -504,7 +504,7 @@ Seraphine is not endorsed by Riot Games and does not reflect the views or opinio
       <img src="https://contrib.rocks/image?repo=Zzaphkiel/Seraphine">
     </a>
   </p>
-- 感谢 [大乱斗之家](http://www.jddld.com) 提供大乱斗 Buff 信息服务支持。
+- 大乱斗英雄 Buff 数据来自 [League of Legends Wiki](https://wiki.leagueoflegends.com/en-us/Module:ChampionData/data)（[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)），其中的倍率已换算为百分比。数据文件 `app/resource/aram/aram_buffs.json` 仍按该许可证发布。
 
 ## 许可证 ⚖️
 - 对于非商用行为，Seraphine 使用 [GPLv3](https://github.com/Ezeki3lRchy/Seraphine/blob/main/LICENSE) 许可证。

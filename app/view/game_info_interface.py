@@ -960,8 +960,7 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
 
     def updateChampion(self, championId, icon, aramInfo=None):
         self.avatar.updateIcon(icon)
-        if aramInfo:
-            self.avatar.updateAramInfo(aramInfo)
+        self.avatar.updateAramInfo(aramInfo)
 
         self.championId = championId
         self.summary = summarizeGames(self.gamesInfo, championId)

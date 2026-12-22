@@ -28,8 +28,16 @@
         <translation>行動妨害耐性：</translation>
     </message>
     <message>
-        <source>Powered by: jddld.com</source>
-        <translation>データ提供：jddld.com</translation>
+        <source>Attack Speed: </source>
+        <translation>攻撃速度：</translation>
+    </message>
+    <message>
+        <source>Energy Regeneration: </source>
+        <translation>気回復：</translation>
+    </message>
+    <message>
+        <source>Powered by: League of Legends Wiki (patch %1)</source>
+        <translation>データ提供：League of Legends Wiki（パッチ %1）</translation>
     </message>
 </context>
 <context>

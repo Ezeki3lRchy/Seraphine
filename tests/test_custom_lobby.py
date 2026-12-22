@@ -196,6 +196,7 @@ class LobbyDisconnectTest(unittest.IsolatedAsyncioTestCase):
         data = lobby([member('me', ME), member('p2', 2)], custom=False, queueId=420)
         window = SimpleNamespace(
             _gameStatus='Lobby', _gameStatusSeq=0, _champSelectEpoch=0, isGaming=False,
+            championSelection=mock.Mock(),
             _lobbyRefreshSeq=0, _lobbyRefreshTimer=QTimer(page), _lobbyEnemyShown=False,
             _lobbyQueueFilter=tools.lobbyHistoryQueueFilter(data),
             _lobbyGameInfoCache={'me': dict(player(1), puuid='me'), 'p2': player(2)},
@@ -236,6 +237,7 @@ class LobbyDisconnectTest(unittest.IsolatedAsyncioTestCase):
         await mw.MainWindow._MainWindow__onLolClientEnded(window)
         await refresh
         self.assertIsNone(window.currentSummoner)
+        window.championSelection.reset.assert_called_once_with()
         self.assertEqual(page.allyView.items[2].header.savedNote, '')
         self.assertEqual(atClose, [(None, False, 2, '')])
         window.checkAndSwitchTo.assert_called_once_with(window.startInterface)
