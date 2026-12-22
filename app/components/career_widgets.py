@@ -15,6 +15,7 @@ from app.common.signals import signalBus
 from app.components.animation_frame import ColorAnimationFrame
 from app.components.design_tokens import (palette, numberFont, textFont, resultColor, tint,
                                           opScoreColor, deathsColor, kdaColor)
+from app.components.match_detail_widgets import TABLE_MIN_W
 from app.components.match_widgets import (rankEmblemPath, gameTags, itemTooltipHtml, TAG_COLORS,
                                           tierText, rankMiniPixmap)
 from app.components.paint import drawCard, drawText, drawRuns, drawRoundedPixmap, drawChampion
@@ -100,18 +101,26 @@ class RankCard(QFrame):
             p.drawPixmap(QRectF(10, 30, 80, 80).toRect(), self.emblem)
 
         tier = tierText(entry.get('tier'), entry.get('division'))
-        drawText(p, QRectF(98, 40, 300, 32), tier or self.tr("Unranked"),
-                 numberFont(26), pal['ink'])
+        wins, losses = entry.get('wins', 0), entry.get('losses', 0)
+        record = f"{wins}W {losses}L" if losses else (f"{wins}W" if wins else "")
+        right = w - 18
+        recordFont = numberFont(15, 400)
+        tierW = right - 98 - QFontMetrics(recordFont).horizontalAdvance(record) - 10
+        title = tier or self.tr("Unranked")
+        font = numberFont(26)
+        if QFontMetrics(font).horizontalAdvance(title) > tierW:
+            font = numberFont(22)
+        drawText(p, QRectF(98, 40, tierW, 32),
+                 QFontMetrics(font).elidedText(title, Qt.ElideRight, tierW), font, pal['ink'])
         if tier:
             drawText(p, QRectF(99, 72, 200, 20), f"{entry.get('leaguePoints', 0)} LP",
                      numberFont(14, 400), pal['muted'])
 
         # 赛季胜负 + 胜率条 (其他玩家 LCU 常把负场给 0, 那时只写胜场, 不画会误导的条)
-        wins, losses = entry.get('wins', 0), entry.get('losses', 0)
-        right = w - 18
+        if record:
+            drawText(p, QRectF(right - 200, 40, 200, 22), record,
+                     recordFont, pal['ink'], Qt.AlignRight | Qt.AlignVCenter)
         if losses:
-            drawText(p, QRectF(right - 200, 40, 200, 22), f"{wins}W {losses}L",
-                     numberFont(15, 400), pal['ink'], Qt.AlignRight | Qt.AlignVCenter)
             rate = wins / (wins + losses)
             rateText = f"{round(rate * 100)}%"
             rateFont = numberFont(15)
@@ -125,9 +134,6 @@ class RankCard(QFrame):
             p.setBrush(resultColor('win'))
             p.drawRoundedRect(QRectF(bar.left(), bar.top(), bar.width() * rate, bar.height()),
                               3, 3)
-        elif wins:
-            drawText(p, QRectF(right - 200, 40, 200, 22), f"{wins}W", numberFont(15, 400),
-                     pal['ink'], Qt.AlignRight | Qt.AlignVCenter)
 
         # 赛季最高 / 上赛季: 标签 + 数值, 不用点号串起来
         x = 18
@@ -429,11 +435,14 @@ class RecentSummaryCard(QFrame):
         cell, gap = self.CELL, self.CELL_GAP
         drawText(p, QRectF(22, y, 110, cell), self.tr("Activity"), labelFont, muted)
 
-        cellsX = 132 + 28
+        halves = (self.tr("AM"), self.tr("PM"))
+        metrics = QFontMetrics(labelFont)
+        halfW = max(28, max(metrics.horizontalAdvance(label) for label in halves) + 6)
+        cellsX = 132 + halfW
         self.hourRects = []
-        for row, half in enumerate((self.tr("AM"), self.tr("PM"))):
+        for row, half in enumerate(halves):
             cy = y + row * (cell + 4)
-            drawText(p, QRectF(132, cy, 28, cell), half, labelFont, muted)
+            drawText(p, QRectF(132, cy, halfW, cell), half, labelFont, muted)
             for col in range(12):
                 hour = row * 12 + col
                 n = self.hours[hour]['games']
@@ -512,6 +521,7 @@ class CareerGameRow(ColorAnimationFrame):
 
         super().__init__(type=type, parent=parent)
         self.setProperty('pressed', False)
+        self.setMinimumWidth(TABLE_MIN_W)  # Same minimum as the expanded match below this row.
         self.setFixedHeight(self.HEIGHT)
         self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
         self.setMouseTracking(True)
@@ -536,6 +546,8 @@ class CareerGameRow(ColorAnimationFrame):
                            'lose': self.tr("Defeat")}[type]
         self.agoText = timeAgo(game['timeStamp'])
         self.durationText = durationText(secs)
+        self.modeText = QFontMetrics(textFont(13, True)).elidedText(
+            game.get('name') or '', Qt.ElideRight, self.INFO_W)
 
         # 命中区域, 绘制时按当前宽度算出
         self.itemRects = []
@@ -692,7 +704,10 @@ class CareerGameRow(ColorAnimationFrame):
                 RichToolTip.showText(e.globalPos(), self.scoreTip, self, self.scoreRect)
                 return True
             if self.infoRect.contains(pos):
-                RichToolTip.showText(e.globalPos(), self.game.get('time', ''), self, self.infoRect)
+                tip = self.game.get('time', '')
+                if self.modeText != (self.game.get('name') or ''):
+                    tip = f"{self.game['name']}\n{tip}".strip()
+                RichToolTip.showText(e.globalPos(), tip, self, self.infoRect)
                 return True
             RichToolTip.hideText()
             e.ignore()
@@ -776,7 +791,7 @@ class CareerGameRow(ColorAnimationFrame):
 
         # 左: 模式 / 多久前 / 结果 + 时长
         x = m
-        drawText(p, QRectF(x, 14, self.INFO_W, 20), self.game['name'], textFont(13, True), ink)
+        drawText(p, QRectF(x, 14, self.INFO_W, 20), self.modeText, textFont(13, True), ink)
         drawText(p, QRectF(x, 34, self.INFO_W, 18), self.agoText, textFont(12), muted)
         end = drawRuns(p, x, 62, 22, ((self.resultText, textFont(14, True),
                                        color if self.resultType != 'remake' else muted),))
@@ -804,33 +819,39 @@ class CareerGameRow(ColorAnimationFrame):
             p.drawPixmap(QRectF(x, top, self.SMALL, self.SMALL).toRect(), self.rune)
         x += self.SMALL + 16
 
-        # K / D / A (记分牌数字) + KDA
-        kdaTop = h / 2 - 24
-        bold, thin = numberFont(21), numberFont(21, 300)
-        drawRuns(p, x, kdaTop, 28, ((str(self.game['kills']), bold, ink),
-                                    (" / ", thin, muted),
-                                    (str(self.game['deaths']), bold, deaths),
-                                    (" / ", thin, muted),
-                                    (str(self.game['assists']), bold, ink)))
+        # Budget for the roster before it arrives. On narrow rows, stack KDA,
+        # items and badges in one column instead of moving stats over the items.
+        itemsW = 7 * self.ITEM + 6 * 3
+        right = w - m
+        playerRoom = right - self.STATS_W - 18 - 8
+        preferredStatsX = playerRoom - 2 * self.CHIP_W
+        compact = preferredStatsX < x + self.KDA_W + 8 + itemsW + 12
+        itemsX = x if compact else x + self.KDA_W + 8
+        statsX = max(itemsX + itemsW + 12, min(itemsX + itemsW + 27, preferredStatsX))
+
+        kdaTop = 5 if compact else h / 2 - 24
+        size = 18 if compact else 21
+        bold, thin = numberFont(size), numberFont(size, 300)
+        end = drawRuns(p, x, kdaTop, 28, ((str(self.game['kills']), bold, ink),
+                                          (" / ", thin, muted),
+                                          (str(self.game['deaths']), bold, deaths),
+                                          (" / ", thin, muted),
+                                          (str(self.game['assists']), bold, ink)))
         kda = (self.game['kills'] + self.game['assists']) / max(self.game['deaths'], 1)
-        drawRuns(p, x, kdaTop + 30, 18, ((f"{kda:.2f}:1", numberFont(13),
-                                          kdaColor(kda) or muted),
+        ratioX, ratioY = (end + 12, kdaTop + 6) if compact else (x, kdaTop + 30)
+        drawRuns(p, ratioX, ratioY, 18, ((f"{kda:.2f}:1", numberFont(13), kdaColor(kda) or muted),
                                          ("  KDA", textFont(12), muted)))
-        x += self.KDA_W + 8
-        itemsX = x
-        # 物品列定宽, 数据紧跟其后; 多出来的宽度留在玩家列表之前
-        statsX = itemsX + 7 * (self.ITEM + 3) + 24
 
         # 右: 本局 10 名玩家 (两队各一列)
-        right = w - m
         self.playerRects = []
         if self.teams:
-            playersX = right - 2 * self.CHIP_W - 8
+            chipW = min(self.CHIP_W, (playerRoom - statsX) // 2)
+            playersX = right - 2 * chipW - 8
             rowH = 18
             playersTop = (h - 5 * rowH) / 2
             for column, team in enumerate(self.teams):
                 for row, player in enumerate(team):
-                    px = playersX + column * (self.CHIP_W + 8)
+                    px = playersX + column * (chipW + 8)
                     py = playersTop + row * rowH
                     drawRoundedPixmap(p, self.playerIcons[id(player)],
                                       QRectF(px, py + 1, 16, 16), 3)
@@ -838,26 +859,26 @@ class CareerGameRow(ColorAnimationFrame):
                     nameFont = textFont(13, isSelf)
                     # 只画名字, #tag 留给悬停提示
                     name = QFontMetrics(nameFont).elidedText(
-                        player['name'] or "?", Qt.ElideRight, self.CHIP_W - 22)
-                    drawText(p, QRectF(px + 21, py, self.CHIP_W - 21, rowH), name,
+                        player['name'] or "?", Qt.ElideRight, chipW - 22)
+                    drawText(p, QRectF(px + 21, py, chipW - 21, rowH), name,
                              nameFont, ink if isSelf else muted)
                     self.playerRects.append(
-                        (QRect(int(px), int(py), self.CHIP_W, rowH), player))
-            right = playersX - 18
+                        (QRect(int(px), int(py), chipW, rowH), player))
 
         # 参团率 / 补刀 / 金币: 灰色标签 + 墨色数字
         # 有对线得分 (对线 30 : 70) / 平均段位 ([徽章] 黄金 IV) 时各多一行, 行距收紧
-        statsX = min(statsX, right - self.STATS_W)
         pitch, above = self.STATS_LAYOUT[3 + bool(self.laning) + bool(self.avgRankText)]
         statsTop = h / 2 - above
-        for i, (label, value, size) in enumerate(((self.tr("KP"), self.kpValue, 16),
-                                                  (self.tr("CS"), self.csValue, 14),
-                                                  (self.tr("Gold"), self.goldValue, 14))):
+        stats = ((self.tr("KP"), self.kpValue, 16), (self.tr("CS"), self.csValue, 14),
+                 (self.tr("Gold"), self.goldValue, 14))
+        metrics = QFontMetrics(textFont(12))
+        labelW = max(40, max(metrics.horizontalAdvance(label) for label, _, _ in stats) + 6)
+        for i, (label, value, size) in enumerate(stats):
             if not value:
                 continue
             y = statsTop + i * pitch
-            drawText(p, QRectF(statsX, y, 40, 20), label, textFont(12), muted)
-            drawText(p, QRectF(statsX + 40, y, self.STATS_W - 40, 20), value,
+            drawText(p, QRectF(statsX, y, labelW, 20), label, textFont(12), muted)
+            drawText(p, QRectF(statsX + labelW, y, self.STATS_W - labelW, 20), value,
                      numberFont(size, 600 if i == 0 else 400), ink)
         self.statsRect = QRect(int(statsX), int(statsTop), self.STATS_W, 3 * pitch + 2)
         self.laningRect = QRect()
@@ -885,7 +906,7 @@ class CareerGameRow(ColorAnimationFrame):
 
         # 物品 (空格画发丝线框) + 标签
         self.itemRects = []
-        itemsTop = h / 2 - self.ITEM - 4
+        itemsTop = h / 2 - self.ITEM / 2 - 2 if compact else h / 2 - self.ITEM - 4
         for i, (pixmap, itemId) in enumerate(self.items):
             rect = QRectF(itemsX + i * (self.ITEM + 3), itemsTop, self.ITEM, self.ITEM)
             if itemId:

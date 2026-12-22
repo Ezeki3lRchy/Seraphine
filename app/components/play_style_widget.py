@@ -665,7 +665,8 @@ class PlayStyleView(QFrame):
                                                                   rect.height()),
                                      rect.height()), rect.height() / 2, rect.height() / 2)
 
-    COL_WR, COL_GAMES, COL_SHARE = 52, 62, 44
+    # Keep the same total width, leaving a gap before "Victoires (%)".
+    COL_WR, COL_GAMES, COL_SHARE = 64, 50, 44
 
     def __columnHeads(self, p, pal, right, y, games=True):
         """small 'Share  Games  Win rate' captions over the record columns"""

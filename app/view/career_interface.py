@@ -1,12 +1,13 @@
 import asyncio
 import time
+from html import escape
 from qasync import asyncSlot
 import pyperclip
 from PySide6.QtWidgets import (QHBoxLayout, QLabel, QVBoxLayout, QSpacerItem,
                              QSizePolicy, QTableWidgetItem, QHeaderView,
                              QWidget, QFrame, QStackedWidget)
 from PySide6.QtCore import Qt, Signal, QTimer, QSignalBlocker
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QFont, QPainter
 from ..common.qfluentwidgets import (TableWidget, PushButton,
                                      SmoothScrollArea, ToolTipFilter, setCustomStyleSheet,
                                      ToolTipPosition, ToolButton, IndeterminateProgressRing,
@@ -14,6 +15,7 @@ from ..common.qfluentwidgets import (TableWidget, PushButton,
                                      InfoBarPosition, SegmentedWidget, FluentIcon, setFont)
 
 from app.components.career_widgets import RankCard, RecentSummaryCard, CareerGameRow, tierText
+from app.components.elided_text import ElidedText
 from app.components.history_filters import HistoryFilters
 from app.lol.history_filter import BOT_PUUID, HistoryFilter, historyParticipants, matchesHistory
 from app.components.performance_widget import PerformancePanel
@@ -47,8 +49,25 @@ TAG = "CareerInterface"
 
 
 class NameLabel(QLabel):
+    def setText(self, text):
+        super().setText(text)
+        self.setToolTip(f"<qt>{escape(text)}</qt>" if text else "")
+
     def text(self) -> str:
         return super().text().replace("🔒", '')
+
+    def paintEvent(self, event):
+        # The copy button needs the original name. Only shorten what is painted,
+        # keeping the lock at the end of a private player's name.
+        rect = self.contentsRect()
+        text = super().text()
+        short = self.fontMetrics().elidedText(text, Qt.ElideMiddle, rect.width())
+        if short == text:
+            return super().paintEvent(event)
+        painter = QPainter(self)
+        painter.setPen(self.palette().windowText().color())
+        painter.drawText(rect, self.alignment(), short)
+        painter.end()
 
 
 class TagLineLabel(QLabel):
@@ -182,6 +201,8 @@ class CareerInterface(SeraphineInterface):
 
         self.name.setObjectName("name")
         self.name.setAlignment(Qt.AlignCenter)
+        self.name.setTextFormat(Qt.PlainText)
+        self.name.setMinimumWidth(64)
         self.tagLineLabel.setObjectName("tagLineLabel")
         self.nameLevelVLayout.setObjectName("nameLevelVLayout")
 
@@ -254,7 +275,7 @@ class CareerInterface(SeraphineInterface):
             setFont(button, 13, QFont.DemiBold)
             css = "SegmentedItem { padding: 0 6px; }"
             setCustomStyleSheet(button, css, css)
-            button.setFixedSize(button.fontMetrics().horizontalAdvance(label) + 26, 34)
+            button.setFixedSize(button.fontMetrics().horizontalAdvance(label) + 22, 34)
         self.queueFilter.setCurrentItem('0')
         self.queueFilter.currentItemChanged.connect(self.__updateGameInfo)
         self.historyFilters.changed.connect(self.__updateGameInfo)
@@ -1182,8 +1203,11 @@ class TeammateInfoBar(ColorAnimationFrame):
 
         self.icon = RoundIcon(summoner['icon'], 40, 4, 4)
         self.name = SummonerName(summoner['name'] or '?', tagLine=summoner.get('tagLine'))
+        self.name.setWordWrap(False)
+        self.nameText = ElidedText(self.name, summoner['name'] or '?', Qt.ElideRight)
         if summoner.get('tagLine'):
-            self.name.setToolTip(f"{summoner['name']}#{summoner['tagLine']}")
+            fullName = f"{self.nameText.fullText}#{summoner['tagLine']}"
+            self.name.setToolTip(f"<qt>{escape(fullName)}</qt>")
 
         self.totalTitle = QLabel(self.tr("Total: "))
         self.totalLabel = QLabel(str(summoner["total"]))
@@ -1201,10 +1225,8 @@ class TeammateInfoBar(ColorAnimationFrame):
             lambda: signalBus.toCareerInterface.emit(summoner['puuid']))
 
     def __initWidget(self):
-        self.name.setFixedWidth(180)
-        self.totalLabel.setFixedWidth(40)
-        self.winsLabel.setFixedWidth(40)
-        self.lossesLabel.setFixedWidth(40)
+        for label in (self.totalLabel, self.winsLabel, self.lossesLabel):
+            label.setMinimumWidth(24)
 
         self.totalLabel.setObjectName('totalLabel')
         self.winsLabel.setObjectName("winsLabel")
@@ -1219,7 +1241,7 @@ class TeammateInfoBar(ColorAnimationFrame):
 
     def __initLayout(self):
         self.hBoxLayout.addWidget(self.icon)
-        self.hBoxLayout.addWidget(self.name)
+        self.hBoxLayout.addWidget(self.name, 1)
         self.hBoxLayout.addWidget(self.totalTitle)
         self.hBoxLayout.addWidget(self.totalLabel)
         self.hBoxLayout.addWidget(self.winsTitle)

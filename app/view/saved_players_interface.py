@@ -20,6 +20,7 @@ from app.common.style_sheet import StyleSheet
 from app.components.career_widgets import timeAgo
 from app.components.champion_icon_widget import RoundIcon
 from app.components.draggable_widget import DraggableItem, ItemsDraggableWidget
+from app.components.elided_text import ElidedText
 from app.components.match_widgets import tierText
 from app.components.seraphine_interface import SeraphineInterface
 from app.lol import saved_players
@@ -65,12 +66,14 @@ class SavedPlayerRow(DraggableItem):
         name = entry.get('name') or '?'
         if unreachable:
             name = self.tr("%1 (cached name)").replace("%1", name)
-        self.nameLabel = QLabel(name)
+        self.nameLabel = QLabel()
+        self.nameText = ElidedText(self.nameLabel, name)
         if unreachable:
             sub = self.tr("Couldn't load from this server")
         else:
             sub = self.tr("Saved %1").replace("%1", timeAgo(entry.get('added', 0) * 1000))
-        self.subLabel = QLabel(sub)
+        self.subLabel = QLabel()
+        self.subText = ElidedText(self.subLabel, sub, Qt.ElideRight)
         self.noteButton = TransparentPushButton(FluentIcon.TAG, '')
         self.noteEdit = LineEdit()
         self.editing = False
@@ -124,8 +127,7 @@ class SavedPlayerRow(DraggableItem):
         self.textLayout.setSpacing(2)
         self.textLayout.addWidget(self.nameLabel)
         self.textLayout.addWidget(self.subLabel)
-        self.hBoxLayout.addLayout(self.textLayout)
-        self.hBoxLayout.addStretch(1)
+        self.hBoxLayout.addLayout(self.textLayout, 1)
 
         self.hBoxLayout.addWidget(self.noteButton)
         self.hBoxLayout.addWidget(self.noteEdit)

@@ -22,6 +22,7 @@ from app.common.config import cfg
 from app.common.signals import signalBus
 from app.common import perf_log
 from app.components.champion_icon_widget import RoundIcon, RoundedLabel
+from app.components.elided_text import ElidedText
 from app.components.match_widgets import ItemIcon
 from app.components.match_detail_widgets import DetailTeamTable, TeamCompareBar, teamMaxima
 from app.components.match_build_widgets import DetailModeBar, MatchBuildView
@@ -562,8 +563,9 @@ class SummonerInfoBar(QFrame):
             self.setProperty("current", True)
 
         self.summonerName.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
-        self.summonerName.setSizePolicy(
-            QSizePolicy.Expanding, QSizePolicy.Minimum)
+        self.summonerName.setWordWrap(False)
+        # SummonerName.text() strips the privacy lock from the displayed name.
+        self.nameText = ElidedText(self.summonerName, QLabel.text(self.summonerName))
 
         self.runeIcon.setPicture(QPixmap(summoner["runeIcon"]) if summoner.get("runeIcon") else QPixmap())
         self.runeIcon.setFixedSize(23, 23)
@@ -645,7 +647,7 @@ class SummonerInfoBar(QFrame):
         self.hBoxLayout.addLayout(self.spellsLayout)
         self.hBoxLayout.addWidget(self.levelLabel)
         self.hBoxLayout.addWidget(self.championIconLabel)
-        self.hBoxLayout.addWidget(self.summonerName, alignment=Qt.AlignVCenter)
+        self.hBoxLayout.addWidget(self.summonerName, 1, Qt.AlignVCenter)
         self.hBoxLayout.addSpacing(4)
         self.hBoxLayout.addSpacerItem(QSpacerItem(
             1, 1, QSizePolicy.Minimum, QSizePolicy.Minimum))
