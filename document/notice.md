@@ -6,6 +6,22 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.37
+- **Auto select champion** and **Auto ban champion** now skip every champion that is already banned and use the next one in your list.
+  If the champion you are showing gets banned, Seraphine shows the next one from your list.
+  Auto ban also checks the champions banned during its delay, and sends one ban.
+  **Game Information** keeps following your team's champions while Auto ban waits.
+- **Completed before timeout** now also works for the first player of the blue team.
+  A dodge while it waits no longer shows an error.
+- When you lock a champion in a queue with roles, **OP.GG** shows the ranked build for your own role.
+  Choosing a champion again after you change a filter, or after a failed load, now loads the right build.
+- Fixed the **Set rune page** button in **OP.GG**, which did not change your rune page.
+  Seraphine now makes the new page before it deletes the old one.
+  If every page slot is in use, it deletes the old page first and puts it back if the new page fails.
+- **ARAM** champion buffs are back.
+  In ARAM champion select, rest the mouse on a teammate's portrait in **Game Information** to see them.
+  The numbers come with Seraphine and are from the League of Legends Wiki.
+
 ### v1.4.36
 - **Game Information** now shows each player's account level below their name.
   The mastery badge stays on the champion portrait, so you can see both at once.
