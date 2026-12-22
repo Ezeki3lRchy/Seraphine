@@ -3,9 +3,9 @@ import traceback
 
 from qasync import asyncSlot
 from PySide6.QtGui import QColor, QPainter, QIcon, QShowEvent, QGuiApplication
-from PySide6.QtCore import Qt, Signal, QSize, QRect, QEvent
+from PySide6.QtCore import Qt, Signal, QSize, QRectF, QEvent
 from PySide6.QtWidgets import (QHBoxLayout, QStackedWidget, QWidget, QLabel,
-                             QFrame, QVBoxLayout, QSpacerItem, QSizePolicy)
+                             QFrame, QVBoxLayout)
 
 
 from app.common.icons import Icon
@@ -17,9 +17,8 @@ from app.common.config import qconfig, cfg
 from app.common.style_sheet import StyleSheet
 from app.common.signals import signalBus
 from app.common.util import getLolClientWindowPos
-from app.common import platform
 from app.common.qfluentwidgets import (FramelessWindow, isDarkTheme, BackgroundAnimationWidget,
-                                       FluentTitleBar,  ComboBox, BodyLabel, ToolTipFilter,
+                                       FluentTitleBar, ComboBox, CaptionLabel, ToolTipFilter,
                                        ToolTipPosition, IndeterminateProgressRing, PushButton, SearchLineEdit, ToolButton,
                                        FlyoutViewBase, Flyout)
 from app.components.transparent_button import TransparentToggleButton
@@ -27,6 +26,7 @@ from app.view.opgg_tier_interface import TierInterface
 from app.view.opgg_build_interface import BuildInterface
 
 TAG = 'OpggWindow'
+WINDOW_SIZE = QSize(640, 826)
 
 
 class OpggWindowBase(BackgroundAnimationWidget, FramelessWindow):
@@ -39,7 +39,7 @@ class OpggWindowBase(BackgroundAnimationWidget, FramelessWindow):
 
         self.setTitleBar(FluentTitleBar(self))
         self.setMicaEffectEnabled(self._isMicaEnabled)
-        self.setContentsMargins(0, 36, 0, 0)
+        self.setContentsMargins(0, self.titleBar.height(), 0, 0)
 
         self.titleBar.hBoxLayout.setContentsMargins(14, 0, 0, 0)
         self.titleBar.maxBtn.setVisible(False)
@@ -134,7 +134,7 @@ class OpggWindow(OpggWindowBase):
         self.debugButton.setFixedSize(33, 33)
         self.debugButton.clicked.connect(self.__onDebugButtonClicked)
 
-        self.versionLabel = BodyLabel()
+        self.versionLabel = CaptionLabel()
 
         self.stackedWidget = QStackedWidget()
         self.tierInterface = TierInterface()
@@ -158,7 +158,7 @@ class OpggWindow(OpggWindowBase):
         self.setHomeInterfaceEnabled(True)
 
     def __initWindow(self):
-        self.setFixedSize(640, 826)
+        self.setFixedSize(WINDOW_SIZE)
         self.setWindowIcon(QIcon("app/resource/images/opgg.svg"))
         self.setWindowTitle("OP.GG")
 
@@ -258,10 +258,11 @@ class OpggWindow(OpggWindowBase):
         self.filterLayout.addWidget(self.tierComboBox)
         self.filterLayout.addWidget(self.positionComboBox)
         self.filterLayout.addWidget(self.debugButton)
-        self.filterLayout.addSpacerItem(QSpacerItem(
-            0, 0, QSizePolicy.Expanding,  QSizePolicy.Fixed))
-        self.filterLayout.addWidget(self.versionLabel)
-        self.filterLayout.addSpacing(4)
+        self.filterLayout.addStretch()
+
+        # Long region and rank names need the full filter row.
+        self.versionLabel.setContentsMargins(12, 0, 0, 0)
+        self.titleBar.hBoxLayout.insertWidget(2, self.versionLabel, 0, Qt.AlignVCenter)
 
         self.stackedWidget.addWidget(self.tierInterface)
         self.stackedWidget.addWidget(self.buildInterface)
@@ -516,35 +517,36 @@ class OpggWindow(OpggWindowBase):
     def showEvent(self, a0: QShowEvent) -> None:
         """在显示的时候，自动显示在客户端正右侧"""
 
-        size: QSize = self.size()
-        pos = getLolClientWindowPos()
-
-        if not pos:
-            self.__moveRightCenter()
-            return super().showEvent(a0)
-
-        # 别问为什么要这么算，我也不知道，反正它能跑
-        dpi = self.devicePixelRatioF()
-        x = pos.right()
-        y = pos.center().y() - size.height() * dpi / 2
-        rect = QRect(int(x / dpi), int(y / dpi), size.width(), size.height())
-
-        # 如果超出右边界，则直接 return 了
-        screenWidth = platform.get_system_metrics(0)
-        if (rect.left() + size.width()) * dpi > screenWidth:
-            self.__moveRightCenter()
-            return super().showEvent(a0)
-
-        self.setGeometry(rect)
+        self.__moveRightCenter()
         return super().showEvent(a0)
 
     def __moveRightCenter(self):
-        """
-        将窗口移动到屏幕最右侧的中心
-        """
-        desktop = QGuiApplication.primaryScreen().availableGeometry()
-        w, h = desktop.width(), desktop.height()
-        self.move(w - self.width(), h // 2 - self.height() // 2)
+        """Fit beside the client, or centre on the right edge of the work area."""
+        area = QGuiApplication.primaryScreen().availableGeometry()
+        client = getLolClientWindowPos()
+        anchor = None
+        if client:
+            # Windows gives us physical pixels. Qt scales each screen's size
+            # without scaling its origin, so convert relative to that screen.
+            for screen in QGuiApplication.screens():
+                bounds = QRectF(screen.geometry())
+                scale = screen.devicePixelRatio()
+                bounds.setSize(bounds.size() * scale)
+                if bounds.contains(client.center()):
+                    area = screen.availableGeometry()
+                    anchor = (bounds.x() + (client.right() - bounds.x()) / scale,
+                              bounds.y() + (client.center().y() - bounds.y()) / scale)
+                    break
+
+        self.setFixedSize(WINDOW_SIZE.boundedTo(area.size()))
+        right = area.x() + area.width() - self.width()
+        bottom = area.y() + area.height() - self.height()
+        if anchor and area.x() <= anchor[0] <= right:
+            x = round(anchor[0])
+            y = round(anchor[1] - self.height() / 2)
+        else:
+            x, y = right, area.y() + (area.height() - self.height()) // 2
+        self.move(x, min(max(y, area.y()), bottom))
 
     def setHomeInterfaceEnabled(self, enabeld):
         interface = self.homeInterface if enabeld else self.tierInterface

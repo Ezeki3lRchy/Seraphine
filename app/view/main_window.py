@@ -386,8 +386,10 @@ class MainWindow(FluentWindow):
 
         # set the maximum width
         self.navigationInterface.setExpandWidth(250)
-        self.navigationInterface.setMinimumExpandWidth(self.minimumWidth())
-        self.navigationInterface.expand(useAni=False)
+        expandedWidth = cfg.windowSize.defaultValue.width()
+        self.navigationInterface.setMinimumExpandWidth(expandedWidth)
+        if self.width() >= expandedWidth:
+            self.navigationInterface.expand(useAni=False)
 
     def __conncetSignalToSlot(self):
         # From listener:
@@ -485,7 +487,12 @@ class MainWindow(FluentWindow):
         self.mainWindowHide.connect(self.__onWindowHide)
 
     def __initWindow(self):
-        self.setMinimumSize(1134, 826)
+        # A saved size may belong to a larger monitor or a lower display scale.
+        desktop = QGuiApplication.primaryScreen().availableGeometry()
+        minimum = cfg.windowSize.defaultValue.boundedTo(desktop.size())
+        self.windowSize = self.windowSize.expandedTo(minimum).boundedTo(desktop.size())
+        self.setMinimumSize(minimum)
+        self.resize(self.windowSize)
         self.setWindowIcon(QIcon("app/resource/images/logo.png"))
         self.setWindowTitle("Seraphine")
 
@@ -522,9 +529,8 @@ class MainWindow(FluentWindow):
         self.splashScreen.setIconSize(QSize(106, 106))
         self.splashScreen.raise_()
 
-        desktop = QGuiApplication.primaryScreen().availableGeometry()
-        w, h = desktop.width(), desktop.height()
-        self.move(w // 2 - self.width() // 2, h // 2 - self.height() // 2)
+        self.move(desktop.x() + (desktop.width() - self.width()) // 2,
+                  desktop.y() + (desktop.height() - self.height()) // 2)
 
         self.show()
 

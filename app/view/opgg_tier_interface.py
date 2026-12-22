@@ -1,15 +1,21 @@
 
-from PySide6.QtWidgets import (QHBoxLayout, QWidget, QLabel, QFrame,
-                             QVBoxLayout, QSpacerItem, QSizePolicy)
+from PySide6.QtWidgets import QHBoxLayout, QWidget, QLabel, QFrame, QVBoxLayout
 from PySide6.QtCore import Qt, Signal, QEasingCurve
+from PySide6.QtGui import QFontMetrics
 from qasync import asyncSlot
 
 from app.components.animation_frame import ColorAnimationFrame
+from app.components.design_tokens import textFont
+from app.components.elided_text import ElidedText
 from app.components.transparent_button import TransparentButton
 from app.components.champion_icon_widget import RoundIcon, RoundedLabel
 from app.common.signals import signalBus
 from app.common.style_sheet import StyleSheet
 from app.common.qfluentwidgets import BodyLabel, SmoothScrollArea, FlowLayout
+
+
+TIER_WIDTH = 52
+COUNTERS_WIDTH = 84
 
 
 class TierInterface(QFrame):
@@ -87,7 +93,7 @@ class TierListWidget(QFrame):
         self.scrollArea.delegate.vScrollBar.resetValue(0)
         self.scrollArea.verticalScrollBar().setSliderPosition(0)
 
-        self.items = [ListItem(0, x) for x in data]
+        self.items = [ListItem(0, x, self.titleBar.rateWidths) for x in data]
         self.__update()
         self.titleBar.resetSelected()
 
@@ -161,20 +167,15 @@ class ListTitleBar(QFrame):
         self.__initLayout()
 
     def __initLayout(self):
-        self.hBoxLayout.setContentsMargins(17, 6, 28, 6)
+        self.hBoxLayout.setContentsMargins(16, 6, 31, 6)
+        self.hBoxLayout.setSpacing(2)
 
         self.hBoxLayout.addWidget(self.counterLabel, alignment=Qt.AlignCenter)
-        # self.hBoxLayout.addSpacing()
-        self.hBoxLayout.addWidget(self.championLabel, alignment=Qt.AlignCenter)
-        self.hBoxLayout.addSpacerItem(QSpacerItem(
-            0, 0, QSizePolicy.Expanding, QSizePolicy.Fixed))
+        self.hBoxLayout.addWidget(self.championLabel, 1, Qt.AlignLeft)
         self.hBoxLayout.addWidget(self.rankLabel, alignment=Qt.AlignCenter)
-        # self.hBoxLayout.addSpacing(1)
         self.hBoxLayout.addWidget(self.winRateLabel, alignment=Qt.AlignCenter)
-        self.hBoxLayout.addSpacing(1)
         self.hBoxLayout.addWidget(self.pickRateLabel, alignment=Qt.AlignCenter)
         self.hBoxLayout.addWidget(self.banRateLabel, alignment=Qt.AlignCenter)
-        self.hBoxLayout.addSpacing(8)
         self.hBoxLayout.addWidget(self.countersLabel, alignment=Qt.AlignCenter)
 
     def __initWidget(self):
@@ -186,13 +187,16 @@ class ListTitleBar(QFrame):
         self.championLabel.setAlignment(Qt.AlignCenter)
         self.championLabel.setObjectName("championLabel")
 
-        width = 70
-
-        self.rankLabel.setFixedWidth(50)
-        self.winRateLabel.setFixedWidth(width)
-        self.pickRateLabel.setFixedWidth(width)
-        self.banRateLabel.setFixedWidth(width)
-        self.countersLabel.setFixedWidth(80)
+        self.rankLabel.setFixedWidth(TIER_WIDTH)
+        self.countersLabel.setFixedWidth(COUNTERS_WIDTH)
+        # Sorting makes the selected header bold. Reserve its width in every row.
+        self.rankLabel.setFont(textFont(12))
+        metrics = QFontMetrics(textFont(12, True))
+        rates = (self.winRateLabel, self.pickRateLabel, self.banRateLabel)
+        self.rateWidths = tuple(max(68, metrics.horizontalAdvance(b.text()) + 14) for b in rates)
+        for button, width in zip(rates, self.rateWidths):
+            button.setFont(textFont(12))
+            button.setFixedWidth(width)
 
         self.rankLabel.clicked.connect(
             lambda: self.__onSortButtonClicked("rank"))
@@ -225,7 +229,7 @@ class ListTitleBar(QFrame):
 
 
 class ListItem(ColorAnimationFrame):
-    def __init__(self, number, info, parent: QWidget = None):
+    def __init__(self, number, info, rateWidths, parent: QWidget = None):
         super().__init__(type=f"tier{info['tier']}", parent=parent)
         # super().__init__(type="default", parent=parent)
 
@@ -243,6 +247,7 @@ class ListItem(ColorAnimationFrame):
 
         self.numberLabel = BodyLabel(str(number))
         self.nameLabel = BodyLabel(info.get("name"))
+        self.nameText = ElidedText(self.nameLabel, self.name, Qt.ElideRight)
         self.championIcon = RoundIcon(info.get("icon"), 28, 2, 2)
         self.tierLabel = RoundedLabel(tierIcon, borderWidth=0, radius=0)
 
@@ -275,23 +280,19 @@ class ListItem(ColorAnimationFrame):
             icon = BodyLabel("--")
             self.countersLayout.addWidget(icon)
 
-        self.__initWidget()
+        self.__initWidget(rateWidths)
         self.__initLayout()
 
-    def __initWidget(self):
+    def __initWidget(self, rateWidths):
         self.numberLabel.setFixedWidth(30)
         self.numberLabel.setAlignment(Qt.AlignCenter)
         self.winRateLabel.setAlignment(Qt.AlignCenter)
         self.pickRateLabel.setAlignment(Qt.AlignCenter)
         self.banRateLabel.setAlignment(Qt.AlignCenter)
 
-        width = 70
-
-        # self.tierLabel.setFixedWidth(50)
-        self.winRateLabel.setFixedWidth(width)
-        self.pickRateLabel.setFixedWidth(width)
-        self.banRateLabel.setFixedWidth(width)
-        self.countersLabel.setFixedWidth(80)
+        for label, width in zip((self.winRateLabel, self.pickRateLabel, self.banRateLabel), rateWidths):
+            label.setFixedWidth(width)
+        self.countersLabel.setFixedWidth(COUNTERS_WIDTH)
 
         self.nameLabel.setContentsMargins(0, 0, 0, 2)
         # self.tierLabel.setContentsMargins(0, 0, 0, 2)
@@ -305,19 +306,20 @@ class ListItem(ColorAnimationFrame):
         self.countersLayout.setContentsMargins(0, 0, 0, 0)
         self.countersLayout.setSpacing(2)
 
+        self.hBoxLayout.setContentsMargins(9, 9, 9, 9)
+        self.hBoxLayout.setSpacing(2)
         self.hBoxLayout.addWidget(self.numberLabel, alignment=Qt.AlignCenter)
-        self.hBoxLayout.addSpacing(6)
+        self.hBoxLayout.addSpacing(4)
         self.hBoxLayout.addWidget(self.championIcon, alignment=Qt.AlignCenter)
         self.hBoxLayout.addSpacing(6)
-        self.hBoxLayout.addWidget(self.nameLabel, alignment=Qt.AlignCenter)
-        self.hBoxLayout.addSpacerItem(QSpacerItem(
-            0, 0, QSizePolicy.Expanding, QSizePolicy.Fixed))
+        self.hBoxLayout.addWidget(self.nameLabel, 1)
+        inset = (TIER_WIDTH - self.tierLabel.sizeHint().width()) // 2
+        self.hBoxLayout.addSpacing(inset)
         self.hBoxLayout.addWidget(self.tierLabel, alignment=Qt.AlignCenter)
-        self.hBoxLayout.addSpacing(13)
+        self.hBoxLayout.addSpacing(inset)
         self.hBoxLayout.addWidget(self.winRateLabel, alignment=Qt.AlignCenter)
         self.hBoxLayout.addWidget(self.pickRateLabel, alignment=Qt.AlignCenter)
         self.hBoxLayout.addWidget(self.banRateLabel, alignment=Qt.AlignCenter)
-        self.hBoxLayout.addSpacing(8)
         self.hBoxLayout.addWidget(self.countersLabel, alignment=Qt.AlignCenter)
 
     def setCounter(self, x):

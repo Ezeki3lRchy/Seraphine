@@ -25,7 +25,8 @@ ROW_H = 36
 ICON = 28
 
 # 表格右侧三列: 选择率 / 胜率 / 对局数
-STAT_W = (62, 62, 80)
+# Keep room for the translated headers, including "Victoires (%)".
+STAT_W = (68, 76, 80)
 STAT_GAP = 4
 
 TIER_COLORS = {0: QColor(232, 64, 87), 1: QColor(0, 147, 255), 2: QColor(0, 187, 163),
@@ -1130,7 +1131,9 @@ class TrendsCard(PaintedCard):
                      f"{versions[0]['version']} – {versions[-1]['version']}",
                      numberFont(12, 400), pal['muted'], Qt.AlignRight | Qt.AlignVCenter)
 
-        labelW, valueW, deltaW = 70, 50, 44
+        metrics = QFontMetrics(textFont(12))
+        labelW = max(70, max(metrics.horizontalAdvance(label) for _, label, _ in self.series) + 4)
+        valueW, deltaW = 50, 44
         sparkX = x + labelW + valueW + deltaW + 10
         sparkW = x + width - sparkX
         winC, loseC = resultColor('win'), resultColor('lose')
@@ -1284,7 +1287,7 @@ class DuoPartnersCard(PaintedCard):
 
     ROWS = 10
     ROW = 32
-    WIDTHS = (64, 72, 64, 64)
+    WIDTHS = (92, 80, 76, 64)
 
     def __init__(self, parent=None):
         super().__init__(parent)
