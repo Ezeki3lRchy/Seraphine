@@ -6,6 +6,16 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.36
+- **Game Information** now shows each player's account level below their name.
+  The mastery badge stays on the champion portrait, so you can see both at once.
+- On narrow screens, **Career** and **Game Information** keep equipment, player names and match statistics separate.
+  Long names and paths leave room for the actions in **Saved players**, **Settings** and **Auxiliary Functions**.
+- Fixed blank numeric fields in expanded settings cards.
+  You can now scroll through long notes in **Media library**.
+- The main window and **OP.GG** fit shorter screens.
+  The game version now appears in the **OP.GG** title bar to leave more room for filters.
+
 ### v1.4.35
 - A match's **Graphs** view now has a **Timeline** card under the graph, on the same time axis.
   One row shows the kills, deaths and assists of the player last selected in the graph, by default you.
