@@ -797,11 +797,11 @@ def shortNumber(n):
     return f"{n / 1000:.1f}k" if n >= 1000 else str(n)
 
 
-def fitRuns(runs, maxWidth):
+def fitRuns(runs, maxWidth, *, elideFirst=False):
     """
     runs: [(text, font, color, group)]; group 为假是必显示的段, 为真 (True 或组号) 的段
     放不下时整组一起丢 (先丢组号最大 / 最靠后的组, 标签和数值不会只剩一半),
-    仍放不下则最后一段省略号截断. 返回 (要画的 runs, 是否有内容被省略)
+    仍放不下时截短最后一段，或截短开头的英雄名，保留末尾的场次和胜率。
     """
     def width(rs):
         return sum(QFontMetrics(f).horizontalAdvance(t) for t, f, _, _ in rs)
@@ -817,10 +817,11 @@ def fitRuns(runs, maxWidth):
         dropped = True
 
     if runs and width(runs) > maxWidth:
-        text, font, color, optional = runs[-1]
-        room = maxWidth - width(runs[:-1])
-        runs[-1] = (QFontMetrics(font).elidedText(text, Qt.ElideRight, max(int(room), 0)),
-                    font, color, optional)
+        index = 0 if elideFirst else -1
+        text, font, color, optional = runs[index]
+        room = maxWidth - width(runs[1:] if elideFirst else runs[:-1])
+        runs[index] = (QFontMetrics(font).elidedText(text, Qt.ElideRight, max(int(room), 0)),
+                       font, color, optional)
         dropped = True
 
     return runs, dropped
@@ -897,7 +898,7 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
     这样同一队 5 列的卡片一样高, 下面的近期对局逐行对齐.
 
         [头像]   名字
-        [熟练度] #tag
+        [熟练度] 账号等级  #tag
         [徽章]  Diamond II  55 LP
                 455W ▬▬▬▬▬▭▭ 463L   50%
                 Peak Master   Last season Diamond I
@@ -927,11 +928,11 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
         self.avatar = RoundLevelAvatar(info['icon'],
                                        info['xpSinceLastLevel'],
                                        info['xpUntilNextLevel'],
-                                       self.AVATAR, info["level"], aramInfo=aramInfo)
+                                       self.AVATAR, aramInfo=aramInfo)
         self.avatar.setParent(self)
         self.avatar.move(self.PAD, self.PAD)
 
-        # 当前英雄熟练度, 盖在头像左下角
+        # 头像下沿只放英雄熟练度，账号等级和玩家名一起绘制
         self.masteryPill = TagPill("", "#3b4a6b", 10, self)
         self.masteryPill.setVisible(False)
 
@@ -1022,7 +1023,7 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
             self.tr("Mastery %1, %2 pts").replace("%1", str(mastery['level']))
             .replace("%2", f"{mastery['points']:,}"))
         self.masteryPill.adjustSize()
-        self.masteryPill.move(self.PAD - 2,
+        self.masteryPill.move(self.PAD + (self.AVATAR - self.masteryPill.width()) // 2,
                               self.PAD + self.AVATAR - self.masteryPill.height() + 2)
         self.masteryPill.setVisible(True)
         self.masteryPill.raise_()
@@ -1052,13 +1053,14 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
         tips = []
         info, solo, flex, summary = self.info, self.solo, self.flex, self.summary
 
-        def line(x, y, h, runs, tip=None):
-            fitted, dropped = fitRuns(runs, w - pad - x)
+        def line(x, y, h, runs, tip=None, *, elideFirst=False):
+            fitted, dropped = fitRuns(runs, w - pad - x, elideFirst=elideFirst)
             end = paintRuns(p, x, y, h, fitted)
-            full = "".join(r[0] for r in runs)
-            if tip or dropped:
-                tips.append((QRect(int(x), int(y), int(w - pad - x), int(h)),
-                             tip or full.strip()))
+            if dropped:
+                full = "".join(r[0] for r in runs).strip()
+                tip = f"{tip}\n{full}" if tip else full
+            if tip:
+                tips.append((QRect(int(x), int(y), int(w - pad - x), int(h)), tip))
             return end
 
         # 名字 (预组队上一局的队友 / 对手着色) + tag
@@ -1067,19 +1069,23 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
             QColor("#057748") if fate == "ally" else ink
         nx = pad + self.AVATAR + 10
         nameY = 7 if self.premadeTeam or self.savedNote else 14
-        name = info['name'] + ("" if info.get("isPublic", True) else " 🔒")
+        lock = "" if info.get("isPublic", True) else " 🔒"
         nameFont = textFont(15, True)
-        name = QFontMetrics(nameFont).elidedText(name, Qt.ElideRight, int(w - pad - nx))
+        metrics = QFontMetrics(nameFont)
+        name = metrics.elidedText(info['name'], Qt.ElideRight, w - pad - nx - metrics.horizontalAdvance(lock)) + lock
         p.setFont(nameFont)
         p.setPen(nameColor)
         p.drawText(QRectF(nx, nameY, w - pad - nx, 22), Qt.AlignLeft | Qt.AlignVCenter, name)
-        self.nameRect = QRect(int(nx), nameY, QFontMetrics(nameFont).horizontalAdvance(name) + 2, 22)
+        self.nameRect = QRect(nx, nameY, metrics.horizontalAdvance(name) + 2, 22)
         nameTip = self.nameWithTag()
         if info.get("recentlyChampionName"):
             nameTip += "\n" + str(info["recentlyChampionName"])
         tips.append((self.nameRect, nameTip))
+        level = QCoreApplication.translate("GameRow", "Level: %1").replace("%1", str(info["level"]))
+        identity = [(level, textFont(12, True), ink, False)]
         if info.get('tagLine'):
-            line(nx, nameY + 22, 18, [(f"#{info['tagLine']}", textFont(12), muted, False)])
+            identity.append((f"  #{info['tagLine']}", textFont(12), muted, False))
+        line(nx, nameY + 22, 18, identity)
 
         if self.premadeTeam or self.savedNote:
             x = nx
@@ -1177,8 +1183,9 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
         runs = [(self.tr("Flex") + "  ", textFont(12), muted, False)]
         if flexTier:
             lp = flex.get('lp')
-            runs.append((flexTier + (f" {lp} LP" if lp not in ("", None) else ""),
-                         textFont(12, True), ink, False))
+            runs.append((flexTier, textFont(12, True), ink, False))
+            if lp not in ("", None):
+                runs.append((f" {lp} LP", textFont(12, True), ink, True))
             fw, fl = flex.get('wins', 0), flex.get('losses', 0)
             if fl:
                 fr = round(fw / (fw + fl) * 100)
@@ -1270,23 +1277,22 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
         if self.championId:
             champ = connector.manager.champs.get(self.championId, "") \
                 if getattr(connector, 'manager', None) else ""
-            runs = [(self.tr("Pick") + (f" {champ}" if champ else "") + "  ", textFont(12),
-                     muted, False)]
+            runs = [(self.tr("Pick") + (f" {champ}" if champ else ""), textFont(12), muted, False)]
             mastery = self.mastery.get(self.championId)
             if mastery:
-                runs.append((f"M{mastery['level']} {shortNumber(mastery['points'])}   ",
+                runs.append((f"  M{mastery['level']} {shortNumber(mastery['points'])}",
                              numberFont(13), pal['gold'], True))
             current = summary['currentChampion']
             if current:
                 games = current['wins'] + current['losses']
                 cr = round(current['wins'] / games * 100) if games else 0
-                runs += [(self.tr("%1G").replace("%1", str(current['games'])) + " ",
+                runs += [("  " + self.tr("%1G").replace("%1", str(current['games'])) + " ",
                           numberFont(13, 400), muted, False),
                          (f"{cr}%", numberFont(13), winRateColor(cr) or ink, False),
                          (f"  {current['kda']:.1f} KDA", numberFont(13, 400), muted, True)]
             else:
-                runs.append((self.tr("no recent games"), textFont(12), muted, False))
-            line(pad, y, 18, runs)
+                runs.append(("  " + self.tr("no recent games"), textFont(12), muted, False))
+            line(pad, y, 18, runs, elideFirst=True)
 
         p.end()
 
@@ -1343,8 +1349,8 @@ class GameRow(ComposedCardMixin, ColorAnimationFrame):
         secs = game.get('durationSecs') or 0
         minutes = secs / 60
         cs = game.get('cs', 0)
-        self.csText = self.tr("%1 CS").replace("%1", str(cs)) + \
-            (f" ({cs / minutes:.1f})" if minutes >= 1 else "")
+        self.csTotal = self.tr("%1 CS").replace("%1", str(cs))
+        self.csText = self.csTotal + (f" ({cs / minutes:.1f})" if minutes >= 1 else "")
         self.modeText = shortModeName(game)
         self.dateText = game['shortTime'] + (
             " · " + self.tr("%1m").replace("%1", str(int(minutes))) if secs else "")
@@ -1360,8 +1366,8 @@ class GameRow(ComposedCardMixin, ColorAnimationFrame):
         game = self.game
         self.tags = gameTags(game)
         kp = game.get('kp')
-        self.kpText = self.tr("KP %1").replace("%1", f"{round(kp * 100)}%") \
-            if kp is not None else ""
+        self.kpValue = f"{round(kp * 100)}%" if kp is not None else ""
+        self.kpText = self.tr("KP %1").replace("%1", self.kpValue) if self.kpValue else ""
         self.rowTip = self.__rowTip(game)
 
     def refreshScores(self):
@@ -1377,6 +1383,7 @@ class GameRow(ComposedCardMixin, ColorAnimationFrame):
             tips.append(self.tr("Duration: %1").replace("%1", str(game['duration'])))
         if game.get('champLevel'):
             tips.append(self.tr("Level: %1").replace("%1", str(game['champLevel'])))
+        tips.extend([self.kpText, self.csText])
         tips.append(self.tr("Damage: %1").replace("%1", shortNumber(game.get('damage', 0))))
         tips.append(self.tr("Gold: %1").replace("%1", shortNumber(game.get('gold', 0))))
         tips.append(self.tr("Vision: %1").replace("%1", str(game.get('visionScore', 0))))
@@ -1434,6 +1441,17 @@ class GameRow(ComposedCardMixin, ColorAnimationFrame):
 
         m, w = self.MARGIN, self.width()
 
+        # 左侧的数字、物品和标签都可能变宽，右侧只用这一行剩余的空间。
+        def rightText(left, y, height, text, *shorter):
+            room = max(0, w - m - left - 4)
+            metrics = p.fontMetrics()
+            for candidate in (text, *shorter):
+                if metrics.horizontalAdvance(candidate) <= room:
+                    break
+            else:
+                candidate = metrics.elidedText(text, Qt.ElideRight, room)
+            p.drawText(QRectF(w - m - room, y, room, height), Qt.AlignRight | Qt.AlignVCenter, candidate)
+
         # 英雄头像: 圆形, 金色描边 (同 RoundIcon(..., 34, 2, 2))
         iconRect = QRectF(m, 6, self.ICON, self.ICON)
         if not self.championPixmap.isNull():
@@ -1463,21 +1481,18 @@ class GameRow(ComposedCardMixin, ColorAnimationFrame):
             p.drawText(QRectF(x, 6, 200, 20), Qt.AlignLeft | Qt.AlignVCenter, text)
             x += QFontMetrics(font).horizontalAdvance(text)
 
-        ratioColor = (None if self.remake else kdaColor(self.kda)) or sub
-        p.setFont(self.__font(12))
-        p.setPen(ratioColor)
-        p.drawText(QRectF(m + self.ICON + 8, 26, 120, 16), Qt.AlignLeft | Qt.AlignVCenter,
-                   f"{self.kda:.2f} KDA")
-
-        # 右上: 参团率 / 补刀
-        right = QRectF(w - m - 120, 6, 120, 20)
         p.setFont(self.__font(13))
         p.setPen(fg)
-        p.drawText(right, Qt.AlignRight | Qt.AlignVCenter, self.kpText)
+        rightText(x, 6, 20, self.kpText, f"KP {self.kpValue}", self.kpValue)
+
+        ratioColor = (None if self.remake else kdaColor(self.kda)) or sub
+        ratio = f"{self.kda:.2f} KDA"
+        x = m + self.ICON + 8
         p.setFont(self.__font(12))
+        p.setPen(ratioColor)
+        p.drawText(QRectF(x, 26, 120, 16), Qt.AlignLeft | Qt.AlignVCenter, ratio)
         p.setPen(sub)
-        p.drawText(QRectF(w - m - 120, 26, 120, 16), Qt.AlignRight | Qt.AlignVCenter,
-                   self.csText)
+        rightText(x + p.fontMetrics().horizontalAdvance(ratio), 26, 16, self.csText, self.csTotal)
 
         # 物品
         self.itemRects = []
@@ -1495,8 +1510,8 @@ class GameRow(ComposedCardMixin, ColorAnimationFrame):
 
         p.setFont(self.__font(12))
         p.setPen(sub)
-        p.drawText(QRectF(w - m - 80, y, 80, self.ITEM), Qt.AlignRight | Qt.AlignVCenter,
-                   self.modeText)
+        itemsEnd = self.itemRects[-1][0].right() + 1 if self.itemRects else m
+        rightText(itemsEnd, y, self.ITEM, self.modeText)
 
         # 标签胶囊 + 日期
         y += self.ITEM + 4
@@ -1515,8 +1530,7 @@ class GameRow(ComposedCardMixin, ColorAnimationFrame):
 
         p.setFont(self.__font(12))
         p.setPen(sub)
-        p.drawText(QRectF(w - m - 100, y, 100, 18), Qt.AlignRight | Qt.AlignVCenter,
-                   self.dateText)
+        rightText(x - 4, y, 18, self.dateText, self.game['shortTime'])
 
         p.end()
 
@@ -1580,14 +1594,6 @@ class ChampionStatRow(QWidget):
         p.setBrush(Qt.NoBrush)
         p.drawEllipse(icon.adjusted(0.75, 0.75, -0.75, -0.75))
 
-        p.setFont(numberFont(13))
-        p.setPen(kdaColor(item['kda']) or pal['ink'])
-        p.drawText(QRectF(36, 0, 80, h), Qt.AlignLeft | Qt.AlignVCenter, f"{item['kda']:.2f}")
-        p.setFont(textFont(12))
-        p.setPen(pal['muted'])
-        p.drawText(QRectF(36 + QFontMetrics(numberFont(13)).horizontalAdvance(
-            f"{item['kda']:.2f}") + 3, 0, 40, h), Qt.AlignLeft | Qt.AlignVCenter, "KDA")
-
         games = item['wins'] + item['losses']
         rate = round(item['wins'] / games * 100) if games else 0
         right = w - 4
@@ -1600,10 +1606,17 @@ class ChampionStatRow(QWidget):
         p.setFont(numberFont(13))
         p.setPen(winRateColor(rate) or pal['ink'])
         p.drawText(QRectF(right - 44, 0, 44, h), Qt.AlignRight | Qt.AlignVCenter, f"{rate}%")
-        right -= 50
+        right -= 42
+        count = f"{item['games']}G"
         p.setFont(numberFont(12, 400))
         p.setPen(pal['muted'])
-        p.drawText(QRectF(right - 36, 0, 36, h), Qt.AlignRight | Qt.AlignVCenter,
-                   f"{item['games']}G")
+        p.drawText(QRectF(right - 36, 0, 36, h), Qt.AlignRight | Qt.AlignVCenter, count)
+
+        # Leave the game count intact even for large deathless KDA values.
+        room = right - p.fontMetrics().horizontalAdvance(count) - 6 - 36
+        runs = [(f"{item['kda']:.2f}", numberFont(13), kdaColor(item['kda']) or pal['ink'], False),
+                (" KDA", textFont(12), pal['muted'], True)]
+        fitted, _ = fitRuns(runs, room)
+        paintRuns(p, 36, 0, h, fitted)
         p.end()
         return out
