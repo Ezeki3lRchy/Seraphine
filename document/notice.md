@@ -6,6 +6,13 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.38
+- Seraphine now reminds you to check your OBS recording settings the first time OBS connects.
+  The wrong video encoder can make your game stutter while OBS records.
+- Choose **Recording tips** in the reminder, or in **Settings → Functions → OBS recordings**, to see which encoder fits your graphics card.
+  For example, choose NVENC for an NVIDIA card.
+  Seraphine does not change these settings in OBS for you.
+
 ### v1.4.37
 - **Auto select champion** and **Auto ban champion** now skip every champion that is already banned and use the next one in your list.
   If the champion you are showing gets banned, Seraphine shows the next one from your list.
