@@ -162,7 +162,11 @@ The configuration directory also holds your local recording index, notes and cli
 3. Start OBS and check the status in Seraphine before starting a game.
    When OBS is ready, the card reads **Connected. Waiting for a recording.**
    Keep both apps running until the match result is available.
-4. In your own match details, choose **Review in Seraphine** beside **Copy game ID**.
+4. In OBS, open **Settings → Output** and check **Video Encoder** for recording.
+   Choose the encoder for your graphics card, such as NVENC for NVIDIA, so recording has less effect on your game.
+   The first time OBS connects, Seraphine reminds you to check this.
+   Choose **Recording tips** in the reminder or the OBS card for the steps.
+5. In your own match details, choose **Review in Seraphine** beside **Copy game ID**.
    The movie icon still opens the system player and lets you choose between recordings.
 
 On each connection Seraphine reads the local WebSocket port and password from OBS and asks OBS for the recording folder.

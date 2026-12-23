@@ -7,8 +7,9 @@ from PySide6.QtCore import QDir, Qt
 from PySide6.QtWidgets import QFileDialog, QGridLayout, QHBoxLayout, QLineEdit, QWidget
 
 from app.common.config import cfg
+from app.common.logger import logger
 from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, CheckBox, ExpandGroupSettingCard,
-                                       FluentIcon, InfoBar, InfoBarPosition, LineEdit,
+                                       FluentIcon, InfoBar, InfoBarIcon, InfoBarPosition, LineEdit,
                                        MessageBoxBase, PrimaryPushButton, PushButton, SubtitleLabel)
 from app.common.signals import signalBus
 from app.components.setting_cards import SettingSpinBox
@@ -62,6 +63,11 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         self.guide.setWordWrap(True)
         grid.addWidget(self.setupButton, 0, 0)
         grid.addWidget(self.guide, 0, 1, 1, 2)
+        self.tipsButton = PushButton(self.tr("Recording tips"))
+        self.tipsHint = CaptionLabel(self.tr("Check the video encoder to keep your game smooth."))
+        self.tipsHint.setWordWrap(True)
+        grid.addWidget(self.tipsButton, 1, 0)
+        grid.addWidget(self.tipsHint, 1, 1, 1, 2)
 
         self.port = SettingSpinBox()
         self.port.setRange(*cfg.obsPort.range)
@@ -81,15 +87,15 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         self.autoHint.setWordWrap(True)
         for row, (name, field) in enumerate(((self.tr("Port"), self.port),
                                              (self.tr("Password"), self.password),
-                                             (self.tr("Recording folder"), self.folder)), start=1):
+                                             (self.tr("Recording folder"), self.folder)), start=2):
             label = BodyLabel(name)
             label.setBuddy(field)
             grid.addWidget(label, row, 0)
             grid.addWidget(field, row, 1)
-        grid.addWidget(self.browse, 3, 2)
-        grid.addWidget(self.autoRecord, 4, 0, 1, 3)
-        grid.addWidget(self.autoHint, 5, 0, 1, 3)
-        grid.addWidget(self.rename, 6, 0, 1, 3)
+        grid.addWidget(self.browse, 4, 2)
+        grid.addWidget(self.autoRecord, 5, 0, 1, 3)
+        grid.addWidget(self.autoHint, 6, 0, 1, 3)
+        grid.addWidget(self.rename, 7, 0, 1, 3)
 
         self.disableButton = PushButton(self.tr("Disable"))
         self.applyButton = PrimaryPushButton(self.tr("Save and connect"))
@@ -97,12 +103,14 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         actions.addStretch()
         actions.addWidget(self.disableButton)
         actions.addWidget(self.applyButton)
-        grid.addLayout(actions, 7, 0, 1, 3)
+        grid.addLayout(actions, 8, 0, 1, 3)
         self.addGroupWidget(form)
 
         self._setupTask = None
+        self._tipsBar = None
         self._setMode(cfg.get(cfg.obsEnabled) and cfg.get(cfg.obsUseLocalSettings))
         self.setupButton.clicked.connect(self._chooseMode)
+        self.tipsButton.clicked.connect(self._showTips)
         self.browse.clicked.connect(self._chooseFolder)
         self.disableButton.clicked.connect(self._disable)
         self.applyButton.clicked.connect(self._apply)
@@ -184,6 +192,60 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         if state in ('autoUnavailable', 'autoStartFailed', 'autoStopFailed', 'autoDetached'):
             InfoBar.warning(self.tr("OBS recordings"), message, duration=8000, orient=Qt.Vertical,
                             parent=self.window(), position=InfoBarPosition.BOTTOM_RIGHT)
+        if state in ('idle', 'recording'):
+            self._remindTips()
+
+    def _remindTips(self):
+        """Once OBS is connected, stay visible until the player closes the reminder or opens the tips."""
+        if self._tipsBar is not None or cfg.get(cfg.obsTipsSeen):
+            return
+        bar = InfoBar(
+            InfoBarIcon.WARNING, self.tr("Check your OBS recording settings"),
+            self.tr("The wrong video encoder can make your game stutter while OBS records."),
+            duration=-1, orient=Qt.Vertical, parent=self.window(), position=InfoBarPosition.BOTTOM_RIGHT)
+        button = PushButton(self.tr("Recording tips"), bar)
+        button.clicked.connect(self._showTips)
+        bar.addWidget(button)
+        bar.closedSignal.connect(self._tipsSeen)
+        self._tipsBar = bar
+        # Its position is set from its height on show, so the button has to be there already.
+        bar.show()
+
+    def _tipsSeen(self):
+        self._tipsBar = None
+        if cfg.get(cfg.obsTipsSeen):
+            return
+        cfg.set(cfg.obsTipsSeen, True, save=False)
+        try:
+            cfg.save()
+        except OSError as exc:
+            logger.warning(f"recording tips: {type(exc).__name__}", "OBS")
+
+    def _showTips(self):
+        if self._tipsBar is not None:
+            self._tipsBar.close()
+        else:
+            self._tipsSeen()
+        box = MessageBoxBase(self.window())
+        box.widget.setFixedWidth(500)
+        box.viewLayout.addWidget(SubtitleLabel(self.tr("Keep your game smooth while recording")))
+        for text in (
+            self.tr("In OBS, open Settings → Output and find Video Encoder for recording. "
+                    "Choose the one that matches your graphics card:"),
+            self.tr("NVIDIA: NVENC\nAMD: AMD\nIntel graphics only: QSV (QuickSync)\nMac: Apple"),
+            self.tr("Avoid x264. It runs on the CPU and can slow down your game."),
+            self.tr("If recording is set to Same as stream or Use stream encoder, "
+                    "change the encoder in the streaming settings."),
+            self.tr("If the game still stutters, lower the output resolution or FPS in Settings → Video."),
+        ):
+            label = BodyLabel(text)
+            label.setTextFormat(Qt.PlainText)
+            label.setWordWrap(True)
+            box.viewLayout.addWidget(label)
+        box.setAttribute(Qt.WA_DeleteOnClose)
+        box.yesButton.setText(self.tr("Got it"))
+        box.hideCancelButton()
+        box.open()
 
     def _chooseFolder(self):
         dialog = QFileDialog(self, self.tr("Recording folder"), self.folder.text())

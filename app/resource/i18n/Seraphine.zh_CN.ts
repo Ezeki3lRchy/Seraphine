@@ -5778,6 +5778,56 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>ObsSettingsCard</name>
     <message>
+        <source>Recording tips</source>
+        <translation>录制设置提示</translation>
+    </message>
+    <message>
+        <source>Check the video encoder to keep your game smooth.</source>
+        <translation>检查视频编码器，避免录制时游戏卡顿。</translation>
+    </message>
+    <message>
+        <source>Check your OBS recording settings</source>
+        <translation>请检查 OBS 录制设置</translation>
+    </message>
+    <message>
+        <source>The wrong video encoder can make your game stutter while OBS records.</source>
+        <translation>视频编码器选错，OBS 录制时游戏可能会卡顿。</translation>
+    </message>
+    <message>
+        <source>Keep your game smooth while recording</source>
+        <translation>录制时保持游戏流畅</translation>
+    </message>
+    <message>
+        <source>In OBS, open Settings → Output and find Video Encoder for recording. Choose the one that matches your graphics card:</source>
+        <translation>在 OBS 中打开「设置 → 输出」，找到录制用的「视频编码器」，按你的显卡选择：</translation>
+    </message>
+    <message>
+        <source>NVIDIA: NVENC
+AMD: AMD
+Intel graphics only: QSV (QuickSync)
+Mac: Apple</source>
+        <translation>NVIDIA 显卡：NVENC
+AMD 显卡：AMD
+只有 Intel 显卡：QSV（QuickSync）
+Mac：Apple</translation>
+    </message>
+    <message>
+        <source>Avoid x264. It runs on the CPU and can slow down your game.</source>
+        <translation>不要选 x264。它用 CPU 编码，可能会拖慢游戏。</translation>
+    </message>
+    <message>
+        <source>If recording is set to Same as stream or Use stream encoder, change the encoder in the streaming settings.</source>
+        <translation>如果录制选了「与串流画质相同」或「使用直播编码器」，请到直播设置里改编码器。</translation>
+    </message>
+    <message>
+        <source>If the game still stutters, lower the output resolution or FPS in Settings → Video.</source>
+        <translation>如果游戏仍然卡顿，请在「设置 → 视频」中降低输出分辨率或 FPS。</translation>
+    </message>
+    <message>
+        <source>Got it</source>
+        <translation>知道了</translation>
+    </message>
+    <message>
         <source>Set up OBS</source>
         <translation>一键配置 OBS</translation>
     </message>

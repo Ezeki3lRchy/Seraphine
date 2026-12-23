@@ -215,6 +215,7 @@ class Config(QConfig):
 
     lastNoticeSha = ConfigItem("Other", "LastNoticeSha", "")
     starInvitationSeen = ConfigItem("Other", "StarInvitationSeen", False, BoolValidator())
+    obsTipsSeen = ConfigItem("Other", "ObsTipsSeen", False, _ObsFlag())
 
     enableCloseToTray = ConfigItem(
         "General", "EnableCloseToTray", None, OptionsValidator([None, True, False]))

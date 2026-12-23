@@ -5650,6 +5650,56 @@ when they are used by Seraphine, which will cost more time</source>
 <context>
     <name>ObsSettingsCard</name>
     <message>
+        <source>Recording tips</source>
+        <translation>녹화 설정 도움말</translation>
+    </message>
+    <message>
+        <source>Check the video encoder to keep your game smooth.</source>
+        <translation>비디오 인코더를 확인해 녹화 중 끊김을 막으세요.</translation>
+    </message>
+    <message>
+        <source>Check your OBS recording settings</source>
+        <translation>OBS 녹화 설정을 확인하세요</translation>
+    </message>
+    <message>
+        <source>The wrong video encoder can make your game stutter while OBS records.</source>
+        <translation>비디오 인코더를 잘못 선택하면 OBS 녹화 중 게임이 끊길 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Keep your game smooth while recording</source>
+        <translation>녹화 중에도 게임을 부드럽게</translation>
+    </message>
+    <message>
+        <source>In OBS, open Settings → Output and find Video Encoder for recording. Choose the one that matches your graphics card:</source>
+        <translation>OBS에서 ‘설정 → 출력’을 열고 녹화용 ‘비디오 인코더’를 그래픽 카드에 맞게 선택하세요.</translation>
+    </message>
+    <message>
+        <source>NVIDIA: NVENC
+AMD: AMD
+Intel graphics only: QSV (QuickSync)
+Mac: Apple</source>
+        <translation>NVIDIA: NVENC
+AMD: AMD
+Intel 그래픽만 있는 경우: QSV(QuickSync)
+Mac: Apple</translation>
+    </message>
+    <message>
+        <source>Avoid x264. It runs on the CPU and can slow down your game.</source>
+        <translation>x264는 피하세요. CPU를 사용하므로 게임이 느려질 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>If recording is set to Same as stream or Use stream encoder, change the encoder in the streaming settings.</source>
+        <translation>녹화가 ‘방송 품질과 동일하게’ 또는 ‘스트림 인코더 사용’이면 방송 설정에서 인코더를 바꾸세요.</translation>
+    </message>
+    <message>
+        <source>If the game still stutters, lower the output resolution or FPS in Settings → Video.</source>
+        <translation>그래도 끊기면 ‘설정 → 비디오’에서 출력 해상도나 FPS를 낮추세요.</translation>
+    </message>
+    <message>
+        <source>Got it</source>
+        <translation>확인</translation>
+    </message>
+    <message>
         <source>Set up OBS</source>
         <translation>OBS 자동 설정</translation>
     </message>

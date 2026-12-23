@@ -5650,6 +5650,56 @@ when they are used by Seraphine, which will cost more time</source>
 <context>
     <name>ObsSettingsCard</name>
     <message>
+        <source>Recording tips</source>
+        <translation>録画設定のヒント</translation>
+    </message>
+    <message>
+        <source>Check the video encoder to keep your game smooth.</source>
+        <translation>映像エンコーダを確認し、録画中のカクつきを防ぎます。</translation>
+    </message>
+    <message>
+        <source>Check your OBS recording settings</source>
+        <translation>OBS の録画設定を確認してください</translation>
+    </message>
+    <message>
+        <source>The wrong video encoder can make your game stutter while OBS records.</source>
+        <translation>映像エンコーダの選択が合っていないと、OBS の録画中にゲームがカクつくことがあります。</translation>
+    </message>
+    <message>
+        <source>Keep your game smooth while recording</source>
+        <translation>録画中もゲームを快適に</translation>
+    </message>
+    <message>
+        <source>In OBS, open Settings → Output and find Video Encoder for recording. Choose the one that matches your graphics card:</source>
+        <translation>OBS の「設定 → 出力」を開き、録画用の「映像エンコーダ」でお使いのグラフィックスに合うものを選びます。</translation>
+    </message>
+    <message>
+        <source>NVIDIA: NVENC
+AMD: AMD
+Intel graphics only: QSV (QuickSync)
+Mac: Apple</source>
+        <translation>NVIDIA：NVENC
+AMD：AMD
+Intel グラフィックスのみ：QSV（QuickSync）
+Mac：Apple</translation>
+    </message>
+    <message>
+        <source>Avoid x264. It runs on the CPU and can slow down your game.</source>
+        <translation>x264 は避けてください。CPU を使うため、ゲームが重くなることがあります。</translation>
+    </message>
+    <message>
+        <source>If recording is set to Same as stream or Use stream encoder, change the encoder in the streaming settings.</source>
+        <translation>録画が「配信と同じ」または「配信エンコーダを使用」の場合は、配信側の設定でエンコーダを変更してください。</translation>
+    </message>
+    <message>
+        <source>If the game still stutters, lower the output resolution or FPS in Settings → Video.</source>
+        <translation>それでもカクつく場合は、「設定 → 映像」で出力解像度か FPS を下げてください。</translation>
+    </message>
+    <message>
+        <source>Got it</source>
+        <translation>了解</translation>
+    </message>
+    <message>
         <source>Set up OBS</source>
         <translation>OBS を自動設定</translation>
     </message>

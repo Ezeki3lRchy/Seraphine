@@ -5650,6 +5650,56 @@ Le chargement pourra prendre plus de temps.</translation>
 <context>
     <name>ObsSettingsCard</name>
     <message>
+        <source>Recording tips</source>
+        <translation>Conseils d’enregistrement</translation>
+    </message>
+    <message>
+        <source>Check the video encoder to keep your game smooth.</source>
+        <translation>Vérifiez l’encodeur vidéo pour garder un jeu fluide.</translation>
+    </message>
+    <message>
+        <source>Check your OBS recording settings</source>
+        <translation>Vérifiez les réglages d’enregistrement d’OBS</translation>
+    </message>
+    <message>
+        <source>The wrong video encoder can make your game stutter while OBS records.</source>
+        <translation>Un encodeur vidéo mal choisi peut provoquer des saccades en jeu pendant l’enregistrement.</translation>
+    </message>
+    <message>
+        <source>Keep your game smooth while recording</source>
+        <translation>Garder un jeu fluide pendant l’enregistrement</translation>
+    </message>
+    <message>
+        <source>In OBS, open Settings → Output and find Video Encoder for recording. Choose the one that matches your graphics card:</source>
+        <translation>Dans OBS, ouvrez Paramètres → Sortie et trouvez l’Encodeur vidéo de l’enregistrement. Choisissez celui de votre carte graphique :</translation>
+    </message>
+    <message>
+        <source>NVIDIA: NVENC
+AMD: AMD
+Intel graphics only: QSV (QuickSync)
+Mac: Apple</source>
+        <translation>NVIDIA : NVENC
+AMD : AMD
+Intel uniquement : QSV (QuickSync)
+Mac : Apple</translation>
+    </message>
+    <message>
+        <source>Avoid x264. It runs on the CPU and can slow down your game.</source>
+        <translation>Évitez x264. Il utilise le processeur et peut ralentir le jeu.</translation>
+    </message>
+    <message>
+        <source>If recording is set to Same as stream or Use stream encoder, change the encoder in the streaming settings.</source>
+        <translation>Si l’enregistrement est réglé sur « Identique au stream » ou « Utiliser le même encodeur que pour le stream », changez l’encodeur dans les réglages du stream.</translation>
+    </message>
+    <message>
+        <source>If the game still stutters, lower the output resolution or FPS in Settings → Video.</source>
+        <translation>Si le jeu saccade encore, réduisez la résolution de sortie ou les FPS dans Paramètres → Vidéo.</translation>
+    </message>
+    <message>
+        <source>Got it</source>
+        <translation>Compris</translation>
+    </message>
+    <message>
         <source>Set up OBS</source>
         <translation>Configurer OBS</translation>
     </message>

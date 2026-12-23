@@ -14,7 +14,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLineEdit
 
 from app.common.config import cfg
-from app.common.qfluentwidgets import BodyLabel, MessageBoxBase
+from app.common.qfluentwidgets import BodyLabel, MessageBoxBase, PushButton
 from app.common.signals import SignalBus, signalBus
 from app.lol import obs_setup
 from app.view.obs_settings import ObsSettingsCard
@@ -32,7 +32,7 @@ class ObsSettingsTest(unittest.TestCase):
         self.config = self.folder / 'config.json'
         self.enterContext(patch.object(cfg, 'file', self.config))
         for item in (cfg.obsEnabled, cfg.obsPort, cfg.obsFolder, cfg.obsRename, cfg.obsAutoRecord,
-                     cfg.obsUseLocalSettings):
+                     cfg.obsUseLocalSettings, cfg.obsTipsSeen):
             self.addCleanup(cfg.set, item, cfg.get(item), save=False)
             cfg.set(item, item.defaultValue, save=False)
         self.changes = []
@@ -186,6 +186,62 @@ class ObsSettingsTest(unittest.TestCase):
             bus.obsStatusChanged.emit('disconnected', '')
             warning.assert_not_called()
 
+    def tipsDialog(self, page):
+        QTest.qWait(230)
+        dialog = page.findChild(MessageBoxBase)
+        self.assertTrue(dialog.isVisible())
+        self.assertTrue(dialog.rect().contains(dialog.widget.geometry()))
+        for label in dialog.widget.findChildren(BodyLabel):
+            self.assertGreaterEqual(label.height(), label.heightForWidth(label.width()))
+        return dialog
+
+    def closeDialog(self, dialog):
+        dialog.yesButton.click()
+        QTest.qWait(130)
+
+    def test_connecting_reminds_until_the_player_opens_the_recording_tips(self):
+        page = SettingInterface()
+        self.addCleanup(page.deleteLater)
+        self.addCleanup(page.close)
+        page.resize(1000, 800)
+        page.show()
+        card = page.obsCard
+        for state in ('connecting', 'waitObs', 'disconnected', 'auth'):
+            card._showStatus(state, '')
+        self.assertIsNone(card._tipsBar)
+        card._showStatus('idle', '')
+        bar = card._tipsBar
+        self.assertTrue(bar.isVisible())
+        self.assertLess(bar.duration, 0)
+        QTest.qWait(300)
+        self.assertTrue(page.rect().contains(bar.geometry()))
+        card._showStatus('recording', '')
+        self.assertIs(card._tipsBar, bar)
+        # Ignoring the reminder is not the same as having seen the tips.
+        self.assertFalse(cfg.get(cfg.obsTipsSeen))
+
+        bar.findChild(PushButton).click()
+        dialog = self.tipsDialog(page)
+        self.assertIn('NVENC', ' '.join(label.text() for label in dialog.widget.findChildren(BodyLabel)))
+        self.closeDialog(dialog)
+        self.assertIsNone(card._tipsBar)
+        self.assertTrue(json.loads(self.config.read_text(encoding='utf-8'))['Other']['ObsTipsSeen'])
+        card._showStatus('idle', '')
+        self.assertIsNone(card._tipsBar)
+        self.assertFalse(self.changes)
+        # The tips stay available in the card.
+        card.tipsButton.click()
+        self.closeDialog(self.tipsDialog(page))
+
+    def test_closing_the_reminder_counts_even_when_the_config_is_read_only(self):
+        card = self.buildCard()
+        with patch.object(cfg, 'file', self.folder):
+            card._showStatus('recording', '')
+            card._tipsBar.closeButton.click()
+            self.assertTrue(cfg.get(cfg.obsTipsSeen))
+            card._showStatus('idle', '')
+        self.assertIsNone(card._tipsBar)
+
     def test_empty_relative_and_unc_paths_cannot_enable_linking(self):
         card = self.buildCard()
         for path in ('', 'recordings', '//server/share/recordings'):
@@ -254,7 +310,7 @@ class ObsSettingsTest(unittest.TestCase):
         self.assertEqual(edit.text(), '65535')
         self.assertTrue(card.port.rect().contains(edit.geometry()))
         self.assertFalse(edit.geometry().intersects(card.port.upButton.geometry()))
-        for widget in (card.setupButton, card.guide, card.password, card.port, card.folder, card.browse,
+        for widget in (card.setupButton, card.guide, card.tipsButton, card.tipsHint, card.password, card.port, card.folder, card.browse,
                        card.autoRecord, card.autoHint, card.rename,
                        card.disableButton, card.applyButton):
             with self.subTest(widget=type(widget).__name__):
