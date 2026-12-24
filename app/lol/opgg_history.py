@@ -17,6 +17,10 @@ OP.GG 战绩里每局的平均段位 (打那局时的段位, OP.GG 收录对局�
     LolListSummonerMatches(Data([GameHistory("m_ea..","2026-10-17T01:53:14+09:00",1011,
         AverageTierInfo("GRANDMASTER",1),[Participant(3)])]))
 
+同一接口的 `lol_get_summoner_profile` 给出单双排 / 灵活排位本赛季的最高段位和 LP (fetchSeasonHighs).
+它的 created_at 是 OP.GG 建立这条记录的时间, 不是打到最高分的时间: 之后最高分变了日期也不变
+(2026-12-23 查 178 名玩家的 274 条记录, 没有一条低于玩家当前或近几天的 LP).
+
 OP.GG 的对局 id / puuid 都是它自己的, 与客户端的 gameId 对不上, 所以按
 "同一个英雄 + 开始时间相差不超过 MATCH_WINDOW 秒" 把它的对局配到战绩行上 (matchEntry).
 """
@@ -34,6 +38,12 @@ TOOL = "lol_list_summoner_matches"
 FIELDS = ["data.game_history[].average_tier_info.{division,tier}",
           "data.game_history[].{created_at,game_length_second}",
           "data.game_history[].participants[].{champion_id}"]
+PROFILE_TOOL = "lol_get_summoner_profile"
+PROFILE_FIELDS = [
+    "data.summoner.current_season_high_tiers.rank_entries[].game_type",
+    "data.summoner.current_season_high_tiers.rank_entries[].high_rank_info.{division,lp,tier}"]
+# OP.GG 的队列名 -> LCU queueMap 的队列名; 5 人排位它不给赛季最高
+QUEUES = {'SOLORANKED': 'RANKED_SOLO_5x5', 'FLEXRANKED': 'RANKED_FLEX_SR'}
 LIMIT = 20
 TIMEOUT = 12
 MATCH_WINDOW = 10 * 60
@@ -55,6 +65,7 @@ _decoder = json.JSONDecoder()
 
 # (region, name, tag) -> (monotonic 时间, entries); 失败不缓存
 _cache = {}
+_highCache = {}
 
 
 def opggRegion(server):
@@ -201,15 +212,46 @@ async def fetchAverageTiers(gameName, tagLine, region, session=None):
     该玩家最近 LIMIT 局的平均段位 (见 entriesFromText). 网络 / 格式出错时抛异常,
     由调用方记录 (只记异常类型名). 结果缓存 CACHE_TTL 秒
     """
-    key = (region, gameName, tagLine)
-    cached = _cache.get(key)
+    return await _fetch(_cache, (region, gameName, tagLine), TOOL,
+                        {"limit": LIMIT, "desired_output_fields": FIELDS}, entriesFromText, session)
+
+
+def seasonHighsFromText(text):
+    """
+    文本响应 -> {queue: (tier, division, lp)}: 本赛季的最高段位. division 为罗马数字,
+    大师以上为 ''; 没有段位 / LP 的队列不要
+    """
+    parsed = parseText(text)
+    out = {}
+    try:
+        highs = parsed['data']['summoner'].get('current_season_high_tiers') or {}
+        for entry in highs.get('rank_entries') or []:
+            queue, info = QUEUES.get(entry.get('game_type')), entry.get('high_rank_info') or {}
+            tier, lp = str(info.get('tier') or '').upper(), info.get('lp')
+            if queue and tier in TIERS and type(lp) is int:
+                division = '' if tier in APEX else DIVISIONS.get(info.get('division'), '')
+                out[queue] = (tier, division, lp)
+    except (TypeError, KeyError, AttributeError):
+        raise ValueError("no season highs") from None
+    return out
+
+
+async def fetchSeasonHighs(gameName, tagLine, region, session=None):
+    """该玩家本赛季的最高段位 (见 seasonHighsFromText); 出错与缓存同 fetchAverageTiers"""
+    return await _fetch(_highCache, (region, gameName, tagLine), PROFILE_TOOL,
+                        {"desired_output_fields": PROFILE_FIELDS}, seasonHighsFromText, session)
+
+
+async def _fetch(cache, key, tool, arguments, parse, session):
+    cached = cache.get(key)
     if cached and time.monotonic() - cached[0] < CACHE_TTL:
         return cached[1]
 
+    region, gameName, tagLine = key
     payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
-        "name": TOOL, "arguments": {
-            "game_name": gameName, "tag_line": tagLine, "region": region, "limit": LIMIT,
-            "desired_output_fields": FIELDS, "client_app": "Seraphine"}}}
+        "name": tool, "arguments": {
+            "game_name": gameName, "tag_line": tagLine, "region": region,
+            "client_app": "Seraphine", **arguments}}}
     headers = {"Accept": "application/json, text/event-stream"}
 
     own = session is None
@@ -232,6 +274,6 @@ async def fetchAverageTiers(gameName, tagLine, region, session=None):
     if not text:
         raise ValueError("no text")
 
-    entries = entriesFromText(text)
-    _cache[key] = (time.monotonic(), entries)
-    return entries
+    value = parse(text)
+    cache[key] = (time.monotonic(), value)
+    return value

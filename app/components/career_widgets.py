@@ -67,7 +67,7 @@ class RankCard(QFrame):
         Ranked Solo/Duo
         [徽章]  Diamond II               455W 462L
                 55 LP              ▬▬▬▬▬▬▭▭▭ 50%
-        Peak  Master      Last season  Diamond I
+        Peak  Master 412 LP      Last season  Diamond I
     """
 
     HEIGHT = 132
@@ -81,7 +81,7 @@ class RankCard(QFrame):
         self.emblem = QPixmap()
 
     def updateRank(self, entry: dict):
-        """entry: LCU ranked-stats 的 queueMap 某一项 (可为空)"""
+        """entry: LCU ranked-stats 的 queueMap 某一项 (可为空), LP 由 peak_rank.withLp 补上"""
         self.entry = entry or {}
         tier = tierText(self.entry.get('tier'), self.entry.get('division'))
         self.emblem = QPixmap(rankEmblemPath(self.entry.get('tier') if tier else ''))
@@ -137,16 +137,22 @@ class RankCard(QFrame):
 
         # 赛季最高 / 上赛季: 标签 + 数值, 不用点号串起来
         x = 18
-        for label, value in ((self.tr("Peak"), tierText(entry.get('highestTier'),
-                                                          entry.get('highestDivision'))),
-                             (self.tr("Last season"),
-                              tierText(entry.get('previousSeasonEndTier'),
-                                       entry.get('previousSeasonEndDivision')))):
-            if not value:
-                continue
-            x = drawRuns(p, x, 104, 18, ((label + "  ", textFont(12), pal['muted']),
+        peak = tierText(entry.get('highestTier'), entry.get('highestDivision'))
+        if peak and 'highestLp' in entry:
+            peak += f" {entry['highestLp']} LP"
+        runs = [(label + "  ", value) for label, value in
+                ((self.tr("Peak"), peak),
+                 (self.tr("Last season"), tierText(entry.get('previousSeasonEndTier'),
+                                                   entry.get('previousSeasonEndDivision')))) if value]
+        used = sum(QFontMetrics(textFont(12)).horizontalAdvance(label)
+                   + QFontMetrics(textFont(13, True)).horizontalAdvance(value) for label, value in runs)
+        gap = min(max(right - x - used, 8), 28)   # 窄窗口里两项靠近一些
+        for label, value in runs:
+            room = right - x - QFontMetrics(textFont(12)).horizontalAdvance(label)
+            value = QFontMetrics(textFont(13, True)).elidedText(value, Qt.ElideRight, int(room) + 1)
+            x = drawRuns(p, x, 104, 18, ((label, textFont(12), pal['muted']),
                                          (value, textFont(13, True), pal['ink'])))
-            x += 28
+            x += gap
 
         p.end()
 

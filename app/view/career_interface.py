@@ -27,7 +27,7 @@ from app.components.profile_level_icon_widget import RoundLevelAvatar
 from app.components.summoner_name_button import SummonerName
 from app.components.tier_graph_widget import TierGraphCard
 from app.components.save_star_button import SaveStarButton
-from app.lol import rank_history, saved_players
+from app.lol import peak_rank, rank_history, saved_players
 from app.lol.laning import attachLaningScores
 from app.lol.avg_rank import attachAverageRanks
 from app.components.color_label import ColorLabel
@@ -145,6 +145,8 @@ class CareerInterface(SeraphineInterface):
         self.championIconIds = set()  # icons loaded or in flight for this summoner
         self.laningTask = None
         self.avgRankTask = None
+        self.peakRankTask = None
+        self._seasonHighs = (None, {})  # (puuid, OP.GG season highs by queue), kept over a refresh
         self.teammatesTask = None
         self.detailsTask = None  # second stage: full game per row, then the tasks above
         # Bumped by every updateInterface call; only the newest load may paint
@@ -674,8 +676,7 @@ class CareerInterface(SeraphineInterface):
         if saved_players.refresh(puuid, riotId, info['iconId'], rank):
             signalBus.savedPlayersChanged.emit()
         self.tierGraphCard.setPuuid(puuid)
-        self.soloCard.updateRank(queueMap.get('RANKED_SOLO_5x5'))
-        self.flexCard.updateRank(queueMap.get('RANKED_FLEX_SR'))
+        self.__updateRankCards(queueMap)
 
         fives = queueMap.get('RANKED_PREMADE_5x5') or {}
         self.fivesCard.updateRank(fives)
@@ -713,16 +714,20 @@ class CareerInterface(SeraphineInterface):
 
         # 换人 / 刷新: 上一位召唤师的后台任务 (完整对局 / 近期队友 / 对线得分 / 赛季样本) 不再需要
         for task in (self.detailsTask, self.moreDetailsTask, self.teammatesTask, self.laningTask, self.avgRankTask,
-                     self.seasonTask, self.playStyleIconTask, *self.championIconTasks):
+                     self.peakRankTask, self.seasonTask, self.playStyleIconTask, *self.championIconTasks):
             if task:
                 task.cancel()
         self.detailsTask = self.moreDetailsTask = self.teammatesTask = self.laningTask = self.seasonTask = None
-        self.avgRankTask = self.playStyleIconTask = None
+        self.avgRankTask = self.peakRankTask = self.playStyleIconTask = None
         # the previous summoner's second stage can finish while this one loads and write its
         # teammates here; this summoner's arrive with its own second stage
         self.recentTeammatesInfo = None
         self.championIconTasks = []
         self.championIconIds = set()
+
+        if queueMap:
+            self.peakRankTask = asyncio.create_task(
+                self.__updatePeakRanks(puuid, queueMap, (info['name'], info['tagLine'])))
 
         recent = season_stats.aggregate((self.games or {}).get('games'))
         self.performancePanel.setRecent(recent)
@@ -741,6 +746,18 @@ class CareerInterface(SeraphineInterface):
                                          (info.get('name'), info.get('tagLine'))))
         # Error paths also hide the spinner, sometimes with the previous profile still painted.
         self.historyReady = bool(games.get('games'))
+
+    def __updateRankCards(self, queueMap):
+        highs = self._seasonHighs[1] if self._seasonHighs[0] == self.puuid else {}
+        for card, queue in ((self.soloCard, 'RANKED_SOLO_5x5'), (self.flexCard, 'RANKED_FLEX_SR')):
+            card.updateRank(peak_rank.withLp(queueMap.get(queue), highs.get(queue)))
+
+    async def __updatePeakRanks(self, puuid, queueMap, riotId):
+        """段位卡先画出来, OP.GG 的赛季最高到了再补上 LP"""
+        highs = await peak_rank.fetchHighs(riotId)
+        if highs and puuid == self.puuid:
+            self._seasonHighs = (puuid, highs)
+            self.__updateRankCards(queueMap)
 
     async def __updateGameDetails(self, puuid, rankInfo, games, riotId=None):
         """
