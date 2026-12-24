@@ -6,6 +6,13 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.39
+- **Career** now shows how many LP your season peak had, for example "Peak Grandmaster 812 LP".
+  This works for **Ranked Solo/Duo** and **Ranked Flex**, for you and for players you look up.
+  The number comes from OP.GG.
+  If your current LP is higher than the OP.GG number, Seraphine shows your current LP.
+- Chinese servers and Ranked 5s still show only the rank name, because OP.GG has no peak LP for them.
+
 ### v1.4.38
 - Seraphine now reminds you to check your OBS recording settings the first time OBS connects.
   The wrong video encoder can make your game stutter while OBS records.
