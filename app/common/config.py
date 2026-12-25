@@ -70,6 +70,18 @@ class _ObsFlag(BoolValidator):
         return value is True
 
 
+class _CloseToTray(OptionsValidator):
+    """True, False, or None until the first close asks.
+
+    The dialog answers 1 or 0, and earlier versions saved those numbers."""
+    def __init__(self):
+        super().__init__([None, True, False])
+
+    def correct(self, value):
+        value = super().correct(value)
+        return None if value is None else bool(value)
+
+
 class Config(QConfig):
     # Only the local OBS endpoint and recording preferences are persisted.
     obsEnabled = ConfigItem("OBS", "Enabled", False, _ObsFlag())
@@ -218,7 +230,7 @@ class Config(QConfig):
     obsTipsSeen = ConfigItem("Other", "ObsTipsSeen", False, _ObsFlag())
 
     enableCloseToTray = ConfigItem(
-        "General", "EnableCloseToTray", None, OptionsValidator([None, True, False]))
+        "General", "EnableCloseToTray", None, _CloseToTray())
 
     searchHistory = ConfigItem(
         "Other", "SearchHistory", ""
