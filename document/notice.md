@@ -6,6 +6,11 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.40
+- Fixed the **Minimize to tray on close** switch in **Settings → General**.
+  If you chose **Minimize** the first time you closed the window, the switch showed off after every restart, and turning it on was not saved.
+  Seraphine keeps the choice you made before.
+
 ### v1.4.39
 - **Career** now shows how many LP your season peak had, for example "Peak Grandmaster 812 LP".
   This works for **Ranked Solo/Duo** and **Ranked Flex**, for you and for players you look up.
