@@ -72,6 +72,13 @@ CREATE TABLE IF NOT EXISTS review_notes (
     mistake INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS notes_by_game ON review_notes(recording, game_id, position_ms);
+CREATE TABLE IF NOT EXISTS recording_games (
+    server TEXT NOT NULL,
+    game_id INTEGER NOT NULL,
+    account TEXT NOT NULL,
+    result TEXT NOT NULL,
+    PRIMARY KEY(server, game_id, account)
+);
 """
 
 

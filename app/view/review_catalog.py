@@ -1,26 +1,35 @@
 """Browse local recordings, saved ranges and explicitly tagged mistakes."""
 from datetime import datetime
-import re
 
-from PySide6.QtCore import QSignalBlocker, Qt, QTimer, Signal
+from PySide6.QtCore import QCoreApplication, QSignalBlocker, Qt, QTimer, Signal
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
+from shiboken6 import isValid
 
 from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, ComboBox, FluentIcon, IconWidget,
                                        LineEdit, Pivot, PrimaryPushButton, PushButton, TitleLabel,
                                        TransparentPushButton)
-from app.components.elided_text import ElidedText
-from app.lol.recording_review import LOCAL, PAGE_SIZE, Item, Moment, Pattern
+from app.components.elided_text import ElidedComboBox, ElidedText
+from app.lol.recording_review import (ANY_GAME, GAME_NAME, LOCAL, PAGE_SIZE, GameFilter, Games, Item, Moment,
+                                      Pattern)
 from app.view.review_widgets import ReviewList, Row, clock_text, tool
+
+
+def _outcome(won):
+    return QCoreApplication.translate('GameTitleBar', 'Victory' if won else 'Defeat')
 
 
 def _recording_title(item):
     stem = item.clip.path.stem
     # Keep the original filename on disk. Split the standard OBS name into two readable lines.
-    match = re.fullmatch(
-        r'(\d{4}-\d\d-\d\d) (\d\d)-(\d\d)-\d\d \[([^\]]+)\] \[([^\]]+)\] (.+) '
-        r'(\d+)-(\d+)-(\d+) (\d+)m(\d\d)s( \(\d+\))?', stem)
+    match = GAME_NAME.fullmatch(stem)
     if not match:
-        return stem, datetime.fromtimestamp(item.started).strftime('%Y-%m-%d  ·  %H:%M')
+        started, game = datetime.fromtimestamp(item.started), item.game
+        if game is None:
+            return stem, started.strftime('%Y-%m-%d  ·  %H:%M')
+        outcome = game.outcome if game.won is None else _outcome(game.won)
+        title = f'{game.champion}   ·   {outcome}   ·   ' + ' / '.join(map(str, game.kda))
+        mins, secs = divmod(game.duration, 60)
+        return title, f'{started:%Y-%m-%d  %H:%M}   ·   {game.mode}   ·   {mins}:{secs:02}'
     day, hour, minute, mode, result, champion, k, d, a, mins, secs, duplicate = match.groups()
     title = f'{champion}   ·   {result}   ·   {k} / {d} / {a}' + (duplicate or '')
     return title, f'{day}  {hour}:{minute}   ·   {mode}   ·   {mins}:{secs}'
@@ -28,6 +37,7 @@ def _recording_title(item):
 
 class ReviewCatalog(QWidget):
     reload = Signal()
+    rescan = Signal()
     openItem = Signal(object)
     deleteItem = Signal(object)
     playPage = Signal(object)
@@ -44,6 +54,9 @@ class ReviewCatalog(QWidget):
         self.tag = ''
         self.match = None
         self.offset = 0
+        self.games = ANY_GAME
+        self._listed = Games()
+        self._moved = True  # by the user to other entries: the next ones start at the top
         self._reviewed = 0
         self._searchTimer = QTimer(self)
         self._searchTimer.setSingleShot(True)
@@ -93,13 +106,26 @@ class ReviewCatalog(QWidget):
         self.tabs.currentItemChanged.connect(self._tab)
         filters.addWidget(self.tabs)
         filters.addStretch(1)
+        layout.addLayout(filters)
+
+        find = QHBoxLayout()
+        find.setSpacing(8)
+        self.champion, self.outcome, self.queue = ElidedComboBox(), ElidedComboBox(), ElidedComboBox()
+        for box, name in ((self.champion, self.tr("Champion")), (self.outcome, self.tr("Result")),
+                          (self.queue, self.tr("Game mode"))):
+            box.setAccessibleName(name)
+            box.setMaximumWidth(200)
+            box.currentIndexChanged.connect(self._filter)
+            find.addWidget(box)
+        find.addStretch()
         self.search = LineEdit()
         self.search.setPlaceholderText(self.tr("Find a recording, tag or note"))
         self.search.setClearButtonEnabled(True)
-        self.search.setFixedWidth(230)
+        self.search.setMinimumWidth(230)
+        self.search.setMaximumWidth(300)
         self.search.textChanged.connect(lambda: self._searchTimer.start())
-        filters.addWidget(self.search)
-        layout.addLayout(filters)
+        find.addWidget(self.search, 1)
+        layout.addLayout(find)
 
         self.explanation = CaptionLabel()
         self.explanation.setTextFormat(Qt.PlainText)
@@ -141,7 +167,7 @@ class ReviewCatalog(QWidget):
         self.next = tool(FluentIcon.RIGHT_ARROW, self.tr("Next page"), lambda: self._page(1))
         footer.addWidget(self.prev)
         footer.addWidget(self.next)
-        footer.addWidget(tool(FluentIcon.SYNC, self.tr("Refresh library"), self.refresh))
+        footer.addWidget(tool(FluentIcon.SYNC, self.tr("Refresh library"), self._rescan))
         layout.addLayout(footer)
         self.reset()
 
@@ -156,18 +182,31 @@ class ReviewCatalog(QWidget):
     def _profile(self, *_):
         self.tag = ''
         self.match = None
+        self.games = ANY_GAME
+        self.refresh()
+
+    def _filter(self, *_):
+        self.games = GameFilter(self.champion.currentData(), self.outcome.currentData(), self.queue.currentData())
         self.refresh()
 
     def _page(self, direction):
         self.offset = max(0, self.offset + direction * PAGE_SIZE)
+        self._moved = True
         self.reload.emit()
+
+    def _rescan(self):
+        self.rescan.emit()
+        self.refresh()
 
     def refresh(self):
         self._searchTimer.stop()
         self.offset = 0
+        self._moved = True
         self.reload.emit()
 
     def clearScope(self):
+        if self.filtersGames:
+            self.games = ANY_GAME
         self.match = None
         self.tag = ''
         self.refresh()
@@ -178,12 +217,15 @@ class ReviewCatalog(QWidget):
         self.match = match
         self.offset = 0
         self.tag = ''
+        self.games = ANY_GAME
+        self.setGames(Games())
         with QSignalBlocker(self.tabs), QSignalBlocker(self.source), QSignalBlocker(self.search):
             self.tabs.setCurrentItem('all')
             self.search.clear()
             self.source.clear()
         self.profiles = ()
         self.render((), 0)
+        self._moved = True
 
     @property
     def profile(self):
@@ -192,23 +234,59 @@ class ReviewCatalog(QWidget):
             return self.profiles[index]
         return None
 
+    @staticmethod
+    def _offer(box, choices, index):
+        """choices: (text, data). An open menu finds its entry by the text, so it cannot outlive a change."""
+        if [item.text for item in box.items] != [text for text, _ in choices]:
+            box._closeComboMenu()
+        with QSignalBlocker(box):
+            box.clear()
+            for text, data in choices:
+                box.addItem(text, userData=data)
+            box.setCurrentIndex(index)
+
     def setProfiles(self, profiles, current, signed):
-        with QSignalBlocker(self.source):
-            self.source.clear()
-            self.profiles = profiles
-            for i, profile in enumerate(profiles):
-                if profile == LOCAL:
-                    label = self.tr("Local videos")
-                elif profile == signed:
-                    label = self.tr("My games")
-                else:
-                    label = self.tr("Profile %1").replace('%1', str(i + 1))
-                if profile.server:
-                    label += ' · ' + profile.server
-                self.source.addItem(label)
-            if current in profiles:
-                self.source.setCurrentIndex(profiles.index(current))
+        labels = []
+        for i, profile in enumerate(profiles):
+            if profile == LOCAL:
+                label = self.tr("Local videos")
+            elif profile == signed:
+                label = self.tr("My games")
+            else:
+                label = self.tr("Profile %1").replace('%1', str(i + 1))
+            if profile.server:
+                label += ' · ' + profile.server
+            labels.append((label, profile))
+        self.profiles = profiles
+        self._offer(self.source, labels, profiles.index(current) if current in profiles else 0)
         self.source.setVisible(bool(profiles))
+
+    @property
+    def choosing(self):
+        """A list is open: a reload would exchange its entries under the pointer."""
+        menus = (box.dropMenu for box in (self.source, self.champion, self.outcome, self.queue))
+        return any(menu and isValid(menu) and menu.isVisible() for menu in menus)
+
+    @property
+    def filtersGames(self):
+        """The mistakes are compared over the last games of all champions, a match is one game already."""
+        return self.mode != 'patterns' and self.match is None
+
+    def setGames(self, games):
+        """Offer what the listed entries contain, and keep a chosen name that they no longer do."""
+        self._listed = games
+        champions, modes = dict(games.champions), dict(games.modes)
+        for names, chosen in ((champions, self.games.champion), (modes, self.games.mode)):
+            if chosen:
+                names.setdefault(chosen, 0)
+        for box, everything, choices, chosen in (
+                (self.champion, ('', self.tr("All champions")), champions.items(), self.games.champion),
+                (self.outcome, (None, self.tr("All results")), ((True, games.won), (False, games.lost)), self.games.won),
+                (self.queue, ('', self.tr("All game modes")), modes.items(), self.games.mode)):
+            offered = [everything[::-1]]
+            offered += [(f'{_outcome(value) if box is self.outcome else value} ({count})', value) for value, count in choices]
+            self._offer(box, offered, [value for _, value in offered].index(chosen))
+            box.setVisible(self.filtersGames and (games.known > 0 or self.games != ANY_GAME))
 
     def setLocation(self, folder):
         self._locationText.setText(str(folder) if folder else self.tr("Choose your OBS folder or add a local video."))
@@ -257,6 +335,14 @@ class ReviewCatalog(QWidget):
             return Row(title, detail, entry, badge, 'clip' if badge else '', delete=self.tr("Delete"))
         raise TypeError("Unknown library entry")
 
+    def _incomplete(self):
+        if self.profile == LOCAL:
+            text = self.tr("%1 without a known champion and result. The filters leave them out.")
+        else:
+            text = self.tr("%1 without a known champion and result. The filters leave them out. "
+                           "Seraphine looks them up while this account is signed in to the League client.")
+        return text.replace('%1', str(self._listed.unknown))
+
     def canDelete(self, item):
         return (self.mode == 'all' and not self._searchTimer.isActive() and isinstance(item, Item)
                 and any(entry is item for entry in self.entries))
@@ -267,16 +353,23 @@ class ReviewCatalog(QWidget):
     def render(self, entries, reviewed=0):
         self._reviewed = reviewed
         self.entries = entries[:PAGE_SIZE]
-        self.list.fill(self._row(entry) for entry in self.entries)
+        fill = self.list.fill if self._moved else self.list.refill
+        self._moved = False
         self.list.setVisible(bool(entries))
+        fill(self._row(entry) for entry in self.entries)
         self.empty.setVisible(not entries)
         self.prev.setVisible(self.offset > 0)
         self.next.setVisible(len(entries) > PAGE_SIZE)
         self.reel.setVisible(bool(entries) and self.mode == 'clips')
         self.backup.setEnabled(self.profile is not None)
-        self.scope.setVisible(bool(self.tag or self.match))
-        self.explanation.setVisible(self.mode == 'patterns' or self.match is not None)
-        if self.match:
+        filtered = self.filtersGames and self.games != ANY_GAME
+        self.scope.setVisible(bool(self.tag or self.match or filtered))
+        incomplete = self.filtersGames and self._listed.unknown > 0 and (
+            filtered or not self._listed.known and self.profile != LOCAL)
+        self.explanation.setVisible(self.mode == 'patterns' or self.match is not None or incomplete)
+        if incomplete:
+            self.explanation.setText(self._incomplete())
+        elif self.match:
             self.explanation.setText(self.tr("Recordings for game %1").replace('%1', str(self.match.game_id)))
         elif self.tag:
             self.explanation.setText(self.tr("Mistakes tagged “%1”").replace('%1', self.tag))
@@ -288,7 +381,7 @@ class ReviewCatalog(QWidget):
         else:
             self.count.clear()
             self.pick.setVisible(not self.profile)
-            if self.search.text() or self.tag or self.match:
+            if self.search.text() or self.tag or self.match or filtered:
                 text = self.tr("No matches found"), self.tr("Try a different filter or folder.")
             elif self.mode == 'patterns':
                 text = self.tr("No mistakes tagged yet"), self.tr("Open a recording, add a tag and mark the note as a mistake.")

@@ -1,4 +1,5 @@
 """Local media catalogue and user edits. Call on a worker thread, never on a paint path."""
+from collections import Counter
 from contextlib import closing, contextmanager
 from dataclasses import dataclass, field, replace
 import hashlib
@@ -11,7 +12,7 @@ from uuid import uuid4
 from PySide6.QtCore import QFile
 
 from .recording_events import KINDS, MAX_MS, Marker, Span, Track
-from .recording_library import Clip, RecordingLibrary, _SCHEMA, _identity, _stamp, valid_folder
+from .recording_library import Clip, RecordingLibrary, _SCHEMA, _identity, _label, _stamp, valid_folder
 from .recording_match import Match
 
 
@@ -22,6 +23,10 @@ _FINAL = "r.state IN ('saved', 'linked', 'remux')"
 _JOIN = "recordings r CROSS JOIN recording_matches m ON m.recording=r.id"
 _SCOPE = f"{_FINAL} AND r.folder=? AND m.account=? AND m.server=?"
 _NOTE_SCOPE = "n.recording=r.id AND n.game_id=m.game_id"
+_NOTE_KIND = {'clips': 'n.end_ms IS NOT NULL', 'favorites': 'n.favorite=1', 'mistakes': 'n.mistake=1'}
+# The result a recording was renamed with, or the one looked up later for a file that kept its name
+_GAMES = " LEFT JOIN recording_games g ON g.server=m.server AND g.game_id=m.game_id AND g.account=m.account"
+_RESULT = "COALESCE(r.result, g.result)"
 _DEPENDENTS = ('review_notes', 'review_offsets', 'recording_tracks')
 
 
@@ -33,6 +38,75 @@ class Profile:
 
 LOCAL = Profile('local', '')
 
+# The name recording_library.filename() gives a file, also after it was copied to another computer
+GAME_NAME = re.compile(
+    r'(\d{4}-\d\d-\d\d) (\d\d)-(\d\d)-\d\d \[([^\]]+)\] \[([^\]]+)\] (.+) '
+    r'(\d+)-(\d+)-(\d+) (\d+)m(\d\d)s( \(\d+\))?')
+# Results are stored as text, in the language Seraphine had at that time
+WON = frozenset(('Victory', '胜利', '勝利', '승리', 'Victoire'))
+LOST = frozenset(('Defeat', '失败', '敗北', '패배', 'Défaite'))
+
+
+@dataclass(frozen=True)
+class Game:
+    champion: str
+    mode: str
+    outcome: str
+    kda: tuple[int, int, int]
+    duration: int
+
+    @property
+    def won(self):
+        return True if self.outcome in WON else False if self.outcome in LOST else None
+
+
+def read_game(result, name):
+    """The game of a recording from its stored result or its file name, None when neither tells it."""
+    if result:
+        data = json.loads(result)
+        # The same spelling as in a file name, which has no / or :
+        return Game(_label(data['champion']), _label(data['mode']), data['outcome'], tuple(data['kda']), data['duration'])
+    match = GAME_NAME.fullmatch(Path(name).stem)
+    if match:
+        mode, outcome, champion, *numbers = match.groups()[3:11]
+        k, d, a, minutes, seconds = map(int, numbers)
+        return Game(champion, mode, outcome, (k, d, a), minutes * 60 + seconds)
+    return None
+
+
+def _words(result, name):
+    game = read_game(result, name)
+    return ' '.join((name, game.champion, game.mode, game.outcome) if game else (name,)).casefold()
+
+
+@dataclass(frozen=True)
+class GameFilter:
+    """An empty champion or mode and a result of None accept every game."""
+    champion: str = ''
+    won: bool | None = None
+    mode: str = ''
+
+    def accepts(self, game):
+        return (game is not None and self.champion in ('', game.champion) and self.mode in ('', game.mode)
+                and (self.won is None or self.won is game.won))
+
+
+ANY_GAME = GameFilter()
+
+
+@dataclass(frozen=True)
+class Games:
+    """What the entries of a profile can be filtered by: (name, entries), the most frequent first.
+
+    Each count is what choosing that name would list next to the other choices of the filter.
+    known and unknown count all entries with and without a game."""
+    champions: tuple[tuple[str, int], ...] = ()
+    modes: tuple[tuple[str, int], ...] = ()
+    won: int = 0
+    lost: int = 0
+    known: int = 0
+    unknown: int = 0
+
 
 @dataclass(frozen=True)
 class Item:
@@ -43,6 +117,7 @@ class Item:
     clips: int
     favorites: int
     first_ms: int | None = None
+    game: Game | None = None
 
     @property
     def key(self):
@@ -110,6 +185,10 @@ class Moment:
     item: Item
     note: Note
 
+    @property
+    def key(self):
+        return self.note.id
+
 
 @dataclass(frozen=True)
 class Review:
@@ -137,6 +216,10 @@ class Pattern:
     count: int
     recent: int
     previous: int
+
+    @property
+    def key(self):
+        return self.tag
 
 
 def _time(value, limit=MAX_MS):
@@ -206,10 +289,11 @@ class ReviewLibrary(RecordingLibrary):
         if create:
             self.db.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._open()) as db, db:
-            # Upgrade a pre-review library without changing existing rows or rename plans.
-            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='review_notes'").fetchone():
+            # Upgrade an older library without changing existing rows or rename plans.
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='recording_games'").fetchone():
                 db.executescript(_SCHEMA)
             db.create_function('fold', 1, str.casefold, deterministic=True)
+            db.create_function('words', 2, _words, deterministic=True)
             db.execute('BEGIN EXCLUSIVE' if exclusive else 'BEGIN IMMEDIATE' if write else 'BEGIN')
             yield db
 
@@ -266,6 +350,11 @@ class ReviewLibrary(RecordingLibrary):
                     db.execute(f"DELETE FROM {table} WHERE recording=?", (clip.id,))
                 if db.execute("DELETE FROM recordings WHERE id=?", (clip.id,)).rowcount != 1:
                     raise ValueError("Recording changed")
+                # Another recording of the same game still needs its result.
+                db.executemany("""DELETE FROM recording_games WHERE server=? AND game_id=? AND account=?
+                                  AND NOT EXISTS (SELECT 1 FROM recording_matches m WHERE m.game_id=recording_games.game_id
+                                                  AND m.server=recording_games.server AND m.account=recording_games.account)""",
+                               [(m.server, m.game_id, m.account) for m in removal.matches])
                 # Stage every SQL change first. A failed move rolls back all of them.
                 if trash:
                     _trash_original(self.folder, clip)
@@ -330,7 +419,49 @@ class ReviewLibrary(RecordingLibrary):
                 f"""SELECT m.account,m.server FROM {_JOIN} WHERE {_FINAL} AND r.folder=?
                     GROUP BY m.account,m.server ORDER BY MAX(r.started) DESC""", (str(self.folder),)))
 
-    def items(self, profile, search='', mode='all', tag='', game_id=None, offset=0):
+    def games(self, profile, mode='all', chosen=ANY_GAME):
+        """The champions, modes and results among the entries that items() or moments() list."""
+        if not self.db.is_file():
+            return Games()
+        total = "1" if mode == 'all' else (
+            f"(SELECT COUNT(*) FROM review_notes n WHERE {_NOTE_SCOPE} AND {_NOTE_KIND[mode]})")
+        with self.connection() as db:
+            rows = db.execute(f"SELECT {_RESULT} AS result,{_NAME} AS name,{total} AS entries FROM {_JOIN}{_GAMES} WHERE {_SCOPE}",
+                              (str(self.folder), profile.account, profile.server)).fetchall()
+        entries = [(read_game(row['result'], row['name']), row['entries']) for row in rows if row['entries']]
+
+        def counted(part, everything):
+            others, counts = replace(chosen, **{part: everything}), Counter()
+            for game, count in entries:
+                if others.accepts(game):
+                    counts[getattr(game, part)] += count
+            return counts
+
+        def ranked(names):
+            return tuple(sorted(names.items(), key=lambda entry: (-entry[1], entry[0].casefold())))
+
+        outcomes = counted('won', None)
+        return Games(ranked(counted('champion', '')), ranked(counted('mode', '')), outcomes[True], outcomes[False],
+                     sum(count for game, count in entries if game), sum(count for game, count in entries if not game))
+
+    def without_result(self, profile):
+        """Matches whose champion and result neither the index nor the file name tells, newest first."""
+        with self.connection() as db:
+            rows = db.execute(f"""SELECT m.game_id,{_RESULT} AS result,{_NAME} AS name FROM {_JOIN}{_GAMES}
+                                 WHERE {_SCOPE} ORDER BY r.started DESC,r.id DESC""",
+                              (str(self.folder), profile.account, profile.server)).fetchall()
+        return tuple(dict.fromkeys(Match(profile.server, row['game_id'], profile.account) for row in rows
+                                   if read_game(row['result'], row['name']) is None))
+
+    def save_result(self, match, result):
+        key = match.server, match.game_id, match.account
+        with self.connection(write=True) as db:
+            # The recording may have been deleted during the lookup.
+            db.execute("""INSERT OR REPLACE INTO recording_games SELECT ?,?,?,? WHERE EXISTS(
+                              SELECT 1 FROM recording_matches WHERE server=? AND game_id=? AND account=?)""",
+                       (*key, json.dumps(result, ensure_ascii=False), *key))
+
+    def items(self, profile, search='', mode='all', tag='', game_id=None, offset=0, games=ANY_GAME):
         """A page of metadata. The actual file is checked only when selected."""
         if mode not in ('all', 'clips', 'favorites', 'mistakes') or type(offset) is not int or offset < 0:
             raise ValueError("Invalid filter")
@@ -344,8 +475,7 @@ class ReviewLibrary(RecordingLibrary):
             join = "recording_matches m CROSS JOIN recordings r ON m.recording=r.id"
             where += " AND m.game_id=?"
             params.append(game_id)
-        conditions = {'all': '', 'clips': ' AND n.end_ms IS NOT NULL', 'favorites': ' AND n.favorite=1',
-                      'mistakes': ' AND n.mistake=1'}[mode]
+        conditions = '' if mode == 'all' else ' AND ' + _NOTE_KIND[mode]
         terms = []
         if tag:
             conditions += " AND fold(n.tag)=?"
@@ -359,26 +489,30 @@ class ReviewLibrary(RecordingLibrary):
             clause = f"FROM review_notes n WHERE {_NOTE_SCOPE}{conditions}"
             first = f"(SELECT MIN(n.position_ms) {clause})"
             if mode == 'all' and not tag:
-                where += f" AND (instr(fold({_NAME}),?) OR instr(CAST(m.game_id AS TEXT),?) OR EXISTS(SELECT 1 {clause}))"
+                where += f" AND (instr(words({_RESULT},{_NAME}),?) OR instr(CAST(m.game_id AS TEXT),?) OR EXISTS(SELECT 1 {clause}))"
                 params.extend((needle, needle))
             else:
                 where += f" AND EXISTS(SELECT 1 {clause})"
             params.extend(terms)
-        query = f"""SELECT r.id,r.stamp,r.started,{_NAME} AS name,m.game_id,
+        if games != ANY_GAME:
+            where += f" AND chosen({_RESULT},{_NAME})"
+        query = f"""SELECT r.id,r.stamp,r.started,{_NAME} AS name,m.game_id,{_RESULT} AS result,
                       (SELECT COUNT(*) FROM review_notes n WHERE {_NOTE_SCOPE}) AS notes,
                       (SELECT COUNT(*) FROM review_notes n WHERE {_NOTE_SCOPE} AND n.end_ms IS NOT NULL) AS clips,
                       (SELECT COUNT(*) FROM review_notes n WHERE {_NOTE_SCOPE} AND n.favorite=1) AS favorites,
                       {first} AS first_ms
-                    FROM {join} WHERE {where} ORDER BY r.started DESC,r.id DESC,m.game_id LIMIT ? OFFSET ?"""
+                    FROM {join}{_GAMES} WHERE {where} ORDER BY r.started DESC,r.id DESC,m.game_id LIMIT ? OFFSET ?"""
         with self.connection() as db:
+            db.create_function('chosen', 2, lambda *source: games.accepts(read_game(*source)), deterministic=True)
             rows = db.execute(query, (*terms, *params, PAGE_SIZE + 1, offset)).fetchall()
         return tuple(Item(Match(profile.server, r['game_id'], profile.account),
                           Clip(r['id'], self._path(r['name']), r['stamp']), r['started'],
-                          r['notes'], r['clips'], r['favorites'], r['first_ms']) for r in rows)
+                          r['notes'], r['clips'], r['favorites'], r['first_ms'],
+                          read_game(r['result'], r['name'])) for r in rows)
 
-    def moments(self, profile, mode, search='', tag='', offset=0):
+    def moments(self, profile, mode, search='', tag='', offset=0, games=ANY_GAME):
         """One row per saved range, favorite or mistake, even in a multi-match file."""
-        condition = {'clips': 'n.end_ms IS NOT NULL', 'favorites': 'n.favorite=1', 'mistakes': 'n.mistake=1'}[mode]
+        condition = _NOTE_KIND[mode]
         if not self.db.is_file():
             return ()
         params = [str(self.folder), profile.account, profile.server]
@@ -386,17 +520,21 @@ class ReviewLibrary(RecordingLibrary):
             condition += " AND fold(n.tag)=?"
             params.append(tag.casefold())
         if search.strip():
-            condition += f" AND (instr(fold(n.tag),?) OR instr(fold(n.note),?) OR instr(fold({_NAME}),?))"
+            condition += f" AND (instr(fold(n.tag),?) OR instr(fold(n.note),?) OR instr(words({_RESULT},{_NAME}),?))"
             params.extend([search.strip().casefold()] * 3)
-        query = f"""SELECT n.*,r.stamp,r.started,{_NAME} AS name
-                    FROM {_JOIN} CROSS JOIN review_notes n ON {_NOTE_SCOPE}
+        if games != ANY_GAME:
+            condition += f" AND chosen({_RESULT},{_NAME})"
+        query = f"""SELECT n.*,r.stamp,r.started,{_NAME} AS name,{_RESULT} AS result
+                    FROM {_JOIN} CROSS JOIN review_notes n ON {_NOTE_SCOPE}{_GAMES}
                     WHERE {_SCOPE} AND {condition}
                     ORDER BY r.started DESC,r.id DESC,n.position_ms,n.id LIMIT ? OFFSET ?"""
         with self.connection() as db:
+            db.create_function('chosen', 2, lambda *source: games.accepts(read_game(*source)), deterministic=True)
             rows = db.execute(query, (*params, PAGE_SIZE + 1, offset)).fetchall()
         return tuple(Moment(Item(Match(profile.server, r['game_id'], profile.account),
                                  Clip(r['recording'], self._path(r['name']), r['stamp']), r['started'],
-                                 0, 0, 0, r['position_ms']), _note(r)) for r in rows)
+                                 0, 0, 0, r['position_ms'], read_game(r['result'], r['name'])),
+                            _note(r)) for r in rows)
 
     def _verify(self, db, item):
         row = db.execute(f"""SELECT {_NAME} AS name,r.stamp FROM {_JOIN}

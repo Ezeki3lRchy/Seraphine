@@ -8,7 +8,7 @@ import pyperclip
 
 import asyncio
 from qasync import asyncClose, asyncSlot
-from PySide6.QtCore import Qt, Signal, QSize, QEvent, QTimer, QRect
+from PySide6.QtCore import Qt, Signal, QSize, QTimer, QRect
 from PySide6.QtGui import QIcon, QImage, QGuiApplication
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QWidget, QHBoxLayout
 
@@ -33,6 +33,7 @@ from app.common import platform
 from app.common import autostart
 from app.components.avatar_widget import NavigationAvatarWidget
 from app.components.temp_system_tray_menu import TmpSystemTrayMenu
+from app.components.window_fitter import WindowFitter
 from app.common.icons import Icon
 from app.common.config import cfg, VERSION, BETA, GITHUB_URL
 from app.common.logger import logger
@@ -48,6 +49,7 @@ from app.common.update_stage import (BackgroundUpdater, GAME_PHASES, stagedUpdat
                                      isNewer, hasDigest, installWritable, releaseVersion)
 from app.common.update_progress import Throttle, progressPayload, progressText
 from app.common import update_schedule
+from app.common.window_size import WINDOW_SIZES, fittingSize
 from app.lol.exceptions import (SummonerGamesNotFound, RetryMaximumAttempts,
                                 SummonerNotFound, SummonerNotInGame, SummonerRankInfoNotFound)
 from app.lol.listener import (LolProcessExistenceListener, StoppableThread)
@@ -108,8 +110,6 @@ class MainWindow(FluentWindow):
         super().__init__()
 
         logger.critical(f"Seraphine started, version: {BETA or VERSION}", TAG)
-
-        self.windowSize = cfg.get(cfg.windowSize)
 
         self.__initConfig()
         self.__initWindow()
@@ -391,7 +391,7 @@ class MainWindow(FluentWindow):
 
         # set the maximum width
         self.navigationInterface.setExpandWidth(250)
-        expandedWidth = cfg.windowSize.defaultValue.width()
+        expandedWidth = WINDOW_SIZES[0].width()
         self.navigationInterface.setMinimumExpandWidth(expandedWidth)
         if self.width() >= expandedWidth:
             self.navigationInterface.expand(useAni=False)
@@ -477,6 +477,7 @@ class MainWindow(FluentWindow):
             self.__refreshCareerInterface)
         self.settingInterface.micaChanged.connect(
             self.__cascadeSetMicaEffect)
+        self.windowFitter = WindowFitter(self, self.settingInterface.windowSizeCard)
 
         # From main_window
         self.showUpdateMessageBox.connect(self.__onUpdateAvailable)
@@ -496,12 +497,13 @@ class MainWindow(FluentWindow):
         self.mainWindowHide.connect(self.__onWindowHide)
 
     def __initWindow(self):
-        # A saved size may belong to a larger monitor or a lower display scale.
+        # The chosen size may belong to a larger monitor or a lower display scale.
         desktop = QGuiApplication.primaryScreen().availableGeometry()
-        minimum = cfg.windowSize.defaultValue.boundedTo(desktop.size())
-        self.windowSize = self.windowSize.expandedTo(minimum).boundedTo(desktop.size())
-        self.setMinimumSize(minimum)
-        self.resize(self.windowSize)
+        self.setFixedSize(fittingSize(cfg.get(cfg.windowSize), desktop.size()))
+        # Only the sizes of the settings page: no dragged edge, no maximizing
+        self.setResizeEnabled(False)
+        self.titleBar.setDoubleClickEnabled(False)
+        self.titleBar.maxBtn.hide()
         self.setWindowIcon(QIcon("app/resource/images/logo.png"))
         self.setWindowTitle("Seraphine")
 
@@ -515,7 +517,6 @@ class MainWindow(FluentWindow):
             # Fluent custom button group and let the native ones show. Their
             # position is set top-left via the systemTitleBarRect override below.
             self.titleBar.minBtn.hide()
-            self.titleBar.maxBtn.hide()
             self.titleBar.closeBtn.hide()
             self.setSystemTitleBarButtonVisible(True)
 
@@ -531,11 +532,15 @@ class MainWindow(FluentWindow):
                 0, self.titleBar.height(), 0, 5)
         else:
             self.titleBar.hBoxLayout.insertSpacing(0, 10)
+            # Without its maximize style Windows does not snap the window to a screen edge
+            self.windowEffect.disableMaximizeButton(self.winId())
 
         self.setMicaEffectEnabled(cfg.get(cfg.micaEnabled))
 
         self.splashScreen = SplashScreen(self.windowIcon(), self)
         self.splashScreen.setIconSize(QSize(106, 106))
+        self.splashScreen.titleBar.maxBtn.hide()
+        self.splashScreen.titleBar.setDoubleClickEnabled(False)
         self.splashScreen.raise_()
 
         self.move(desktop.x() + (desktop.width() - self.width()) // 2,
@@ -1588,8 +1593,6 @@ class MainWindow(FluentWindow):
             await self.__closeLedger()
             await self.__cancelAccountLookup()
 
-            cfg.set(cfg.windowSize, self.windowSize)
-
             return super().closeEvent(a0)
         else:
             a0.ignore()
@@ -2421,13 +2424,3 @@ class MainWindow(FluentWindow):
     def __onCurrentStackedChanged(self, index):
         widget: SmoothScrollArea = self.stackedWidget.view.currentWidget()
         widget.delegate.vScrollBar.resetValue(0)
-
-    def eventFilter(self, obj, e: QEvent):
-        # Fix #553, #560
-        if e.type() == QEvent.Type.Resize:
-            self.windowSize = self.size()
-
-        if e.type() == QEvent.Type.Move:
-            self.resize(self.windowSize)
-
-        return super().eventFilter(obj, e)

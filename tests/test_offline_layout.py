@@ -1,5 +1,5 @@
-"""The texts shown while no League client is connected, at the minimum window width with
-expanded navigation and in the five languages: the Career page's two hints with the Retry
+"""The texts shown while no League client is connected, on a page narrower than the smallest
+window gives them and in the five languages: the Career page's two hints with the Retry
 button (the first hint has it after a failed load from OP.GG, whose bar is read too), its
 search bar with the region box, the source line with the link to OP.GG under the header of
 a player shown from OP.GG, the line under the match list for games that could not be shown,

@@ -39,7 +39,8 @@ from app.components.item_gold_panel import ItemGoldPanel
 NBSP = "\u00a0"  # 不间断空格
 
 # 每名玩家一列 (Reveal / OP.GG 风格), 列宽下限; 五列放不下时整页横向滚动
-COLUMN_MIN_WIDTH = 228
+# 默认窗口 (1440 x 810, 导航栏展开) 放得下五列
+COLUMN_MIN_WIDTH = 225
 
 # Akari's Team A, B, ... badge colors (light and dark themes).
 PREMADE_COLORS = (

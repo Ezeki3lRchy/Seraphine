@@ -7,20 +7,21 @@ import tempfile
 import threading
 import time
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
-from PySide6.QtCore import QEvent, QObject, Qt, QTranslator, QUrl, Signal
+from PySide6.QtCore import QEvent, QObject, QSize, Qt, QTranslator, QUrl, Signal
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QWidget
+from PySide6.QtWidgets import QApplication, QToolButton, QWidget
 
 from app.common.config import cfg
 from app.common.signals import signalBus
+from app.common.window_size import WINDOW_SIZES
 from app.lol import recording_library as lib
 from app.lol.recording_review import LOCAL, Note, ReviewLibrary
-from app.view import media_interface as ui
+from app.view import media_interface as ui, review_catalog as ui_catalog
 from app.view.review_widgets import clock_text, clock_value
-from tests.test_recording_review import MATCH, PROFILE, track
+from tests.test_recording_review import MATCH, PROFILE, result, track
 
 
 class FakeMedia(QObject):
@@ -185,6 +186,294 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.view.catalog.list.count())
         self.assertIsNone(p.review)
         self.outside.openUrl.assert_not_called()
+
+    async def test_every_window_size_gives_the_video_a_16_9_area(self):
+        self.add()
+        player = await self.open_one()
+        for size in WINDOW_SIZES:
+            with self.subTest(size=size):
+                # the page beside the expanded navigation, under the title bar
+                self.view.resize(size.width() - 250, size.height() - 48)
+                self.app.processEvents()
+                self.assertEqual(self.view.size(), QSize(size.width() - 250, size.height() - 48))
+                area = player.surface.size()
+                self.assertAlmostEqual(area.width() * 9 / 16, area.height(), delta=4)
+
+    async def show_games(self, *results):
+        """One recording per result, the newest first; None: no result is known."""
+        matches = [replace(MATCH, game_id=200 + i) for i in range(len(results))]
+        for match, data in reversed(list(zip(matches, results))):
+            self.add(match, f'game-{match.game_id}.mkv')
+            if data:
+                self.db.save_result(match, data)
+        self.view.show()
+        await self.drain()
+        return matches
+
+    def listed(self):
+        return [entry.match.game_id for entry in self.view.catalog.entries]
+
+    async def test_recordings_can_be_filtered_by_champion_result_and_mode(self):
+        await self.show_games(result('亚索'), result('Ahri', '失败'), result('亚索', '失败', '极地大乱斗'), None)
+        c = self.view.catalog
+        texts = [[item.text for item in box.items] for box in (c.champion, c.outcome, c.queue)]
+        self.assertEqual(texts, [['All champions', '亚索 (2)', 'Ahri (1)'], ['All results', 'Victory (1)', 'Defeat (2)'],
+                                 ['All game modes', '单双排 (2)', '极地大乱斗 (1)']])
+        self.assertTrue(all(box.isVisible() for box in (c.champion, c.outcome, c.queue)))
+        self.assertEqual(self.listed(), [200, 201, 202, 203])
+        self.assertFalse(c.scope.isVisible())
+
+        c.champion.setCurrentIndex(1)
+        await self.drain()
+        self.assertEqual(self.listed(), [200, 202])
+        c.outcome.setCurrentIndex(2)
+        await self.drain()
+        self.assertEqual(self.listed(), [202])
+        self.assertEqual([box.currentText() for box in (c.champion, c.outcome)], ['亚索 (1)', 'Defeat (1)'])
+        self.assertEqual(c.outcome.itemText(1), 'Victory (1)')
+        self.assertTrue(c.explanation.text().startswith('1 without a known champion and result.'))
+        c.search.setText('Ahri')
+        c.refresh()
+        await self.drain()
+        self.assertEqual(self.listed(), [])
+        self.assertTrue(c.empty.isVisible())
+        self.assertEqual(c.emptyTitle.text(), 'No matches found')
+        c.search.clear()
+        c.scope.click()
+        await self.drain()
+        self.assertEqual(self.listed(), [200, 201, 202, 203])
+        self.assertFalse(c.explanation.isVisible())
+        self.assertEqual([box.currentIndex() for box in (c.champion, c.outcome, c.queue)], [0, 0, 0])
+
+        # the mistakes compare the last games of all champions
+        c.champion.setCurrentIndex(1)
+        await self.drain()
+        c.tabs.setCurrentItem('patterns')
+        await self.drain()
+        self.assertFalse(c.champion.isVisible() or c.outcome.isVisible() or c.queue.isVisible())
+        self.assertFalse(c.scope.isVisible())
+        c.tabs.setCurrentItem('all')
+        await self.drain()
+        self.assertEqual(self.listed(), [200, 202])
+        self.assertEqual(c.champion.currentText(), '亚索 (2)')
+
+        # the filter of the recordings stays when that of a tag is cleared
+        self.db.change(self.db.items(PROFILE)[0], None, Note(1000, 'Vision', mistake=True))
+        c.tabs.setCurrentItem('patterns')
+        await self.drain()
+        c._choose(c.entries[0])
+        await self.drain()
+        c.scope.click()
+        await self.drain()
+        c.tabs.setCurrentItem('all')
+        await self.drain()
+        self.assertEqual(self.listed(), [200, 202])
+
+    async def test_filters_apply_to_clips_and_favorites_with_their_own_counts(self):
+        await self.show_games(result('亚索'), result('Ahri'), result('Ahri'))
+        for item, notes in zip(self.db.items(PROFILE), ((1, 'a', 9), (2, 'b', 9), (3, 'c', None))):
+            self.db.change(item, None, Note(notes[0], notes[1], end_ms=notes[2], favorite=True))
+        c = self.view.catalog
+        for tab, champions, kept in (('clips', ['All champions', 'Ahri (1)', '亚索 (1)'], ['b']),
+                                     ('favorites', ['All champions', 'Ahri (2)', '亚索 (1)'], ['b', 'c'])):
+            c.tabs.setCurrentItem(tab)
+            await self.drain()
+            self.assertEqual([item.text for item in c.champion.items], champions)
+            c.champion.setCurrentIndex(1)
+            await self.drain()
+            self.assertEqual([entry.note.tag for entry in c.entries], kept)
+            c.scope.click()
+            await self.drain()
+
+    async def test_another_profile_starts_without_a_filter(self):
+        await self.show_games(result('亚索'), result('Ahri'))
+        video = self.folder / lib.filename(time.time(), result('Zed'), '.mkv')
+        video.write_bytes(b'copied from another computer')
+        self.db.add_local(video)
+        c = self.view.catalog
+        self.view._dirty = True
+        self.view.reload()
+        await self.drain()
+        c.champion.setCurrentIndex(1)
+        await self.drain()
+        c.source.setCurrentIndex(c.profiles.index(LOCAL))
+        await self.drain()
+        self.assertEqual([item.text for item in c.champion.items], ['All champions', 'Zed (1)'])
+        self.assertEqual((c.champion.currentIndex(), len(c.entries)), (0, 1))
+
+    async def test_a_chosen_champion_stays_offered_without_any_entry(self):
+        await self.show_games(result('亚索'), result('Ahri', '失败'))
+        c = self.view.catalog
+        c.champion.setCurrentIndex(c.champion.findData('Ahri'))
+        await self.drain()
+        c.outcome.setCurrentIndex(1)
+        await self.drain()
+        self.assertEqual(c.champion.currentText(), 'Ahri (0)')
+        self.assertTrue(c.empty.isVisible() and c.champion.isVisible())
+
+    async def test_a_recording_that_kept_its_name_shows_its_looked_up_game(self):
+        await self.show_games(result('亚索'), None)
+        c = self.view.catalog
+        titles = [ui_catalog._recording_title(entry) for entry in c.entries]
+        self.assertEqual(titles[0][0], '亚索   ·   Victory   ·   12 / 3 / 8')
+        self.assertTrue(titles[0][1].endswith('   ·   单双排   ·   32:05'))
+        self.assertEqual(titles[1][0], 'game-201')
+
+    async def test_a_library_without_any_result_says_why_there_are_no_filters(self):
+        await self.show_games(None, None)
+        c = self.view.catalog
+        self.assertFalse(c.champion.isVisible())
+        self.assertTrue(c.explanation.isVisible())
+        self.assertTrue(c.explanation.text().startswith('2 without a known champion and result.'))
+
+    async def test_missing_results_are_looked_up_while_the_client_is_open(self):
+        self.enterContext(patch.object(ui, '_LOOKUPS', 2))
+        asked = []
+
+        async def lookup(match):
+            asked.append(match.game_id)
+            return None if match.game_id == 201 else result('Ahri')
+
+        self.enterContext(patch.object(ui, 'result_for', lookup))
+        # without the client nothing is asked
+        await self.show_games(None, None, None, None, None)
+        self.assertEqual(asked, [])
+        self.enterContext(patch.object(ui.connector, 'hasClientData', True, create=True))
+        self.view.catalog.refresh()
+        await self.drain()
+        # the game without a result is not asked again by the reloads in between
+        self.assertEqual(asked, [200, 201, 202, 203, 204])
+        self.assertEqual(self.view.catalog.champion.itemText(1), 'Ahri (4)')
+        self.assertEqual([m.game_id for m in self.db.without_result(PROFILE)], [201])
+        self.view.reload()
+        self.view.hide()
+        self.view.show()
+        await self.drain()
+        self.assertEqual(len(asked), 5)
+        # it is asked again on request, and some minutes later
+        c = self.view.catalog
+        next(button for button in c.findChildren(QToolButton) if button.toolTip() == 'Refresh library').click()
+        await self.drain()
+        self.assertEqual(asked[5:], [201])
+        self.view.hide()
+        with patch.object(ui.time, 'monotonic', return_value=time.monotonic() + ui._ASK_AGAIN + 1):
+            self.view.show()
+            await self.drain()
+        self.assertEqual(asked[5:], [201, 201])
+
+    async def test_the_lookup_goes_on_after_a_game(self):
+        lookup = self.enterContext(patch.object(ui, 'result_for', AsyncMock(return_value=result('Ahri'))))
+        await self.show_games(None, None)
+        self.enterContext(patch.object(ui.connector, 'hasClientData', True, create=True))
+        signalBus.recordingContext.emit('InProgress', None)
+        self.view.reload()
+        await self.drain()
+        lookup.assert_not_awaited()
+        for shown in (True, False):
+            with self.subTest(shown=shown):
+                self.view.setVisible(shown)
+                signalBus.recordingContext.emit('EndOfGame', None)
+                await self.drain()
+                self.view.show()
+                await self.drain()
+                self.assertEqual(self.db.without_result(PROFILE), ())
+                self.add(replace(MATCH, game_id=300), 'next.mkv')
+                signalBus.recordingContext.emit('InProgress', None)
+
+    async def test_a_video_added_by_hand_is_not_looked_up(self):
+        lookup = self.enterContext(patch.object(ui, 'result_for', AsyncMock(return_value=None)))
+        video = self.folder / 'copied.mkv'
+        video.write_bytes(b'copied from another computer')
+        self.db.add_local(video)
+        self.enterContext(patch.object(ui.connector, 'hasClientData', True, create=True))
+        self.view.show()
+        await self.drain()
+        self.assertEqual(len(self.view.catalog.entries), 1)
+        lookup.assert_not_awaited()
+
+    async def test_looked_up_results_wait_for_an_open_list_and_keep_the_place(self):
+        self.enterContext(patch.object(ui, 'result_for', AsyncMock(return_value=result('Ahri'))))
+        await self.show_games(result('亚索'), *[None] * 20)
+        c = self.view.catalog
+        self.enterContext(patch.object(ui.connector, 'hasClientData', True, create=True))
+        c.champion._showComboMenu()
+        self.assertTrue(c.choosing)
+        c.refresh()
+        async with asyncio.timeout(4):
+            while self.db.without_result(PROFILE):
+                await asyncio.sleep(0.01)
+        self.app.processEvents()
+        self.assertEqual([item.text for item in c.champion.items], ['All champions', '亚索 (1)'])
+        c.list.setCurrentRow(7)
+        place = c.list.verticalScrollBar().maximum() // 2
+        c.list.verticalScrollBar().setValue(place)
+        self.assertGreater(place, 0)
+        c.champion.dropMenu.close()
+        await self.drain()
+        self.assertFalse(c.choosing)
+        self.assertEqual([item.text for item in c.champion.items], ['All champions', 'Ahri (20)', '亚索 (1)'])
+        self.assertEqual((c.list.currentRow(), c.list.verticalScrollBar().value()), (7, place))
+
+    async def test_a_change_under_an_open_list_closes_it(self):
+        await self.show_games(result('Ahri'), result('亚索'))
+        c = self.view.catalog
+        for change in (False, True):
+            with self.subTest(change=change):
+                c.champion._showComboMenu()
+                if change:
+                    match = replace(MATCH, game_id=300)
+                    self.add(match, 'next.mkv')
+                    self.db.save_result(match, result('Ahri'))
+                self.view.reload()
+                await self.drain()
+                self.assertEqual(c.choosing, not change)
+        self.assertEqual(c.champion.itemText(1), 'Ahri (2)')
+
+    async def test_new_entries_leave_the_place_the_row_and_the_focus(self):
+        await self.show_games(*[result('Ahri')] * 20)
+        c = self.view.catalog
+        self.view.activateWindow()
+        c.list.setCurrentRow(9)
+        c.list._actions(9).setFocus()
+        bar = c.list.verticalScrollBar()
+        bar.setValue(3 * 78 + 20)
+        chosen = c.entries[9].key
+        self.add(replace(MATCH, game_id=300), 'next.mkv')
+        self.view.reload()
+        await self.drain()
+        self.assertEqual(len(c.entries), 21)
+        self.assertEqual((c.list.currentRow(), c.entries[10].key), (10, chosen))
+        self.assertEqual(bar.value(), 4 * 78 + 20)
+        self.assertTrue(c.list._actions(10).hasFocus())
+        # another selection starts at the top
+        c.champion.setCurrentIndex(1)
+        await self.drain()
+        self.assertEqual((bar.value(), c.list.currentRow()), (0, -1))
+
+    async def test_a_game_a_hidden_page_or_another_owner_stops_the_lookup(self):
+        matches = await self.show_games(None)
+        self.enterContext(patch.object(ui.connector, 'hasClientData', True, create=True))
+        for stop in (lambda: signalBus.recordingContext.emit('GameStart', None), self.view.hide,
+                     lambda: signalBus.recordingOwnerChanged.emit({'puuid': 'another'})):
+            with self.subTest(stop=stop):
+                signalBus.recordingContext.emit('Lobby', None)
+                signalBus.recordingOwnerChanged.emit({'puuid': 'reviewer'})
+                asked = asyncio.Event()
+
+                async def lookup(match):
+                    asked.set()
+                    await asyncio.Event().wait()
+
+                with patch.object(ui, 'result_for', AsyncMock(side_effect=lookup)) as result_for:
+                    self.view.show()
+                    self.view.reload()
+                    async with asyncio.timeout(4):
+                        await asked.wait()
+                    stop()
+                    await self.drain()
+                    self.assertEqual(result_for.await_count, 1)
+                    self.assertTrue(self.view._dirty or self.view.owner.account != PROFILE.account)
+        self.assertEqual(self.db.without_result(PROFILE), tuple(matches))
 
     async def test_long_review_note_scrolls_without_covering_the_edit_action(self):
         item = self.add()

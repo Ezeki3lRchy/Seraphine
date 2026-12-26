@@ -2,6 +2,7 @@
 import asyncio
 from dataclasses import replace
 from pathlib import Path
+import time
 
 from PySide6.QtCore import QCoreApplication, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QIcon
@@ -15,11 +16,18 @@ from app.common.signals import signalBus
 from app.components.seraphine_interface import SeraphineInterface
 from app.lol.connector import connector
 from app.lol.recording_library import VIDEO_SUFFIXES
-from app.lol.recording_match import account_key
-from app.lol.recording_review import LOCAL, PAGE_SIZE, Moment, Profile, RemovalCommitError, ReviewLibrary, TrashError
+from app.lol.recording_match import account_key, result_for
+from app.lol.recording_review import (LOCAL, PAGE_SIZE, Games, Moment, Profile, RemovalCommitError, ReviewLibrary,
+                                      TrashError)
 from app.lol.recordings import _disk, _retry_disk
 from app.view.review_catalog import ReviewCatalog
 from app.view.review_removal import RemovalDialog
+
+
+# The list shows the champions and results found so far after every this many requests
+_LOOKUPS = 20
+# Seconds until the client is asked again for a game that it had no result for
+_ASK_AGAIN = 600
 
 
 async def reviewOffline(app, closed):
@@ -55,6 +63,9 @@ class MediaInterface(SeraphineInterface):
         self.player = None
         self.dialog = None
         self.job = None
+        self.lookup = None  # asks the client for the results of recordings that have none
+        self._noResult = {}  # matches the client had no result for, and when to ask again
+        self._gaming = False
         self._jobs = set()
         self._busy = False
         self._removing = False
@@ -86,6 +97,7 @@ class MediaInterface(SeraphineInterface):
         self.catalog = ReviewCatalog()
         self.stack.addWidget(self.catalog)
         self.catalog.reload.connect(self.reload)
+        self.catalog.rescan.connect(self._noResult.clear)
         self.catalog.openItem.connect(self.openItem)
         self.catalog.deleteItem.connect(self._deleteItem)
         self.catalog.playPage.connect(self._playPage)
@@ -134,7 +146,13 @@ class MediaInterface(SeraphineInterface):
                 self.reload()
 
     def _game(self, phase, session):
-        if phase in ('GameStart', 'InProgress', 'Reconnect'):
+        played, self._gaming = self._gaming, phase in ('GameStart', 'InProgress', 'Reconnect')
+        if played and not self._gaming:
+            self._dirty = True  # the lookups go on after the game
+            if self.isVisible() and self.dialog is None:
+                self.reload()
+        if self._gaming:
+            self._stopLookup()
             # A clip can still be in the disk queue or waiting on the decoder.
             self._playRevision += 1
             if self.player:
@@ -169,6 +187,8 @@ class MediaInterface(SeraphineInterface):
     def showEvent(self, event):
         super().showEvent(event)
         self._create()
+        if any(due <= time.monotonic() for due in self._noResult.values()):
+            self._dirty = True
         if self._dirty and self.stack.currentWidget() is self.catalog:
             self.reload()
 
@@ -177,6 +197,7 @@ class MediaInterface(SeraphineInterface):
             self.dialog.reject()
         if self.player:
             self.player.suspend()
+        self._stopLookup()
         if not self._busy and self.job is not None and not self.job.done():
             self.job.cancel()
             self._dirty = True
@@ -187,6 +208,7 @@ class MediaInterface(SeraphineInterface):
         if self.dialog is not None:
             self.dialog.reject()
             self.dialog = None
+        self._stopLookup()
         if self.job and not self.job.done():
             self.job.cancel()
         self.job = None
@@ -271,7 +293,8 @@ class MediaInterface(SeraphineInterface):
         library = ReviewLibrary(self.folder)
         match, owner = c.match, self.owner
         mode, selected, offset = c.mode, c.profile, c.offset
-        search, tag = c.search.text().strip(), c.tag
+        search, tag, chosen = c.search.text().strip(), c.tag, c.games
+        filtersGames = c.filtersGames
         cached = None if self._dirty else c.profiles
 
         def page():
@@ -281,21 +304,27 @@ class MediaInterface(SeraphineInterface):
             profile = owner if match else selected
             if profile not in profiles:
                 profile = owner if owner in profiles else next(iter(profiles), None)
-            entries, reviewed = (), 0
+            entries, reviewed, games = (), 0, Games()
             if profile and (not match or profile == owner):
+                if filtersGames:
+                    games = library.games(profile, mode, chosen)
                 if mode == 'all':
-                    entries = library.items(profile, search, game_id=match.game_id if match else None, offset=offset)
+                    entries = library.items(profile, search, game_id=match.game_id if match else None, offset=offset,
+                                            games=chosen)
                 elif mode == 'patterns' and not tag:
                     patterns, reviewed = library.patterns(profile)
                     entries = tuple(p for p in patterns if search.casefold() in p.tag.casefold())[offset:offset + PAGE_SIZE + 1]
+                elif mode == 'patterns':
+                    entries = library.moments(profile, 'mistakes', search, tag, offset)
                 else:
-                    entries = library.moments(profile, 'mistakes' if tag else mode, search, tag, offset)
-            return profiles, profile, entries, reviewed
+                    entries = library.moments(profile, mode, search, tag, offset, chosen)
+            return profiles, profile, entries, reviewed, games
 
         def loaded(result):
-            profiles, profile, entries, reviewed = result
+            profiles, profile, entries, reviewed, games = result
             self._dirty = False
             c.setProfiles(profiles, profile, owner)
+            c.setGames(games)
             if offset and not entries and mode == 'all':
                 c.offset = max(0, offset - PAGE_SIZE) if profile == selected else 0
                 self.reload()
@@ -304,8 +333,50 @@ class MediaInterface(SeraphineInterface):
             auto, self._pendingMatch = self._pendingMatch, None
             if auto and match == auto and len(entries) == 1 and self.isVisible():
                 self.openItem(entries[0])
+            elif games.unknown and profile == owner:
+                self._startLookup(library, owner)
 
         self._run(page, loaded, self.tr("Could not read the recording index. Refresh to retry."))
+
+    def _startLookup(self, library, owner):
+        """Files that kept their name (renaming off, several games in one file) have no stored result."""
+        if self._gaming or not connector.hasClientData or self.lookup and not self.lookup.done():
+            return
+        self.lookup = asyncio.create_task(self._lookUp(library, owner))
+        self._jobs.add(self.lookup)
+        self.lookup.add_done_callback(self._jobs.discard)
+
+    def _stopLookup(self):
+        if self.lookup and not self.lookup.done():
+            self.lookup.cancel()
+            self._dirty = True  # the next load starts it again
+        self.lookup = None
+
+    async def _lookUp(self, library, owner):
+        found = False
+        try:
+            matches = await _retry_disk(library.without_result, owner)
+            for i, match in enumerate(m for m in matches if self._noResult.get(m, 0) <= time.monotonic()):
+                if found and i % _LOOKUPS == 0:
+                    break
+                result = await result_for(match)
+                if not connector.hasClientData:
+                    break
+                if result is None:
+                    self._noResult[match] = time.monotonic() + _ASK_AGAIN
+                    continue
+                await _retry_disk(library.save_result, match, result)
+                found = True
+            # Not under an open list or dialog, and not in place of a click that is still being handled
+            while found and (self.catalog.choosing or self.dialog is not None or self.job and not self.job.done()):
+                await asyncio.sleep(0.2)
+        except Exception as exc:
+            logger.warning(f"media library results: {type(exc).__name__}", "OBS")
+        if not found or not shiboken6.isValid(self) or self._closed or self.lookup is not asyncio.current_task():
+            return
+        self.lookup = None
+        self._dirty = True
+        self.reload()
 
     def _canDelete(self, item):
         if (self._closed or self._busy or not self.isVisible() or self.dialog is not None

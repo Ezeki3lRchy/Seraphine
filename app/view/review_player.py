@@ -138,7 +138,8 @@ class ReviewPlayer(QWidget):
         columns.addLayout(left, 1)
 
         self.panels = QStackedWidget()
-        self.panels.setFixedWidth(292)
+        # Leaves the video a 16:9 area at every window size (app/common/window_size.py)
+        self.panels.setFixedWidth(305)
         self.feed = QWidget()
         right = QVBoxLayout(self.feed)
         right.setContentsMargins(0, 0, 0, 0)

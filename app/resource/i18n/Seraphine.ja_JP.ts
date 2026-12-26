@@ -5086,6 +5086,14 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <translation>KDAのデス数の文字色を変更します</translation>
     </message>
     <message>
+        <source>Window size</source>
+        <translation>ウィンドウサイズ</translation>
+    </message>
+    <message>
+        <source>Every size keeps the 16:9 shape; greyed-out sizes do not fit your screen</source>
+        <translation>どのサイズも 16:9 です。灰色のサイズは画面に収まりません</translation>
+    </message>
+    <message>
         <source>Interface zoom</source>
         <translation>表示倍率</translation>
     </message>
@@ -6533,6 +6541,38 @@ Mac：Apple</translation>
     <message>
         <source>Mistakes</source>
         <translation>ミス</translation>
+    </message>
+    <message>
+        <source>Champion</source>
+        <translation>チャンピオン</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>結果</translation>
+    </message>
+    <message>
+        <source>Game mode</source>
+        <translation>ゲームモード</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>全チャンピオン</translation>
+    </message>
+    <message>
+        <source>All results</source>
+        <translation>すべての結果</translation>
+    </message>
+    <message>
+        <source>All game modes</source>
+        <translation>全ゲームモード</translation>
+    </message>
+    <message>
+        <source>%1 without a known champion and result. The filters leave them out.</source>
+        <translation>チャンピオンと結果が不明な項目が %1 件あります。絞り込むと表示されません。</translation>
+    </message>
+    <message>
+        <source>%1 without a known champion and result. The filters leave them out. Seraphine looks them up while this account is signed in to the League client.</source>
+        <translation>チャンピオンと結果が不明な項目が %1 件あります。絞り込むと表示されません。このアカウントで League クライアントにログインしている間に、Seraphine が照会します。</translation>
     </message>
     <message>
         <source>Find a recording, tag or note</source>

@@ -21,7 +21,8 @@ from app.common.style_sheet import StyleSheet
 from app.components.seraphine_interface import SeraphineInterface
 from app.components.setting_cards import (LineEditSettingCard, GameTabColorSettingCard,
                                           LooseSwitchSettingCard, ProxySettingCard,
-                                          DeathsNumberColorSettingCard, ThemeColorSettingCard)
+                                          DeathsNumberColorSettingCard, ThemeColorSettingCard,
+                                          WindowSizeSettingCard)
 from app.components.message_box import MultiPathSettingMsgBox
 from app.view.obs_settings import ObsSettingsCard
 
@@ -40,6 +41,10 @@ class SettingInterface(SeraphineInterface):
         self.settingLabel = QLabel(self.tr("Settings"), self)
         self.tabs = SegmentedWidget(self)
         self._groups = {}
+        # The main window uses it from the start; its tab takes it over when it is built.
+        self.windowSizeCard = WindowSizeSettingCard(
+            self.tr("Window size"),
+            self.tr("Every size keeps the 16:9 shape; greyed-out sizes do not fit your screen"))
         self._builders = {
             "functions": self._buildFunctions,
             "general": self._buildGeneral,
@@ -321,6 +326,7 @@ class SettingInterface(SeraphineInterface):
         self.personalizationGroup.addSettingCard(self.gameTabColorSettingCard)
         self.personalizationGroup.addSettingCard(
             self.deathNumberColorSettingCard)
+        self.personalizationGroup.addSettingCard(self.windowSizeCard)
         self.personalizationGroup.addSettingCard(self.zoomCard)
         self.personalizationGroup.addSettingCard(self.languageCard)
         self.themeCard.comboBox.currentIndexChanged.connect(

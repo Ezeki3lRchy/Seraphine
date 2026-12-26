@@ -6350,6 +6350,16 @@ You start every timer yourself; nothing is detected. Times are rough: enemy leve
         <translation>调整 Seraphine 的主题色</translation>
     </message>
     <message>
+        <location filename="../../view/setting_interface.py" line="300"/>
+        <source>Window size</source>
+        <translation>窗口大小</translation>
+    </message>
+    <message>
+        <location filename="../../view/setting_interface.py" line="301"/>
+        <source>Every size keeps the 16:9 shape; greyed-out sizes do not fit your screen</source>
+        <translation>每个尺寸都是 16:9；灰色的尺寸超出当前屏幕</translation>
+    </message>
+    <message>
         <location filename="../../view/setting_interface.py" line="209"/>
         <source>Interface zoom</source>
         <translation>界面缩放</translation>
@@ -8034,6 +8044,46 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Mistakes</source>
         <translation>失误</translation>
+    </message>
+    <message>
+        <location filename="../../view/review_catalog.py" line="114"/>
+        <source>Champion</source>
+        <translation>英雄</translation>
+    </message>
+    <message>
+        <location filename="../../view/review_catalog.py" line="114"/>
+        <source>Result</source>
+        <translation>胜负</translation>
+    </message>
+    <message>
+        <location filename="../../view/review_catalog.py" line="114"/>
+        <source>Game mode</source>
+        <translation>游戏模式</translation>
+    </message>
+    <message>
+        <location filename="../../view/review_catalog.py" line="114"/>
+        <source>All champions</source>
+        <translation>全部英雄</translation>
+    </message>
+    <message>
+        <location filename="../../view/review_catalog.py" line="114"/>
+        <source>All results</source>
+        <translation>全部胜负</translation>
+    </message>
+    <message>
+        <location filename="../../view/review_catalog.py" line="114"/>
+        <source>All game modes</source>
+        <translation>全部模式</translation>
+    </message>
+    <message>
+        <location filename="../../view/review_catalog.py" line="114"/>
+        <source>%1 without a known champion and result. The filters leave them out.</source>
+        <translation>有 %1 条不知道英雄和胜负，筛选时不会列出。</translation>
+    </message>
+    <message>
+        <location filename="../../view/review_catalog.py" line="114"/>
+        <source>%1 without a known champion and result. The filters leave them out. Seraphine looks them up while this account is signed in to the League client.</source>
+        <translation>有 %1 条不知道英雄和胜负，筛选时不会列出。这个账号登录英雄联盟客户端时，Seraphine 会自动查询。</translation>
     </message>
     <message>
         <source>Find a recording, tag or note</source>

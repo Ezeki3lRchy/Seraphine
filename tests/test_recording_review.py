@@ -1,8 +1,10 @@
 """Exercise the real recording database with temporary files, including upgrades from R2."""
 from contextlib import closing
 from dataclasses import replace
+import json
 from pathlib import Path
 import sqlite3
+import xml.etree.ElementTree as ET
 import tempfile
 import time
 import unittest
@@ -11,8 +13,8 @@ from unittest.mock import patch
 from app.lol import recording_library as lib
 from app.lol.recording_events import Marker, Span, Track
 from app.lol.recording_match import Match, account_key
-from app.lol.recording_review import (LOCAL, PAGE_SIZE, Note, Pattern, Profile, ReviewLibrary,
-                                      check_note, decode_track)
+from app.lol.recording_review import (LOCAL, LOST, PAGE_SIZE, WON, Game, GameFilter, Games, Note, Pattern,
+                                      Profile, ReviewLibrary, check_note, decode_track, read_game)
 
 
 PROFILE = Profile(account_key('reviewer'), 'NA1')
@@ -21,6 +23,10 @@ MATCH = Match(PROFILE.server, 121, PROFILE.account)
 
 def track(match=MATCH, start=0):
     return Track(match, (Span(start, 90000, 100000),), (Marker(start + 3200, 93200, 'death'),))
+
+
+def result(champion='亚索', outcome='胜利', mode='单双排'):
+    return {'mode': mode, 'champion': champion, 'outcome': outcome, 'kda': [12, 3, 8], 'duration': 1925}
 
 
 class ReviewFixture(unittest.TestCase):
@@ -55,7 +61,7 @@ class ReviewTest(ReviewFixture):
         self.add(tracks=())
         self.add(tracks=(), rename=True)
         with closing(self.library._open()) as db, db:
-            for table in ('review_notes', 'review_offsets', 'recording_tracks'):
+            for table in ('review_notes', 'review_offsets', 'recording_tracks', 'recording_games'):
                 db.execute('DROP TABLE ' + table)
             before = db.execute("SELECT * FROM recordings").fetchall()
         self.assertEqual(self.library.profiles(), (PROFILE,))
@@ -143,6 +149,115 @@ class ReviewTest(ReviewFixture):
                      ([], [[1, 1, 'kill']]), ([[0, 0, 1]], [[1, 1, '<html>']])):
             with self.assertRaises(ValueError):
                 decode_track(MATCH, *args)
+
+    def games(self):
+        """Four games of 121..124: a stored result, a telling file name, a looked-up result and nothing known."""
+        matches = [replace(MATCH, game_id=MATCH.game_id + i) for i in range(4)]
+        self.add(matches[0])
+        with self.library.connection(write=True) as db:
+            db.execute("UPDATE recordings SET result=?", (json.dumps(result()),))
+        self.add(matches[1], name=lib.filename(self.now, result("Kai'Sa", 'Defeat', 'ARAM'), '.mkv'))
+        self.add(matches[2])
+        self.library.save_result(matches[2], result('亚索', 'Défaite'))
+        self.add(matches[3])
+        return matches
+
+    def listed(self, search='', **chosen):
+        return [i.match.game_id for i in self.library.items(PROFILE, search, games=GameFilter(**chosen))]
+
+    def test_games_are_filtered_by_champion_result_and_mode_from_every_source(self):
+        matches = self.games()
+        self.assertEqual(self.library.games(PROFILE), Games(
+            (('亚索', 2), ("Kai'Sa", 1)), (('单双排', 2), ('ARAM', 1)), won=1, lost=2, known=3, unknown=1))
+        # each count leaves its own list's choice out and keeps the others'
+        self.assertEqual(self.library.games(PROFILE, chosen=GameFilter('亚索', won=False)), Games(
+            (("Kai'Sa", 1), ('亚索', 1)), (('单双排', 1),), won=1, lost=1, known=3, unknown=1))
+        for chosen, found in (({}, [124, 123, 122, 121]), ({'champion': '亚索'}, [123, 121]),
+                              ({'won': True}, [121]), ({'won': False}, [123, 122]), ({'mode': 'ARAM'}, [122]),
+                              ({'champion': '亚索', 'won': False}, [123]),
+                              ({'champion': "Kai'Sa", 'mode': '单双排'}, []), ({'champion': 'Yasuo'}, [])):
+            with self.subTest(chosen=chosen):
+                self.assertEqual(self.listed(**chosen), found)
+        self.assertEqual(self.item(matches[2]).game, Game('亚索', '单双排', 'Défaite', (12, 3, 8), 1925))
+        self.assertIsNone(self.item(matches[3]).game)
+        # the search finds a champion that the file name does not have, alone and within a filter
+        self.assertEqual(self.listed('亚索'), [123, 121])
+        self.assertEqual(self.listed("KAI'SA"), [122])
+        self.assertEqual(self.listed('亚索', won=True), [121])
+        self.assertEqual(self.library.without_result(PROFILE), (matches[3],))
+
+    def test_filters_of_clips_and_favorites_count_the_saved_entries(self):
+        matches = self.games()
+        for match, note in ((matches[0], Note(1000, 'a', end_ms=2000)), (matches[0], Note(3000, 'b', end_ms=4000)),
+                            (matches[1], Note(1000, 'c', favorite=True)), (matches[3], Note(1000, 'd', end_ms=2000))):
+            self.library.change(self.item(match), None, note)
+        self.assertEqual(self.library.games(PROFILE, 'clips'), Games((('亚索', 2),), (('单双排', 2),), won=2, known=2, unknown=1))
+        self.assertEqual(self.library.games(PROFILE, 'favorites'), Games((("Kai'Sa", 1),), (('ARAM', 1),), lost=1, known=1))
+
+        def tags(mode, search='', **chosen):
+            return [m.note.tag for m in self.library.moments(PROFILE, mode, search, games=GameFilter(**chosen))]
+
+        self.assertEqual(tags('clips'), ['d', 'a', 'b'])
+        self.assertEqual(tags('clips', champion='亚索'), ['a', 'b'])
+        self.assertEqual(tags('clips', '亚索'), ['a', 'b'])
+        self.assertEqual(tags('clips', won=False), [])
+        self.assertEqual(tags('favorites', won=False), ['c'])
+
+    def test_filtered_pages_hold_only_the_chosen_games(self):
+        for i in range(PAGE_SIZE + 5):
+            match = replace(MATCH, game_id=1000 + i)
+            self.add(match)
+            self.library.save_result(match, result('亚索' if i % 2 else 'Ahri'))
+        chosen = GameFilter('亚索')
+        self.assertEqual(len(self.library.items(PROFILE, games=chosen)), (PAGE_SIZE + 5) // 2)
+        self.assertEqual(len(self.library.items(PROFILE)), PAGE_SIZE + 1)
+        self.assertEqual(len(self.library.items(PROFILE, games=chosen, offset=30)), 2)
+
+    def test_a_result_is_read_from_the_file_name_that_seraphine_gives(self):
+        for name in ('亚索', "Kai'Sa", 'Dr. Mundo', 'Nunu & Willump'):
+            data = result(name, 'Victory', 'Ranked Solo/Duo')
+            with self.subTest(name=name):
+                game = read_game(None, lib.filename(self.now, data, '.mkv'))
+                self.assertEqual((game.champion, game.won, game.kda, game.duration), (name, True, (12, 3, 8), 1925))
+                self.assertEqual(game, read_game(json.dumps(data), 'kept.mkv'))
+        self.assertIsNone(read_game(None, '2026-12-26 20-15-03.mkv'))
+
+    def test_the_results_of_every_language_are_known(self):
+        for path in Path('app/resource/i18n').glob('*.ts'):
+            context = next(c for c in ET.parse(path).iter('context') if c.findtext('name') == 'GameTitleBar')
+            texts = {m.findtext('source'): m.findtext('translation') for m in context.iter('message')}
+            with self.subTest(path=path.name):
+                self.assertIn(texts['Victory'], WON)
+                self.assertIn(texts['Defeat'], LOST)
+        self.assertFalse(WON & LOST)
+
+    def test_a_looked_up_result_goes_with_the_last_recording_of_its_game(self):
+        self.add()
+        self.add()
+        self.library.save_result(MATCH, result())
+        for left in (1, 0):
+            item = self.library.items(PROFILE)[0]
+            self.library.remove_recording(self.library.prepare_removal(item))
+            self.assertEqual(self.looked_up(), left)
+        # the answer to a request that was under way while the recording was deleted
+        self.library.save_result(MATCH, result())
+        self.assertEqual(self.looked_up(), 0)
+
+    def looked_up(self):
+        with closing(self.library._open()) as db:
+            return db.execute("SELECT COUNT(*) FROM recording_games").fetchone()[0]
+
+    def test_a_result_belongs_to_one_account_on_one_server(self):
+        others = (replace(MATCH, account='other'), replace(MATCH, server='EUW1'))
+        for match in (MATCH, *others):
+            self.add(match)
+        self.library.save_result(MATCH, result())
+        self.assertEqual(self.library.games(PROFILE).known, 1)
+        for match in others:
+            profile = Profile(match.account, match.server)
+            self.assertEqual(self.library.games(profile), Games(unknown=1))
+            self.assertEqual(self.library.without_result(profile), (match,))
+            self.assertIsNone(self.library.items(profile)[0].game)
 
     def test_patterns_group_only_explicit_mistakes_by_distinct_reviewed_games(self):
         for number in range(12):

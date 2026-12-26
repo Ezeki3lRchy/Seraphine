@@ -10,6 +10,7 @@ from .qfluentwidgets import (qconfig, QConfig, ConfigItem, BoolValidator,
                              RangeConfigItem, RangeValidator, ColorConfigItem,
                              Theme)
 from app.common import platform
+from app.common.window_size import DEFAULT_WINDOW_SIZE, WINDOW_SIZES
 
 
 class Language(Enum):
@@ -55,6 +56,13 @@ class QSizeSerializer(ConfigSerializer):
     def deserialize(self, value: str) -> QSize:
         width, height = map(int, value.split(', '))
         return QSize(width, height)
+
+
+class WindowSizeValidator(OptionsValidator):
+    """ Any other size in the file, such as the 1134 x 826 of versions up to 1.4.40, becomes the default """
+
+    def correct(self, value):
+        return value if self.validate(value) else DEFAULT_WINDOW_SIZE
 
 
 def isWin11():
@@ -295,8 +303,9 @@ class Config(QConfig):
     enableSilent = ConfigItem(
         "General", "EnableSilent", False, BoolValidator())
 
-    windowSize = ConfigItem("Personalization", "WindowSize", QSize(
-        1134, 826), None, QSizeSerializer())
+    windowSize = OptionsConfigItem(
+        "Personalization", "WindowSize", DEFAULT_WINDOW_SIZE,
+        WindowSizeValidator(WINDOW_SIZES), QSizeSerializer())
 
     # Performance log (app/common/perf_log.py): only in config.json, no settings card
     perfLog = ConfigItem("Debug", "PerfLog", False, BoolValidator(), restart=True)

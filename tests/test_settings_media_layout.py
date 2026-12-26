@@ -1,18 +1,18 @@
 """Offscreen checks for long values at the narrowest supported page sizes."""
 from unittest.mock import patch
 
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QPoint, QSignalBlocker, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QSpinBox, QStyle, QStyleOptionButton
 
 from app.common import game_settings
 from app.components.multi_lol_path_setting import PathDraggableWidget
-from app.lol.recording_review import Profile
+from app.lol.recording_review import Games, Profile
 from app.view.auxiliary_interface import AuxiliaryInterface
 from app.view.review_catalog import ReviewCatalog
 from app.view.setting_interface import SettingInterface
 from app.view.start_interface import StartInterface
-from tests.layout_case import PAGE_WIDTH, LayoutTestCase
+from tests.layout_case import LOCALES, PAGE_WIDTH, LayoutTestCase
 
 FOLDER = "D:/Games & Clients/" + "League of Legends/" * 10 + "Live"
 
@@ -130,3 +130,28 @@ class SettingsMediaLayoutTest(LayoutTestCase):
             self.assertEqual(location.text(), location.fontMetrics().elidedText(
                 FOLDER, Qt.ElideMiddle, location.contentsRect().width()))
             self.assertTrue(location.text().endswith("Live"))
+
+    def test_media_filters_fit_beside_the_search_in_every_language(self):
+        profile = Profile("player", "EUW1")
+        games = Games((("Aurelion Sol, " * 4, 12), ("Ahri", 3)), (("Ranked Solo/Duo " * 4, 15),), 8, 7, 15, 2)
+        for code in LOCALES:
+            with self.subTest(code=code), self.translated(code):
+                catalog = ReviewCatalog()
+                self.show(catalog, 820 - 56)  # offline review window minus the two margins
+                catalog.setProfiles((profile,), profile, profile)
+                catalog.setGames(games)
+                catalog.render(())
+                self.app.processEvents()
+                self.assertEqual(catalog.width(), 820 - 56)
+                row = (catalog.champion, catalog.outcome, catalog.queue, catalog.search)
+                for index in (0, 1):
+                    for box in row[:3]:
+                        with QSignalBlocker(box):
+                            box.setCurrentIndex(index)
+                    self.app.processEvents()
+                    self.assertTrue(all(w.isVisible() and catalog.rect().contains(w.geometry()) for w in row))
+                    for left, right in zip(row, row[1:]):
+                        self.assertLess(left.geometry().right(), right.x())
+                    if index == 0:
+                        for box in row[:3]:
+                            self.assertGreaterEqual(box.width(), box.sizeHint().width())

@@ -5,8 +5,10 @@ from unittest.mock import patch
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QPainter
 
+from app.common.window_size import DEFAULT_WINDOW_SIZE
 from app.view import game_info_interface as gi
 from tests.layout_case import LOCALES, LayoutTestCase
+from tests import test_premade_cards as cards
 from tests.test_premade_cards import player
 
 
@@ -28,6 +30,19 @@ class TextPainter(QPainter):
 
 
 class GameInfoLayoutTest(LayoutTestCase):
+    def test_five_players_fit_without_sideways_scrolling(self):
+        # (window width, navigation width): the default and larger windows with the navigation
+        # expanded, the smallest one with the navigation collapsed
+        for window, navigation in ((DEFAULT_WINDOW_SIZE.width(), 250), (1600, 250), (1920, 250), (1280, 48)):
+            with self.subTest(window=window, navigation=navigation):
+                page = gi.GameInfoInterface()
+                page.updateAllySummoners(cards.team(*(player(i) for i in range(1, 6))))
+                self.show(page, window - navigation)
+                area = page.allyScrollArea
+                self.assertEqual(len(page.allyView.items), 5)
+                self.assertGreaterEqual(area.viewport().width(), 5 * gi.COLUMN_MIN_WIDTH)
+                self.assertEqual(area.horizontalScrollBar().maximum(), 0)
+
     def capture(self, widget, width):
         widget.resize(width, widget.height())
         with patch.object(gi, "QPainter", TextPainter), patch.object(TextPainter, "spans", [], create=True):

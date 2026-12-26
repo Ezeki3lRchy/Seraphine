@@ -5086,6 +5086,14 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <translation>KDA에 표시되는 데스 수의 글자색을 변경합니다</translation>
     </message>
     <message>
+        <source>Window size</source>
+        <translation>창 크기</translation>
+    </message>
+    <message>
+        <source>Every size keeps the 16:9 shape; greyed-out sizes do not fit your screen</source>
+        <translation>모든 크기는 16:9 비율입니다. 회색 크기는 화면에 맞지 않습니다</translation>
+    </message>
+    <message>
         <source>Interface zoom</source>
         <translation>화면 배율</translation>
     </message>
@@ -6533,6 +6541,38 @@ Mac: Apple</translation>
     <message>
         <source>Mistakes</source>
         <translation>실수</translation>
+    </message>
+    <message>
+        <source>Champion</source>
+        <translation>챔피언</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>결과</translation>
+    </message>
+    <message>
+        <source>Game mode</source>
+        <translation>게임 모드</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>모든 챔피언</translation>
+    </message>
+    <message>
+        <source>All results</source>
+        <translation>모든 결과</translation>
+    </message>
+    <message>
+        <source>All game modes</source>
+        <translation>모든 게임 모드</translation>
+    </message>
+    <message>
+        <source>%1 without a known champion and result. The filters leave them out.</source>
+        <translation>챔피언과 결과를 알 수 없는 항목이 %1개 있습니다. 필터를 쓰면 표시되지 않습니다.</translation>
+    </message>
+    <message>
+        <source>%1 without a known champion and result. The filters leave them out. Seraphine looks them up while this account is signed in to the League client.</source>
+        <translation>챔피언과 결과를 알 수 없는 항목이 %1개 있습니다. 필터를 쓰면 표시되지 않습니다. 이 계정으로 League 클라이언트에 로그인해 있는 동안 Seraphine이 조회합니다.</translation>
     </message>
     <message>
         <source>Find a recording, tag or note</source>

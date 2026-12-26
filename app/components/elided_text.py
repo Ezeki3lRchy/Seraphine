@@ -2,7 +2,30 @@
 from html import escape
 
 from PySide6.QtCore import QEvent, QObject, Qt
-from PySide6.QtWidgets import QSizePolicy
+from PySide6.QtWidgets import QSizePolicy, QStyle
+
+from app.common.qfluentwidgets import ComboBox
+
+
+class ElidedComboBox(ComboBox):
+    """May become narrower than its text, which stays whole in the menu and in currentText."""
+
+    def setText(self, text):
+        # The button treats & as a mnemonic. Keep the menu and currentText raw.
+        super().setText(text.replace("&", "&&"))
+        self.setToolTip(f"<qt>{escape(text)}</qt>" if text else "")
+
+    def minimumSizeHint(self):
+        hint = super().minimumSizeHint()
+        hint.setWidth(min(hint.width(), 160))
+        return hint
+
+    def initStyleOption(self, option):
+        super().initStyleOption(option)
+        # Elide only what Qt paints, using the space inside the button's padding.
+        width = self.style().subElementRect(QStyle.SE_PushButtonContents, option, self).width()
+        text = option.text.replace("&&", "&")
+        option.text = option.fontMetrics.elidedText(text, Qt.ElideMiddle, width).replace("&", "&&")
 
 
 class ElidedText(QObject):

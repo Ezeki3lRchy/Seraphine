@@ -1,17 +1,19 @@
 # coding:utf-8
 from typing import Union
 
-from app.common.qfluentwidgets import (FluentIconBase, ExpandGroupSettingCard,
+from app.common.qfluentwidgets import (FluentIcon, FluentIconBase, ExpandGroupSettingCard,
+                                       ComboBoxSettingCard,
                                        ConfigItem, qconfig, PushButton, SpinBox, BodyLabel,
                                        ColorDialog, LineEdit, SwitchButton,
                                        IndicatorPosition, SwitchSettingCard, setThemeColor)
-from PySide6.QtCore import QEvent, Qt, Signal
+from PySide6.QtCore import QEvent, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QIcon, QColor
 from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QGridLayout)
 
 from app.common.icons import Icon
 from app.common.config import cfg
 from app.common.signals import signalBus
+from app.common.window_size import WINDOW_SIZES, fits
 from app.components.animation_frame import ColorAnimationFrame
 
 
@@ -48,6 +50,27 @@ class DeferredEditorCard(ExpandGroupSettingCard):
             for widget in self.widgets:
                 widget.show()
         super().setExpand(isExpand)
+
+
+class WindowSizeSettingCard(ComboBoxSettingCard):
+    """The main window's sizes. Those that the window's screen cannot hold are greyed out, and
+    the box shows the size the window has, which a small screen may keep below the saved one."""
+
+    def __init__(self, title, content, parent=None):
+        super().__init__(cfg.windowSize, FluentIcon.FIT_PAGE, title, content,
+                         [f"{s.width()} × {s.height()}" for s in WINDOW_SIZES], parent)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.refresh()
+
+    def refresh(self):
+        window = self.window()
+        area = window.screen().availableGeometry().size()
+        for i, size in enumerate(WINDOW_SIZES):
+            self.comboBox.setItemEnabled(i, i == 0 or fits(size, area))
+        with QSignalBlocker(self.comboBox):
+            self.comboBox.setCurrentIndex(max(self.comboBox.findData(window.size()), 0))
 
 
 class LineEditSettingCard(DeferredEditorCard):

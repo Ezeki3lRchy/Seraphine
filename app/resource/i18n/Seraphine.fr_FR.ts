@@ -5086,6 +5086,14 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <translation>Modifier la couleur du nombre de morts dans le KDA</translation>
     </message>
     <message>
+        <source>Window size</source>
+        <translation>Taille de la fenêtre</translation>
+    </message>
+    <message>
+        <source>Every size keeps the 16:9 shape; greyed-out sizes do not fit your screen</source>
+        <translation>Toutes les tailles sont au format 16:9 ; celles en gris dépassent votre écran</translation>
+    </message>
+    <message>
         <source>Interface zoom</source>
         <translation>Zoom de l’interface</translation>
     </message>
@@ -6533,6 +6541,38 @@ Mac : Apple</translation>
     <message>
         <source>Mistakes</source>
         <translation>Erreurs</translation>
+    </message>
+    <message>
+        <source>Champion</source>
+        <translation>Champion</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>Résultat</translation>
+    </message>
+    <message>
+        <source>Game mode</source>
+        <translation>Mode de jeu</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>Tous les champions</translation>
+    </message>
+    <message>
+        <source>All results</source>
+        <translation>Tous les résultats</translation>
+    </message>
+    <message>
+        <source>All game modes</source>
+        <translation>Tous les modes</translation>
+    </message>
+    <message>
+        <source>%1 without a known champion and result. The filters leave them out.</source>
+        <translation>%1 sans champion ni résultat connus. Les filtres ne les affichent pas.</translation>
+    </message>
+    <message>
+        <source>%1 without a known champion and result. The filters leave them out. Seraphine looks them up while this account is signed in to the League client.</source>
+        <translation>%1 sans champion ni résultat connus. Les filtres ne les affichent pas. Seraphine les recherche tant que ce compte est connecté au client League.</translation>
     </message>
     <message>
         <source>Find a recording, tag or note</source>

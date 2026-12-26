@@ -100,6 +100,16 @@ Open **Settings → Personalization → Language**, choose **English**, **简体
 
 Champion names and other text supplied by the League client may stay in the client’s language.
 
+### Choose the window size
+
+Open **Settings → Personalization → Window size** and choose **1280 × 720**, **1440 × 810** (the default), **1600 × 900** or **1920 × 1080**.
+The window changes at once, and Seraphine opens with that size next time.
+Larger sizes that do not fit your screen are greyed out; on a screen too small for **1280 × 720**, that size is cut to fit.
+When you move the window to a smaller screen, it takes the largest size that fits there, and returns to your size on a larger screen.
+The window cannot be dragged to another size or maximized: these four keep the 16:9 shape, so a 16:9 recording fills the player without black bars while the navigation is expanded.
+At **1280 × 720**, collapse the navigation to see all five players of a team side by side on **Game Information**; the larger sizes show them with the navigation expanded.
+To make text and buttons larger, use **Interface zoom** below it.
+
 ### Uninstalling Seraphine 😑
 Close Seraphine and remove the program folder or app.
 The configuration directory also holds your local recording index, notes and clip ranges.
@@ -214,6 +224,16 @@ Local profiles share the current operating system user's configuration.
 
 For offline review, run `.\Seraphine.exe --review` from the Windows installation folder, `/Applications/Seraphine.app/Contents/MacOS/Seraphine --review` on macOS or `python main.py --review` from source.
 This opens the library without starting the League, OBS or update listeners.
+
+### Find a recording
+
+Use the lists above the recordings to show only one champion, only victories or defeats, or only one game mode.
+The three lists can be combined with each other and with the search box, and the number behind each name is how many entries it has with the choices in the other two lists, whatever the search box says.
+They also work on **Clips** and **Favorites**; **Clear filter** resets all three.
+
+Seraphine knows the champion and result of a recording that it renamed after the game.
+For your recordings that kept their original names, it looks them up while the League client is open, you are signed in to the same account and **Media library** is on screen.
+The filters leave out recordings whose game the client no longer returns, and other videos you added yourself.
 
 ### Playback controls
 

@@ -1,11 +1,13 @@
-"""Career and Saved players at the minimum window width with expanded navigation."""
+"""Career and Saved players on a page narrower than the smallest window gives them."""
 from itertools import combinations
 from unittest.mock import patch
 
-from PySide6.QtCore import QPoint
+from PySide6.QtCore import QEvent, QPoint, Qt
 from PySide6.QtGui import QFontMetrics
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QLabel
 
+from app.common.signals import signalBus
 from app.common.style_sheet import StyleSheet
 from app.components.career_widgets import CareerGameRow, RecentSummaryCard
 from app.components.design_tokens import textFont
@@ -46,10 +48,40 @@ class CareerLayoutTest(LayoutTestCase):
                 cells = [rect for rect, _ in row.itemRects + row.playerRects] + [row.scoreRect]
                 for rect in cells:
                     self.assertTrue(row.rect().contains(rect), rect)
+                    self.assertFalse(rect.intersects(row.expandRect()), rect)
                     for stats in (row.statsRect, row.laningRect, row.avgRankRect):
                         self.assertFalse(rect.intersects(stats), (rect, stats))
                 for a, b in combinations(cells, 2):
                     self.assertFalse(a.intersects(b), (a, b))
+
+    def test_the_button_at_the_right_end_opens_the_match(self):
+        game = dict(gameId=7, queueId=420, name='Ranked Solo/Duo', win=True, championIcon=ICON,
+                    spell1Icon=ICON, spell2Icon=ICON, champLevel=18, itemIcons=[ICON] * 7,
+                    durationSecs=1800, timeStamp=1, kills=1, deaths=1, assists=1)
+        row = CareerGameRow(game, '0')
+        self.show(row, 965)
+        button = row.expandRect()
+        self.assertEqual((button.width(), button.height()), (40, row.height()))
+        self.assertEqual(button.right(), row.rect().right())
+        QTest.mouseMove(row, button.center())
+        self.app.processEvents()
+        self.assertTrue(row.expandHover)
+        self.assertEqual(row.cursor().shape(), Qt.PointingHandCursor)
+        opened = []
+        signalBus.careerGameBarClicked.connect(opened.append)
+        self.addCleanup(signalBus.careerGameBarClicked.disconnect, opened.append)
+        QTest.mouseClick(row, Qt.LeftButton, pos=button.center())
+        self.assertEqual(opened, ['7'])
+        QTest.mouseMove(row, QPoint(300, 50))
+        self.app.processEvents()
+        self.assertFalse(row.expandHover)
+        self.assertEqual(row.cursor().shape(), Qt.ArrowCursor)
+        QTest.mouseMove(row, button.center())
+        self.app.processEvents()
+        before = row.grab().toImage()
+        self.app.sendEvent(row, QEvent(QEvent.Leave))
+        self.assertFalse(row.expandHover)
+        self.assertNotEqual(row.grab().toImage(), before)
 
     def test_activity_reserves_space_for_translated_half_day_labels(self):
         self.enterContext(self.translated("fr_FR"))

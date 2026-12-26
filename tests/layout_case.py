@@ -14,7 +14,8 @@ from app.common.qfluentwidgets import FluentTranslator
 from app.components.design_tokens import numberFont, textFont
 
 
-PAGE_WIDTH = 1134 - 250  # minimum window with expanded navigation
+# A little narrower than the page of the smallest window with expanded navigation (1280 - 250)
+PAGE_WIDTH = 1134 - 250
 LOCALES = ("en_US", "zh_CN", "ja_JP", "ko_KR", "fr_FR")
 
 

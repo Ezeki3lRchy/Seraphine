@@ -4,8 +4,8 @@
 """
 import time
 
-from PySide6.QtCore import Qt, QRectF, QRect, QEvent, QCoreApplication
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QFontMetrics, QPixmap
+from PySide6.QtCore import Qt, QPointF, QRectF, QRect, QEvent, QCoreApplication
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QFontMetrics, QPixmap, QPolygonF
 from PySide6.QtWidgets import QFrame, QSizePolicy
 
 from app.components.rich_tooltip import RichToolTip
@@ -506,7 +506,7 @@ class CareerGameRow(ColorAnimationFrame):
         ▌Defeat  32m 59s                                                    Gold 18,199
 
     胜负由左侧实色边条 + 浅色底表达 (颜色取自设置里的卡片颜色), 数字用 Bahnschrift.
-    物品详情 / 数据说明 / 点玩家名打开生涯靠命中测试.
+    物品详情 / 数据说明 / 点玩家名打开生涯靠命中测试. 最右一整条是展开对局详情的按钮.
     """
 
     HEIGHT = 104
@@ -518,6 +518,7 @@ class CareerGameRow(ColorAnimationFrame):
     ITEM = 26
     STATS_W = 130
     CHIP_W = 108
+    EXPAND_W = 40
     RANK_ICON = 16
     # 数据列的行数 (3 行 + 对线得分 + 平均段位) -> (行距, 第一行到行中线的距离)
     STATS_LAYOUT = {3: (21, 30), 4: (18, 37), 5: (17, 44)}
@@ -535,6 +536,7 @@ class CareerGameRow(ColorAnimationFrame):
         self.game = game
         self.gameId = game['gameId']
         self.expanded = False
+        self.expandHover = False
         self.resultType = type
         self.currentPuuid = currentPuuid
 
@@ -727,10 +729,25 @@ class CareerGameRow(ColorAnimationFrame):
         return super().event(e)
 
     def mouseMoveEvent(self, e):
-        player = self.__playerAt(e.position().toPoint())
+        pos = e.position().toPoint()
+        player = self.__playerAt(pos)
         clickable = player and player.get('puuid') and player.get('puuid') != self.currentPuuid
-        self.setCursor(Qt.PointingHandCursor if clickable else Qt.ArrowCursor)
+        self.__setExpandHover(self.expandRect().contains(pos))
+        self.setCursor(Qt.PointingHandCursor if clickable or self.expandHover else Qt.ArrowCursor)
         super().mouseMoveEvent(e)
+
+    def leaveEvent(self, e):
+        self.__setExpandHover(False)
+        super().leaveEvent(e)
+
+    def __setExpandHover(self, hover):
+        if hover != self.expandHover:
+            self.expandHover = hover
+            self.update()
+
+    def expandRect(self):
+        """the button at the right end, as high as the row"""
+        return QRect(self.width() - self.EXPAND_W, 0, self.EXPAND_W, self.height())
 
     def mouseReleaseEvent(self, e):
         # 点玩家名打开其生涯, 不触发整行的点击 (打开对局详情)
@@ -767,14 +784,17 @@ class CareerGameRow(ColorAnimationFrame):
         p.setClipPath(path)
         p.fillRect(QRectF(0, 0, 5, self.height()), color if self.resultType != 'remake'
                    else pal['muted'])
+        button = QRectF(self.expandRect())
+        p.fillRect(button, tint(color, 80 if self.expandHover else 40))
         p.restore()
 
         p.drawPixmap(0, 0, self.__content())
-        p.setPen(QPen(palette(isDarkTheme())['muted'], 2))
-        x, y = self.width() - 10, self.height() // 2
-        dy = -2 if self.expanded else 2
-        p.drawLine(x - 4, y - dy, x, y + dy)
-        p.drawLine(x, y + dy, x + 4, y - dy)
+        # 展开按钮的箭头: 收起时朝下, 展开后朝上
+        p.setPen(QPen(pal['ink'], 2.5, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        p.setBrush(Qt.NoBrush)
+        dy = -4 if self.expanded else 4
+        p.drawPolyline(QPolygonF([button.center() + QPointF(-8, -dy), button.center() + QPointF(0, dy),
+                                  button.center() + QPointF(8, -dy)]))
         p.end()
 
     def __content(self):
@@ -833,7 +853,7 @@ class CareerGameRow(ColorAnimationFrame):
         # Budget for the roster before it arrives. On narrow rows, stack KDA,
         # items and badges in one column instead of moving stats over the items.
         itemsW = 7 * self.ITEM + 6 * 3
-        right = w - m
+        right = w - self.EXPAND_W - 6
         playerRoom = right - self.STATS_W - 18 - 8
         preferredStatsX = playerRoom - 2 * self.CHIP_W
         compact = preferredStatsX < x + self.KDA_W + 8 + itemsW + 12

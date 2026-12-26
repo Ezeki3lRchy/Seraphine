@@ -214,6 +214,28 @@ class ReviewList(QListWidget):
     def _choose(self, item):
         self.chosen.emit(item.data(Qt.UserRole).data)
 
+    def _actions(self, index):
+        widget = self.itemWidget(self.item(index))
+        return widget.findChild(_DeleteButton) if widget else None
+
+    def _keys(self):
+        return [self.item(i).data(Qt.UserRole).data.key for i in range(self.count())]
+
+    def refill(self, rows):
+        """fill() that keeps the scrolled place, the current row and a focused button, by the entries' keys."""
+        old, current, bar = self._keys(), self.currentRow(), self.verticalScrollBar()
+        focused = next((i for i in range(len(old)) if (button := self._actions(i)) and button.hasFocus()), -1)
+        height = max(1, self.sizeHintForRow(0))
+        top, rest = divmod(bar.value(), height)
+        self.fill(rows)
+        new = {key: i for i, key in enumerate(self._keys())}
+        if current >= 0:
+            self.setCurrentRow(new.get(old[current], -1))
+        if focused >= 0 and old[focused] in new:
+            self._actions(new[old[focused]]).setFocus()
+        self.doItemsLayout()
+        bar.setValue(next((new[key] * height + rest for key in old[top:] if key in new), 0))
+
     def fill(self, rows):
         self.setUpdatesEnabled(False)
         try:

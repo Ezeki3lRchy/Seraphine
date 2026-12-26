@@ -653,21 +653,24 @@ class LockfileClientTest(RoutingCase):
         self.connect(LockfileClient())
         window = self.window
         window.isTrayExit = True
-        window.windowSize = None
         window._MainWindow__terminateListeners = mock.Mock()
         window._MainWindow__closeLedger = mock.AsyncMock()
         window.opggWindow = mock.Mock()
         window.goldOverlay = mock.Mock()
         window.recordings = mock.Mock(aclose=mock.AsyncMock())
         window.mediaInterface = mock.Mock(aclose=mock.AsyncMock())
-        # the stand-in stops the handler where it saves the window size, after its waits
-        settings = mock.Mock()
-        settings.set.side_effect = ShutdownReached
+        # the stand-in stops the handler after its last wait, the lookup's
+        cancelLookup = window._MainWindow__cancelAccountLookup
+
+        async def cancelThenStop():
+            await cancelLookup()
+            raise ShutdownReached
 
         async def main():
             lookup = await self.signIn()
             await until(lambda: mw.connector.asked, "the lookup asks the client")
-            with mock.patch.object(mw, 'cfg', settings), \
+            with mock.patch.object(mw, 'cfg', mock.Mock()), \
+                    mock.patch.object(window, '_MainWindow__cancelAccountLookup', cancelThenStop), \
                     mock.patch.object(mw, 'liveClientPoller', mock.Mock(aclose=mock.AsyncMock())):
                 with self.assertRaises(ShutdownReached):
                     await bounded(window.closed(mock.Mock()), "the shutdown")
