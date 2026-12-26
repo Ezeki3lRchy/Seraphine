@@ -38,7 +38,7 @@ def opggText():
 
 
 def stamp(iso):
-    """an OP.GG created_at -> the gameCreation (ms) of the same game"""
+    """an OP.GG created_at (the time a game ended) in ms"""
     return int(datetime.datetime.fromisoformat(iso).timestamp() * 1000)
 
 
@@ -311,9 +311,14 @@ class OpggTextTest(unittest.TestCase):
             'G("2026-01-02T05:04:05+00:00",900,A("emerald",1),[]),'
             'G("not a date",900,A("GOLD",2),[P(3)]),'
             'G("2026-01-02T06:04:05+00:00",null,A("WOOD",2),[P(4)]),'
-            'G("2026-01-02T07:04:05+00:00",90,A("MASTER",1),[P(5),P(6)])'))
+            'G("2026-01-02T07:04:05+00:00",90,A("MASTER",1),[P(5),P(6)]),'
+            'G("2026-01-02T08:04:05+00:00",null,A("GOLD",2),[P(7)]),'
+            'G("2026-01-02T09:04:05+00:00","1800",A("GOLD",2),[P(8)]),'
+            'G("2026-01-02T10:04:05+00:00",true,A("GOLD",2),[P(9)])'))
+        # left out: no tier, no date, an unknown tier, and a length that is not a number
         self.assertEqual([(e['tier'], e['division'], e['championIds']) for e in entries],
                          [('GOLD', 'IV', [1]), ('EMERALD', 'I', []), ('MASTER', '', [5, 6])])
+        self.assertEqual([e['duration'] for e in entries], [1800, 900, 90])
 
     def test_strings_with_escapes_and_brackets(self):
         parsed = opgg_history.parseText(
@@ -338,22 +343,114 @@ class OpggTextTest(unittest.TestCase):
 
     def test_match_by_time_and_champion(self):
         entries = opgg_history.entriesFromText(opggText())
-        created = stamp("2026-10-17T01:32:01+09:00")
-        hit = opgg_history.matchEntry(entries, {'timeStamp': created + 90_000, 'championId': 7})
+        ended = stamp("2026-10-17T01:32:01+09:00")
+        # the game started 1452 s before OP.GG's created_at; the client's time is a little earlier
+        created = ended - 1452_000
+        hit = opgg_history.matchEntry(entries, {'timeStamp': created - 90_000, 'championId': 7})
         self.assertEqual(hit['duration'], 1452)
         # another champion, too far away in time, or no time: not this game
         self.assertIsNone(opgg_history.matchEntry(
             entries, {'timeStamp': created, 'championId': 8}))
         self.assertIsNone(opgg_history.matchEntry(
             entries, {'timeStamp': created + 11 * 60_000, 'championId': 7}))
+        self.assertIsNone(opgg_history.matchEntry(
+            entries, {'timeStamp': created - 11 * 60_000, 'championId': 7}))
+        # the window is 600 s on each side of the start: 600 s away is this game, 601 s is not
+        for edge in (-600_000, 600_000):
+            hit = opgg_history.matchEntry(entries, {'timeStamp': created + edge, 'championId': 7})
+            self.assertEqual(hit['duration'], 1452, edge)
+        for outside in (-601_000, 601_000):
+            self.assertIsNone(opgg_history.matchEntry(
+                entries, {'timeStamp': created + outside, 'championId': 7}), outside)
+        # the time the game ended is not the time of its row
+        self.assertIsNone(opgg_history.matchEntry(
+            entries, {'timeStamp': ended, 'championId': 7}))
         self.assertIsNone(opgg_history.matchEntry(entries, {'championId': 7}))
         self.assertIsNone(opgg_history.matchEntry([], {'timeStamp': created, 'championId': 7}))
 
     def test_the_nearest_game_wins(self):
-        entries = [{'createdAt': 1000, 'championIds': [1], 'tier': 'GOLD', 'division': 'I'},
-                   {'createdAt': 1400, 'championIds': [1], 'tier': 'IRON', 'division': 'I'}]
+        # started at 1000 s and at 1400 s
+        entries = [{'createdAt': 1900, 'duration': 900, 'championIds': [1], 'tier': 'GOLD',
+                    'division': 'I'},
+                   {'createdAt': 3200, 'duration': 1800, 'championIds': [1], 'tier': 'IRON',
+                    'division': 'I'}]
         self.assertEqual(opgg_history.matchEntry(
             entries, {'timeStamp': 1300_000, 'championId': 1})['tier'], 'IRON')
+        self.assertEqual(opgg_history.matchEntry(
+            entries, {'timeStamp': 1100_000, 'championId': 1})['tier'], 'GOLD')
+
+    def test_the_next_game_on_the_same_champion_gets_its_own_value(self):
+        # a measured case: a game on champion 81 ended after 2106 s, and the player's next game,
+        # also on champion 81, was created 261 s later and lasted 1437 s
+        ended = "2026-01-02T03:04:05+00:00"
+        entries = opgg_history.entriesFromText(self.text(
+            'G("2026-01-02T03:32:23+00:00",1437,A("GOLD",4),[P(81)]),'
+            f'G("{ended}",2106,A("SILVER",1),[P(81)])'))
+        self.assertEqual(entries[0]['createdAt'] - entries[1]['createdAt'], 261 + 1437)
+        created = stamp(ended) + 261_000
+        # also when the client's time is earlier than the start of the game
+        for early in (0, 93_000):
+            for order in (entries, entries[::-1]):
+                hit = opgg_history.matchEntry(
+                    order, {'timeStamp': created - early, 'championId': 81})
+                self.assertEqual((hit['tier'], hit['division'], hit['duration']),
+                                 ('GOLD', 'IV', 1437), early)
+        hit = opgg_history.matchEntry(
+            entries, {'timeStamp': stamp(ended) - 2106_000, 'championId': 81})
+        self.assertEqual((hit['tier'], hit['division'], hit['duration']), ('SILVER', 'I', 2106))
+
+    def test_a_game_of_another_length_is_not_the_rows_game(self):
+        # OP.GG lists a remake of 200 s on champion 81 and not yet the player's next game, which
+        # is on the same champion, was created 430 s after the remake started and lasted 1800 s
+        ended = "2026-01-02T03:04:05+00:00"
+        remake = opgg_history.entriesFromText(self.text(
+            f'G("{ended}",200,A("SILVER",1),[P(81)])'))
+        started = stamp(ended) - 200_000
+        row = {'timeStamp': started + 430_000, 'championId': 81, 'durationSecs': 1800}
+        self.assertIsNone(opgg_history.matchEntry(remake, row))
+        # the row of the remake itself still gets the remake
+        hit = opgg_history.matchEntry(
+            remake, {'timeStamp': started - 30_000, 'championId': 81, 'durationSecs': 200})
+        self.assertEqual((hit['tier'], hit['duration']), ('SILVER', 200))
+
+        # once OP.GG lists both games, the row gets its own game, also when the start of the
+        # remake is nearer to the row's time
+        both = opgg_history.entriesFromText(self.text(
+            'G("2026-01-02T03:38:15+00:00",1800,A("GOLD",4),[P(81)]),'
+            f'G("{ended}",200,A("SILVER",1),[P(81)])'))
+        self.assertEqual(both[0]['createdAt'] - both[0]['duration'],
+                         started / 1000 + 430 + 20)
+        for order in (both, both[::-1]):
+            hit = opgg_history.matchEntry(order, row)
+            self.assertEqual((hit['tier'], hit['duration']), ('GOLD', 1800))
+            late = dict(row, timeStamp=started + 200_000)
+            hit = opgg_history.matchEntry(order, late)
+            self.assertEqual((hit['tier'], hit['duration']), ('GOLD', 1800))
+
+    def test_the_length_of_the_row_may_differ_by_120_seconds(self):
+        # started at 1000 s
+        entries = [{'createdAt': 2800, 'duration': 1800, 'championIds': [1], 'tier': 'GOLD',
+                    'division': 'I'}]
+
+        def hit(secs):
+            return opgg_history.matchEntry(
+                entries, {'timeStamp': 1000_000, 'championId': 1, 'durationSecs': secs})
+
+        for secs in (1800, 1700, 1900, 1680, 1920, 1800.5):
+            self.assertEqual(hit(secs)['tier'], 'GOLD', secs)
+        for secs in (1679, 1921, 200, 0):
+            self.assertIsNone(hit(secs), secs)
+
+    def test_a_row_without_a_length_is_matched_by_time_and_champion_alone(self):
+        entries = [{'createdAt': 2800, 'duration': 1800, 'championIds': [1], 'tier': 'GOLD',
+                    'division': 'I'}]
+        row = {'timeStamp': 1000_000, 'championId': 1}
+        self.assertEqual(opgg_history.matchEntry(entries, row)['tier'], 'GOLD')
+        # a length that is not a number counts as no length
+        for secs in (None, '200', True, [200]):
+            self.assertEqual(
+                opgg_history.matchEntry(entries, dict(row, durationSecs=secs))['tier'], 'GOLD',
+                secs)
 
 
 class FakeResponse:
@@ -421,6 +518,7 @@ class OpggFetchTest(unittest.TestCase):
 class SourceTest(_StateMixin, unittest.TestCase):
     """OP.GG first, then the snapshot taken when the game started, then the estimate"""
 
+    # created_at of the fixture's game on champion 7, which lasted 1452 s
     CREATED = "2026-10-17T01:32:01+09:00"
 
     def opgg(self, result):
@@ -440,8 +538,9 @@ class SourceTest(_StateMixin, unittest.TestCase):
     def test_opgg_value_is_used_without_any_rank_lookup(self):
         fake = self.connect({'a': stats(('IRON', 'IV')), 'b': stats(('IRON', 'IV'))}, 'NA1')
         calls = self.opgg(opgg_history.entriesFromText(opggText()))
-        hit = game(['a', 'b'], timeStamp=stamp(self.CREATED), championId=7, remake=True)
-        miss = game(['a', 'b'], gameId=2, timeStamp=stamp(self.CREATED) - 86_400_000,
+        hit = game(['a', 'b'], timeStamp=stamp(self.CREATED) - 1452_000, championId=7,
+                   remake=True)
+        miss = game(['a', 'b'], gameId=2, timeStamp=stamp(self.CREATED) - 1452_000 - 86_400_000,
                     championId=7)
         seen = []
         asyncio.run(avg_rank.attachAverageRanks([hit, miss], seen.append, ("Me", "NA1")))
@@ -457,7 +556,7 @@ class SourceTest(_StateMixin, unittest.TestCase):
     def test_no_rank_lookup_when_opgg_covers_every_game(self):
         fake = self.connect({}, 'KR')
         self.opgg(opgg_history.entriesFromText(opggText()))
-        hit = game(['a', 'b'], timeStamp=stamp(self.CREATED), championId=7)
+        hit = game(['a', 'b'], timeStamp=stamp(self.CREATED) - 1452_000, championId=7)
         asyncio.run(avg_rank.attachAverageRanks([hit], None, ("Me", "KR1")))
         self.assertEqual(hit['avgRank']['source'], 'opgg')
         self.assertEqual(fake.calls, [])
@@ -675,7 +774,7 @@ class StoreTest(_StateMixin, unittest.TestCase):
             shown.append((g['gameId'], g['avgRank']))
 
         asked = self.opgg([[], opgg_history.entriesFromText(opggText())] * 2, shown)
-        created = stamp(self.CREATED)
+        created = stamp(self.CREATED) - 1452_000
 
         def page():
             return [game(hit, gameId=9, timeStamp=created, championId=7),
@@ -702,8 +801,9 @@ class StoreTest(_StateMixin, unittest.TestCase):
         self.assertEqual(len(fake.calls), calls)
         stored = self.stored()
         self.assertEqual(stored['9'], {'tier': 'GRANDMASTER', 'division': '', 'source': 'opgg',
-                                       't': stored['9']['t']})
+                                       'rule': 2, 't': stored['9']['t']})
         self.assertEqual(stored['10']['source'], 'estimate')
+        self.assertNotIn('rule', stored['10'])
 
         # OP.GG's value is final: a view of that game alone asks neither OP.GG nor the client
         self.restart()
@@ -712,6 +812,97 @@ class StoreTest(_StateMixin, unittest.TestCase):
         self.assertEqual(g['avgRank']['source'], 'opgg')
         self.assertEqual(len(asked), 2)
         self.assertEqual(len(fake.calls), calls)
+
+    def test_a_stored_opgg_value_without_the_rule_marker_is_looked_up_again(self):
+        players, others = puuids('p'), puuids('o')
+        fake = self.connect({p: stats(('IRON', 'IV')) for p in players + others}, 'NA1')
+        shown = []
+
+        def onGame(g):
+            shown.append((g['gameId'], g['avgRank']))
+
+        fixture = opgg_history.entriesFromText(opggText())
+        asked = self.opgg([fixture, [], fixture, []], shown)
+        created = stamp(self.CREATED) - 1452_000
+        grandmaster = {'tier': 'GRANDMASTER', 'division': '', 'source': 'opgg'}
+        iron = {'tier': 'IRON', 'division': 'IV', 'players': 10, 'total': 10,
+                'source': 'estimate'}
+
+        def view(games, page):
+            self.write(json.dumps({'version': 1, 'games': games}))
+            self.restart()
+            shown.clear()
+            asked.clear()
+            asyncio.run(avg_rank.attachAverageRanks(page, onGame, ("Me", "NA1")))
+
+        def row():
+            return game(players, gameId=9, timeStamp=created, championId=7)
+
+        # written by hand: an OP.GG value with no marker, or with another one, can be the value
+        # of another game
+        silver = {'tier': 'SILVER', 'division': 'I', 'source': 'opgg', 't': 1}
+        for old in (silver, {**silver, 'rule': 1}):
+            # OP.GG has the game: only the estimate next to it is painted from the file, then
+            # OP.GG's value, which is stored with the marker
+            calls = len(fake.calls)
+            view({'9': old, '10': {**self.SILVER, 't': 1}}, [row(), game(others, gameId=10)])
+            self.assertEqual(asked, [1], old)
+            self.assertEqual(shown, [(10, self.SILVER), (9, grandmaster)], old)
+            self.assertEqual(len(fake.calls), calls, old)
+            stored = self.stored()
+            self.assertGreater(stored['9']['t'], 1)
+            self.assertEqual(stored, {'9': {**grandmaster, 'rule': 2, 't': stored['9']['t']},
+                                      '10': {**self.SILVER, 't': 1}}, old)
+
+            # OP.GG does not have the game: the row gets the estimate, never the old value
+            view({'9': old}, [row()])
+            self.assertEqual(asked, [0], old)
+            self.assertEqual(shown, [(9, iron)], old)
+            self.assertEqual(sorted(fake.calls[calls:]), sorted(players), old)
+            stored = self.stored()
+            self.assertEqual(stored, {'9': {**iron, 't': stored['9']['t']}}, old)
+
+        # with the marker the stored value is final
+        calls = len(fake.calls)
+        view({'9': {**silver, 'rule': 2}}, [row()])
+        self.assertEqual(asked, [])
+        self.assertEqual(shown, [(9, {'tier': 'SILVER', 'division': 'I', 'source': 'opgg'})])
+        self.assertEqual(len(fake.calls), calls)
+
+    def test_a_row_does_not_take_the_value_of_a_remake_on_the_same_champion(self):
+        players = puuids('p')
+        fake = self.connect({p: stats(('GOLD', 'IV')) for p in players}, 'NA1')
+        # a remake of 200 s on champion 81; the player's next game, on the same champion, was
+        # created 430 s after the remake started and lasted 1800 s
+        started = 1_800_000_000
+        remake = {'createdAt': started + 200, 'duration': 200, 'championIds': [81],
+                  'tier': 'SILVER', 'division': 'I'}
+        nextGame = {'createdAt': started + 450 + 1800, 'duration': 1800, 'championIds': [81],
+                    'tier': 'PLATINUM', 'division': 'II'}
+        asked = self.opgg([[remake], [remake, nextGame]], [])
+
+        def row():
+            return game(players, gameId=2, timeStamp=(started + 430) * 1000, championId=81,
+                        durationSecs=1800)
+
+        # OP.GG lists only the remake: the row gets the estimate, and no OP.GG value is stored
+        first = row()
+        asyncio.run(avg_rank.attachAverageRanks([first], None, ("Me", "NA1")))
+        self.assertEqual(first['avgRank'], {'tier': 'GOLD', 'division': 'IV', 'players': 10,
+                                            'total': 10, 'source': 'estimate'})
+        self.assertEqual({key: entry['source'] for key, entry in self.stored().items()},
+                         {'2': 'estimate'})
+
+        # later OP.GG lists both games: the row takes the value of its own game
+        self.restart()
+        calls = len(fake.calls)
+        second = row()
+        asyncio.run(avg_rank.attachAverageRanks([second], None, ("Me", "NA1")))
+        platinum = {'tier': 'PLATINUM', 'division': 'II', 'source': 'opgg'}
+        self.assertEqual(second['avgRank'], platinum)
+        stored = self.stored()
+        self.assertEqual(stored, {'2': {**platinum, 'rule': 2, 't': stored['2']['t']}})
+        self.assertEqual((len(asked), len(fake.calls)), (2, calls))
 
     def test_on_a_china_server_the_stored_estimate_stays(self):
         players = puuids('p')
@@ -889,7 +1080,7 @@ class StoreTest(_StateMixin, unittest.TestCase):
         table.update({p: stats() for p in unranked})
         self.connect(table, 'NA1')
         self.opgg([opgg_history.entriesFromText(opggText())], [])
-        created = stamp(self.CREATED)
+        created = stamp(self.CREATED) - 1452_000
         games = [game(hit, gameId=1, timeStamp=created, championId=7),
                  game(ranked, gameId=2, timeStamp=created - 86_400_000, championId=7),
                  game(unranked, gameId=3, timeStamp=created - 86_400_000, championId=7)]
@@ -909,7 +1100,7 @@ class StoreTest(_StateMixin, unittest.TestCase):
                          {'1': ('opgg', 'GRANDMASTER'), '2': ('estimate', 'GOLD'),
                           '3': ('estimate', None)})
         for entry in stored.values():
-            self.assertLessEqual(set(entry), set(avg_rank.RANK_FIELDS) | {'t'})
+            self.assertLessEqual(set(entry), set(avg_rank.RANK_FIELDS) | {'t', 'rule'})
 
 
 class RowTest(unittest.TestCase):

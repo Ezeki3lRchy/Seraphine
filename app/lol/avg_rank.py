@@ -21,6 +21,8 @@
 有玩家没查到的估算照样显示但不存, 下次打开再查. 2 已在 game_ranks.json 里, 不重复存.
 打开生涯页时存下的局先画出来, 不等 OP.GG: 'opgg' 是定论; 'estimate' 在有 OP.GG 的服务器上照样问
 OP.GG, OP.GG 有这局时换成 OP.GG 的值 (界面和存的都换).
+A stored 'opgg' value carries 'rule': OPGG_RULE; one without it is dropped when the file is read,
+and its game is looked up again like a game that is not in the file.
 
 请求量: 每名玩家每个会话只查一次 (_ranks 缓存 RANK_TTL 秒, 同时进行的重复查询合并);
 一页 18 局 x 10 人第一次全走估算时约 160 次本机 LCU 请求, 自带并发上限, 不占满 connector 的
@@ -71,6 +73,10 @@ MAX_STORED_RANKS = 500
 STORED_SOURCES = ('opgg', 'estimate')
 # 存下的字段 = 战绩行画的字段 (另加写入时间 't')
 RANK_FIELDS = ('tier', 'division', 'players', 'total', 'source')
+# Stored as 'rule' on every 'opgg' entry: the number of the rule that pairs an OP.GG game with a
+# row (opgg_history.matchEntry: by the start of the game). An 'opgg' entry with any other 'rule',
+# or with none, is not used
+OPGG_RULE = 2
 _rankStore = None
 _rankStoreLoadedFrom = None
 
@@ -280,8 +286,13 @@ def rankKey(game):
 
 
 def _validRank(entry):
-    """存下的一局能不能用: 认识的段位, 或估算后没人有段位的标记 (tier 为 None)"""
+    """
+    存下的一局能不能用: 认识的段位, 或估算后没人有段位的标记 (tier 为 None).
+    An 'opgg' entry is usable only with 'rule' equal to OPGG_RULE
+    """
     if not isinstance(entry, dict) or entry.get('source') not in STORED_SOURCES:
+        return False
+    if entry['source'] == 'opgg' and entry.get('rule') != OPGG_RULE:
         return False
     if not isinstance(entry.get('t'), (int, float)):
         return False
@@ -315,7 +326,8 @@ def _shownRank(entry):
 def saveRanks(ranks, now=None):
     """
     ranks: {rankKey: game['avgRank'] 或 None (估算后没人有段位)}, 并入已存的; 只保留写入时间
-    最新的 MAX_STORED_RANKS 局. 写盘失败只是这次没存下
+    最新的 MAX_STORED_RANKS 局. 写盘失败只是这次没存下.
+    A value with source 'opgg' is stored with 'rule': OPGG_RULE
     """
     if not ranks:
         return
@@ -324,6 +336,8 @@ def saveRanks(ranks, now=None):
     for key, rank in ranks.items():
         if rank:
             games[key] = {**{k: rank[k] for k in RANK_FIELDS if k in rank}, 't': t}
+            if rank.get('source') == 'opgg':
+                games[key]['rule'] = OPGG_RULE
         else:
             games[key] = {'source': 'estimate', 'tier': None, 't': t}
     for old in sorted(games, key=lambda key: games[key]['t'])[:-MAX_STORED_RANKS]:

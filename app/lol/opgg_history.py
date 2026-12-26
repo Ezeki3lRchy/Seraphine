@@ -23,6 +23,11 @@ OP.GG 战绩里每局的平均段位 (打那局时的段位, OP.GG 收录对局�
 
 OP.GG 的对局 id / puuid 都是它自己的, 与客户端的 gameId 对不上, 所以按
 "同一个英雄 + 开始时间相差不超过 MATCH_WINDOW 秒" 把它的对局配到战绩行上 (matchEntry).
+A game's created_at is the time the game ended, so the game started at
+created_at - game_length_second (2026-12-25: on 133 games this is, to the second, the start time
+that deeplol.gg and mobalytics.gg give; the op.gg web page labels created_at as startTime).
+A row that carries its length is paired only with a game whose length is at most
+DURATION_TOLERANCE seconds away from it.
 """
 import datetime
 import json
@@ -47,6 +52,8 @@ QUEUES = {'SOLORANKED': 'RANKED_SOLO_5x5', 'FLEXRANKED': 'RANKED_FLEX_SR'}
 LIMIT = 20
 TIMEOUT = 12
 MATCH_WINDOW = 10 * 60
+# seconds the length of a row may differ from the length of its OP.GG game (matchEntry)
+DURATION_TOLERANCE = 120
 CACHE_TTL = 3 * 60
 
 # 客户端的 rso_platform_id -> OP.GG 的大区代码; 不在表里的 (国服, PBE ...) 不查
@@ -162,7 +169,9 @@ def _timestamp(createdAt):
 def entriesFromText(text):
     """
     文本响应 -> [{'createdAt' (秒), 'duration', 'championIds', 'tier', 'division'}];
-    没有平均段位 / 时间的对局不要. division 为罗马数字, 大师以上为 ''
+    没有平均段位 / 时间的对局不要. division 为罗马数字, 大师以上为 ''.
+    'createdAt' is the time the game ended and 'duration' its length, both in seconds; a game
+    whose length is not a number is left out too
     """
     parsed = parseText(text)
     try:
@@ -178,26 +187,42 @@ def entriesFromText(text):
         info = info if isinstance(info, dict) else {}
         tier = str(info.get('tier') or '').upper()
         createdAt = _timestamp(game.get('created_at'))
-        if tier not in TIERS or createdAt is None:
+        duration = game.get('game_length_second')
+        if tier not in TIERS or createdAt is None or type(duration) not in (int, float):
             continue
         division = '' if tier in APEX else DIVISIONS.get(info.get('division'), '')
         champions = [p.get('champion_id') for p in game.get('participants') or []
                      if isinstance(p, dict)]
-        entries.append({'createdAt': createdAt, 'duration': game.get('game_length_second'),
+        entries.append({'createdAt': createdAt, 'duration': duration,
                         'championIds': champions, 'tier': tier, 'division': division})
     return entries
 
 
 def matchEntry(entries, game):
-    """战绩行 (parseGameData / parseGamesDataFromSGP 的结果) 对应的 OP.GG 对局, 没有返回 None"""
+    """
+    战绩行 (parseGameData / parseGamesDataFromSGP 的结果) 对应的 OP.GG 对局, 没有返回 None.
+    The row's timeStamp is the client's gameCreation, which can be earlier than the start of the
+    game (18 to 93 s in the ten real games of tests/fixtures/opscore_opgg_games.json). It is
+    compared with the start of each OP.GG game, createdAt - duration; among the games on the
+    row's champion that are at most MATCH_WINDOW seconds away, the nearest one is returned.
+    When the row's durationSecs is a number, an OP.GG game whose length differs from it by more
+    than DURATION_TOLERANCE seconds is not the row's game, so a row does not get the value of a
+    remake on the same champion that started a few minutes earlier; a row without a length is
+    matched by time and champion alone. The client's length and OP.GG's length come from the
+    same Riot value, but no pair was measured, so the tolerance is wide on purpose
+    """
     stamp = game.get('timeStamp')
     if not stamp:
         return None
     created = stamp / 1000
+    length = game.get('durationSecs')
+    hasLength = type(length) in (int, float)
     best = None
     for entry in entries or []:
-        gap = abs(entry['createdAt'] - created)
+        gap = abs(entry['createdAt'] - entry['duration'] - created)
         if gap > MATCH_WINDOW:
+            continue
+        if hasLength and abs(entry['duration'] - length) > DURATION_TOLERANCE:
             continue
         # 这个接口只给被查看的玩家一个人的数据: 英雄要对得上
         if entry['championIds'] and game.get('championId') not in entry['championIds']:
