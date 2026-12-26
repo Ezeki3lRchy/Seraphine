@@ -16,6 +16,7 @@ from app.common.config import (cfg, YEAR, AUTHOR, VERSION, FEEDBACK_URL, GITHUB_
 from app.common.signals import signalBus
 from app.common import autostart
 from app.common.update_progress import progressText
+from app.lol import static_source
 from app.common.style_sheet import StyleSheet
 from app.components.seraphine_interface import SeraphineInterface
 from app.components.setting_cards import (LineEditSettingCard, GameTabColorSettingCard,
@@ -532,6 +533,9 @@ class SettingInterface(SeraphineInterface):
                     continue
 
                 os.remove(filePath)
+
+        # the game data kept for player pages without a client
+        static_source.clearCache()
 
     def __showFlyout(self):
         view = TeachingTipView(

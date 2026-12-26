@@ -9,7 +9,8 @@ QLabel#label1 {
 }
 
 QLabel#label2,
-QLabel#label3 {
+QLabel#label3,
+QLabel#offlineLabel {
     font: 14px 'Segoe UI', 'Microsoft YaHei';
     color: rgb(176, 176, 177)
 }

@@ -93,6 +93,8 @@ class StartInterface(SeraphineInterface):
         self.label1 = QLabel()
         self.label2 = QLabel()
         self.label3 = QLabel()
+        # shown only while no client is connected
+        self.offlineLabel = QLabel()
         self.pushButton = PushButton()
 
         self.vBoxLayout = QVBoxLayout(self)
@@ -123,6 +125,7 @@ class StartInterface(SeraphineInterface):
         self.vBoxLayout.addWidget(self.label3, alignment=Qt.AlignCenter)
         self.vBoxLayout.addSpacing(20)
         self.vBoxLayout.addLayout(self.pathLayout)
+        self.vBoxLayout.addWidget(self.offlineLabel)
         self.vBoxLayout.addItem(
             QSpacerItem(20, 20, QSizePolicy.Minimum, QSizePolicy.Expanding))
 
@@ -133,6 +136,11 @@ class StartInterface(SeraphineInterface):
         self.label1.setObjectName('label1')
         self.label2.setObjectName('label2')
         self.label3.setObjectName("label3")
+        self.offlineLabel.setObjectName("offlineLabel")
+        self.offlineLabel.setAlignment(Qt.AlignCenter)
+        self.offlineLabel.setWordWrap(True)
+        # its own top margin: a hidden label then leaves the layout as it is without it
+        self.offlineLabel.setContentsMargins(0, 20, 0, 0)
 
         self.pathComboBox.currentTextChanged.connect(self._syncLaunchButton)
         self._setFolders(cfg.get(cfg.lolFolder))
@@ -172,6 +180,7 @@ class StartInterface(SeraphineInterface):
         self.label2.setText(
             f"PID = {connector.pid}\n--app-port = {connector.port}\n--remoting-auth-token = {connector.token}")
         self.label3.setVisible(False)
+        self.offlineLabel.setVisible(False)
         self.pathComboBox.setVisible(False)
 
         self.pushButton.setText(self.tr("Change client connected"))
@@ -186,8 +195,11 @@ class StartInterface(SeraphineInterface):
         self.label1.setText(self.tr("Connecting to LOL Client..."))
         self.label2.setText(self.tr("LOL client folder: "))
         self.label3.setText(self.tr("(You can launch LOL by other means)"))
+        self.offlineLabel.setText(self.tr(
+            "With the client closed you can still look up players on the Career page."))
 
         self.label3.setVisible(True)
+        self.offlineLabel.setVisible(True)
         self.pathComboBox.setVisible(True)
 
         self.pushButton.setIcon(Icon.CIRCLERIGHT)

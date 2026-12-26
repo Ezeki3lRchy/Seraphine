@@ -96,6 +96,8 @@ class PlayStyleView(QFrame):
         self.games = []
         self.source = ""
         self.capped = False
+        # one line in the place of the empty state's own line (the sample could not be loaded)
+        self.notice = None
         self.recentGames = []
         self.roles = {}
         self.profiles = {}
@@ -122,6 +124,7 @@ class PlayStyleView(QFrame):
     def setLoading(self, recentGames=None):
         """another summoner / refresh: wait for the season sample; the queue filter resets"""
         self.state = 'loading'
+        self.notice = None
         self.games, self.profiles = [], {}
         self._dataVersion += 1
         self.recentGames = recentGames or []
@@ -129,8 +132,10 @@ class PlayStyleView(QFrame):
         self.icons, self.names = {}, {}
         self._relayout()
 
-    def setEmpty(self):
+    def setEmpty(self, notice=None):
+        """no season games; notice: a line to show in the place of the empty state's own"""
         self.state = 'empty'
+        self.notice = notice
         self.games, self.profiles = [], {}
         self._dataVersion += 1
         self._relayout()
@@ -146,6 +151,7 @@ class PlayStyleView(QFrame):
         self.games = games or []
         self.source = source
         self.capped = capped
+        self.notice = None
         if roles is not None:
             self.roles = roles
         if recentGames is not None:
@@ -175,6 +181,14 @@ class PlayStyleView(QFrame):
         if queueId == self.queueId or self.profiles.get(queueId) is None:
             return
         self.queueId = queueId
+        self._relayout()
+
+    def refreshRecent(self):
+        """a recent game changed in place (a row got its badge): the Recent score tile again"""
+        for queueId, prof in self.profiles.items():
+            if prof is not None:
+                prof['recent'] = play_style.recentScores(self.recentGames, queueId)
+        self._dataVersion += 1
         self._relayout()
 
     def profile(self):
@@ -350,6 +364,14 @@ class PlayStyleView(QFrame):
                       "newest first. Remakes and custom games (practice tool, custom lobbies) "
                       "are not counted, so the count can be lower than the Performance "
                       "panel's season games.")
+        if self.source == 'opgg':
+            # a sample from OP.GG: the games of OP.GG's list, with no patch filter; the
+            # Performance panel counts the season's ranked games there, not this sample. A
+            # game of a mode Seraphine does not know has no queue and is left out like a
+            # custom game
+            tip = self.tr("Sample: the listed games played since January 1, newest first. "
+                          "Remakes, custom games (practice tool, custom lobbies) and "
+                          "\"Other mode\" games are not counted.")
         if self.capped:
             tip += "\n" + self.tr("The sample stops at the newest %1 games, so older season "
                                   "games are not included.").replace("%1", str(len(self.games)))
@@ -475,7 +497,7 @@ class PlayStyleView(QFrame):
 
         if self.state != 'ready':
             text = self.tr("Loading the season sample...") if self.state == 'loading' else \
-                self.tr("No season games to analyse yet.")
+                self.notice or self.tr("No season games to analyse yet.")
             drawText(p, QRectF(m, self.TITLE_H, w - 2 * m, self.STATE_H - self.TITLE_H - 20),
                      text, textFont(13), pal['muted'], Qt.AlignCenter)
             return
@@ -579,6 +601,10 @@ class PlayStyleView(QFrame):
     def _draw_summary(self, p, pal, prof, rects):
         s = prof['summary']
         self.__stat(p, pal, rects[0], self.tr("Games"),
+                    # the Performance panel of an OP.GG page counts the season's ranked games
+                    self.tr("Games in the sample. Remakes, custom games (practice tool, "
+                            "custom lobbies) and \"Other mode\" games are not counted.")
+                    if self.source == 'opgg' else
                     self.tr("Games in the sample. Remakes and custom games (practice tool, "
                             "custom lobbies) are not counted, so this can be lower than the "
                             "Performance panel's season games."),
@@ -613,35 +639,40 @@ class PlayStyleView(QFrame):
             return sub
 
         arena = self.tr("Arena games are not counted.")
+        # a sample from OP.GG has the kill participation of every game but the Arena games:
+        # a smaller count there means Arena games, not games without team data
+        opgg = self.source == 'opgg'
+        # one function per tile, called only for the keys shown: a rate the sample lacks
+        # is None and cannot be formatted
         specs = {
-            'kp': (self.tr("Kill participation"),
+            'kp': lambda: (self.tr("Kill participation"),
                    self.tr("(Kills + assists) / your team's kills, averaged over the games "
                            "that have full team data (%1 of %2 games). The match list of this "
                            "server only has your own stats, so the rest is not known.")
                    .replace("%1", str(r['kpGames'])).replace("%2", str(n))
                    if self.source == 'lcu' else
                    self.tr("(Kills + assists) / your team's kills, averaged over %1 games.")
-                   .replace("%1", str(r['kpGames'])),
+                   .replace("%1", str(r['kpGames'])) + (" " + arena if opgg else ""),
                    pct(r['kp']),
                    self.tr("%1 games with team data").replace("%1", str(r['kpGames']))
-                   if r['kpGames'] < n else self.gamesText(r['kpGames']), True),
-            'damage': (self.tr("Damage / min"),
+                   if r['kpGames'] < n and not opgg else self.gamesText(r['kpGames']), True),
+            'damage': lambda: (self.tr("Damage / min"),
                        self.tr("Damage dealt to champions per minute: total damage / total "
                                "minutes. Below: average per game over the same games.")
                        + " " + arena,
                        f"{round(r['damage']):,}", perGame('damage', compactNumber), False),
-            'cs': (self.tr("CS / min"),
+            'cs': lambda: (self.tr("CS / min"),
                    self.tr("Minions + monsters killed per minute.") + " " + arena,
                    f"{r['cs']:.1f}", perGame('cs', compactNumber), False),
-            'gold': (self.tr("Gold / min"),
+            'gold': lambda: (self.tr("Gold / min"),
                      self.tr("Gold earned per minute.") + " " + arena,
                      f"{round(r['gold']):,}", perGame('gold', compactNumber), False),
-            'vision': (self.tr("Vision / min"),
+            'vision': lambda: (self.tr("Vision / min"),
                        self.tr("Vision score per minute: wards placed and destroyed and the "
                                "time they reveal. Supports usually have 1.5-3, other roles "
                                "0.5-1.2.") + " " + arena,
                        f"{r['vision']:.2f}", perGame('vision', lambda v: f"{v:.0f}"), True),
-            'damageShare': (self.tr("Team damage share"),
+            'damageShare': lambda: (self.tr("Team damage share"),
                             self.tr("Your damage to champions / your team's, averaged over "
                                     "%1 games.")
                             .replace("%1", str(r['damageShareGames'])),
@@ -650,7 +681,7 @@ class PlayStyleView(QFrame):
                                 "%1", str(r['damageShareGames'])), True),
         }
         for rect, key in zip(rects, self.rateKeys(prof)):
-            title, tip, value, sub, help_ = specs[key]
+            title, tip, value, sub, help_ = specs[key]()
             self.__stat(p, pal, rect, title, tip, value, sub, help=help_)
 
     # ----- shared row pieces -----
@@ -894,6 +925,18 @@ class PlayStyleView(QFrame):
         tip = self.tr("From the recent games listed on Overview (not the season sample): "
                       "the 0-10 game score of each game, MVP (best score of the winning team) "
                       "and SVP (best score of the losing team).")
+        badgeTip = self.tr("MVP: best score of the winning team. SVP: best score of "
+                           "the losing team.")
+        if self.source == 'opgg':
+            # the tile and its badge counts leave out the rows without a queue: custom games
+            # and games of a mode Seraphine does not know ("Other mode" on the Overview list)
+            noQueue = self.tr("Custom games and \"Other mode\" games are not counted.")
+            # a row of OP.GG's list carries its badge only as the best score of all ten
+            # players; any other row gets its badge from its full game, once it is opened
+            fromList = self.tr("From OP.GG's list a game counts only when you had the best "
+                               "score of the whole game; other games count once you open them.")
+            tip += "\n" + noQueue + "\n" + fromList
+            badgeTip += "\n" + noQueue + "\n" + fromList
         self.__tile(p, pal, rect, self.tr("Recent score"), tip,
                     self.tr("last %1 games").replace("%1", str(r['games'])))
         x, right, y = rect.left() + 14, rect.right() - 14, rect.top() + 34
@@ -924,9 +967,7 @@ class PlayStyleView(QFrame):
                 p.drawRoundedRect(tag.adjusted(0.5, 0.5, -0.5, -0.5), 11, 11)
                 drawText(p, tag, text, font, pal['muted'], Qt.AlignCenter)
             tx += tw + 6
-        self.tips.append((QRect(int(x), int(y + 64), int(tx - x), 26),
-                          self.tr("MVP: best score of the winning team. SVP: best score of "
-                                  "the losing team."), False))
+        self.tips.append((QRect(int(x), int(y + 64), int(tx - x), 26), badgeTip, False))
 
         # spark of the scores, oldest left -> newest right, on the free right side
         scores = list(reversed(r['scores']))

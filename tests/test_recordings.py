@@ -122,6 +122,7 @@ class RecordingFixture(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch.object(rec, '_SETTLE_SECONDS', 0.02))
         self.enterContext(patch.object(rec, '_RETRY_SECONDS', (0.03, 0.04)))
         self.enterContext(patch.object(rec.connector, 'server', 'NA1'))
+        self.enterContext(patch.object(rec.connector, 'hasClientData', True))
         manager = self.enterContext(patch.object(rec.connector, 'manager'))
         manager.getChampionNameById.return_value = '亚索'
         manager.getNameMapByQueueId.return_value = {'name': '单双排'}

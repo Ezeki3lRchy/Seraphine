@@ -4,21 +4,29 @@ Saved players: a short local list of players the user wants to open again with o
     saved_players.json (in the same folder as config.json):
     {"version": 1, "players": [{"puuid": ..., "name": "gameName#tagLine", "icon": 4567,
                                 "note": "duo", "added": 1730000000, "rank": ["GOLD", "II"],
-                                "unreachable": false}, ...]}
+                                "unreachable": false, "region": "na"}, ...]}
 
-- Keyed on puuid (it survives renames); list order is the display order, newest saved first.
+- Keyed on the client's puuid (it survives renames), never on an OP.GG player id; list
+  order is the display order, newest saved first.
 - `name`, `icon` and `rank` are a display cache, refreshed whenever the player's Career
   page loads. `rank` is the Solo/Duo [tier, division], [] for unranked, or None while it is
   not known (saved from Search, or the rank request failed); `unreachable` is set when the
   current client could not find the player (another server, or a deleted account).
+- `region` is the OP.GG region code of the client the player was last saved or refreshed
+  with, or "" when that client's server is one OP.GG does not cover. An entry that no
+  client has saved or refreshed since regions are stored has no `region` key, and nothing
+  is stored while the client's server is not known (clientRegion). With no client
+  connected, the player's page is looked up on OP.GG in this region.
 - At most MAX_PLAYERS entries.
-Pure data module: no Qt, no view layer.
+Data module: no view layer. It reads the connected client's server from the connector.
 """
 import json
 import os
 import time
 
 from app.common.platform import config_dir
+from app.lol import opgg_source
+from app.lol.connector import connector
 
 MAX_PLAYERS = 100
 MAX_NOTE = 24
@@ -88,16 +96,51 @@ def isFull():
     return count() >= MAX_PLAYERS
 
 
-def add(puuid, name, icon, rank=None, now=None):
+def clientRegion():
+    """
+    The region to store on an entry: the OP.GG code of the connected client's server, ''
+    when OP.GG does not cover that server. The server is the client's server name or, for
+    a client found without one, the platform id the connector holds. None (store no
+    region) when no client is connected and while neither is known
+    """
+    if not connector.hasClientData:
+        return None
+    server = connector.server or connector.clientPlatformId
+    if not server:
+        return None
+    return opgg_source.regionOfServer(server) or ''
+
+
+def _regionToStore(region):
+    """`region` as given, or the connected client's when it is None (None: store nothing)"""
+    if region is None:
+        return clientRegion()
+    if region != '' and region not in opgg_source.LOOKUP_REGIONS:
+        raise ValueError("not an OP.GG region")
+    return region
+
+
+def find(puuid):
+    """The saved player with this puuid (a copy), or None"""
+    entry = _find(puuid)
+    return None if entry is None else dict(entry)
+
+
+def add(puuid, name, icon, rank=None, now=None, region=None):
     """Save a player at the top of the list. Returns False when the list is full;
-    a player who is already saved stays where they are (returns True)."""
+    a player who is already saved stays where they are (returns True).
+    `puuid` is a client puuid: an OP.GG player id raises ValueError.
+    `region` is an OP.GG region code or ''; None takes the connected client's
+    (clientRegion), and with no client, or a client whose server is not known yet, the
+    entry gets no region."""
+    if puuid.startswith(opgg_source.PREFIX):
+        raise ValueError("an OP.GG player id is not a saved players key")
     if isSaved(puuid):
         return True
     if isFull():
         return False
 
-    data = _load()
-    data['players'].insert(0, {
+    entry = {
         'puuid': puuid,
         'name': name,
         'icon': icon,
@@ -105,7 +148,12 @@ def add(puuid, name, icon, rank=None, now=None):
         'added': int(now if now is not None else time.time()),
         'rank': None if rank is None else list(rank),
         'unreachable': False,
-    })
+    }
+    region = _regionToStore(region)
+    if region is not None:
+        entry['region'] = region
+    data = _load()
+    data['players'].insert(0, entry)
     _save(data)
     return True
 
@@ -146,10 +194,11 @@ def reorder(puuids):
     return True
 
 
-def refresh(puuid, name, icon, rank):
+def refresh(puuid, name, icon, rank, region=None):
     """A saved player was loaded: update the display cache and clear `unreachable`.
-    rank None (not known this time) keeps the stored rank. Returns True when anything
-    changed (nothing happens for a player who is not saved)."""
+    rank None (not known this time) keeps the stored rank. `region` as in add(): with no
+    region given and none known from the client, the stored region stays as it is. Returns
+    True when anything changed (nothing happens for a player who is not saved)."""
     entry = _find(puuid)
     if entry is None:
         return False
@@ -157,6 +206,9 @@ def refresh(puuid, name, icon, rank):
     new = {'name': name, 'icon': icon, 'unreachable': False}
     if rank is not None:
         new['rank'] = list(rank)
+    region = _regionToStore(region)
+    if region is not None:
+        new['region'] = region
     if all(entry.get(key) == value for key, value in new.items()):
         return False
     entry.update(new)

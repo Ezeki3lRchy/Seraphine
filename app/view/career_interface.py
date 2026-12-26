@@ -6,15 +6,16 @@ import pyperclip
 from PySide6.QtWidgets import (QHBoxLayout, QLabel, QVBoxLayout, QSpacerItem,
                              QSizePolicy, QTableWidgetItem, QHeaderView,
                              QWidget, QFrame, QStackedWidget)
-from PySide6.QtCore import Qt, Signal, QTimer, QSignalBlocker
-from PySide6.QtGui import QFont, QPainter
+from PySide6.QtCore import Qt, Signal, QTimer, QSignalBlocker, QUrl
+from PySide6.QtGui import QFont, QPainter, QDesktopServices
 from ..common.qfluentwidgets import (TableWidget, PushButton,
                                      SmoothScrollArea, ToolTipFilter, setCustomStyleSheet,
                                      ToolTipPosition, ToolButton, IndeterminateProgressRing,
                                      Flyout, FlyoutViewBase, FlyoutAnimationType, InfoBar,
-                                     InfoBarPosition, SegmentedWidget, FluentIcon, setFont)
+                                     InfoBarPosition, SegmentedWidget, FluentIcon, setFont,
+                                     HyperlinkButton)
 
-from app.components.career_widgets import RankCard, RecentSummaryCard, CareerGameRow, tierText
+from app.components.career_widgets import RankCard, RecentSummaryCard, CareerGameRow, tierText, timeAgo
 from app.components.elided_text import ElidedText
 from app.components.history_filters import HistoryFilters
 from app.lol.history_filter import BOT_PUUID, HistoryFilter, historyParticipants, matchesHistory
@@ -27,7 +28,7 @@ from app.components.profile_level_icon_widget import RoundLevelAvatar
 from app.components.summoner_name_button import SummonerName
 from app.components.tier_graph_widget import TierGraphCard
 from app.components.save_star_button import SaveStarButton
-from app.lol import peak_rank, rank_history, saved_players
+from app.lol import opgg_source, peak_rank, rank_history, saved_players, static_source
 from app.lol.laning import attachLaningScores
 from app.lol.avg_rank import attachAverageRanks
 from app.components.color_label import ColorLabel
@@ -42,10 +43,12 @@ from app.lol.connector import connector
 from app.view.search_interface import SearchInterface, GameDetailView
 from app.view.recording_button import attachRecordings
 from app.lol.tools import (parseGamesDataConcurrently, parseGames, parseSummonerData, attachCareerDetails,
-                           getRecentTeammates, parseDetailRankInfo)
+                           getRecentTeammates, parseDetailRankInfo, parseListedGames)
 from ..components.seraphine_interface import SeraphineInterface
 
 TAG = "CareerInterface"
+# games asked from OP.GG's match list for a page (opgg_source.fetchPlayer takes 5 to 20)
+OPGG_LIST_LIMIT = 20
 
 
 class NameLabel(QLabel):
@@ -151,6 +154,24 @@ class CareerInterface(SeraphineInterface):
         self.detailsTask = None  # second stage: full game per row, then the tasks above
         # Bumped by every updateInterface call; only the newest load may paint
         self._loadSeq = 0
+        # With no client: a text in the place of the page (the first hint, or the static
+        # data failure with its Retry button), and under the header of a player shown from
+        # OP.GG the source line with the link to the player's OP.GG page
+        self.hintPage = QWidget()
+        self.hintLayout = QVBoxLayout(self.hintPage)
+        self.hintLabel = QLabel()
+        self.retryButton = PushButton(self.tr("Retry"))
+        self.sourceLayout = QHBoxLayout()
+        self.sourceLabel = QLabel()
+        self.opggButton = HyperlinkButton("", self.tr("Open on OP.GG"))
+        # of the OP.GG page shown: region, web page, OP.GG's update time and list notes
+        self._opgg = None
+        # {gameId: 'MVP' | 'SVP'}: the badges that full games gave to rows of the OP.GG
+        # player shown, kept while that player stays on the page
+        self._opggBadges = {}
+        self._retryLoad = None  # (OP.GG id, force) the Retry button loads again
+        # _loadSeq at showOfflineHome() while the remembered account was not loaded yet
+        self._homeSeq = None
         self.scrollContent = QWidget()
         self.scrollContentLayout = QVBoxLayout(self.scrollContent)
 
@@ -224,6 +245,18 @@ class CareerInterface(SeraphineInterface):
         self.summaryCard.setObjectName("careerCard")
 
         self.backToMeButton.setEnabled(False)
+
+        self.hintLabel.setObjectName("hintLabel")
+        self.hintLabel.setAlignment(Qt.AlignCenter)
+        self.hintLabel.setWordWrap(True)
+        self.hintLabel.setTextFormat(Qt.PlainText)
+        self.sourceLabel.setObjectName("secondaryLabel")
+        self.sourceLabel.setTextFormat(Qt.PlainText)
+        self.opggButton.setToolTip(self.tr(
+            "Opens this player's OP.GG page in your browser. "
+            "Press Update there, then press Refresh here."))
+        self.opggButton.installEventFilter(
+            ToolTipFilter(self.opggButton, 500, ToolTipPosition.BOTTOM))
 
         self.viewSwitch.addItem('overview', self.tr("Overview"),
                                 lambda: self.__setCareerMode('overview'), FluentIcon.HOME)
@@ -383,6 +416,21 @@ class CareerInterface(SeraphineInterface):
 
         self.vBoxLayout.addWidget(self.progressRing, alignment=Qt.AlignCenter)
 
+        self.hintLayout.setContentsMargins(0, 0, 0, 0)
+        self.hintLayout.setSpacing(16)
+        self.hintLayout.addStretch(1)
+        self.hintLayout.addWidget(self.hintLabel)
+        self.hintLayout.addWidget(self.retryButton, alignment=Qt.AlignCenter)
+        self.hintLayout.addStretch(1)
+        self.vBoxLayout.addWidget(self.hintPage)
+
+        self.sourceLayout.setContentsMargins(0, 0, 0, 0)
+        self.sourceLayout.setSpacing(6)
+        self.sourceLayout.addStretch(1)
+        self.sourceLayout.addWidget(self.sourceLabel)
+        self.sourceLayout.addWidget(self.opggButton)
+        self.sourceLayout.addStretch(1)
+
         self.playStyleLayout.setContentsMargins(0, 0, 0, 0)
         self.playStyleLayout.addWidget(self.playStyleView)
         self.playStyleLayout.addStretch(1)
@@ -399,6 +447,7 @@ class CareerInterface(SeraphineInterface):
 
         self.vBoxLayout.insertWidget(0, self.searchBar)
         self.vBoxLayout.addLayout(self.IconNameHBoxLayout)
+        self.vBoxLayout.addLayout(self.sourceLayout)
         self.vBoxLayout.addSpacing(12)
         self.vBoxLayout.addWidget(self.viewSwitch, alignment=Qt.AlignLeft)
         self.vBoxLayout.addSpacing(10)
@@ -432,7 +481,8 @@ class CareerInterface(SeraphineInterface):
         self.kdaLabel.setVisible(False)
         self.recent20GamesLabel.setVisible(not enable)
         self.historyFilters.setVisible(not enable)
-        self.recentTeamButton.setVisible(not enable)
+        # recent teammates need the full games of all rows, which an OP.GG page does not load
+        self.recentTeamButton.setVisible(not enable and not self.isOpggPage())
         self.gameInfoArea.setVisible(not enable and self.careerMode == 'overview')
         self.playStyleArea.setVisible(not enable and self.careerMode == 'playStyle')
         self.championsArea.setVisible(not enable and self.careerMode == 'champions')
@@ -440,6 +490,145 @@ class CareerInterface(SeraphineInterface):
         self.tagLineLabel.setVisible(not enable and self.showTagLine)
 
         self.progressRing.setVisible(enable)
+        self.hintPage.setVisible(False)
+        self.sourceLabel.setVisible(not enable and self.isOpggPage())
+        self.opggButton.setVisible(not enable and self.isOpggPage())
+
+    def isOpggPage(self):
+        """True while the page shows a player from OP.GG (its puuid is an OP.GG player id)"""
+        return opgg_source.isPlayerId(self.puuid)
+
+    def __firstHint(self):
+        return self.tr(
+            "The League client is not connected.\n"
+            "Search for a player as name#tag to see their rank and recent games from OP.GG.\n"
+            "OP.GG has no data for Chinese servers.")
+
+    def __listFailedText(self):
+        """the list request of an OP.GG page failed: the line of the list area and the season views"""
+        return self.tr("Could not load the matches from OP.GG.")
+
+    def __skippedText(self, count):
+        """listed games of an OP.GG page could not be shown: the line of the list area and the season views"""
+        return self.tr("Could not show %1 of the listed games.").replace("%1", str(count))
+
+    def __showHint(self, text, retry):
+        """A text in the place of the page: everything the ring page hides, and the ring"""
+        self.setLoadingPageEnabled(True)
+        self.progressRing.setVisible(False)
+        self.hintLabel.setText(text)
+        self.retryButton.setVisible(retry)
+        self.hintPage.setVisible(True)
+
+    def __cancelBackgroundTasks(self):
+        for task in (self.detailsTask, self.moreDetailsTask, self.teammatesTask, self.laningTask, self.avgRankTask,
+                     self.peakRankTask, self.seasonTask, self.playStyleIconTask, *self.championIconTasks):
+            if task:
+                task.cancel()
+        self.detailsTask = self.moreDetailsTask = self.teammatesTask = self.laningTask = self.seasonTask = None
+        self.avgRankTask = self.peakRankTask = self.playStyleIconTask = None
+        self.championIconTasks = []
+        self.championIconIds = set()
+
+    def __clearPage(self):
+        """No player is shown any more: stops the page's background work and forgets the player"""
+        self.closeMatch()
+        self.__cancelBackgroundTasks()
+        self._pagingTask = None
+        self.recentTeammatesInfo = None
+        self.puuid = None
+        self.games = {}
+        self._opgg = None
+        self._opggBadges = {}
+        self.saveButton.setPlayer(None)
+
+    def showOfflineHome(self):
+        """
+        The page with no client connected and nobody opened: the first hint in the place of
+        the page. Makes no request; the remembered account is loaded the first time the
+        page is shown afterwards (showEvent)
+        """
+        self._loadSeq += 1
+        self.__clearPage()
+        self._retryLoad = None
+        self.__showHint(self.__firstHint(), retry=False)
+        self._homeSeq = self._loadSeq
+
+    def showClientLoading(self):
+        """
+        The page while a client that just started has not loaded its first player: the ring
+        in the place of the page and nobody shown. Makes no request; a running load paints
+        nothing, and the remembered account is not loaded when the page is shown
+        """
+        self._loadSeq += 1
+        self.__clearPage()
+        self._retryLoad = None
+        self._homeSeq = None
+        self.setLoadingPageEnabled(True)
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        # the age of OP.GG's data is counted from now
+        self.__updateSourceLine()
+        if self._homeSeq is None:
+            return
+        homeSeq, self._homeSeq = self._homeSeq, None
+        # a load since showOfflineHome(): the user already searched or opened someone.
+        # A client that has loaded its data shows the signed-in player on this page
+        if homeSeq == self._loadSeq and not connector.hasClientData and opgg_source.rememberedAccount():
+            self.__loadHome(homeSeq)
+
+    @asyncSlot()
+    async def __loadHome(self, homeSeq):
+        # this task starts after the show event: a player whose opening showed the page
+        # has taken the next load number by then, and is the one to load
+        if homeSeq == self._loadSeq:
+            await self.__openRememberedAccount()
+
+    async def __openRememberedAccount(self):
+        """Opens the remembered account's OP.GG page; nothing happens without one"""
+        account = opgg_source.rememberedAccount()
+        if account is None:
+            return
+        playerId = opgg_source.playerId(account['region'], account['gameName'], account['tagLine'])
+        opgg_source.linkClientPuuid(playerId, account['puuid'])
+        await self.updateInterface(puuid=playerId)
+
+    def __isRememberedPage(self):
+        """True when the OP.GG page shown is the remembered account's"""
+        account = opgg_source.rememberedAccount()
+        if account is None:
+            return False
+        if opgg_source.clientPuuidOf(self.puuid) == account['puuid']:
+            return True
+        return self.__isAccount(self.puuid, account)
+
+    def __isAccount(self, playerId, account):
+        """True when the OP.GG id has the account's region, name and tag (in any case)"""
+        region, gameName, tagLine = opgg_source.parsePlayerId(playerId)
+        return (region, gameName.casefold(), tagLine.casefold()) == (
+            account['region'], account['gameName'].casefold(), account['tagLine'].casefold())
+
+    def __updateSourceLine(self):
+        opgg = self._opgg
+        if opgg is None:
+            return
+        if opgg['updatedAt'] is None:
+            text = self.tr("Data from OP.GG (%1)")
+        else:
+            text = self.tr("Data from OP.GG (%1), last updated there %2").replace(
+                "%2", timeAgo(opgg['updatedAt']))
+        self.sourceLabel.setText(text.replace("%1", opgg['region'].upper()))
+
+    def __openOnOpgg(self):
+        """Opens the player's OP.GG page in the browser; the next load asks OP.GG again"""
+        QDesktopServices.openUrl(QUrl(self._opgg['url']))
+        opgg_source.forget(self.puuid)
+
+    @asyncSlot()
+    async def __retry(self):
+        playerId, force = self._retryLoad
+        await self.updateInterface(puuid=playerId, force=force)
 
     def __setCareerMode(self, mode):
         self.careerMode = mode
@@ -494,7 +683,9 @@ class CareerInterface(SeraphineInterface):
 
     def __connectSignalToSlot(self):
         self.backToMeButton.clicked.connect(self.__changeToCurrentSummoner)
-        self.refreshButton.clicked.connect(self.refresh)
+        self.refreshButton.clicked.connect(lambda: self.refresh(force=True))
+        self.retryButton.clicked.connect(lambda: self.__retry())
+        self.opggButton.clicked.connect(lambda: self.__openOnOpgg())
         self.copyButton.clicked.connect(
             lambda: pyperclip.copy(self.getSummonerName()))
 
@@ -504,7 +695,7 @@ class CareerInterface(SeraphineInterface):
         signalBus.lolClientEnded.connect(self.__onLolClientEnded)
 
     async def updateNameIconExp(self, info):
-        if not self.isLoginSummoner():
+        if self.isOpggPage() or not self.isLoginSummoner():
             return
 
         name = info.get("gameName") or info['displayName']
@@ -523,21 +714,30 @@ class CareerInterface(SeraphineInterface):
 
     @asyncSlot()
     async def __changeToCurrentSummoner(self):
+        # the path is chosen before the ring is shown: with no client session and no
+        # client data the remembered account is opened from OP.GG
+        if self.loginSummonerPuuid is None and not connector.hasClientData:
+            await self.__openRememberedAccount()
+            return
         self.setLoadingPageEnabled(True)
         summoner = await connector.getCurrentSummoner()
         if await self.updateInterface(summoner=summoner):
             self.setLoadingPageEnabled(False)
 
     @asyncSlot()
-    async def refresh(self):
+    async def refresh(self, *, force=False):
+        """`force` (the Refresh button): an OP.GG page asks OP.GG again without cached answers"""
         if self.puuid:
             key = self.queueFilter.currentRouteKey()
-            if await self.updateInterface(puuid=self.puuid):
+            if await self.updateInterface(puuid=self.puuid, force=force):
                 self.queueFilter.setCurrentItem(key)
 
-    async def updateInterface(self, puuid=None, summoner=None):
+    async def updateInterface(self, puuid=None, summoner=None, force=False):
         '''
         通过 `puuid` 或 `summoner` 更新界面
+
+        An OP.GG player id as `puuid` opens that player from OP.GG (`force`: without
+        cached answers). A failed OP.GG lookup is shown as a bar or a hint and not raised.
 
         Returns False when a newer call superseded this one (it then leaves the page,
         the loading state and the background tasks to the newer call), True otherwise.
@@ -563,6 +763,9 @@ class CareerInterface(SeraphineInterface):
             self.recentTeammatesFlyout = None
 
         try:
+            if summoner is None and isinstance(puuid, str) and puuid.startswith(opgg_source.PREFIX):
+                return await self.__loadOpggPlayer(puuid, seq, force)
+
             if summoner is None:
                 summoner = await connector.getSummonerByPuuid(puuid)
                 if seq != self._loadSeq:
@@ -602,7 +805,156 @@ class CareerInterface(SeraphineInterface):
                 self.setLoadingPageEnabled(False)
             raise
 
+    async def __loadOpggPlayer(self, playerId, seq, force):
+        """
+        The OP.GG branch of updateInterface: static data, then the profile and the match
+        list from OP.GG, then the same painting as a client page. A failed lookup ends here
+        as a hint or a bar, shown only while this load is the newest, and is not raised
+        """
+        parsed = opgg_source.parsePlayerId(playerId)
+        if parsed is None:
+            raise ValueError("not an OP.GG player id")
+        region, gameName, tagLine = parsed
+        try:
+            await static_source.ensureLoaded()
+            if seq != self._loadSeq:
+                return False
+            connector.adoptStaticManager()
+            data = await opgg_source.fetchPlayer(region, gameName, tagLine,
+                                                 limit=OPGG_LIST_LIMIT, force=force)
+            if seq != self._loadSeq:
+                return False
+            info = await self.__parseOpggPlayer(playerId, data)
+            if seq != self._loadSeq:
+                return False
+            await self.repaintInterface(info)
+            return True
+        except static_source.StaticDataError as e:
+            if seq != self._loadSeq:
+                return False
+            logger.warning(f"static data unavailable: {type(e).__name__}", TAG)
+            self.__clearPage()
+            self._retryLoad = (playerId, force)
+            self.__showHint(self.tr("Could not download the item and champion data. "
+                                    "Check the network connection, then press Retry."), retry=True)
+            return True
+        except opgg_source.PlayerNotFound:
+            if seq != self._loadSeq:
+                return False
+            self.__showOpggFailure(
+                self.tr("Summoner not found"),
+                self.tr("OP.GG has no %1 in %2. The player may have changed their Riot ID.")
+                .replace("%2", region.upper()).replace("%1", f"{gameName}#{tagLine}"))
+            return True
+        except opgg_source.OpggError as e:
+            if seq != self._loadSeq:
+                return False
+            logger.warning(f"OP.GG player unavailable: {type(e).__name__}", TAG)
+            if self.puuid:
+                self.__showOpggFailure(
+                    self.tr("OP.GG request failed"),
+                    self.tr("Could not load this player from OP.GG. "
+                            "Check the network connection, then press Refresh."))
+            else:
+                # nobody is shown, so the page has no Refresh button: the hint gets the
+                # Retry button, which runs this load again
+                self._retryLoad = (playerId, force)
+                self.__showOpggFailure(
+                    self.tr("OP.GG request failed"),
+                    self.tr("Could not load this player from OP.GG. "
+                            "Check the network connection, then press Retry."), retry=True)
+            return True
+
+    def __showOpggFailure(self, title, content, retry=False):
+        """
+        A failed OP.GG lookup: a bar; the page shown before stays, else the first hint
+        (`retry`: with the Retry button)
+        """
+        InfoBar.error(title, content, orient=Qt.Vertical, position=InfoBarPosition.BOTTOM_RIGHT,
+                      duration=5000, parent=self.window())
+        if self.puuid:
+            self.setLoadingPageEnabled(False)
+        else:
+            self.__showHint(self.__firstHint(), retry=retry)
+
+    async def __parseOpggPlayer(self, playerId, data):
+        """
+        opgg_source.fetchPlayer's result -> what repaintInterface paints: the keys of
+        tools.parseSummonerData plus 'opgg' (what only an OP.GG page shows)
+        """
+        summoner = data['summoner']
+        puuid = summoner['puuid']
+        # a client puuid linked to the id that was asked for also belongs to the id built
+        # from the profile's own spelling of the name
+        linked = opgg_source.clientPuuidOf(playerId)
+        if linked and puuid != playerId:
+            opgg_source.linkClientPuuid(puuid, linked)
+        if opgg_source.clientPuuidOf(puuid) is None:
+            # the remembered account is the signed-in player of the last client session,
+            # whatever way its page is opened: it gets the saved client puuid
+            account = opgg_source.rememberedAccount()
+            if account is not None and self.__isAccount(puuid, account):
+                opgg_source.linkClientPuuid(puuid, account['puuid'])
+
+        icon = await connector.getProfileIcon(summoner['profileIconId'])
+        listed = data['games']
+        games, season, skipped, capped = {}, [], data['skipped'], False
+        if listed is not None:
+            games = {"gameCount": listed["gameCount"], "wins": 0, "losses": 0,
+                     "kills": 0, "deaths": 0, "assists": 0, "games": []}
+            rows, bad = await parseListedGames(listed["games"])
+            skipped += bad
+            # the same player painted again: a row keeps the badge its full game gave,
+            # where the list gives none
+            kept = self._opggBadges if puuid == self.puuid else {}
+            for row in rows:
+                row.update(data['rows'][row['gameId']])
+                if row.get('badge') is None and row['gameId'] in kept:
+                    row['badge'] = kept[row['gameId']]
+                if row.get('otherMode'):
+                    row['name'] = self.tr("Other mode")
+                if time.time() - row["timeStamp"] / 1000 > 60 * 60 * 24 * 365:
+                    continue
+                if not row["remake"] and row["queueId"] != 0:
+                    games["kills"] += row["kills"]
+                    games["deaths"] += row["deaths"]
+                    games["assists"] += row["assists"]
+                    games["wins" if row["win"] else "losses"] += 1
+                games["games"].append(row)
+
+            shown = {row['gameId'] for row in games['games']}
+            stats = [opgg_source.seasonStats(game, data['rows'][game['gameId']])
+                     for game in listed["games"] if game['gameId'] in shown]
+            start = season_stats.seasonStart()
+            season = season_stats.filterSeason([game for game in stats if game], start)
+            # The sample can miss season games only when OP.GG's list came back full (the
+            # listed games that could not be converted count) and its oldest game was
+            # played since the season start: a shorter list is all OP.GG has, and a list
+            # that reaches back before the season start holds every listed season game
+            stamps = [game['gameCreation'] for game in listed["games"]]
+            capped = (len(stamps) + data['skipped'] >= OPGG_LIST_LIMIT
+                      and bool(stamps) and min(stamps) >= start)
+
+        return {
+            'name': summoner['gameName'],
+            'icon': icon,
+            'iconId': summoner['profileIconId'],
+            'level': summoner['summonerLevel'],
+            'xpSinceLastLevel': summoner['xpSinceLastLevel'],
+            'xpUntilNextLevel': summoner['xpUntilNextLevel'],
+            'puuid': puuid,
+            'rankInfo': data['rank'],
+            'games': games,
+            'isPublic': True,
+            'tagLine': summoner['tagLine'],
+            'opgg': {'region': data['region'], 'url': data['url'], 'updatedAt': data['updatedAt'],
+                     'skipped': skipped, 'listFailed': listed is None, 'season': season,
+                     'capped': capped},
+        }
+
     async def repaintInterface(self, info):
+        # set for a player shown from OP.GG (see __parseOpggPlayer), None for a client page
+        opgg = info.get('opgg')
         name = info['name'] if info['isPublic'] else f"{info['name']}🔒"
         icon = info['icon']
         level = info['level']
@@ -636,11 +988,13 @@ class CareerInterface(SeraphineInterface):
             with QSignalBlocker(self.historyFilters):
                 self.historyFilters.clear()
             self._seasonGames.clear()
+            self._opggBadges = {}
         else:
             # Keep known positions, including those from individual ranked summaries.
             self._seasonGames = {g['gameId']: {'position': g['junglePosition']}
                                  for g in self.games.get('games', []) if g.get('junglePosition')}
         self.puuid = puuid
+        self._opgg = opgg
 
         if 'queueMap' in rankInfo:
             self.rankInfo = parseDetailRankInfo(rankInfo)
@@ -653,7 +1007,7 @@ class CareerInterface(SeraphineInterface):
             ]]
             self.copyButton.setEnabled(False)
 
-        if not self.isLoginSummoner():
+        if not opgg and not self.isLoginSummoner():
             for i in range(0, 2):
                 for j in [1, 2, 4]:
                     self.rankInfo[i][j] = '--'
@@ -661,7 +1015,11 @@ class CareerInterface(SeraphineInterface):
         self.__updateTable()
 
         queueMap = rankInfo.get('queueMap') or {}
-        rank_history.record(puuid, queueMap)
+        # the stored rank history and the saved entry belong to a client puuid: a player
+        # shown from OP.GG has one only when it was linked (opgg_source.linkClientPuuid)
+        clientPuuid = opgg_source.clientPuuidOf(puuid) if opgg else puuid
+        if not opgg:
+            rank_history.record(puuid, queueMap)
 
         riotId = f"{info['name']}#{info['tagLine']}" if info['tagLine'] else info['name']
         # [] = unranked; None = the rank request failed (keeps the saved rank)
@@ -672,10 +1030,14 @@ class CareerInterface(SeraphineInterface):
             rank = (solo['tier'], solo.get('division'))
         else:
             rank = ()
-        self.saveButton.setPlayer(puuid, riotId, info['iconId'], rank)
-        if saved_players.refresh(puuid, riotId, info['iconId'], rank):
+        self.saveButton.setPlayer(clientPuuid, riotId, info['iconId'], rank, needsClient=bool(opgg),
+                                  region=opgg_source.parsePlayerId(puuid)[0] if opgg else None)
+        if not opgg and saved_players.refresh(puuid, riotId, info['iconId'], rank):
             signalBus.savedPlayersChanged.emit()
-        self.tierGraphCard.setPuuid(puuid)
+        self.tierGraphCard.setPuuid(clientPuuid)
+        # the graph draws the rank history stored under a client puuid, and an OP.GG page
+        # stores none: without a linked client puuid the card is left out
+        self.tierGraphCard.setVisible(clientPuuid is not None)
         self.__updateRankCards(queueMap)
 
         fives = queueMap.get('RANKED_PREMADE_5x5') or {}
@@ -689,8 +1051,13 @@ class CareerInterface(SeraphineInterface):
         self.games = games
         self._pagingTask = None
         self.historyOffset = cfg.get(cfg.careerGamesNumber)
-        self.moreButton.setVisible(bool(games and games.get('games')))
+        self.moreButton.setVisible(bool(not opgg and games and games.get('games')))
         self.moreButton.setEnabled(True)
+        # after a failed list request of an OP.GG page the recent games are not known: the
+        # summary card and the Performance panel, which would count 0 games, are left out
+        listKnown = not (opgg and opgg['listFailed'])
+        self.summaryCard.setVisible(listKnown)
+        self.performancePanel.setVisible(listKnown)
 
         filters = self.historyFilters
         filters.closePopups()
@@ -699,33 +1066,35 @@ class CareerInterface(SeraphineInterface):
         filters.champions.setOptions({key: name for key, name in sorted(champs.items(), key=lambda c: c[1])
                                       if key != -1})
         filters.players.setOptions({})
+        # the player filter needs the full games of all rows, which an OP.GG page does not load
+        filters.players.setVisible(not opgg)
         self._playerNameTimes.clear()
         filters.positions.setVisible(bool(filters.positions.selected))
         self.__addFilterOptions(games.get('games', []))
         self.__updateGameInfo()
 
-        self.backToMeButton.setEnabled(not self.isLoginSummoner())
+        if opgg:
+            # "Back to me" opens the remembered account's OP.GG page
+            self.backToMeButton.setEnabled(
+                opgg_source.rememberedAccount() is not None and not self.__isRememberedPage())
+        else:
+            self.backToMeButton.setEnabled(not self.isLoginSummoner())
 
         if 'champions' in info:
             self.championsCard.updateChampions(info['champions'])
 
         self.setLoadingPageEnabled(False)
-        perf_log.shown(type(self).__name__, 'match-list', len((games or {}).get('games') or []))
+        self.__updateSourceLine()
+        perf_log.shown(type(self).__name__, 'opgg-match-list' if opgg else 'match-list',
+                       len((games or {}).get('games') or []))
 
         # 换人 / 刷新: 上一位召唤师的后台任务 (完整对局 / 近期队友 / 对线得分 / 赛季样本) 不再需要
-        for task in (self.detailsTask, self.moreDetailsTask, self.teammatesTask, self.laningTask, self.avgRankTask,
-                     self.peakRankTask, self.seasonTask, self.playStyleIconTask, *self.championIconTasks):
-            if task:
-                task.cancel()
-        self.detailsTask = self.moreDetailsTask = self.teammatesTask = self.laningTask = self.seasonTask = None
-        self.avgRankTask = self.peakRankTask = self.playStyleIconTask = None
+        self.__cancelBackgroundTasks()
         # the previous summoner's second stage can finish while this one loads and write its
         # teammates here; this summoner's arrive with its own second stage
         self.recentTeammatesInfo = None
-        self.championIconTasks = []
-        self.championIconIds = set()
 
-        if queueMap:
+        if queueMap and not opgg:
             self.peakRankTask = asyncio.create_task(
                 self.__updatePeakRanks(puuid, queueMap, (info['name'], info['tagLine'])))
 
@@ -735,17 +1104,52 @@ class CareerInterface(SeraphineInterface):
         self.championsArea.delegate.vScrollBar.resetValue(0)
         if not recent:
             self.playStyleView.setEmpty()
-            self.championsView.setEmpty()
+            self.championsView.setEmpty('opgg' if opgg else '')
         else:
             self.playStyleView.setLoading(self.games['games'])
             self.championsView.setLoading()
 
-        if self.games:
+        if opgg:
+            self.__showOpggSeason(puuid, rankInfo, opgg)
+        elif self.games:
             self.detailsTask = asyncio.create_task(
                 self.__updateGameDetails(puuid, rankInfo, list(self.games.get('games', [])),
                                          (info.get('name'), info.get('tagLine'))))
         # Error paths also hide the spinner, sometimes with the previous profile still painted.
         self.historyReady = bool(games.get('games'))
+
+    def __showOpggSeason(self, puuid, rankInfo, opgg):
+        """
+        Season views of an OP.GG page, from the listed games of this season alone (no
+        request); the season column of the Performance panel uses the rank's win and loss
+        counts. `opgg`: the 'opgg' entry of __parseOpggPlayer's result
+        """
+        games = opgg['season']
+        self.performancePanel.setSeason(season_stats.rankedSeasonFallback(rankInfo), 'ranked')
+        if season_stats.aggregate(games) is None:
+            # after a failed list request, or with a listed game that could not be shown, it
+            # is not known whether the player has season games: both views say what the list
+            # area says
+            notice = None
+            if opgg['listFailed']:
+                notice = self.__listFailedText()
+            elif opgg['skipped']:
+                notice = self.__skippedText(opgg['skipped'])
+            self.playStyleView.setEmpty(notice)
+            if games:
+                # season games are listed and every one of them is a remake: the Champions
+                # view gets them as its sample and says that it counts none of them
+                self.championsView.setSample(games, 'opgg', opgg['capped'],
+                                             connector.manager.champs)
+            else:
+                self.championsView.setEmpty('opgg', notice)
+            return
+        manager = connector.manager
+        self.playStyleView.setSample(games, 'opgg', opgg['capped'], manager.champRoles,
+                                     self.games['games'], manager.champs)
+        self.championsView.setSample(games, 'opgg', opgg['capped'], manager.champs)
+        self.playStyleIconTask = asyncio.create_task(self.__loadPlayStyleIcons(puuid, games))
+        self.__loadChampionIconIds(champion_stats.championIds(self.championsView.profiles))
 
     def __updateRankCards(self, queueMap):
         highs = self._seasonHighs[1] if self._seasonHighs[0] == self.puuid else {}
@@ -933,7 +1337,8 @@ class CareerInterface(SeraphineInterface):
 
     @asyncSlot()
     async def loadMore(self):
-        if self._pagingTask is not None:
+        # OP.GG lists at most the games already shown
+        if self._pagingTask is not None or self.isOpggPage():
             return
         history, offset = self.games, self.historyOffset
         task = self._pagingTask = asyncio.current_task()
@@ -985,6 +1390,12 @@ class CareerInterface(SeraphineInterface):
         row = next((w for i in range(self.gameInfoLayout.count())
                     if isinstance(w := self.gameInfoLayout.itemAt(i).widget(), CareerGameRow)
                     and str(w.gameId) == str(gameId)), None)
+        if row is not None and self.isOpggPage() and row.game['queueId'] in opgg_source.ARENA_QUEUES:
+            InfoBar.warning(self.tr("No Arena details"),
+                            self.tr("OP.GG does not provide the details of Arena games."),
+                            orient=Qt.Vertical, position=InfoBarPosition.BOTTOM_RIGHT,
+                            duration=5000, parent=self.window())
+            return
         closing = row is self.detailRow and row is not None
         self.closeMatch()
         if closing:
@@ -1021,6 +1432,26 @@ class CareerInterface(SeraphineInterface):
                 panel.updateGame(None)
                 self.detailTask = None
                 self.closeMatch()
+            return
+        if panel is self.detailPanel and panel.fromOpgg:
+            self.__setOpggBadge(panel.game)
+
+    def __setOpggBadge(self, game):
+        """
+        The full game of the expanded OP.GG row arrived: the row gets its badge from it, and
+        the summary card and the Play style view count their badges again
+        """
+        row = self.detailRow
+        badge = next(s.get('badge') for team in game['teams'].values()
+                     for s in team['summoners'] if s['isCurrent'])
+        if row is None or row.game.get('badge') == badge:
+            return
+        row.game['badge'] = badge
+        if badge is not None:
+            self._opggBadges[row.game['gameId']] = badge
+        row.refreshDetail()
+        self.summaryCard.updateGames(self.summaryCard.games)
+        self.playStyleView.refreshRecent()
 
     def __addFilterOptions(self, games):
         players = self.historyFilters.players
@@ -1098,10 +1529,15 @@ class CareerInterface(SeraphineInterface):
 
         self.summaryCard.updateGames(hitGames)
 
-        self.recent20GamesLabel.setText(
-            self.tr('Recent matches') + " " + self.tr('(Last') + f" {len(hitGames)} " +
-            self.tr('games)')
-        )
+        opgg = self._opgg
+        if opgg and opgg['listFailed']:
+            # the number of recent games is not known after a failed list request
+            self.recent20GamesLabel.setText(self.tr('Recent matches'))
+        else:
+            self.recent20GamesLabel.setText(
+                self.tr('Recent matches') + " " + self.tr('(Last') + f" {len(hitGames)} " +
+                self.tr('games)')
+            )
         self.winsLabel.setText(self.tr('Wins:') + f" {wins}")
         self.lossesLabel.setText(self.tr('Losses:') + f" {losses}")
         kda = self.tr('KDA:') + f" {kills} / {deaths} / {assists}"
@@ -1111,8 +1547,19 @@ class CareerInterface(SeraphineInterface):
         self.kdaLabel.setText(kda)
 
         if not hitGames:
-            text = self.tr("No matches in this mode") if state == HistoryFilter() else self.tr("No matches fit these filters")
-            self.gameInfoLayout.addWidget(QLabel(text), alignment=Qt.AlignCenter)
+            if opgg and opgg['listFailed']:
+                text = self.__listFailedText()
+            elif opgg and key == '0' and state == HistoryFilter():
+                # with a listed game that could not be shown, the line below alone says so
+                text = "" if opgg['skipped'] else self.tr("OP.GG has no recent matches for this player.")
+            else:
+                text = self.tr("No matches in this mode") if state == HistoryFilter() else self.tr("No matches fit these filters")
+            if text:
+                self.gameInfoLayout.addWidget(QLabel(text), alignment=Qt.AlignCenter)
+        if opgg and opgg['skipped']:
+            skipped = QLabel(self.__skippedText(opgg['skipped']))
+            skipped.setObjectName("secondaryLabel")
+            self.gameInfoLayout.addWidget(skipped, alignment=Qt.AlignCenter)
         self.gameInfoLayout.addSpacerItem(
             QSpacerItem(1, 1, QSizePolicy.Minimum, QSizePolicy.Expanding))
 

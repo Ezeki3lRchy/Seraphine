@@ -145,10 +145,11 @@ class InvitationTests(unittest.TestCase):
                     self.expire()
                 self.assertFalse(self.card.isVisible())
                 self.assertFalse(cfg.get(cfg.starInvitationSeen))
-        self.page.setEnabled(False)
+        # the search bar stays enabled with no client: only the client state counts
+        self.host.isClientProcessRunning = False
         self.scroll()
         self.assertFalse(self.card._delay.isActive())
-        self.page.setEnabled(True)
+        self.host.isClientProcessRunning = True
         self.offer()
 
     def test_modal_popup_and_hidden_page_defer_without_saving(self):

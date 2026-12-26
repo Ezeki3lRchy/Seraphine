@@ -20,6 +20,7 @@ from app.common.logger import logger
 from app.common.signals import signalBus
 from app.common import platform
 from app.common import perf_log
+from app.lol import static_source
 from app.lol.automation_controller import AutomationController, TOPICS, BALLOT
 from app.common.util import (getPortTokenServerByPid, getPortTokenServer, getTasklistPath, getLolClientPid,
                              getRiotClientPortToken)
@@ -253,7 +254,7 @@ def retry(count=5, retry_sep=0, secret=False, lane='history'):
     return decorator
 
 
-def iconFastPath(pathOf):
+def iconFastPath(pathOf, assetOf=None):
     """
     图标磁盘缓存命中时直接返回路径, 不进入 retry / semaphore (否则命中缓存的图标
     也要排在慢速的战绩请求后面). 未命中时走原有的 retry 下载路径.
@@ -262,10 +263,25 @@ def iconFastPath(pathOf):
     内存缓存会过期. semaphore 为 None (未连接 / 已 close) 时不走快路径,
     保持原有的异常行为.
 
+    Without client data (hasClientData is False) and with static_source.manager as the
+    manager, a getter that has assetOf returns the local path when that file is there and
+    not empty, else it downloads the icon from the mirror (static_source.downloadIcon) and
+    returns the path; no client request, retry or semaphore. With any other manager the
+    mirror is not used.
+
     @param pathOf: 与被装饰函数参数相同, 返回该图标的本地路径
+    @param assetOf: (manager, the getter's arguments) -> the icon's game asset path, the
+        manager method the getter body uses; None for a getter the mirror does not serve
     """
     def decorator(func):
         async def wrapper(self, *args, **kwargs):
+            if (assetOf is not None and not self.hasClientData and self.manager is not None
+                    and self.manager is static_source.manager):
+                path = pathOf(*args, **kwargs)
+                if not (os.path.isfile(path) and os.path.getsize(path) > 0):
+                    await static_source.downloadIcon(assetOf(self.manager, *args, **kwargs), path)
+                return path
+
             if self.semaphore is not None:
                 try:
                     path = pathOf(*args, **kwargs)
@@ -285,6 +301,13 @@ def iconFastPath(pathOf):
         return wrapper
 
     return decorator
+
+
+def _managerAsset(method):
+    """assetOf of iconFastPath for one JsonManager method (the class is defined below)"""
+    def assetOf(manager, *args, **kwargs):
+        return getattr(manager, method)(*args, **kwargs)
+    return assetOf
 
 
 async def _gatherOrCancel(*coros):
@@ -508,6 +531,9 @@ class LolClientConnector(QObject):
         self.token = None
         self.sgpToken = None
         self.server = None
+        # the platform id the client itself reported, for a client found without a
+        # server name (see getPlatformIdQuietly)
+        self.clientPlatformId = None
         self.inTencent = False
 
         # Riot Client (RiotClientServices) 本地接口, 仅用于 reveal-hidden;
@@ -524,7 +550,10 @@ class LolClientConnector(QObject):
         # the client's access token for those requests: cached until a 401 / token event
         self.matchSgpToken = None
 
-        self.manager = None
+        # True from the moment start() has the client's own manager until the next
+        # __reset; False means self.manager is the static one or None
+        self.hasClientData = False
+        self.manager = static_source.manager
         self.perksStyleCache = None
         self.listener = None
 
@@ -564,12 +593,22 @@ class LolClientConnector(QObject):
         await self.__initSessions()
         self.__initPlatformInfo()
         await self.__initManager()
+        self.hasClientData = True
         self.__initFolder()
         await self.__runListener()
         await self.__initRuneStyle()
 
         logger.critical(f"connector started, server: {self.server}", TAG)
         perf_log.connected(self.server, self.inTencent)
+
+    def adoptStaticManager(self):
+        """
+        Takes static_source.manager as the manager while no client data is loaded. For
+        code that has awaited static_source.ensureLoaded(); a connected client keeps its
+        own manager
+        """
+        if not self.hasClientData:
+            self.manager = static_source.manager
 
     async def __runListener(self):
         self.listener = LcuWebSocket(self.port, self.token, AutomationController(self))
@@ -851,7 +890,7 @@ class LolClientConnector(QObject):
                 os.remove(part)
             raise
 
-    @iconFastPath(_runeIconPath)
+    @iconFastPath(_runeIconPath, _managerAsset('getRuneIconPath'))
     @retry(lane='icon')
     async def getRuneIcon(self, runeId):
         if runeId == 0:
@@ -879,7 +918,7 @@ class LolClientConnector(QObject):
         res = await self.__get("/data-store/v1/install-dir")
         return await res.json()
 
-    @iconFastPath(_profileIconPath)
+    @iconFastPath(_profileIconPath, _managerAsset('getSummonerProfileIconPath'))
     @retry(lane='icon')
     async def getProfileIcon(self, iconId):
         icon = f"./app/resource/game/profile icons/{iconId}.jpg"
@@ -890,7 +929,7 @@ class LolClientConnector(QObject):
 
         return icon
 
-    @iconFastPath(_itemIconPath)
+    @iconFastPath(_itemIconPath, _managerAsset('getItemIconPath'))
     @retry(lane='icon')
     async def getItemIcon(self, iconId):
         if iconId == 0:
@@ -904,7 +943,7 @@ class LolClientConnector(QObject):
 
         return icon
 
-    @iconFastPath(_augmentIconPath)
+    @iconFastPath(_augmentIconPath, _managerAsset('getAugmentsIconPath'))
     @retry(lane='icon')
     async def getAugmentIcon(self, augmentId):
         icon = f"app/resource/game/augment icons/{augmentId}.png"
@@ -946,7 +985,7 @@ class LolClientConnector(QObject):
 
         return image
 
-    @iconFastPath(_summonerSpellIconPath)
+    @iconFastPath(_summonerSpellIconPath, _managerAsset('getSummonerSpellIconPath'))
     @retry(lane='icon')
     async def getSummonerSpellIcon(self, spellId):
         icon = f"app/resource/game/summoner spell icons/{spellId}.png"
@@ -957,7 +996,7 @@ class LolClientConnector(QObject):
 
         return icon
 
-    @iconFastPath(_championIconPath)
+    @iconFastPath(_championIconPath, _managerAsset('getChampionIconPath'))
     @retry(lane='icon')
     async def getChampionIcon(self, championId) -> str:
         """
@@ -1203,6 +1242,37 @@ class LolClientConnector(QObject):
         self.platformId = platformId
         self.matchSgpHost = f"https://{match.group(1)}-red.pp.sgp.pvp.net"
         return self.matchSgpHost, self.platformId
+
+    async def getPlatformIdQuietly(self):
+        """
+        The platform id the client reports for its own server (/lol-chat/v1/me, for example
+        NA1): the same value and form as the server name of the command line, for a client
+        that was found without one (macOS lockfile: self.server is None). The first answer
+        is kept in clientPlatformId until the client session ends. None while the client
+        has no platform id yet (the first seconds after its start; nothing is logged then),
+        when the request fails (one warning line with the error's type) and with no client.
+        No retry, no error popup, not recorded in callStack
+        """
+        if self.clientPlatformId:
+            return self.clientPlatformId
+        session = self.lcuSess
+        if self.semaphore is None or session is None:
+            return None
+        try:
+            async with self.semaphore:
+                res = await self.__get("/lol-chat/v1/me")
+                data = await res.json(content_type=None)
+        except Exception as e:
+            logger.warning(f"platform id lookup failed: {errorSummary(e)}", TAG)
+            return None
+        platformId = data.get('platformId') if isinstance(data, dict) else None
+        if not isinstance(platformId, str) or not platformId:
+            return None
+        if session is not self.lcuSess:
+            # the client session ended while the request ran: its answer is not kept
+            return None
+        self.clientPlatformId = platformId
+        return platformId
 
     async def getSGPtokenQuietly(self, fresh=False):
         """

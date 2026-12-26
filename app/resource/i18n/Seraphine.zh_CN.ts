@@ -941,6 +941,10 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>CareerGameRow</name>
     <message>
+        <source>OP.GG score: %1</source>
+        <translation>OP.GG 评分：%1</translation>
+    </message>
+    <message>
         <location filename="../../components/career_widgets.py" line="535"/>
         <source>Remake</source>
         <translation>重开</translation>
@@ -1043,6 +1047,82 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 </context>
 <context>
     <name>CareerInterface</name>
+    <message>
+        <source>Retry</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <source>Open on OP.GG</source>
+        <translation>在 OP.GG 打开</translation>
+    </message>
+    <message>
+        <source>Opens this player&apos;s OP.GG page in your browser. Press Update there, then press Refresh here.</source>
+        <translation>在浏览器中打开该玩家的 OP.GG 页面。在网页上点击更新，再回到这里点击“刷新”。</translation>
+    </message>
+    <message>
+        <source>The League client is not connected.
+Search for a player as name#tag to see their rank and recent games from OP.GG.
+OP.GG has no data for Chinese servers.</source>
+        <translation>未连接到英雄联盟客户端。
+按 name#tag 的格式搜索玩家，即可查看 OP.GG 上的段位和近期对局。
+OP.GG 没有国服的数据。</translation>
+    </message>
+    <message>
+        <source>Data from OP.GG (%1)</source>
+        <translation>数据来自 OP.GG（%1）</translation>
+    </message>
+    <message>
+        <source>Data from OP.GG (%1), last updated there %2</source>
+        <translation>数据来自 OP.GG（%1），OP.GG 上次更新：%2</translation>
+    </message>
+    <message>
+        <source>Could not download the item and champion data. Check the network connection, then press Retry.</source>
+        <translation>无法下载装备和英雄数据。请检查网络连接，然后点击“重试”。</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>召唤师未找到</translation>
+    </message>
+    <message>
+        <source>OP.GG has no %1 in %2. The player may have changed their Riot ID.</source>
+        <translation>OP.GG 的 %2 大区没有 %1。该玩家可能已更改 Riot ID。</translation>
+    </message>
+    <message>
+        <source>OP.GG request failed</source>
+        <translation>OP.GG 请求失败</translation>
+    </message>
+    <message>
+        <source>Could not load this player from OP.GG. Check the network connection, then press Refresh.</source>
+        <translation>无法从 OP.GG 加载该玩家。请检查网络连接，然后点击“刷新”。</translation>
+    </message>
+    <message>
+        <source>Could not load this player from OP.GG. Check the network connection, then press Retry.</source>
+        <translation>无法从 OP.GG 加载该玩家。请检查网络连接，然后点击“重试”。</translation>
+    </message>
+    <message>
+        <source>Other mode</source>
+        <translation>其他模式</translation>
+    </message>
+    <message>
+        <source>No Arena details</source>
+        <translation>没有斗魂竞技场详情</translation>
+    </message>
+    <message>
+        <source>OP.GG does not provide the details of Arena games.</source>
+        <translation>OP.GG 不提供斗魂竞技场对局的详情。</translation>
+    </message>
+    <message>
+        <source>Could not load the matches from OP.GG.</source>
+        <translation>无法从 OP.GG 加载对局。</translation>
+    </message>
+    <message>
+        <source>OP.GG has no recent matches for this player.</source>
+        <translation>OP.GG 没有该玩家的近期对局。</translation>
+    </message>
+    <message>
+        <source>Could not show %1 of the listed games.</source>
+        <translation>列表中有 %1 场对局无法显示。</translation>
+    </message>
     <message>
         <location filename="../../view/career_interface.py" line="245"/>
         <source>Solo/Duo</source>
@@ -1344,6 +1424,30 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 </context>
 <context>
     <name>ChampionStatsView</name>
+    <message>
+        <source>Champions played this season, most played first. Champions with fewer than %1 games are faded.</source>
+        <translation>本赛季使用过的英雄，按场次从多到少排列。不足 %1 场的英雄会淡化显示。</translation>
+    </message>
+    <message>
+        <source>Average OP.GG score of the listed games.</source>
+        <translation>列表中对局的平均 OP.GG 评分。</translation>
+    </message>
+    <message>
+        <source>Damage to champions per minute.</source>
+        <translation>每分钟对英雄造成的伤害。</translation>
+    </message>
+    <message>
+        <source>Listed games played since January 1 show up here.</source>
+        <translation>列表中 1 月 1 日以来的对局会显示在这里。</translation>
+    </message>
+    <message>
+        <source>Games played, wins and losses. Remakes, custom games, Arena and &quot;Other mode&quot; games are not counted.</source>
+        <translation>场次及胜负。重开、自定义对局、斗魂竞技场和“其他模式”对局不计入。</translation>
+    </message>
+    <message>
+        <source>Remakes, custom games, Arena and &quot;Other mode&quot; games are not counted in this view.</source>
+        <translation>此视图不统计重开、自定义对局、斗魂竞技场和“其他模式”对局。</translation>
+    </message>
     <message>
         <location filename="../../components/champion_stats_widget.py" line="244"/>
         <source>Matchups, score, lane details and kill participation are not available for this account right now.</source>
@@ -2004,6 +2108,10 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>DetailPlayerRow</name>
     <message>
+        <source>OP.GG score: %1</source>
+        <translation>OP.GG 评分：%1</translation>
+    </message>
+    <message>
         <location filename="../../components/match_detail_widgets.py" line="160"/>
         <source>Seraphine score: %1</source>
         <translation>Seraphine 评分：%1</translation>
@@ -2244,6 +2352,14 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 </context>
 <context>
     <name>GameDetailView</name>
+    <message>
+        <source>Could not load this game from OP.GG.</source>
+        <translation>无法从 OP.GG 加载这场对局。</translation>
+    </message>
+    <message>
+        <source>Other mode</source>
+        <translation>其他模式</translation>
+    </message>
     <message>
         <source>Win</source>
         <translation type="obsolete">胜利</translation>
@@ -3285,6 +3401,34 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>LoL client not connected</source>
+        <translation>未连接到游戏客户端</translation>
+    </message>
+    <message>
+        <source>Start the LoL client to open this player.</source>
+        <translation>请先启动游戏客户端，才能打开该玩家的生涯。</translation>
+    </message>
+    <message>
+        <source>Start the LoL client to open a saved player&apos;s career.</source>
+        <translation>请先启动游戏客户端，才能打开收藏玩家的生涯。</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>召唤师未找到</translation>
+    </message>
+    <message>
+        <source>OP.GG has no %1 in %2. Start the LoL client to open this player.</source>
+        <translation>OP.GG 的 %2 大区没有 %1。请先启动游戏客户端，才能打开该玩家的生涯。</translation>
+    </message>
+    <message>
+        <source>OP.GG request failed</source>
+        <translation>OP.GG 请求失败</translation>
+    </message>
+    <message>
+        <source>Check the network connection and try again.</source>
+        <translation>请检查网络连接后重试。</translation>
+    </message>
+    <message>
         <source>Media library</source>
         <translation>媒体库</translation>
     </message>
@@ -4280,6 +4424,22 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 </context>
 <context>
     <name>PlayStyleView</name>
+    <message>
+        <source>Sample: the listed games played since January 1, newest first. Remakes, custom games (practice tool, custom lobbies) and &quot;Other mode&quot; games are not counted.</source>
+        <translation>样本：列表中 1 月 1 日以来的对局，从新到旧。重开、自定义对局（训练模式、自定义房间）和“其他模式”对局不计入。</translation>
+    </message>
+    <message>
+        <source>Games in the sample. Remakes, custom games (practice tool, custom lobbies) and &quot;Other mode&quot; games are not counted.</source>
+        <translation>样本中的对局数。重开、自定义对局（训练模式、自定义房间）和“其他模式”对局不计入。</translation>
+    </message>
+    <message>
+        <source>Custom games and &quot;Other mode&quot; games are not counted.</source>
+        <translation>自定义对局和“其他模式”对局不计入。</translation>
+    </message>
+    <message>
+        <source>From OP.GG&apos;s list a game counts only when you had the best score of the whole game; other games count once you open them.</source>
+        <translation>OP.GG 列表中的对局，只有你的评分为全场最高时才计入；其他对局在打开后才计入。</translation>
+    </message>
     <message>
         <location filename="../../components/play_style_widget.py" line="54"/>
         <source>%1h %2m</source>
@@ -5584,6 +5744,10 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>SaveStarButton</name>
     <message>
+        <source>Start the LoL client to save this player.</source>
+        <translation>请先启动游戏客户端，才能收藏该玩家。</translation>
+    </message>
+    <message>
         <location filename="../../components/save_star_button.py" line="39"/>
         <source>Remove from saved players</source>
         <translation>取消收藏</translation>
@@ -5679,19 +5843,45 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <source>No saved player matches the filter.</source>
         <translation>没有符合筛选条件的收藏玩家。</translation>
     </message>
-    <message>
-        <location filename="../../view/saved_players_interface.py" line="332"/>
-        <source>LoL client not connected</source>
-        <translation>未连接到游戏客户端</translation>
-    </message>
-    <message>
-        <location filename="../../view/saved_players_interface.py" line="333"/>
-        <source>Start the LoL client to open a saved player&apos;s career.</source>
-        <translation>请先启动游戏客户端，才能打开收藏玩家的生涯。</translation>
-    </message>
 </context>
 <context>
     <name>SearchInterface</name>
+    <message>
+        <source>Region</source>
+        <translation>大区</translation>
+    </message>
+    <message>
+        <source>Riot ID as name#tag</source>
+        <translation>请按 name#tag 的格式输入 Riot ID</translation>
+    </message>
+    <message>
+        <source>Tag needed</source>
+        <translation>缺少编号</translation>
+    </message>
+    <message>
+        <source>Type the Riot ID as name#tag, for example Name#NA1.</source>
+        <translation>请按 name#tag 的格式输入 Riot ID，例如 Name#NA1。</translation>
+    </message>
+    <message>
+        <source>Region needed</source>
+        <translation>未选择大区</translation>
+    </message>
+    <message>
+        <source>Choose the player&apos;s region in the box next to the search field.</source>
+        <translation>请在搜索框旁边的下拉框中选择该玩家的大区。</translation>
+    </message>
+    <message>
+        <source>OP.GG has no %1 in %2. Check the name, the tag and the region.</source>
+        <translation>OP.GG 的 %2 大区没有 %1。请检查名字、编号和大区。</translation>
+    </message>
+    <message>
+        <source>OP.GG request failed</source>
+        <translation>OP.GG 请求失败</translation>
+    </message>
+    <message>
+        <source>Check the network connection and try again.</source>
+        <translation>请检查网络连接后重试。</translation>
+    </message>
     <message>
         <source>Career</source>
         <translation type="vanished">生涯</translation>
@@ -6693,6 +6883,10 @@ when they are used by Seraphine, which will cost more time</source>
 </context>
 <context>
     <name>StartInterface</name>
+    <message>
+        <source>With the client closed you can still look up players on the Career page.</source>
+        <translation>客户端关闭时，仍可在生涯页面查询玩家。</translation>
+    </message>
     <message>
         <location filename="../../view/start_interface.py" line="232"/>
         <source>Could not start the League client</source>

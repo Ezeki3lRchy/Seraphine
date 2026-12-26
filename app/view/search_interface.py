@@ -11,7 +11,7 @@ from PySide6.QtCore import Qt, QRectF, QPointF
 from PySide6.QtGui import QPixmap, QColor, QPainter, QFontMetrics
 
 from ..common.logger import logger
-from ..common.qfluentwidgets import (ToolButton, InfoBar,
+from ..common.qfluentwidgets import (ToolButton, InfoBar, ComboBox,
                                      InfoBarPosition, ToolTipFilter, ToolTipPosition,
                                      isDarkTheme, FlyoutViewBase, Flyout, Theme,
                                      IndeterminateProgressRing, TransparentPushButton)
@@ -35,6 +35,7 @@ from app.components.search_line_edit import SearchLineEdit
 from app.components.summoner_name_button import SummonerName
 from app.components.color_label import ColorLabel, DeathsLabel
 from app.lol.connector import connector
+from app.lol import opgg_source, static_source
 from app.lol.tools import fillDetailRanks, parseGameDetailData, loadGameBuildData
 
 
@@ -85,25 +86,59 @@ class GameDetailView(QFrame):
         self.vBoxLayout.insertWidget(0, self.loading, alignment=Qt.AlignCenter)
         self.titleBar.hide()
         self.closed = False
+        # True for a game shown from OP.GG (its gameId is an OP.GG game id)
+        self.fromOpgg = False
 
     async def loadMatch(self, gameId, puuid):
         perf_log.look('click', type(self).__name__)
-        raw = connector.gameDetails.get(str(gameId))
-        if raw is None:
-            raw = await connector.getGameDetailByGameId(gameId)
+        self.fromOpgg = opgg_source.isGameId(gameId)
+        if self.fromOpgg:
+            # the game data is loaded again when it was deleted while the page was shown
+            # (Settings "Delete cache"); the icons of the game need it
+            await static_source.ensureLoaded()
+            connector.adoptStaticManager()
+            raw = await opgg_source.fetchDetail(gameId, puuid)
+        else:
+            raw = connector.gameDetails.get(str(gameId))
+            if raw is None:
+                raw = await connector.getGameDetailByGameId(gameId)
         if self.closed:
             return
         game = await parseGameDetailData(puuid, raw, overview=True)
         if self.closed:
             return
+        if self.fromOpgg:
+            if game is None:
+                raise opgg_source.OpggError('NoViewer')
+            self.__markOpggGame(game, raw['opggScores'])
+            if raw.get('otherMode'):
+                # a mode Seraphine does not know: the title says what the game's row says
+                game['modeName'] = self.tr("Other mode")
         self.loading.deleteLater()
         self.titleBar.show()
         self.updateGame(game)
         perf_log.shown(type(self).__name__, 'match-detail')
+        if self.fromOpgg:
+            # no rank is requested for the ten players of an OP.GG game
+            return
         try:
             await fillDetailRanks(game, self._refreshRanks)
         except Exception as exc:
             logger.warning(f"detail ranks unavailable: {type(exc).__name__}", TAG)
+
+    def __markOpggGame(self, game, opggScores):
+        """
+        Marks the ten players of a parsed OP.GG game, for the score tooltip and the wards
+        column. Scores and score ranks are OP.GG's: when its scores do not cover the game
+        (a remake has none) the parsed ones come from Seraphine's formula and are removed
+        """
+        players = [s for team in game['teams'].values() for s in team['summoners']]
+        scored = bool(opggScores) and all(s['participantId'] in opggScores for s in players)
+        for summoner in players:
+            summoner['source'] = 'opgg'
+            if not scored:
+                for key in ('score', 'opScore', 'scoreRank', 'badge'):
+                    summoner[key] = None
 
     def _refreshRanks(self):
         if not self.closed:
@@ -120,7 +155,8 @@ class GameDetailView(QFrame):
     def updateGame(self, game):
         if not game:
             InfoBar.error(self.tr("Get game infomation failed"),
-                          self.tr("The server returned abnormal content."),
+                          self.tr("Could not load this game from OP.GG.") if self.fromOpgg
+                          else self.tr("The server returned abnormal content."),
                           orient=Qt.Vertical,
                           duration=5000,
                           position=InfoBarPosition.BOTTOM_RIGHT,
@@ -155,7 +191,8 @@ class GameDetailView(QFrame):
                 self.scrollLayout.addWidget(view)
 
         self.game = game
-        self.modeBar.setVisible(not isCherry)
+        # Build and Graphs need the client's timeline: an OP.GG game shows the scoreboard alone
+        self.modeBar.setVisible(not isCherry and not self.fromOpgg)
         if not isCherry:
             self.modeBar.setPlayers(team1["summoners"], team2["summoners"])
             self.modeBar.setMode(self.detailMode)
@@ -693,6 +730,8 @@ class GameTitleBar(QFrame):
         self.titleBarLayout = QHBoxLayout(self)
         self.copyGameIdButton = ToolButton(Icon.COPY)
         self.gameId = None
+        # False for a game shown from OP.GG: it has no client game id to show or copy
+        self.showGameId = True
         self.game = None
         self.mapPixmap = QPixmap()
         self.resultText = ""
@@ -751,7 +790,8 @@ class GameTitleBar(QFrame):
         self.resultText = result
         self.mapPixmap = QPixmap(game['mapIcon']) if game.get('mapIcon') else QPixmap()
 
-        self.copyGameIdButton.setVisible(True)
+        self.showGameId = not opgg_source.isGameId(self.gameId)
+        self.copyGameIdButton.setVisible(self.showGameId)
         self.update()
 
     def paintEvent(self, e):
@@ -776,15 +816,16 @@ class GameTitleBar(QFrame):
         # 右侧: 对局 ID (复制按钮左边)
         button = self.copyGameIdButton
         right = (button.x() if button.isVisible() else w) - 12
-        idFont = numberFont(14, 400)
-        idText = str(self.gameId)
-        idW = max(QFontMetrics(idFont).horizontalAdvance(idText),
-                  QFontMetrics(textFont(12)).horizontalAdvance(self.tr("Game ID")))
-        drawText(p, QRectF(right - idW, 14, idW, 18), self.tr("Game ID"), textFont(12), muted,
-                 Qt.AlignRight | Qt.AlignVCenter)
-        drawText(p, QRectF(right - idW, 34, idW, 22), idText, idFont, ink,
-                 Qt.AlignRight | Qt.AlignVCenter)
-        right -= idW + 24
+        if self.showGameId:
+            idFont = numberFont(14, 400)
+            idText = str(self.gameId)
+            idW = max(QFontMetrics(idFont).horizontalAdvance(idText),
+                      QFontMetrics(textFont(12)).horizontalAdvance(self.tr("Game ID")))
+            drawText(p, QRectF(right - idW, 14, idW, 18), self.tr("Game ID"), textFont(12), muted,
+                     Qt.AlignRight | Qt.AlignVCenter)
+            drawText(p, QRectF(right - idW, 34, idW, 22), idText, idFont, ink,
+                     Qt.AlignRight | Qt.AlignVCenter)
+            right -= idW + 24
 
         # 第一行: 结果 (结果色) + 模式; 同一基线
         def baselineRuns(x, baseline, runs):
@@ -821,25 +862,69 @@ class GameTitleBar(QFrame):
 
 
 class SearchInterface(QWidget):
-    """Player lookup embedded in the Career header."""
+    """
+    Player lookup embedded in the Career header. A new search bar is in the connected
+    state: the client looks the player up. In the offline state (setClientConnected) the
+    region box is shown and OP.GG is asked for the Riot ID in that region.
+    """
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.searchLineEdit = SearchLineEdit()
         self.searchLineEdit.setClearButtonEnabled(True)
         self.searchLineEdit.setPlaceholderText(self.tr("Please input summoner name"))
+        # the OP.GG region of an offline lookup, as upper-case codes
+        self.regionBox = ComboBox()
+        self.regionBox.setPlaceholderText(self.tr("Region"))
+        self.regionBox.addItems([region.upper() for region in opgg_source.LOOKUP_REGIONS])
+        self.regionBox.setCurrentIndex(-1)
+        self.regionBox.setMaxVisibleItems(9)
+        # a minimum, not a fixed width: the box keeps its place when the code changes
+        self.regionBox.setMinimumWidth(100)
+        self.regionBox.setVisible(False)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.searchLineEdit)
+        layout.addWidget(self.regionBox)
         self.searchLineEdit.returnPressed.connect(self.onSearchButtonClicked)
         self.searchLineEdit.searchButton.clicked.connect(self.onSearchButtonClicked)
+        self.clientConnected = True
+        # number of the newest search; an answer to an older one is dropped
         self._request = 0
+        signalBus.toCareerInterface.connect(self.__onOpenRequested)
+        signalBus.gameInfoBarClicked.connect(self.__onOpenRequested)
 
-    def setEnabled(self, enabled):
+    def __onOpenRequested(self, *args):
+        """
+        A player is asked for somewhere in the app. With no client, a search that still
+        waits for OP.GG opens nothing afterwards: the user's newest request is the one
+        shown
+        """
+        if not self.clientConnected:
+            self._request += 1
+
+    def setClientConnected(self, connected):
+        """
+        Connected: the client looks players up. Not connected: OP.GG does, in the region
+        box's region. Every call makes a pending search stale. Only a change to the
+        offline state clears the text and puts the region box on the remembered account's
+        region, else on the region of the last lookup, else on no region
+        """
         self._request += 1
-        if not enabled:
-            self.searchLineEdit.clear()
-        super().setEnabled(enabled)
+        if connected == self.clientConnected:
+            return
+        self.clientConnected = connected
+        self.regionBox.setVisible(not connected)
+        if connected:
+            self.searchLineEdit.setPlaceholderText(self.tr("Please input summoner name"))
+            return
+
+        self.searchLineEdit.clear()
+        self.searchLineEdit.setPlaceholderText(self.tr("Riot ID as name#tag"))
+        account = opgg_source.rememberedAccount()
+        region = account['region'] if account else opgg_source.lastLookupRegion()
+        self.regionBox.setCurrentIndex(
+            -1 if region is None else self.regionBox.findText(region.upper()))
 
     def __showSummonerNotFoundMsg(self):
         InfoBar.error(
@@ -851,6 +936,57 @@ class SearchInterface(QWidget):
             parent=self.window()
         )
 
+    def __showBar(self, show, title, content):
+        show(title=title, content=content, orient=Qt.Vertical, duration=5000,
+             position=InfoBarPosition.BOTTOM_RIGHT, parent=self.window())
+
+    async def __searchOpgg(self, name, request):
+        """
+        No client: asks OP.GG for the profile of the Riot ID `name` in the region box's
+        region and opens that player's OP.GG page. A failure is shown only while this is
+        still the newest search
+        """
+        # one Enter press with the history dropdown open calls the search twice in a row
+        # (the field's returnPressed, then the button's click): the first call gives way
+        # here and ends, so one press shows one bar and asks OP.GG once
+        await asyncio.sleep(0)
+        if request != self._request:
+            return
+        gameName, _, tagLine = name.rpartition('#')
+        gameName, tagLine = gameName.strip(), tagLine.strip()
+        if not gameName or not tagLine:
+            self.__showBar(InfoBar.warning, self.tr("Tag needed"),
+                           self.tr("Type the Riot ID as name#tag, for example Name#NA1."))
+            return
+        region = self.regionBox.currentText().lower()
+        if not region:
+            self.__showBar(
+                InfoBar.warning, self.tr("Region needed"),
+                self.tr("Choose the player's region in the box next to the search field."))
+            return
+
+        try:
+            profile = await opgg_source.fetchProfile(region, gameName, tagLine)
+        except opgg_source.PlayerNotFound:
+            if request == self._request:
+                self.__showBar(
+                    InfoBar.error, self.tr("Summoner not found"),
+                    self.tr("OP.GG has no %1 in %2. Check the name, the tag and the region.")
+                    .replace("%2", region.upper()).replace("%1", name))
+            return
+        except opgg_source.OpggError:
+            if request == self._request:
+                self.__showBar(InfoBar.error, self.tr("OP.GG request failed"),
+                               self.tr("Check the network connection and try again."))
+            return
+        if request != self._request:
+            return
+
+        opgg_source.setLastLookupRegion(region)
+        self.__addSearchHistory(name)
+        signalBus.toCareerInterface.emit(
+            opgg_source.playerId(region, profile['game_name'], profile['tagline']))
+
     @asyncSlot()
     async def onSearchButtonClicked(self):
         name = self.searchLineEdit.text().strip()
@@ -858,6 +994,9 @@ class SearchInterface(QWidget):
             return
         self._request += 1
         request = self._request
+        if not self.clientConnected:
+            await self.__searchOpgg(name, request)
+            return
         if re.fullmatch(r"\S+-\S+-\S+-\S+-\S+", name) and '#' not in name:
             summoner = await connector.getSummonerByPuuid(name)
         else:

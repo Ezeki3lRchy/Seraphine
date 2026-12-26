@@ -661,6 +661,10 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>CareerGameRow</name>
     <message>
+        <source>OP.GG score: %1</source>
+        <translation>OP.GG 평점: %1</translation>
+    </message>
+    <message>
         <source>Remake</source>
         <translation>다시하기</translation>
     </message>
@@ -743,6 +747,82 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 </context>
 <context>
     <name>CareerInterface</name>
+    <message>
+        <source>Retry</source>
+        <translation>다시 시도</translation>
+    </message>
+    <message>
+        <source>Open on OP.GG</source>
+        <translation>OP.GG에서 열기</translation>
+    </message>
+    <message>
+        <source>Opens this player&apos;s OP.GG page in your browser. Press Update there, then press Refresh here.</source>
+        <translation>이 플레이어의 OP.GG 페이지를 브라우저에서 엽니다. 그 페이지에서 전적을 갱신한 다음 여기서 새로고침을 누르세요.</translation>
+    </message>
+    <message>
+        <source>The League client is not connected.
+Search for a player as name#tag to see their rank and recent games from OP.GG.
+OP.GG has no data for Chinese servers.</source>
+        <translation>리그 오브 레전드 클라이언트에 연결되어 있지 않습니다.
+name#tag 형식으로 플레이어를 검색하면 OP.GG의 티어와 최근 게임을 볼 수 있습니다.
+OP.GG에는 중국 서버의 데이터가 없습니다.</translation>
+    </message>
+    <message>
+        <source>Data from OP.GG (%1)</source>
+        <translation>OP.GG 데이터(%1)</translation>
+    </message>
+    <message>
+        <source>Data from OP.GG (%1), last updated there %2</source>
+        <translation>OP.GG 데이터(%1), OP.GG 마지막 갱신: %2</translation>
+    </message>
+    <message>
+        <source>Could not download the item and champion data. Check the network connection, then press Retry.</source>
+        <translation>아이템 및 챔피언 데이터를 다운로드하지 못했습니다. 네트워크 연결을 확인한 다음 다시 시도를 누르세요.</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>소환사를 찾을 수 없습니다</translation>
+    </message>
+    <message>
+        <source>OP.GG has no %1 in %2. The player may have changed their Riot ID.</source>
+        <translation>OP.GG(%2)에서 %1 플레이어를 찾을 수 없습니다. 플레이어가 Riot ID를 변경했을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>OP.GG request failed</source>
+        <translation>OP.GG 요청 실패</translation>
+    </message>
+    <message>
+        <source>Could not load this player from OP.GG. Check the network connection, then press Refresh.</source>
+        <translation>OP.GG에서 이 플레이어를 불러오지 못했습니다. 네트워크 연결을 확인한 다음 새로고침을 누르세요.</translation>
+    </message>
+    <message>
+        <source>Could not load this player from OP.GG. Check the network connection, then press Retry.</source>
+        <translation>OP.GG에서 이 플레이어를 불러오지 못했습니다. 네트워크 연결을 확인한 다음 다시 시도를 누르세요.</translation>
+    </message>
+    <message>
+        <source>Other mode</source>
+        <translation>기타 모드</translation>
+    </message>
+    <message>
+        <source>No Arena details</source>
+        <translation>아레나 세부 정보 없음</translation>
+    </message>
+    <message>
+        <source>OP.GG does not provide the details of Arena games.</source>
+        <translation>OP.GG는 아레나 게임의 세부 정보를 제공하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Could not load the matches from OP.GG.</source>
+        <translation>OP.GG에서 게임을 불러오지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>OP.GG has no recent matches for this player.</source>
+        <translation>OP.GG에 이 플레이어의 최근 게임이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Could not show %1 of the listed games.</source>
+        <translation>목록에 있는 게임 중 %1게임을 표시할 수 없습니다.</translation>
+    </message>
     <message>
         <source>Connecting...</source>
         <translation>연결 중…</translation>
@@ -955,6 +1035,30 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 </context>
 <context>
     <name>ChampionStatsView</name>
+    <message>
+        <source>Champions played this season, most played first. Champions with fewer than %1 games are faded.</source>
+        <translation>이번 시즌에 플레이한 챔피언을 게임 수순으로 표시합니다. %1게임 미만인 챔피언은 흐리게 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>Average OP.GG score of the listed games.</source>
+        <translation>목록에 있는 게임의 평균 OP.GG 평점입니다.</translation>
+    </message>
+    <message>
+        <source>Damage to champions per minute.</source>
+        <translation>챔피언에게 가한 분당 피해량입니다.</translation>
+    </message>
+    <message>
+        <source>Listed games played since January 1 show up here.</source>
+        <translation>목록에 있는 게임 중 1월 1일 이후 플레이한 게임이 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>Games played, wins and losses. Remakes, custom games, Arena and &quot;Other mode&quot; games are not counted.</source>
+        <translation>게임 수와 승패입니다. 다시하기, 사용자 설정 게임, 아레나, ‘기타 모드’ 게임은 제외됩니다.</translation>
+    </message>
+    <message>
+        <source>Remakes, custom games, Arena and &quot;Other mode&quot; games are not counted in this view.</source>
+        <translation>이 화면에서는 다시하기, 사용자 설정 게임, 아레나, ‘기타 모드’ 게임을 제외합니다.</translation>
+    </message>
     <message>
         <source>Matchups, score, lane details and kill participation are not available for this account right now.</source>
         <translation>현재 이 계정의 상대별 전적, 평점, 라인전 세부 정보 및 킬 관여율을 확인할 수 없습니다.</translation>
@@ -1508,6 +1612,10 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>DetailPlayerRow</name>
     <message>
+        <source>OP.GG score: %1</source>
+        <translation>OP.GG 평점: %1</translation>
+    </message>
+    <message>
         <source>Seraphine score: %1</source>
         <translation>Seraphine 평점: %1</translation>
     </message>
@@ -1739,6 +1847,14 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
 </context>
 <context>
     <name>GameDetailView</name>
+    <message>
+        <source>Could not load this game from OP.GG.</source>
+        <translation>OP.GG에서 이 게임을 불러오지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Other mode</source>
+        <translation>기타 모드</translation>
+    </message>
     <message>
         <source>Get game infomation failed</source>
         <translation>게임 세부 정보를 불러오지 못했습니다</translation>
@@ -2967,6 +3083,34 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
 <context>
     <name>MainWindow</name>
     <message>
+        <source>LoL client not connected</source>
+        <translation>LoL 클라이언트에 연결되지 않음</translation>
+    </message>
+    <message>
+        <source>Start the LoL client to open this player.</source>
+        <translation>이 플레이어의 전적을 보려면 LoL 클라이언트를 실행하세요.</translation>
+    </message>
+    <message>
+        <source>Start the LoL client to open a saved player&apos;s career.</source>
+        <translation>저장한 플레이어의 전적을 보려면 LoL 클라이언트를 실행하세요.</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>소환사를 찾을 수 없습니다</translation>
+    </message>
+    <message>
+        <source>OP.GG has no %1 in %2. Start the LoL client to open this player.</source>
+        <translation>OP.GG(%2)에서 %1 플레이어를 찾을 수 없습니다. 이 플레이어의 전적을 보려면 LoL 클라이언트를 실행하세요.</translation>
+    </message>
+    <message>
+        <source>OP.GG request failed</source>
+        <translation>OP.GG 요청 실패</translation>
+    </message>
+    <message>
+        <source>Check the network connection and try again.</source>
+        <translation>네트워크 연결을 확인하고 다시 시도하세요.</translation>
+    </message>
+    <message>
         <source>Start</source>
         <translation>시작</translation>
     </message>
@@ -3617,6 +3761,22 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
 </context>
 <context>
     <name>PlayStyleView</name>
+    <message>
+        <source>Sample: the listed games played since January 1, newest first. Remakes, custom games (practice tool, custom lobbies) and &quot;Other mode&quot; games are not counted.</source>
+        <translation>목록에 있는 게임 중 1월 1일 이후 플레이한 게임을 최신순으로 집계합니다. 다시하기, 사용자 설정 게임(연습 모드, 사용자 설정 로비), ‘기타 모드’ 게임은 제외됩니다.</translation>
+    </message>
+    <message>
+        <source>Games in the sample. Remakes, custom games (practice tool, custom lobbies) and &quot;Other mode&quot; games are not counted.</source>
+        <translation>표본에 포함된 게임 수입니다. 다시하기, 사용자 설정 게임(연습 모드, 사용자 설정 로비), ‘기타 모드’ 게임은 제외됩니다.</translation>
+    </message>
+    <message>
+        <source>Custom games and &quot;Other mode&quot; games are not counted.</source>
+        <translation>사용자 설정 게임과 ‘기타 모드’ 게임은 제외됩니다.</translation>
+    </message>
+    <message>
+        <source>From OP.GG&apos;s list a game counts only when you had the best score of the whole game; other games count once you open them.</source>
+        <translation>OP.GG 목록에 있는 게임은 게임 전체에서 평점이 가장 높았을 때만 집계됩니다. 그 밖의 게임은 열어 본 뒤에 집계됩니다.</translation>
+    </message>
     <message>
         <source>%1h %2m</source>
         <translation>%1시간 %2분</translation>
@@ -4575,6 +4735,10 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
 <context>
     <name>SaveStarButton</name>
     <message>
+        <source>Start the LoL client to save this player.</source>
+        <translation>이 플레이어를 저장하려면 LoL 클라이언트를 실행하세요.</translation>
+    </message>
+    <message>
         <source>Remove from saved players</source>
         <translation>저장한 플레이어에서 삭제</translation>
     </message>
@@ -4652,17 +4816,45 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <source>No saved player matches the filter.</source>
         <translation>조건에 맞는 저장된 플레이어가 없습니다.</translation>
     </message>
-    <message>
-        <source>LoL client not connected</source>
-        <translation>LoL 클라이언트에 연결되지 않음</translation>
-    </message>
-    <message>
-        <source>Start the LoL client to open a saved player&apos;s career.</source>
-        <translation>저장한 플레이어의 전적을 보려면 LoL 클라이언트를 실행하세요.</translation>
-    </message>
 </context>
 <context>
     <name>SearchInterface</name>
+    <message>
+        <source>Region</source>
+        <translation>지역</translation>
+    </message>
+    <message>
+        <source>Riot ID as name#tag</source>
+        <translation>Riot ID를 name#tag 형식으로 입력</translation>
+    </message>
+    <message>
+        <source>Tag needed</source>
+        <translation>태그가 필요합니다</translation>
+    </message>
+    <message>
+        <source>Type the Riot ID as name#tag, for example Name#NA1.</source>
+        <translation>Riot ID를 name#tag 형식으로 입력하세요(예: Name#NA1).</translation>
+    </message>
+    <message>
+        <source>Region needed</source>
+        <translation>지역을 선택하지 않았습니다</translation>
+    </message>
+    <message>
+        <source>Choose the player&apos;s region in the box next to the search field.</source>
+        <translation>검색창 옆의 상자에서 플레이어의 지역을 선택하세요.</translation>
+    </message>
+    <message>
+        <source>OP.GG has no %1 in %2. Check the name, the tag and the region.</source>
+        <translation>OP.GG(%2)에서 %1 플레이어를 찾을 수 없습니다. 이름, 태그, 지역을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>OP.GG request failed</source>
+        <translation>OP.GG 요청 실패</translation>
+    </message>
+    <message>
+        <source>Check the network connection and try again.</source>
+        <translation>네트워크 연결을 확인하고 다시 시도하세요.</translation>
+    </message>
     <message>
         <source>Please input summoner name</source>
         <translation>같은 서버의 소환사 이름과 태그 입력</translation>
@@ -5118,6 +5310,10 @@ when they are used by Seraphine, which will cost more time</source>
 </context>
 <context>
     <name>StartInterface</name>
+    <message>
+        <source>With the client closed you can still look up players on the Career page.</source>
+        <translation>클라이언트가 꺼져 있어도 전적 페이지에서 플레이어를 검색할 수 있습니다.</translation>
+    </message>
     <message>
         <source>Could not start the League client</source>
         <translation>리그 오브 레전드 클라이언트를 시작할 수 없습니다</translation>

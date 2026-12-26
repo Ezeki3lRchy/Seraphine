@@ -1,0 +1,15 @@
+[
+{"id": 8005, "name": "Press the Attack", "longDesc": "", "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/Precision/PressTheAttack/PressTheAttack.png"},
+{"id": 8008, "name": "Lethal Tempo", "longDesc": "", "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/Precision/LethalTempo/LethalTempoTemp.png"},
+{"id": 8010, "name": "Conqueror", "longDesc": "", "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/Precision/Conqueror/Conqueror.png"},
+{"id": 8021, "name": "Fleet Footwork", "longDesc": "", "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/Precision/FleetFootwork/FleetFootwork.png"},
+{"id": 8112, "name": "Electrocute", "longDesc": "", "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/Domination/Electrocute/Electrocute.png"},
+{"id": 8214, "name": "Summon Aery", "longDesc": "", "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/Sorcery/SummonAery/SummonAery.png"},
+{"id": 8229, "name": "Arcane Comet", "longDesc": "Damaging a champion with an ability hurls a comet at their location.<br><br><lol-uikit-tooltipped-keyword key='x'><font color='#48C4B7'>Adaptive Damage</font></lol-uikit-tooltipped-keyword>: 15 - 100<br>", "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/Sorcery/ArcaneComet/ArcaneComet.png"},
+{"id": 8230, "name": "Stormraider's Surge", "longDesc": "", "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/Sorcery/PhaseRush/StormraidersSurgeRuneIcon2.png"},
+{"id": 8351, "name": "Glacial Augment", "longDesc": "", "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/Inspiration/GlacialAugment/GlacialAugment.png"},
+{"id": 8437, "name": "Grasp of the Undying", "longDesc": "", "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/Resolve/GraspOfTheUndying/GraspOfTheUndying.png"},
+{"id": 8439, "name": "Aftershock", "longDesc": "", "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/Resolve/VeteranAftershock/VeteranAftershock.png"},
+{"id": 8992, "name": "Deathfire Touch", "longDesc": "", "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/Sorcery/DeathfireTouch/DEATHFIRE_TOUCH_KEYSTONE.png"},
+{"id": 9923, "name": "Hail of Blades", "longDesc": "", "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/Domination/HailOfBlades/HailOfBlades.png"}
+]

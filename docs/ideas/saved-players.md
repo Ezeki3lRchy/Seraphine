@@ -49,8 +49,9 @@ Layout the user approved from a mockup.
   current rank, and an x to remove.
 - Clicking a row opens that player's Career page, the same page Search opens, loaded by puuid
   (`signalBus.toCareerInterface.emit(puuid)`), so no Riot ID typing. Opening it refreshes the cached
-  name and icon. It needs the LoL client: with the client closed the list still shows but rows cannot
-  open.
+  name and icon.
+  With the client closed the list still shows, and a row opens the player's Career page from OP.GG when the entry's region is known (its own `region`, else the remembered account's region).
+  A row whose name has no `#`, whose `region` is `''`, or that has no `region` while no account is remembered shows the "LoL client not connected" bar.
 - An unreachable entry (account on another server, or deleted) keeps its cached name, marked "(cached
   name)", with the line "Couldn't load from this server". It is not removed automatically.
 - Footer hint: "Click a row to open their career · drag to reorder · click the tag to edit the note".
@@ -115,8 +116,9 @@ bloating `config.json`.
 - **Other shard / not reachable:** the user is on NA, but a saved account may live on another region the
   current client cannot query. Opening it fails; show the cached name with a "could not load" notice
   rather than removing the entry.
-- **Client not running / not logged in:** the list itself works offline (it is local); clicking an entry
-  needs the LCU, so disable or show the existing "connect to the client" message.
+  With the client closed, such an entry opens from OP.GG in the region saved on it, when that is a region OP.GG covers.
+- **Client not running / not logged in:** the list itself works offline (it is local).
+  Clicking an entry with a known region opens the player's page from OP.GG, and any other entry shows the existing "connect to the client" message.
 - **Size:** soft cap (e.g. 100) with a message when reached; no pagination needed below that.
 - Deleted/inactive accounts: keep the entry, let the user remove it.
 

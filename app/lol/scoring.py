@@ -39,7 +39,7 @@ def opScore(raw):
     return round(min(max(OP_SCORE_SLOPE * raw + OP_SCORE_OFFSET, 0.0), 10.0), 1)
 
 
-def scoreGameParticipants(players, modelScores=None):
+def scoreGameParticipants(players, modelScores=None, modelRanks=None):
     """
     给一局里的所有玩家打分并排名, 选出 MVP (胜方最高分) 与 SVP (败方最高分)
 
@@ -47,6 +47,10 @@ def scoreGameParticipants(players, modelScores=None):
                       'damage', 'damageTaken', 'gold', 'vision'}], id 为 participantId
     @param modelScores: {id: 0 ~ 10 分} 拟合 OP.GG 的模型评分 (opscore.py); 覆盖全部玩家时
                         直接用它评分与排名, 否则用手工公式
+    @param modelRanks: {id: rank} the ranks the source of modelScores gives its own scores
+                       (OP.GG's op_score_rank). They are the order of the players when
+                       modelScores is used and they are the whole numbers 1 to N, once
+                       each, for the N players; otherwise the scores give the order
     @return: {id: {'score', 'opScore', 'scoreRank', 'kp', 'badge'}}; score 为原始评分,
              opScore 为显示的 0 ~ 10 分 (手工公式时见 opScore); badge 为 'MVP' / 'SVP' / None.
              不是恰好两队且一胜一负时不评徽章 (仍有排名)
@@ -87,6 +91,11 @@ def scoreGameParticipants(players, modelScores=None):
     byId = {p['id']: p for p in players}
     # 同分时按伤害高者优先, 再按 participantId, 保证同一局在不同玩家的战绩里结果一致
     order = sorted(scores, key=lambda pid: (-scores[pid], -byId[pid]['damage'], pid))
+    # the ranks of the scores' own source, when it gives them: equal scores keep its order
+    ownRanks = [modelRanks.get(p['id']) for p in players] if useModel and modelRanks else []
+    if (all(type(rank) is int for rank in ownRanks)
+            and sorted(ownRanks) == list(range(1, len(players) + 1))):
+        order = sorted(scores, key=lambda pid: modelRanks[pid])
 
     result = {pid: {'score': scores[pid], 'opScore': shown(scores[pid]), 'scoreRank': i + 1,
                     'kp': raw[pid]['kp'], 'badge': None}

@@ -1,0 +1,4 @@
+class LolListSummonerMatches: data
+class Data: game_history
+
+LolListSummonerMatches(Data([]))

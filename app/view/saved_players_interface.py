@@ -1,8 +1,9 @@
 """Saved players page (sidebar): the players the user starred on the Career or Search page.
 
-Click a row to open that player's Career page (needs the LoL client), drag rows to reorder,
-click the tag to edit the note, x to remove. The list itself is local and works without the
-client (app/lol/saved_players.py).
+Click a row to open that player's Career page, drag rows to reorder, click the tag to edit
+the note, x to remove. The list itself is local and works without the client
+(app/lol/saved_players.py). A row only asks for its player (signalBus.toCareerInterface);
+the main window decides how the player is opened, also when no client is connected.
 """
 import asyncio
 import os
@@ -11,10 +12,10 @@ from PySide6.QtCore import Qt, Signal, QSize, QCoreApplication
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QLabel, QWidget
 
+from app.common.logger import logger
 from app.common.qfluentwidgets import (SmoothScrollArea, LineEdit, TransparentToolButton,
                                        TransparentPushButton, IconWidget, FluentIcon,
-                                       InfoBar, InfoBarPosition, ToolTipFilter,
-                                       ToolTipPosition)
+                                       ToolTipFilter, ToolTipPosition)
 from app.common.signals import signalBus
 from app.common.style_sheet import StyleSheet
 from app.components.career_widgets import timeAgo
@@ -23,8 +24,10 @@ from app.components.draggable_widget import DraggableItem, ItemsDraggableWidget
 from app.components.elided_text import ElidedText
 from app.components.match_widgets import tierText
 from app.components.seraphine_interface import SeraphineInterface
-from app.lol import saved_players
+from app.lol import saved_players, static_source
 from app.lol.connector import connector
+
+TAG = "SavedPlayersInterface"
 
 DEFAULT_ICON = 'app/resource/images/champion-0.png'
 ROW_HEIGHT = 64
@@ -285,6 +288,12 @@ class SavedPlayersInterface(SeraphineInterface):
         if connected:
             self.__loadMissingIcons()
 
+    def showEvent(self, e):
+        super().showEvent(e)
+        # with a client the icons are loaded when it connects and on every rebuild
+        if not self.clientConnected:
+            self.__loadMissingIcons()
+
     def rebuild(self):
         for row in self.rows():
             row.commitNote()
@@ -315,7 +324,7 @@ class SavedPlayersInterface(SeraphineInterface):
         self.list.setVisible(bool(shown))
         self.hintLabel.setVisible(bool(shown))
 
-        if self.clientConnected:
+        if self.clientConnected or self.isVisible():
             self.__loadMissingIcons()
 
     def rows(self):
@@ -328,15 +337,6 @@ class SavedPlayersInterface(SeraphineInterface):
     def __onOpenRequested(self, puuid):
         # the release that ends a drag also reaches the row: that is not a click
         if self.list.wasDragging():
-            return
-        if not self.clientConnected:
-            InfoBar.warning(
-                self.tr("LoL client not connected"),
-                self.tr("Start the LoL client to open a saved player's career."),
-                orient=Qt.Vertical,
-                position=InfoBarPosition.BOTTOM_RIGHT,
-                duration=5000,
-                parent=self.window())
             return
         signalBus.toCareerInterface.emit(puuid)
 
@@ -352,13 +352,44 @@ class SavedPlayersInterface(SeraphineInterface):
     def __loadMissingIcons(self):
         self.__cancelIconTasks()
         missing = {row.entry.get('icon') for row in self.rows()}
-        for iconId in missing:
-            if iconId is not None and profileIconPath(iconId) is None:
+        missing = [iconId for iconId in missing
+                   if iconId is not None and profileIconPath(iconId) is None]
+        if self.clientConnected:
+            for iconId in missing:
                 self.iconTasks.append(asyncio.ensure_future(self.__loadIcon(iconId)))
+        elif missing:
+            self.iconTasks.append(asyncio.ensure_future(self.__loadIconsOffline(missing)))
 
     async def __loadIcon(self, iconId):
         """one download per icon id, shown on every row that uses it"""
         path = await connector.getProfileIcon(iconId)
+        for row in self.rows():
+            if row.entry.get('icon') == iconId:
+                row.setIcon(path)
+
+    async def __loadIconsOffline(self, iconIds):
+        """
+        No client: the icons come from the mirror, which needs its game data first. A
+        failure leaves the rows' icons as they are
+        """
+        try:
+            await static_source.ensureLoaded()
+        except static_source.StaticDataError as e:
+            logger.warning(f"profile icons not loaded: {type(e).__name__}", TAG)
+            return
+        connector.adoptStaticManager()
+        await asyncio.gather(*(self.__loadIconOffline(iconId) for iconId in iconIds))
+
+    async def __loadIconOffline(self, iconId):
+        try:
+            await connector.getProfileIcon(iconId)
+        except static_source.StaticDataError as e:
+            logger.warning(f"profile icon not loaded: {type(e).__name__}", TAG)
+            return
+        # the mirror writes nothing for an icon it does not have
+        path = profileIconPath(iconId)
+        if path is None:
+            return
         for row in self.rows():
             if row.entry.get('icon') == iconId:
                 row.setIcon(path)

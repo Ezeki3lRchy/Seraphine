@@ -1,0 +1,78 @@
+{
+ "schemaVersion": 2,
+ "styles": [
+  {
+   "id": 8000,
+   "name": "Precision",
+   "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/7201_Precision.png",
+   "slots": [
+    {
+     "type": "kKeyStone",
+     "perks": [
+      8005,
+      8008,
+      8021,
+      8010
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8100,
+   "name": "Domination",
+   "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/7200_Domination.png",
+   "slots": [
+    {
+     "type": "kKeyStone",
+     "perks": [
+      8112,
+      9923
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8200,
+   "name": "Sorcery",
+   "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/7202_Sorcery.png",
+   "slots": [
+    {
+     "type": "kKeyStone",
+     "perks": [
+      8214,
+      8229,
+      8230,
+      8992
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8300,
+   "name": "Inspiration",
+   "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/7203_Whimsy.png",
+   "slots": [
+    {
+     "type": "kKeyStone",
+     "perks": [
+      8351
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8400,
+   "name": "Resolve",
+   "iconPath": "/lol-game-data/assets/v1/perk-images/Styles/7204_Resolve.png",
+   "slots": [
+    {
+     "type": "kKeyStone",
+     "perks": [
+      8437,
+      8439
+     ]
+    }
+   ]
+  }
+ ]
+}

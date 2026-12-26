@@ -120,10 +120,10 @@ async def result_for(match):
     """Try the exact game only, never assume the latest game is the recorded one."""
     local = connector.getGameDetailByGameIdQuietly
     for lookup in (local, connector.getGameSummaryViaSgpQuietly):
-        if connector.manager is None or (connector.server or '').upper() != match.server:
+        if not connector.hasClientData or (connector.server or '').upper() != match.server:
             return None
         data = await lookup(match.game_id)
-        if connector.manager is None or (connector.server or '').upper() != match.server:
+        if not connector.hasClientData or (connector.server or '').upper() != match.server:
             return None
         try:
             result = _result(data, match)

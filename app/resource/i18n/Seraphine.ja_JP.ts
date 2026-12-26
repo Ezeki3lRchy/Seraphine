@@ -661,6 +661,10 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>CareerGameRow</name>
     <message>
+        <source>OP.GG score: %1</source>
+        <translation>OP.GGスコア：%1</translation>
+    </message>
+    <message>
         <source>Remake</source>
         <translation>リメイク</translation>
     </message>
@@ -743,6 +747,82 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 </context>
 <context>
     <name>CareerInterface</name>
+    <message>
+        <source>Retry</source>
+        <translation>再試行</translation>
+    </message>
+    <message>
+        <source>Open on OP.GG</source>
+        <translation>OP.GGで開く</translation>
+    </message>
+    <message>
+        <source>Opens this player&apos;s OP.GG page in your browser. Press Update there, then press Refresh here.</source>
+        <translation>このプレイヤーのOP.GGページをブラウザーで開きます。そのページでデータを更新してから、ここで「更新」を押してください。</translation>
+    </message>
+    <message>
+        <source>The League client is not connected.
+Search for a player as name#tag to see their rank and recent games from OP.GG.
+OP.GG has no data for Chinese servers.</source>
+        <translation>リーグクライアントに接続していません。
+name#tagの形式でプレイヤーを検索すると、OP.GGのランクと最近の試合を表示できます。
+OP.GGには中国サーバーのデータがありません。</translation>
+    </message>
+    <message>
+        <source>Data from OP.GG (%1)</source>
+        <translation>OP.GGのデータ（%1）</translation>
+    </message>
+    <message>
+        <source>Data from OP.GG (%1), last updated there %2</source>
+        <translation>OP.GGのデータ（%1）、OP.GGでの最終更新：%2</translation>
+    </message>
+    <message>
+        <source>Could not download the item and champion data. Check the network connection, then press Retry.</source>
+        <translation>アイテムとチャンピオンのデータを取得できませんでした。ネットワーク接続を確認してから「再試行」を押してください。</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>サモナーが見つかりません</translation>
+    </message>
+    <message>
+        <source>OP.GG has no %1 in %2. The player may have changed their Riot ID.</source>
+        <translation>OP.GG（%2）に%1は見つかりません。プレイヤーがRiot IDを変更した可能性があります。</translation>
+    </message>
+    <message>
+        <source>OP.GG request failed</source>
+        <translation>OP.GGへのリクエストに失敗しました</translation>
+    </message>
+    <message>
+        <source>Could not load this player from OP.GG. Check the network connection, then press Refresh.</source>
+        <translation>このプレイヤーをOP.GGから読み込めませんでした。ネットワーク接続を確認してから「更新」を押してください。</translation>
+    </message>
+    <message>
+        <source>Could not load this player from OP.GG. Check the network connection, then press Retry.</source>
+        <translation>このプレイヤーをOP.GGから読み込めませんでした。ネットワーク接続を確認してから「再試行」を押してください。</translation>
+    </message>
+    <message>
+        <source>Other mode</source>
+        <translation>その他のモード</translation>
+    </message>
+    <message>
+        <source>No Arena details</source>
+        <translation>アリーナの詳細はありません</translation>
+    </message>
+    <message>
+        <source>OP.GG does not provide the details of Arena games.</source>
+        <translation>OP.GGはアリーナの試合の詳細を提供していません。</translation>
+    </message>
+    <message>
+        <source>Could not load the matches from OP.GG.</source>
+        <translation>OP.GGから試合を読み込めませんでした。</translation>
+    </message>
+    <message>
+        <source>OP.GG has no recent matches for this player.</source>
+        <translation>OP.GGにこのプレイヤーの最近の試合はありません。</translation>
+    </message>
+    <message>
+        <source>Could not show %1 of the listed games.</source>
+        <translation>一覧にある試合のうち、%1試合を表示できませんでした。</translation>
+    </message>
     <message>
         <source>Connecting...</source>
         <translation>接続中…</translation>
@@ -955,6 +1035,30 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 </context>
 <context>
     <name>ChampionStatsView</name>
+    <message>
+        <source>Champions played this season, most played first. Champions with fewer than %1 games are faded.</source>
+        <translation>今シーズン使用したチャンピオンを試合数順に表示します。%1試合未満のチャンピオンは薄く表示されます。</translation>
+    </message>
+    <message>
+        <source>Average OP.GG score of the listed games.</source>
+        <translation>一覧にある試合の平均OP.GGスコアです。</translation>
+    </message>
+    <message>
+        <source>Damage to champions per minute.</source>
+        <translation>毎分の対チャンピオンダメージです。</translation>
+    </message>
+    <message>
+        <source>Listed games played since January 1 show up here.</source>
+        <translation>一覧にある1月1日以降の試合が表示されます。</translation>
+    </message>
+    <message>
+        <source>Games played, wins and losses. Remakes, custom games, Arena and &quot;Other mode&quot; games are not counted.</source>
+        <translation>試合数と勝敗。リメイク、カスタム、アリーナ、「その他のモード」の試合は除きます。</translation>
+    </message>
+    <message>
+        <source>Remakes, custom games, Arena and &quot;Other mode&quot; games are not counted in this view.</source>
+        <translation>ここではリメイク、カスタム、アリーナ、「その他のモード」の試合は集計されません。</translation>
+    </message>
     <message>
         <source>Matchups, score, lane details and kill participation are not available for this account right now.</source>
         <translation>このアカウントでは現在、対面別成績、スコア、レーン戦の詳細、キル関与率を取得できません。</translation>
@@ -1508,6 +1612,10 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>DetailPlayerRow</name>
     <message>
+        <source>OP.GG score: %1</source>
+        <translation>OP.GGスコア：%1</translation>
+    </message>
+    <message>
         <source>Seraphine score: %1</source>
         <translation>Seraphineスコア：%1</translation>
     </message>
@@ -1739,6 +1847,14 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
 </context>
 <context>
     <name>GameDetailView</name>
+    <message>
+        <source>Could not load this game from OP.GG.</source>
+        <translation>この試合をOP.GGから読み込めませんでした。</translation>
+    </message>
+    <message>
+        <source>Other mode</source>
+        <translation>その他のモード</translation>
+    </message>
     <message>
         <source>Get game infomation failed</source>
         <translation>試合の詳細を取得できませんでした</translation>
@@ -2967,6 +3083,34 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
 <context>
     <name>MainWindow</name>
     <message>
+        <source>LoL client not connected</source>
+        <translation>LoLクライアント未接続</translation>
+    </message>
+    <message>
+        <source>Start the LoL client to open this player.</source>
+        <translation>このプレイヤーの戦績を見るには、LoLクライアントを起動してください。</translation>
+    </message>
+    <message>
+        <source>Start the LoL client to open a saved player&apos;s career.</source>
+        <translation>保存したプレイヤーの戦績を見るには、LoLクライアントを起動してください。</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>サモナーが見つかりません</translation>
+    </message>
+    <message>
+        <source>OP.GG has no %1 in %2. Start the LoL client to open this player.</source>
+        <translation>OP.GG（%2）に%1は見つかりません。このプレイヤーの戦績を見るには、LoLクライアントを起動してください。</translation>
+    </message>
+    <message>
+        <source>OP.GG request failed</source>
+        <translation>OP.GGへのリクエストに失敗しました</translation>
+    </message>
+    <message>
+        <source>Check the network connection and try again.</source>
+        <translation>ネットワーク接続を確認して、もう一度お試しください。</translation>
+    </message>
+    <message>
         <source>Start</source>
         <translation>スタート</translation>
     </message>
@@ -3617,6 +3761,22 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
 </context>
 <context>
     <name>PlayStyleView</name>
+    <message>
+        <source>Sample: the listed games played since January 1, newest first. Remakes, custom games (practice tool, custom lobbies) and &quot;Other mode&quot; games are not counted.</source>
+        <translation>一覧にある1月1日以降の試合を新しい順に集計します。リメイク、カスタム（プラクティスツール、カスタムロビー）、「その他のモード」の試合は除きます。</translation>
+    </message>
+    <message>
+        <source>Games in the sample. Remakes, custom games (practice tool, custom lobbies) and &quot;Other mode&quot; games are not counted.</source>
+        <translation>集計対象の試合数です。リメイク、カスタム（プラクティスツール、カスタムロビー）、「その他のモード」の試合は除きます。</translation>
+    </message>
+    <message>
+        <source>Custom games and &quot;Other mode&quot; games are not counted.</source>
+        <translation>カスタムと「その他のモード」の試合は除きます。</translation>
+    </message>
+    <message>
+        <source>From OP.GG&apos;s list a game counts only when you had the best score of the whole game; other games count once you open them.</source>
+        <translation>OP.GGの一覧にある試合は、試合全体で最高スコアだった場合のみ集計されます。それ以外の試合は、開いた後に集計されます。</translation>
+    </message>
     <message>
         <source>%1h %2m</source>
         <translation>%1時間%2分</translation>
@@ -4575,6 +4735,10 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
 <context>
     <name>SaveStarButton</name>
     <message>
+        <source>Start the LoL client to save this player.</source>
+        <translation>このプレイヤーを保存するには、LoLクライアントを起動してください。</translation>
+    </message>
+    <message>
         <source>Remove from saved players</source>
         <translation>保存したプレイヤーから削除</translation>
     </message>
@@ -4652,17 +4816,45 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <source>No saved player matches the filter.</source>
         <translation>条件に一致するプレイヤーはいません。</translation>
     </message>
-    <message>
-        <source>LoL client not connected</source>
-        <translation>LoLクライアント未接続</translation>
-    </message>
-    <message>
-        <source>Start the LoL client to open a saved player&apos;s career.</source>
-        <translation>保存したプレイヤーの戦績を見るには、LoLクライアントを起動してください。</translation>
-    </message>
 </context>
 <context>
     <name>SearchInterface</name>
+    <message>
+        <source>Region</source>
+        <translation>地域</translation>
+    </message>
+    <message>
+        <source>Riot ID as name#tag</source>
+        <translation>Riot IDをname#tagの形式で入力</translation>
+    </message>
+    <message>
+        <source>Tag needed</source>
+        <translation>タグが必要です</translation>
+    </message>
+    <message>
+        <source>Type the Riot ID as name#tag, for example Name#NA1.</source>
+        <translation>Riot IDをname#tagの形式で入力してください（例：Name#NA1）。</translation>
+    </message>
+    <message>
+        <source>Region needed</source>
+        <translation>地域が未選択です</translation>
+    </message>
+    <message>
+        <source>Choose the player&apos;s region in the box next to the search field.</source>
+        <translation>検索欄の横にあるボックスでプレイヤーの地域を選んでください。</translation>
+    </message>
+    <message>
+        <source>OP.GG has no %1 in %2. Check the name, the tag and the region.</source>
+        <translation>OP.GG（%2）に%1は見つかりません。名前、タグ、地域を確認してください。</translation>
+    </message>
+    <message>
+        <source>OP.GG request failed</source>
+        <translation>OP.GGへのリクエストに失敗しました</translation>
+    </message>
+    <message>
+        <source>Check the network connection and try again.</source>
+        <translation>ネットワーク接続を確認して、もう一度お試しください。</translation>
+    </message>
     <message>
         <source>Please input summoner name</source>
         <translation>同じサーバーのサモナー名とタグを入力</translation>
@@ -5118,6 +5310,10 @@ when they are used by Seraphine, which will cost more time</source>
 </context>
 <context>
     <name>StartInterface</name>
+    <message>
+        <source>With the client closed you can still look up players on the Career page.</source>
+        <translation>クライアントを閉じていても、戦績ページでプレイヤーを検索できます。</translation>
+    </message>
     <message>
         <source>Could not start the League client</source>
         <translation>リーグクライアントを起動できませんでした</translation>

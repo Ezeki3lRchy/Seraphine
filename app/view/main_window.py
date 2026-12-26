@@ -61,6 +61,7 @@ from app.lol.tools import (parseAllyGameInfo, parseLobbyGameInfo, parseGameInfoB
                            separateTeams)
 from app.lol.champions import ChampionAlias
 from app.lol.opgg import opgg
+from app.lol import opgg_source, saved_players
 from app.lol.live_client import liveClientPoller
 from app.lol.recordings import RecordingService
 from app.lol.avg_rank import snapshotGame
@@ -133,6 +134,11 @@ class MainWindow(FluentWindow):
 
         # create listener
         self.isClientProcessRunning = False
+        # number of the newest request to open a player with no client (see __offlinePlayerId)
+        self._offlineOpenSeq = 0
+        # the task that asks a client found without a server name for its platform id
+        # (see __rememberAccountByPlatformId), None when there is none
+        self._accountLookup = None
         # pid -> consecutive failed start-ups of that client (see __onClientStartFailed)
         self._clientStartFailures = {}
         self.processListener = LolProcessExistenceListener(self)
@@ -218,7 +224,7 @@ class MainWindow(FluentWindow):
 
     def __canInvite(self):
         page = self.careerInterface
-        return (self.isClientProcessRunning and self.searchInterface.isEnabled() and page.historyReady
+        return (self.isClientProcessRunning and page.historyReady
                 and page.detailPanel is None and self._gameStatus in ('None', 'Lobby') and not self.isGaming
                 and not self.checkUpdateThread.isRunning() and not self.checkNoticeThread.isRunning()
                 and not self.updateBoxOpen and not self.manualCheckBusy and self.periodicCheckThread is None
@@ -1181,14 +1187,56 @@ class MainWindow(FluentWindow):
         self.checkNoticeThread.start()
         # self.minimizeThread.start()  # 该功能不再支持 -- By Hpero4
 
+    # a client found without a server name is asked for its platform id up to this many
+    # times, this many seconds apart: it has none for the first seconds after its start
+    PLATFORM_ID_TRIES = 10
+    PLATFORM_ID_RETRY_DELAY = 3
+
     async def __changeCareerToCurrentSummoner(self):
+        # at most one platform id lookup runs: the one of this sign-in
+        await self.__cancelAccountLookup()
         summoner = await connector.getCurrentSummoner()
         self.currentSummoner = summoner
         signalBus.recordingOwnerChanged.emit(summoner)
         self.careerInterface.setLoginSummonerPuuid(summoner['puuid'])
+        # with no client the Career page opens this account from OP.GG (saved only on a
+        # server OP.GG covers)
+        if connector.server:
+            opgg_source.rememberAccount(summoner, connector.server)
+        else:
+            # found through its lockfile (macOS), which names no server: the client is asked
+            self._accountLookup = asyncio.create_task(
+                self.__rememberAccountByPlatformId(summoner))
 
         asyncio.create_task(self.careerInterface.updateInterface(
             summoner=summoner))
+
+    async def __rememberAccountByPlatformId(self, summoner):
+        """
+        Remembers the signed-in account of a client that was found without a server name:
+        asks the client for its platform id up to PLATFORM_ID_TRIES times,
+        PLATFORM_ID_RETRY_DELAY seconds apart, and saves the account with the first answer.
+        Saves nothing when the client gives none in that time. It asks nothing more once
+        that player is no longer the signed-in one (the client ended), and the next
+        sign-in and the shutdown cancel it
+        """
+        for attempt in range(self.PLATFORM_ID_TRIES):
+            if attempt:
+                await asyncio.sleep(self.PLATFORM_ID_RETRY_DELAY)
+            current = self.currentSummoner
+            if not current or current.get('puuid') != summoner['puuid']:
+                return
+            platformId = await connector.getPlatformIdQuietly()
+            if platformId:
+                opgg_source.rememberAccount(summoner, platformId)
+                return
+
+    async def __cancelAccountLookup(self):
+        """Stops the platform id lookup of the signed-in account and waits for its end"""
+        task, self._accountLookup = self._accountLookup, None
+        if task is not None:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
 
     # a client whose start-up sequence failed is retried this many times, this many
     # seconds apart (the process listener re-detects it once runningPid is reset)
@@ -1270,6 +1318,9 @@ class MainWindow(FluentWindow):
             return None
 
         await opgg.start()
+        # the Career page shows its ring, and no OP.GG page and no hint, until the
+        # signed-in player is loaded
+        self.careerInterface.showClientLoading()
         self.checkAndSwitchTo(self.careerInterface)
         self.isClientProcessRunning = True
 
@@ -1472,13 +1523,15 @@ class MainWindow(FluentWindow):
             self.navigationInterface.widget(interface.objectName()).click()
 
     def __unlockInterface(self):
-        self.searchInterface.setEnabled(True)
+        self.searchInterface.setClientConnected(True)
         self.auxiliaryFuncInterface.setClientConnected(True)
-        # the saved list stays usable offline; only opening a row needs the client
         self.savedPlayersInterface.setClientConnected(True)
 
     def __lockInterface(self):
-        self.searchInterface.setEnabled(False)
+        # no client: the search bar looks players up on OP.GG and the Career page shows
+        # its offline home. Neither makes a request here
+        self.searchInterface.setClientConnected(False)
+        self.careerInterface.showOfflineHome()
         self.auxiliaryFuncInterface.setClientConnected(False)
         self.savedPlayersInterface.setClientConnected(False)
 
@@ -1533,6 +1586,7 @@ class MainWindow(FluentWindow):
             await liveClientPoller.aclose()
             self.goldOverlay.close()
             await self.__closeLedger()
+            await self.__cancelAccountLookup()
 
             cfg.set(cfg.windowSize, self.windowSize)
 
@@ -1553,10 +1607,79 @@ class MainWindow(FluentWindow):
         self.searchInterface.searchLineEdit.setFocus()
         self.searchInterface.searchLineEdit.selectAll()
 
+    def __showOfflineBar(self, show, title, content):
+        show(title=title, content=content, orient=Qt.Vertical, duration=5000,
+             position=InfoBarPosition.BOTTOM_RIGHT, parent=self)
+
+    async def __offlinePlayerId(self, puuid):
+        """
+        No client is connected: the OP.GG player id to open for a request to open `puuid`,
+        or None when nothing is to be opened (a bar then says why, where one is due).
+
+        An OP.GG player id is opened as it is. A client puuid is opened through its saved
+        entry: OP.GG is asked for the entry's name and tag in the entry's region, else in
+        the remembered account's region, and the puuid is linked to the id built from the
+        profile's own name and tag. The answer is dropped when a newer request was made
+        or a client connected meanwhile
+        """
+        self._offlineOpenSeq += 1
+        seq = self._offlineOpenSeq
+        if puuid.startswith(opgg_source.PREFIX):
+            return puuid if opgg_source.isPlayerId(puuid) else None
+
+        entry = saved_players.find(puuid)
+        if entry is None:
+            self.__showOfflineBar(InfoBar.warning, self.tr("LoL client not connected"),
+                                  self.tr("Start the LoL client to open this player."))
+            return None
+
+        gameName, _, tagLine = (entry.get('name') or '').rpartition('#')
+        if 'region' in entry:
+            # '' marks a player saved on a server OP.GG does not cover
+            region = entry['region'] if entry['region'] in opgg_source.LOOKUP_REGIONS else ''
+        else:
+            account = opgg_source.rememberedAccount()
+            region = account['region'] if account else ''
+        if not gameName or not tagLine or not region:
+            self.__showOfflineBar(
+                InfoBar.warning, self.tr("LoL client not connected"),
+                self.tr("Start the LoL client to open a saved player's career."))
+            return None
+
+        try:
+            profile = await opgg_source.fetchProfile(region, gameName, tagLine)
+        except opgg_source.PlayerNotFound:
+            if seq == self._offlineOpenSeq and not self.isClientProcessRunning:
+                self.__showOfflineBar(
+                    InfoBar.error, self.tr("Summoner not found"),
+                    self.tr("OP.GG has no %1 in %2. Start the LoL client to open this player.")
+                    .replace("%2", region.upper()).replace("%1", entry['name']))
+            return None
+        except opgg_source.OpggError:
+            if seq == self._offlineOpenSeq and not self.isClientProcessRunning:
+                self.__showOfflineBar(InfoBar.error, self.tr("OP.GG request failed"),
+                                      self.tr("Check the network connection and try again."))
+            return None
+        if seq != self._offlineOpenSeq or self.isClientProcessRunning:
+            return None
+
+        playerId = opgg_source.playerId(region, profile['game_name'], profile['tagline'])
+        opgg_source.linkClientPuuid(playerId, puuid)
+        return playerId
+
     @asyncSlot(str)
     async def __switchToCareerInterface(self, puuid):
         if puuid == '00000000-0000-0000-0000-000000000000':
             return
+
+        if self.isClientProcessRunning:
+            # OP.GG pages are opened only while no client is connected
+            if puuid.startswith(opgg_source.PREFIX):
+                return
+        else:
+            puuid = await self.__offlinePlayerId(puuid)
+            if puuid is None:
+                return
 
         try:
             self.careerInterface.w.close()
@@ -2159,10 +2282,21 @@ class MainWindow(FluentWindow):
 
     @asyncSlot(str, str, str)
     async def __onGameInfoBarClicked(self, puuid, name, gameId):
+        # the id the Career page is asked for; with no client it is an OP.GG player id,
+        # and the game is opened only when the page shows exactly the player asked for
+        player = puuid
+        if self.isClientProcessRunning:
+            if puuid.startswith(opgg_source.PREFIX):
+                return
+        else:
+            player = await self.__offlinePlayerId(puuid)
+            if player is None:
+                return
+
         self.checkAndSwitchTo(self.careerInterface)
         page = self.careerInterface
         page.showOverview()
-        if await page.updateInterface(puuid=puuid) and page.puuid == puuid:
+        if await page.updateInterface(puuid=player) and page.puuid == puuid:
             page.historyFilters.clear()
             page.toggleMatch(gameId)
 

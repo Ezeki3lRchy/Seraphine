@@ -5,8 +5,11 @@
 用同一个 columns() 居中对齐. 每行整行自绘并缓存成 pixmap (同战绩行), 物品详情 / 段位 / 评分说明 /
 点名字打开生涯靠命中测试. 颜色与字体见 design_tokens.py.
 """
+import math
+
 from PySide6.QtCore import Qt, QRect, QRectF, QPointF, QEvent
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QFontMetrics, QPixmap
+from PySide6.QtGui import (QColor, QPainter, QPainterPath, QPen, QFontMetrics, QFontMetricsF,
+                           QPixmap)
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QWidget, QSizePolicy
 
 from app.components.rich_tooltip import RichToolTip
@@ -163,6 +166,11 @@ class DetailPlayerRow(QWidget):
                 return True
             if self.scoreRect.contains(pos) and self.s.get('scoreRank'):
                 score = "" if self.s.get('opScore') is None else f"{self.s['opScore']:.1f}  "
+                if self.s.get('source') == 'opgg':
+                    # a player of an OP.GG game carries OP.GG's own score
+                    RichToolTip.showText(e.globalPos(), self.tr("OP.GG score: %1").replace(
+                        "%1", score + f"(#{self.s['scoreRank']})"), self, self.scoreRect)
+                    return True
                 head = self.tr("Seraphine score: %1").replace(
                     "%1", score + f"(#{self.s['scoreRank']})")
                 RichToolTip.showText(e.globalPos(), head + "\n" + self.tr(
@@ -239,7 +247,8 @@ class DetailPlayerRow(QWidget):
         tag = f"#{s['tagLine']}" if s.get('tagLine') else ""
         tagFont = textFont(11)
         tagMetrics = QFontMetrics(tagFont)
-        tagW = min(tagMetrics.horizontalAdvance(tag), 56) if tag else 0
+        # the tag's real width rounded up, so that a short tag is drawn whole; at most 56
+        tagW = min(math.ceil(QFontMetricsF(tagFont).horizontalAdvance(tag)), 56) if tag else 0
         name = metrics.elidedText(s.get('summonerName') or '?', Qt.ElideRight,
                                   int(nw - 8 - tagW - (2 if tag else 0)))
         nameBox = QRectF(nx, h / 2 - 20, nw - 8, 20) if rank else QRectF(nx, 0, nw - 8, h)
@@ -311,8 +320,10 @@ class DetailPlayerRow(QWidget):
         wx, ww = cols['wards']
         drawText(p, line(top, wx, ww), str(s.get('controlWards', 0)), numberFont(13), ink,
                  Qt.AlignCenter)
-        drawText(p, line(bottom, wx, ww), f"{s.get('wardsPlaced', 0)} / {s.get('wardsKilled', 0)}",
-                 numberFont(12, 400), muted, Qt.AlignCenter)
+        # OP.GG gives no wards killed: its games show the wards placed alone
+        wards = str(s.get('wardsPlaced', 0)) if s.get('source') == 'opgg' \
+            else f"{s.get('wardsPlaced', 0)} / {s.get('wardsKilled', 0)}"
+        drawText(p, line(bottom, wx, ww), wards, numberFont(12, 400), muted, Qt.AlignCenter)
 
         # 补刀 / 每分钟
         csx, csw = cols['cs']

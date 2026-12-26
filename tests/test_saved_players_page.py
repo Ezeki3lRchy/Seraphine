@@ -1,6 +1,7 @@
 """Saved players page and star button, built on the offscreen platform (no window on screen,
 no client): rows follow the store, the filter hides rows and turns off reordering, notes
-and removals are stored, a drag release is not a click, and rows only open with a client."""
+and removals are stored, a drag release is not a click, and a row asks for its player with
+and without a client (the main window decides how the player is opened)."""
 import os
 import tempfile
 import unittest
@@ -85,13 +86,13 @@ class SavedPlayersPageTest(unittest.TestCase):
         self.page.list.orderChanged.emit(['a', 'b'])
         self.assertEqual([e['puuid'] for e in sp.entries()], ['a', 'b'])
 
-    def test_row_opens_career_only_with_a_client(self):
+    def test_row_asks_for_its_player_with_and_without_a_client(self):
         row = self.page.rows()[0]
         row.openRequested.emit(row.puuid)
-        self.assertEqual(self.opened, [])
+        self.assertEqual(self.opened, ['b'])
         self.page.setClientConnected(True)
         row.openRequested.emit(row.puuid)
-        self.assertEqual(self.opened, ['b'])
+        self.assertEqual(self.opened, ['b', 'b'])
 
     def mouse(self, widget, kind, y, buttons, button=Qt.LeftButton, x=20):
         local = QPointF(x, y)

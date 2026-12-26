@@ -236,6 +236,13 @@ class Config(QConfig):
         "Other", "SearchHistory", ""
     )
 
+    # The signed-in account of the last client session on a server OP.GG covers:
+    # {'gameName', 'tagLine', 'region', 'puuid'}, or {} when there is none. Always set as
+    # a whole new dict. Only in config.json, no settings card (see opgg_source)
+    opggAccount = ConfigItem("Other", "OpggAccount", {})
+    # The OP.GG region code of the last player lookup made with the client closed, or ""
+    opggLookupRegion = ConfigItem("Other", "OpggLookupRegion", "")
+
     enableGameStartMinimize = ConfigItem("General",
                                          "EnableGameStartMinimize", False,
                                          BoolValidator())

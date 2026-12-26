@@ -601,21 +601,26 @@ class CareerGameRow(ColorAnimationFrame):
 
         # OP Score (0 ~ 10, app/lol/tools.py opScore); 重开 / 评分没取到时为 None, 不画
         self.opScore = None if game.get('remake') else game.get('opScore')
+        # a row from OP.GG carries OP.GG's own score and no vision score
+        fromOpgg = game.get('source') == 'opgg'
         scoreTips = []
         if game.get('scoreRank'):
             score = "" if self.opScore is None else f"{self.opScore:.1f}  "
-            scoreTips.append(self.tr("Seraphine score: %1").replace(
-                "%1", score + f"(#{game['scoreRank']} / {game['scorePlayers']})"))
-            scoreTips.append(self.tr(
-                "0-10 rating of kill participation, damage, KDA, damage taken, gold and "
-                "vision vs. everyone in the game; an average game is about 5.5."))
+            ranked = score + f"(#{game['scoreRank']} / {game['scorePlayers']})"
+            if fromOpgg:
+                scoreTips.append(self.tr("OP.GG score: %1").replace("%1", ranked))
+            else:
+                scoreTips.append(self.tr("Seraphine score: %1").replace("%1", ranked))
+                scoreTips.append(self.tr(
+                    "0-10 rating of kill participation, damage, KDA, damage taken, gold and "
+                    "vision vs. everyone in the game; an average game is about 5.5."))
             scoreTips.append(self.tr(
                 "MVP: best score on the winning team, SVP: best on the losing team"))
         self.scoreTip = "\n".join(scoreTips)
-        self.statsTip = "\n".join(
-            [self.tr("Damage: %1").replace("%1", f"{game.get('damage', 0):,}"),
-             self.tr("Vision: %1").replace("%1", str(game.get('visionScore', 0)))]
-            + scoreTips)
+        statsTips = [self.tr("Damage: %1").replace("%1", f"{game.get('damage', 0):,}")]
+        if not fromOpgg:
+            statsTips.append(self.tr("Vision: %1").replace("%1", str(game.get('visionScore', 0))))
+        self.statsTip = "\n".join(statsTips + scoreTips)
 
         self._cacheKey = None
         self.update()

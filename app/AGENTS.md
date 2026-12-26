@@ -11,7 +11,7 @@ shared infrastructure (`common/`), and static assets (`resource/`).
 ## Subdirectories
 | Directory | Purpose |
 |-----------|---------|
-| `lol/` | LoL data layer: LCU + SGP connector, champion/ARAM data, opgg client, process listener (see `lol/AGENTS.md`) |
+| `lol/` | LoL data layer: LCU + SGP connector, champion/ARAM data, opgg client, the OP.GG player pages and the Community Dragon game data used while no client is connected (`opgg_source.py`, `static_source.py`), process listener (see `lol/AGENTS.md`) |
 | `common/` | Shared infra: config, logging, icons, stylesheets, the `SignalBus`, updater, utils (see `common/AGENTS.md`) |
 | `components/` | Reusable PySide6-Fluent-Widgets widgets (avatars, champion icons, message boxes, setting cards, …) (see `components/AGENTS.md`) |
 | `view/` | Top-level windows and tabbed interfaces (career, game info, search, settings, opgg) (see `view/AGENTS.md`) |
@@ -41,6 +41,8 @@ shared infrastructure (`common/`), and static assets (`resource/`).
 - `start()` makes `stateSemaphore` and `iconSemaphore` the same object as `semaphore` unless `config.json` under `config_dir()` holds `"Debug": {"SeparateSlots": true}` (`cfg.separateSlots`, no settings card, read by each `start()`, so a change needs a restart), in which case each is its own one-slot semaphore from `perf_log.semaphore`, so champ-select actions and icon downloads never queue behind match history; `close()` sets all three to None.
 - `laneSemaphore(lane)` in `lol/connector.py` returns the lane's own attribute (None while the connector is closed or not started), so a connection set up without `start()`, as in the request tests, sets all three slots to one object, as `start()` does with the switch off.
 - An icon download reads the whole body, writes `<path>.part` and renames it onto the path, so an icon file is never partial or empty; a non-200 answer or an empty body writes nothing and logs one warning line with the status, and the getter returns its path as for a downloaded icon (the widget shows a blank icon, the next call downloads again); the tests are `tests/test_connector_slots.py`.
+- `connector.hasClientData` is True from the moment `start()` has loaded the client's own manager until the next `__reset`; while it is False, `connector.manager` is None or the manager that `lol/static_source.py` built from the Community Dragon mirror: `__reset` takes `static_source.manager` as it is then, and code that has awaited `static_source.ensureLoaded()` calls `connector.adoptStaticManager()`, which takes it only while no client data is loaded, so a connected client keeps its own manager.
+- Without client data and while `connector.manager` is `static_source.manager`, the rune, profile, item, augment, summoner spell and champion icon getters make no client request and use no retry or semaphore: they return the local path when that file exists and is not empty, else download the icon from the Community Dragon mirror with `static_source.downloadIcon` (the same `.part` rule, one download per target path, at most 8 at a time) and return the path; a transport error or a timeout raises `StaticDataError`, the splash getter and a connector with any other manager or none raise the not-ready `ReferenceError` of a closed connector, and the tests are `tests/test_connector_offline_icons.py`.
 
 ### Testing Requirements
 Behavior against the real client needs a logged-in LoL client (LCU), but the logic is unit-tested

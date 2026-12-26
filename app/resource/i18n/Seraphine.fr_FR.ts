@@ -661,6 +661,10 @@ Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et
 <context>
     <name>CareerGameRow</name>
     <message>
+        <source>OP.GG score: %1</source>
+        <translation>Score OP.GG : %1</translation>
+    </message>
+    <message>
         <source>Remake</source>
         <translation>Refaire</translation>
     </message>
@@ -743,6 +747,82 @@ Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et
 </context>
 <context>
     <name>CareerInterface</name>
+    <message>
+        <source>Retry</source>
+        <translation>Réessayer</translation>
+    </message>
+    <message>
+        <source>Open on OP.GG</source>
+        <translation>Ouvrir sur OP.GG</translation>
+    </message>
+    <message>
+        <source>Opens this player&apos;s OP.GG page in your browser. Press Update there, then press Refresh here.</source>
+        <translation>Ouvre la page OP.GG de ce joueur dans votre navigateur. Lancez la mise à jour sur cette page, puis cliquez ici sur Actualiser.</translation>
+    </message>
+    <message>
+        <source>The League client is not connected.
+Search for a player as name#tag to see their rank and recent games from OP.GG.
+OP.GG has no data for Chinese servers.</source>
+        <translation>Le client League n’est pas connecté.
+Recherchez un joueur au format name#tag pour voir son rang et ses parties récentes d’après OP.GG.
+OP.GG n’a pas de données pour les serveurs chinois.</translation>
+    </message>
+    <message>
+        <source>Data from OP.GG (%1)</source>
+        <translation>Données d’OP.GG (%1)</translation>
+    </message>
+    <message>
+        <source>Data from OP.GG (%1), last updated there %2</source>
+        <translation>Données d’OP.GG (%1). Dernière mise à jour sur OP.GG : %2</translation>
+    </message>
+    <message>
+        <source>Could not download the item and champion data. Check the network connection, then press Retry.</source>
+        <translation>Impossible de télécharger les données des objets et des champions. Vérifiez la connexion réseau, puis cliquez sur Réessayer.</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>Invocateur introuvable</translation>
+    </message>
+    <message>
+        <source>OP.GG has no %1 in %2. The player may have changed their Riot ID.</source>
+        <translation>OP.GG ne trouve pas %1 dans la région %2. Ce joueur a peut-être changé de Riot ID.</translation>
+    </message>
+    <message>
+        <source>OP.GG request failed</source>
+        <translation>Échec de la requête OP.GG</translation>
+    </message>
+    <message>
+        <source>Could not load this player from OP.GG. Check the network connection, then press Refresh.</source>
+        <translation>Impossible de charger ce joueur depuis OP.GG. Vérifiez la connexion réseau, puis cliquez sur Actualiser.</translation>
+    </message>
+    <message>
+        <source>Could not load this player from OP.GG. Check the network connection, then press Retry.</source>
+        <translation>Impossible de charger ce joueur depuis OP.GG. Vérifiez la connexion réseau, puis cliquez sur Réessayer.</translation>
+    </message>
+    <message>
+        <source>Other mode</source>
+        <translation>Autre mode</translation>
+    </message>
+    <message>
+        <source>No Arena details</source>
+        <translation>Pas de détails pour Arena</translation>
+    </message>
+    <message>
+        <source>OP.GG does not provide the details of Arena games.</source>
+        <translation>OP.GG ne fournit pas les détails des parties Arena.</translation>
+    </message>
+    <message>
+        <source>Could not load the matches from OP.GG.</source>
+        <translation>Impossible de charger les parties depuis OP.GG.</translation>
+    </message>
+    <message>
+        <source>OP.GG has no recent matches for this player.</source>
+        <translation>OP.GG n’a aucune partie récente pour ce joueur.</translation>
+    </message>
+    <message>
+        <source>Could not show %1 of the listed games.</source>
+        <translation>Parties de la liste impossibles à afficher : %1</translation>
+    </message>
     <message>
         <source>Connecting...</source>
         <translation>Connexion…</translation>
@@ -955,6 +1035,30 @@ Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et
 </context>
 <context>
     <name>ChampionStatsView</name>
+    <message>
+        <source>Champions played this season, most played first. Champions with fewer than %1 games are faded.</source>
+        <translation>Les champions joués cette saison sont triés par nombre de parties. Les champions avec moins de %1 parties sont grisés.</translation>
+    </message>
+    <message>
+        <source>Average OP.GG score of the listed games.</source>
+        <translation>Score OP.GG moyen des parties de la liste.</translation>
+    </message>
+    <message>
+        <source>Damage to champions per minute.</source>
+        <translation>Dégâts infligés aux champions par minute.</translation>
+    </message>
+    <message>
+        <source>Listed games played since January 1 show up here.</source>
+        <translation>Les parties de la liste jouées depuis le 1er janvier s’affichent ici.</translation>
+    </message>
+    <message>
+        <source>Games played, wins and losses. Remakes, custom games, Arena and &quot;Other mode&quot; games are not counted.</source>
+        <translation>Parties jouées, victoires et défaites. Les parties relancées, personnalisées, en Arena et «&#xa0;Autre mode&#xa0;» sont exclues.</translation>
+    </message>
+    <message>
+        <source>Remakes, custom games, Arena and &quot;Other mode&quot; games are not counted in this view.</source>
+        <translation>Les parties relancées, personnalisées, en Arena et «&#xa0;Autre mode&#xa0;» sont exclues de cette vue.</translation>
+    </message>
     <message>
         <source>Matchups, score, lane details and kill participation are not available for this account right now.</source>
         <translation>Les duels, scores, détails de lane et participations aux éliminations sont indisponibles pour ce compte.</translation>
@@ -1508,6 +1612,10 @@ Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et
 <context>
     <name>DetailPlayerRow</name>
     <message>
+        <source>OP.GG score: %1</source>
+        <translation>Score OP.GG : %1</translation>
+    </message>
+    <message>
         <source>Seraphine score: %1</source>
         <translation>Score Seraphine&#xa0;: %1</translation>
     </message>
@@ -1739,6 +1847,14 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
 </context>
 <context>
     <name>GameDetailView</name>
+    <message>
+        <source>Could not load this game from OP.GG.</source>
+        <translation>Impossible de charger cette partie depuis OP.GG.</translation>
+    </message>
+    <message>
+        <source>Other mode</source>
+        <translation>Autre mode</translation>
+    </message>
     <message>
         <source>Get game infomation failed</source>
         <translation>Impossible de charger les détails de la partie</translation>
@@ -2967,6 +3083,34 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
 <context>
     <name>MainWindow</name>
     <message>
+        <source>LoL client not connected</source>
+        <translation>Client LoL déconnecté</translation>
+    </message>
+    <message>
+        <source>Start the LoL client to open this player.</source>
+        <translation>Lancez le client LoL pour ouvrir le profil de ce joueur.</translation>
+    </message>
+    <message>
+        <source>Start the LoL client to open a saved player&apos;s career.</source>
+        <translation>Lancez le client LoL pour ouvrir le profil d’un joueur enregistré.</translation>
+    </message>
+    <message>
+        <source>Summoner not found</source>
+        <translation>Invocateur introuvable</translation>
+    </message>
+    <message>
+        <source>OP.GG has no %1 in %2. Start the LoL client to open this player.</source>
+        <translation>OP.GG ne trouve pas %1 dans la région %2. Lancez le client LoL pour ouvrir le profil de ce joueur.</translation>
+    </message>
+    <message>
+        <source>OP.GG request failed</source>
+        <translation>Échec de la requête OP.GG</translation>
+    </message>
+    <message>
+        <source>Check the network connection and try again.</source>
+        <translation>Vérifiez la connexion réseau et réessayez.</translation>
+    </message>
+    <message>
         <source>Start</source>
         <translation>Démarrage</translation>
     </message>
@@ -3617,6 +3761,22 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
 </context>
 <context>
     <name>PlayStyleView</name>
+    <message>
+        <source>Sample: the listed games played since January 1, newest first. Remakes, custom games (practice tool, custom lobbies) and &quot;Other mode&quot; games are not counted.</source>
+        <translation>L’échantillon couvre les parties de la liste jouées depuis le 1er janvier, des plus récentes aux plus anciennes. Les parties relancées, personnalisées (entraînement, salons privés) et «&#xa0;Autre mode&#xa0;» sont exclues.</translation>
+    </message>
+    <message>
+        <source>Games in the sample. Remakes, custom games (practice tool, custom lobbies) and &quot;Other mode&quot; games are not counted.</source>
+        <translation>Nombre de parties de l’échantillon. Les parties relancées, personnalisées (entraînement, salons privés) et «&#xa0;Autre mode&#xa0;» sont exclues.</translation>
+    </message>
+    <message>
+        <source>Custom games and &quot;Other mode&quot; games are not counted.</source>
+        <translation>Les parties personnalisées et «&#xa0;Autre mode&#xa0;» sont exclues.</translation>
+    </message>
+    <message>
+        <source>From OP.GG&apos;s list a game counts only when you had the best score of the whole game; other games count once you open them.</source>
+        <translation>Une partie de la liste d’OP.GG ne compte que si vous avez eu le meilleur score de toute la partie&#xa0;; les autres comptent une fois ouvertes.</translation>
+    </message>
     <message>
         <source>%1h %2m</source>
         <translation>%1&#xa0;h %2&#xa0;min</translation>
@@ -4575,6 +4735,10 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
 <context>
     <name>SaveStarButton</name>
     <message>
+        <source>Start the LoL client to save this player.</source>
+        <translation>Lancez le client LoL pour enregistrer ce joueur.</translation>
+    </message>
+    <message>
         <source>Remove from saved players</source>
         <translation>Retirer des joueurs enregistrés</translation>
     </message>
@@ -4652,17 +4816,45 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <source>No saved player matches the filter.</source>
         <translation>Aucun joueur enregistré ne correspond au filtre.</translation>
     </message>
-    <message>
-        <source>LoL client not connected</source>
-        <translation>Client LoL déconnecté</translation>
-    </message>
-    <message>
-        <source>Start the LoL client to open a saved player&apos;s career.</source>
-        <translation>Lancez le client LoL pour ouvrir le profil d’un joueur enregistré.</translation>
-    </message>
 </context>
 <context>
     <name>SearchInterface</name>
+    <message>
+        <source>Region</source>
+        <translation>Région</translation>
+    </message>
+    <message>
+        <source>Riot ID as name#tag</source>
+        <translation>Riot ID au format name#tag</translation>
+    </message>
+    <message>
+        <source>Tag needed</source>
+        <translation>Tag manquant</translation>
+    </message>
+    <message>
+        <source>Type the Riot ID as name#tag, for example Name#NA1.</source>
+        <translation>Saisissez le Riot ID au format name#tag, par exemple Name#NA1.</translation>
+    </message>
+    <message>
+        <source>Region needed</source>
+        <translation>Région manquante</translation>
+    </message>
+    <message>
+        <source>Choose the player&apos;s region in the box next to the search field.</source>
+        <translation>Choisissez la région du joueur dans la liste à côté du champ de recherche.</translation>
+    </message>
+    <message>
+        <source>OP.GG has no %1 in %2. Check the name, the tag and the region.</source>
+        <translation>OP.GG ne trouve pas %1 dans la région %2. Vérifiez le nom, le tag et la région.</translation>
+    </message>
+    <message>
+        <source>OP.GG request failed</source>
+        <translation>Échec de la requête OP.GG</translation>
+    </message>
+    <message>
+        <source>Check the network connection and try again.</source>
+        <translation>Vérifiez la connexion réseau et réessayez.</translation>
+    </message>
     <message>
         <source>Please input summoner name</source>
         <translation>Nom et tag de l’invocateur du même serveur</translation>
@@ -5118,6 +5310,10 @@ Le chargement pourra prendre plus de temps.</translation>
 </context>
 <context>
     <name>StartInterface</name>
+    <message>
+        <source>With the client closed you can still look up players on the Career page.</source>
+        <translation>Même avec le client fermé, vous pouvez rechercher des joueurs dans Profil.</translation>
+    </message>
     <message>
         <source>Could not start the League client</source>
         <translation>Impossible de lancer le client League</translation>

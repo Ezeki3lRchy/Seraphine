@@ -403,6 +403,80 @@ class ChampionStatsViewTest(unittest.TestCase):
         self.assertEqual([r[2] for r in v.rows()].count('match'), 0)
         v.grab()
 
+    SORT_NOTE = ("\nClick to sort. Sorting by this column lists champions with fewer than "
+                 "%d games after the others." % cs.MIN_GAMES)
+    CLIENT_TIPS = {
+        'champion': "Champions played this season, most played first. Click a champion to see "
+                    "its record against each lane opponent. Champions and matchups with fewer "
+                    "than %d games are faded.\nClick to sort by name." % cs.MIN_GAMES,
+        'score': "Average 0-10 game score in ranked games (Solo/Duo and Flex), computed from "
+                 "the full game data." + SORT_NOTE,
+        'damage': "Damage per minute · share of team damage: damage to champions per minute, "
+                  "and your average share of your team's damage to champions. "
+                  "Summoner's Rift games only." + SORT_NOTE,
+    }
+    OPGG_TIPS = {
+        'champion': "Champions played this season, most played first. Champions with fewer "
+                    "than %d games are faded.\nClick to sort by name." % cs.MIN_GAMES,
+        'score': "Average OP.GG score of the listed games." + SORT_NOTE,
+        'damage': "Damage to champions per minute. Summoner's Rift games only." + SORT_NOTE,
+    }
+
+    def opggSample(self):
+        """
+        Games in the shape of opgg_source.seasonStats: a score and a kill participation per
+        game, and no vision score, multi-kills, lane opponent, lane lead or damage share
+        """
+        missing = dict(opp=None, vision=None, wardsKilled=None, doubleKills=None,
+                       tripleKills=None, quadraKills=None, pentaKills=None, laneLead=None,
+                       damageShare=None)
+        return [g(champ, i % 2 == 0, **missing) for champ, n in ((1, 6), (2, 1))
+                for i in range(n)]
+
+    def test_an_opgg_sample_has_tooltips_for_what_opgg_gives(self):
+        from PySide6.QtCore import QPoint
+        from app.components.champion_stats_widget import ChampionStatsView
+
+        v = ChampionStatsView()
+        v.resize(1600, 100)
+        v.setLoading()
+        v.setSample(self.opggSample(), 'opgg', True)
+        keys = [k for k, _, _ in v.columns(v.width())]
+        self.assertEqual(keys, ['champion', 'games', 'winRate', 'kda', 'kp', 'score', 'damage',
+                                'cs', 'gold'])
+        self.assertEqual(v.hiddenColumns(), [])
+        for key, tip in self.OPGG_TIPS.items():
+            self.assertEqual(v.columnTip(key), tip, key)
+        self.assertEqual(v.columnSub('damage'), "per min")
+        self.assertIsNone(v.note())
+
+        # no champion can be opened, and no tooltip names what an OP.GG sample lacks
+        v.toggleExpanded(1)
+        self.assertEqual([r[2] for r in v.rows()], ['header', 'total', 'champ', 'champ'])
+        absent = ("matchup", "lane opponent", "lane lead", "vision", "team damage",
+                  "full game data", "ranked games")
+        for i, (top, h, _, _, _) in enumerate(v.rows()):
+            for key, x, w in v.columns(v.width()):
+                tip = v.tipText(v.hitTest(QPoint(int(x + w / 2), int(top + h / 2))))
+                self.assertTrue(tip, (i, key))
+                for words in absent:
+                    self.assertNotIn(words, tip.lower(), (i, key))
+        v.grab()
+
+    def test_a_client_sample_keeps_its_tooltips(self):
+        from app.components.champion_stats_widget import ChampionStatsView
+
+        for source in ('match', 'sgp', 'lcu', ''):
+            with self.subTest(source=source):
+                v = ChampionStatsView()
+                v.resize(1600, 100)
+                v.setLoading()
+                # a view that showed an OP.GG sample before shows the client's texts again
+                v.setSample(self.opggSample(), 'opgg', True)
+                v.setSample(self.sample(), source)
+                for key, tip in self.CLIENT_TIPS.items():
+                    self.assertEqual(v.columnTip(key), tip, key)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -385,7 +385,7 @@ class LedgerSettingsTest(unittest.TestCase):
 
     def test_main_window_locks_through_set_client_connected(self):
         fake = types.SimpleNamespace(searchInterface=mock.Mock(), auxiliaryFuncInterface=mock.Mock(),
-                                     savedPlayersInterface=mock.Mock())
+                                     savedPlayersInterface=mock.Mock(), careerInterface=mock.Mock())
         mw.MainWindow._MainWindow__lockInterface(fake)
         fake.auxiliaryFuncInterface.setClientConnected.assert_called_once_with(False)
         fake.auxiliaryFuncInterface.setEnabled.assert_not_called()

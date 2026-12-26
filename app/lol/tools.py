@@ -8,6 +8,7 @@ import asyncio
 
 from .batch import fetchIndexed, gatherOrCancel
 from .exceptions import SummonerRankInfoNotFound
+from .static_source import StaticDataError
 from .premade import isArena
 from .history_filter import sgpHistoryParticipants
 from .jungle import (SMITE_SPELL_ID, isAnalyzableGame, isJungleGame, jungleSample,
@@ -587,11 +588,18 @@ async def parseGameDetailData(puuid, game, *, overview=False):
     # 评分 / 名次 / MVP SVP / 参团率 (与战绩页同一套评分); 斗魂竞技场不评
     players = lcuDetailPlayers(game)
     if players and queueId not in (1700, 1710):
-        try:
-            modelScores = await opscoreModel.scoresForLcuDetail(game)
-        except Exception:
-            modelScores = None
-        scores = scoreGameParticipants(players, modelScores)
+        modelRanks = None
+        if 'opggScores' in game:
+            # an OP.GG game carries OP.GG's own scores and score ranks (None for a remake):
+            # no model request
+            modelScores = game['opggScores']
+            modelRanks = game.get('opggRanks')
+        else:
+            try:
+                modelScores = await opscoreModel.scoresForLcuDetail(game)
+            except Exception:
+                modelScores = None
+        scores = scoreGameParticipants(players, modelScores, modelRanks)
         for team in teams.values():
             for summoner in team['summoners']:
                 result = scores.get(summoner['participantId'])
@@ -1228,6 +1236,26 @@ async def parseGameInfoByGameflowSession(session, currentSummonerId, side, useSG
 async def parseGamesDataConcurrently(games):
     tasks = [parseGameData(game) for game in games]
     return await asyncio.gather(*tasks)
+
+
+async def parseListedGames(games):
+    """
+    Rows of the listed games of an OP.GG page: (rows in list order, number left out).
+    A game whose parsing raises is left out and counted, so one bad game does not empty
+    the page. Missing static data (StaticDataError) is not a bad game: it is raised
+    """
+    async def parse(game):
+        try:
+            return await parseGameData(game)
+        except StaticDataError:
+            raise
+        except Exception as e:
+            logger.warning(f"a listed game was left out: {type(e).__name__}", TAG)
+            return None
+
+    rows = await gatherOrCancel(*(parse(game) for game in games))
+    kept = [row for row in rows if row is not None]
+    return kept, len(rows) - len(kept)
 
 
 def historyQueueFilter(queueId):

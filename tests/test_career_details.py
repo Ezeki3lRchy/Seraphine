@@ -774,7 +774,8 @@ class CareerSecondStageTest(NetworkTestCase):
 
         async def main():
             page = self.view
-            window = SimpleNamespace(careerInterface=page, checkAndSwitchTo=mock.Mock())
+            window = SimpleNamespace(careerInterface=page, checkAndSwitchTo=mock.Mock(),
+                                     isClientProcessRunning=True)
             self.season.return_value = ([dict(self.games[0], position='TOP'),
                                          dict(self.games[1], position='JUNGLE')], 'match', {})
             await page.updateInterface(puuid=PUUID)

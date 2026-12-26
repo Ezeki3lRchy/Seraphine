@@ -101,6 +101,8 @@ class ChampionStatsView(QFrame):
         self.games = []
         self.source = ""
         self.capped = False
+        # one line in the place of the empty state's two lines (the sample could not be loaded)
+        self.notice = None
         self.profiles = {}
         self.queueId = None
         self.sortKey, self.sortDesc = 'games', True
@@ -134,6 +136,7 @@ class ChampionStatsView(QFrame):
     def setLoading(self):
         """another summoner / refresh: filter, sort and expanded rows reset"""
         self.state = 'loading'
+        self.notice = None
         self.games, self.profiles = [], {}
         self._dataVersion += 1
         self.queueId = None
@@ -142,8 +145,14 @@ class ChampionStatsView(QFrame):
         self.icons, self.names = {}, {}
         self._relayout()
 
-    def setEmpty(self):
+    def setEmpty(self, source="", notice=None):
+        """
+        no season games; source: as in setSample, it picks the hint of the empty state;
+        notice: a line to show in the place of the empty state's two lines
+        """
         self.state = 'empty'
+        self.source = source
+        self.notice = notice
         self.games, self.profiles = [], {}
         self._dataVersion += 1
         self._relayout()
@@ -158,6 +167,7 @@ class ChampionStatsView(QFrame):
         self.games = games or []
         self.source = source
         self.capped = capped
+        self.notice = None
         self.profiles = champion_stats.buildAll(self.games)
         self._dataVersion += 1
         if self.profiles.get(None) is None:
@@ -579,6 +589,19 @@ class ChampionStatsView(QFrame):
             'multi': self.tr("Double, triple, quadra and penta kills, added up over the "
                              "games."),
         }
+        if self.source == 'opgg':
+            # a sample from OP.GG: OP.GG's own score of every listed game, no lane
+            # opponents and no share of the team's damage
+            tips['champion'] = self.tr(
+                "Champions played this season, most played first. Champions with fewer "
+                "than %1 games are faded.").replace("%1", str(SMALL)) + "\n" + \
+                self.tr("Click to sort by name.")
+            tips['score'] = self.tr("Average OP.GG score of the listed games.")
+            tips['damage'] = self.tr("Damage to champions per minute.") + " " + rift
+            # a game of a mode Seraphine does not know has no queue: left out like a custom game
+            tips['games'] = self.tr("Games played, wins and losses. Remakes, custom games, "
+                                    "Arena and \"Other mode\" games are not counted.") + \
+                "\n" + self.tr("Click to sort.")
         tip = tips[key]
         if key not in ('champion', 'games'):
             tip += "\n" + self.sortNote()
@@ -663,6 +686,11 @@ class ChampionStatsView(QFrame):
             return self.tr("KDA %1  ·  %2 per game").replace("%1", main).replace("%2", sub)
         have = r[NEEDS[key]]
         if not have:
+            if self.source == 'opgg' and key in ('damage', 'cs', 'gold'):
+                # OP.GG gives these three for every game: a row without them has no game
+                # on Summoner's Rift, the only games these columns count
+                return self.tr("%1: %2").replace("%1", title).replace(
+                    "%2", self.tr("Summoner's Rift games only."))
             return self.tr("%1: %2").replace("%1", title).replace(
                 "%2", self.tr("not known for these games"))
         text = self.tr("%1: %2").replace("%1", title).replace("%2", main)
@@ -743,9 +771,19 @@ class ChampionStatsView(QFrame):
     def emptyTexts(self):
         if self.state == 'loading':
             return self.tr("Loading the season sample..."), None
+        if self.notice:
+            return self.notice, None
+        if self.games and self.source == 'opgg':
+            return self.tr("No season games to show here."), \
+                self.tr("Remakes, custom games, Arena and \"Other mode\" games are not "
+                        "counted in this view.")
         if self.games:
             return self.tr("No season games to show here."), \
                 self.tr("Remakes, custom games and Arena are not counted in this view.")
+        if self.source == 'opgg':
+            # a sample from OP.GG is the games of OP.GG's list, with no patch filter
+            return self.tr("No season games yet."), \
+                self.tr("Listed games played since January 1 show up here.")
         return self.tr("No season games yet."), \
             self.tr("Games played since January 1 on the current patch show up here.")
 

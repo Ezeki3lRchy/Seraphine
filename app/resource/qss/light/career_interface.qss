@@ -122,6 +122,12 @@ SummonerName[pressed=true] {
     color: rgba(0, 0, 0, 0.6);
 }
 
+/* the text shown in the place of the page while no client is connected */
+#hintLabel {
+    font: 15px 'Segoe UI', 'Microsoft YaHei';
+    color: rgba(0, 0, 0, 0.75);
+}
+
 #bigNumberLabel {
     font: bold 22px 'Segoe UI', 'Microsoft YaHei';
 }

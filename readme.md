@@ -28,7 +28,7 @@ See the [release notes](document/notice.md) for changes by version.
 - 🎮 **Champ select on autopilot**: auto-accept matches, auto-pick and auto-ban in champ select, auto-accept champion-swap requests.
 - **Solo/Duo scouting** shows allies during champion select when Seraphine can identify them, including in Streamer Mode.
   Opponents appear as the game loads.
-- 📊 **Auto-scout every lobby**: the same player cards in normal queues, Flex, ARAM and custom games, plus on-demand lookups for any same-server summoner.
+- 📊 **Auto-scout every lobby**: the same player cards in normal queues, Flex, ARAM and custom games, plus on-demand lookups for any same-server summoner, and for players of non-Chinese servers while the client is closed.
 - 🧠 **One-click OP.GG runes &amp; builds**: auto-show tier lists, builds and skill order, apply runes in one click; ARAM champion buffs when you hover a teammate's portrait in champ select.
 - ⏱️ **In-game panels** include a team lead chart with a match-wide item value ranking and a cooldown ledger for enemy abilities, summoner spells (including Hexflash) and items.
   Click an ability, spell or item to start its timer.
@@ -82,6 +82,7 @@ python main.py
 ```
 
 > `python main.py --version` prints the version without launching the client — handy as a smoke test. Full functionality requires a logged-in League of Legends client (LCU); CN-server match history additionally needs a CN client session (an SGP token).
+> With the client closed, the Career page can still show players of non-Chinese servers, with data from OP.GG.
 
 ### Connect to League
 
@@ -113,6 +114,7 @@ The configuration directory also holds your local recording index, notes and cli
 ## Feature overview (work in progress) 🥰
 - Match-history lookup (Teamfight Tactics not supported)
   - Look up summoners on the same server ✅
+  - Look up players of non-Chinese servers with the client closed, from OP.GG ✅
   - Auto-look-up teammates after entering champ select ✅
   - Auto-look-up opponents after the game starts ✅
 
@@ -309,7 +311,9 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
 - **Premade groups and saved notes**: on the game info page, players who were on the same team in at least 5 of their recent loaded games are marked as one premade group, and a party the client reports is always shown. Your note on a saved player shows on their card. Ported from League Akari (MIT).
 - **Match history filters**: on the Career page, filter by result, time range, champion, position and the players a game was played with; *Clean samples* keeps matched games of 10 minutes or more without remakes, aborted games or bot games. Ported from League Akari (MIT).
 - **Post-game and chat automation** (all off by default, in *Auxiliary Functions*): auto honor, auto play again, auto matchmaking, auto reply while Away, and an ARAM message that says which side your team is on. Ported from League Akari (MIT).
-- **Saved players**: click the star next to a player's name on the Career or Search page to save them; the **Saved players** page in the sidebar lists them (up to 100) with their last-seen rank and a short note of your own, and a click opens that player's Career page without typing their Riot ID. Drag rows to reorder, filter by name or note. The list is stored on this computer only (`saved_players.json` next to `config.json`) and stays readable with the client closed; opening a player needs the client, and a player the current client cannot load (another server, or a deleted account) keeps their last known name.
+- **Saved players**: click the star next to a player's name on the Career or Search page to save them; the **Saved players** page in the sidebar lists them (up to 100) with their last-seen rank and a short note of your own, and a click opens that player's Career page without typing their Riot ID.
+  Drag rows to reorder, filter by name or note.
+  The list is stored on this computer only (`saved_players.json` next to `config.json`) and stays readable with the client closed; a player whose region is known then opens from OP.GG, any other player needs the client, and a player the current client cannot load (another server, or a deleted account) keeps their last known name.
 - **Peak LP**: the Solo/Duo and Flex rank cards in Career show LP beside this season's peak, such as "Grandmaster 812 LP".
   The LP comes from OP.GG, because the League client gives only the name of the peak rank.
   If the player is at that rank now with more LP than OP.GG's number, the card shows the current LP.
@@ -323,6 +327,22 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
 - **Faster start-up and browsing**: cached icons skip the request queue, the connector initialises in parallel, and match details are fetched once and reused.
 - **Five interface languages** cover the settings, match history, OP.GG builds, overlays and update prompts, including rank names and relative times.
 - **Keeps running after an error**: an unexpected error shows a notice with *Copy details* instead of closing the app, a failed connection to the game client is retried from the waiting screen, and champ select always follows the newest event.
+- **Player pages with the client closed**: with no League client connected, the Career page shows players of non-Chinese servers with data from OP.GG.
+  Type a Riot ID as name#tag in the search field on the Career page, choose the region in the box next to it and press Enter.
+  The page shows the rank cards, the newest 20 games with OP.GG's own scores, and all ten players of a game when you open its row.
+  Seraphine remembers the last account you signed in with on a non-Chinese server: the Career page opens it the first time you go there with the client closed, and **Back to me** returns to it.
+  A saved player opens from OP.GG when Seraphine knows their region.
+  It stores the region when you save or open a player while a client of a non-Chinese server is connected, and uses your remembered account's region for a player saved in an earlier version.
+  Saving a player on a page from OP.GG stores that page's region.
+  Looking a player up does not update OP.GG's data, and the page header says when OP.GG last updated the player.
+  To update, choose **Open on OP.GG**, press Update on that web page, then press **Refresh** in Seraphine.
+  Limits: no Chinese servers; at most 20 games, with no **Load more**; no **Build** or **Graphs** tab; no details for Arena games; no **Recent teammates** and no **Played with** filter; boots in the role-quest slot are not shown; a game's MVP / SVP badge shows only when the player had the best score of the whole game, or after you open the game's row; no **Tier graph** except for your remembered account and a saved player opened from the **Saved players** page; saving a new player other than your own remembered account needs the client.
+  The Play style and Champions views count only the listed games of this season.
+  The Performance panel compares the listed games with the season's ranked win rate from the rank.
+  Seraphine sends the Riot ID and region of each player you open to OP.GG, and OP.GG's id of a game when you open its row.
+  It downloads item, rune, spell and champion data and their icons from CommunityDragon.
+  It saves the remembered account (name, tag, region and player id) and the last lookup region in `config.json`, and copies of the game data in the `static` folder next to it.
+  **Settings → General → Delete cache** removes those copies.
 
 ## FAQ 🧐
 
@@ -346,6 +366,10 @@ Seraphine loads rank and history separately.
 Check **Settings → Functions → Filter history by mode** and compare the player's recent games in **Career**.
 A filtered ranked history with no matches and a failed history request can both leave the list empty.
 With no games to summarize, the card can show **Recent 0.00 KDA** even for an active player.
+
+With the client closed, the rank and the games on a Career page both come from OP.GG.
+The list is then empty when OP.GG lists no recent games for the player or the request for the games failed, and the page says which.
+If OP.GG's data is old, choose **Open on OP.GG**, press Update on that web page, then press **Refresh** in Seraphine.
 
 ### Where can I see a champion's win rate?
 

@@ -99,6 +99,7 @@ class MatchTest(unittest.IsolatedAsyncioTestCase):
 
         client = LolClientConnector()
         client.manager = self.conn.manager
+        client.hasClientData = True
         client.server = 'NA1'
         client.semaphore = asyncio.Semaphore(1)
         partial = detail()
