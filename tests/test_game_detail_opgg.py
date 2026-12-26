@@ -4,6 +4,7 @@ button's rule for a player that cannot be saved without the client.
 No test makes a network request and none needs a client: see tests/test_career_opgg.py for
 the fakes (OP.GG answers from fixtures, a connector that raises on any data request).
 """
+import math
 import os
 import unittest
 from unittest import mock
@@ -185,17 +186,25 @@ class TagTest(DetailCase):
         return text, width, font
 
     def test_a_short_tag_is_drawn_whole_in_a_box_as_wide_as_its_text(self):
+        """the box is the tag's real width rounded up to the next whole pixel, at most 56"""
         self.listed()
         run(self.view.loadMatch(SOLO, PLAYER))
         row = self.players()[0]
+        whole = []
         for tag in ('NA1', 'NA2', 'EUW', 'KR1', 'LoL', 'TEST', '00000', 'FURRY'):
             with self.subTest(tag=tag):
                 text, width, font = self.tagDrawn(row, tag)
+                real = QFontMetricsF(font).horizontalAdvance('#' + tag)
+                if math.ceil(real) > 56:
+                    # the fonts of this platform make the tag wider than the limit
+                    self.assertEqual(width, 56)
+                    self.assertTrue(text.startswith('#') and text.endswith('\u2026'), text)
+                    continue
                 self.assertEqual(text, '#' + tag)
-                # the text's real width, rounded up to the next whole pixel
-                real = QFontMetricsF(font).horizontalAdvance(text)
-                self.assertGreaterEqual(width, real)
-                self.assertLess(width - real, 1)
+                self.assertEqual(width, math.ceil(real))
+                whole.append(tag)
+        # the shortest tags fit the limit with any font the tests run with
+        self.assertIn('NA1', whole)
 
     def test_a_tag_wider_than_the_limit_is_still_cut(self):
         self.listed()

@@ -33,6 +33,7 @@ from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import QApplication
 
 from app.components import champion_stats_widget, paint, play_style_widget
@@ -169,8 +170,21 @@ def championsView(games, source, capped=True):
     return view
 
 
+class WholeText(QFontMetrics):
+    """
+    Font metrics that shorten no text. The tests read which texts a view paints; whether a
+    text fits its place depends on the fonts of the platform the tests run on
+    """
+
+    def elidedText(self, text, *args):
+        return text
+
+
 def paintedTexts(view):
-    """every string the view draws in one full repaint of its card, in drawing order"""
+    """
+    every string the view draws in one full repaint of its card, in drawing order, each one
+    whole (see WholeText)
+    """
     module = {PlayStyleView: play_style_widget, ChampionStatsView: champion_stats_widget}[type(view)]
     texts, errors = [], []
     real = paint.drawText
@@ -181,7 +195,8 @@ def paintedTexts(view):
 
     # the views draw with their own drawText name; drawRuns draws with the one of `paint`
     with mock.patch.object(paint, 'drawText', record), \
-            mock.patch.object(module, 'drawText', record):
+            mock.patch.object(module, 'drawText', record), \
+            mock.patch.object(module, 'QFontMetrics', WholeText):
         if isinstance(view, PlayStyleView):
             view.resize(view.width(), view.layoutHeight(view.width()))
             view._dirty()
