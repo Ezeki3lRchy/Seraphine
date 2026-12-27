@@ -303,6 +303,9 @@ class Config(QConfig):
     enableSilent = ConfigItem(
         "General", "EnableSilent", False, BoolValidator())
 
+    # Volume of the recording player in percent; set in the player, no settings card
+    reviewVolume = RangeConfigItem("Other", "ReviewVolume", 100, RangeValidator(0, 100))
+
     windowSize = OptionsConfigItem(
         "Personalization", "WindowSize", DEFAULT_WINDOW_SIZE,
         WindowSizeValidator(WINDOW_SIZES), QSizeSerializer())

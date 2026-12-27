@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from html import escape
 import re
 
-from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import (QAbstractItemView, QFrame, QHBoxLayout, QListWidget, QListWidgetItem, QPushButton,
                                QStyle, QStyledItemDelegate, QToolTip, QWidget)
@@ -29,12 +29,34 @@ def clock_value(text):
     return ((int(hours or 0) * 60 + int(minutes)) * 60 + int(seconds)) * 1000 + int((rest or '').ljust(3, '0'))
 
 
+class _Hint(ToolTipFilter):
+    """
+    Its tooltip belongs to the window the widget is in and is deleted with it. The player's controls
+    move to the full screen and back, so each tooltip lives only while it is shown.
+    """
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.ToolTipChange and self._tooltip is not None:
+            self._tooltip.setText(obj.toolTip())
+        return super().eventFilter(obj, event)
+
+    def hideToolTip(self):
+        super().hideToolTip()
+        if self._tooltip is not None:
+            self._tooltip.deleteLater()
+            self._tooltip = None
+
+
+def hint(widget, text):
+    widget.setToolTip(text)
+    widget.installEventFilter(_Hint(widget, 450, ToolTipPosition.TOP))
+
+
 def tool(icon, text, clicked):
     button = TransparentToolButton(icon)
     button.setFixedSize(34, 34)
-    button.setToolTip(text)
+    hint(button, text)
     button.setAccessibleName(text)
-    button.installEventFilter(ToolTipFilter(button, 450, ToolTipPosition.TOP))
     button.clicked.connect(clicked)
     return button
 
@@ -200,6 +222,14 @@ class ReviewList(QListWidget):
         for button in self.findChildren(_DeleteButton):
             button.setIcon(self.deleteIcon)
 
+    def event(self, event):
+        # Reached with Tab, the list keeps the keys it moves and opens a row with
+        if (event.type() == QEvent.ShortcutOverride and event.key() in (Qt.Key_Up, Qt.Key_Down, Qt.Key_Return, Qt.Key_Enter)
+                and not event.modifiers() & ~Qt.KeypadModifier):
+            event.accept()
+            return True
+        return super().event(event)
+
     def keyPressEvent(self, event):
         if event.key() == Qt.Key_Delete and self.currentItem():
             row = self.currentItem().data(Qt.UserRole)
@@ -262,14 +292,25 @@ class ReviewList(QListWidget):
 
 
 class ReviewScrubber(QWidget):
-    """Two lanes separate automatic events from notes and non-destructive ranges."""
+    """
+    The progress bar. Two lanes separate automatic events from notes and non-destructive ranges.
+
+    A click asks for a place with `seek`. While the pointer drags the handle, `held` is true and
+    `drag` reports each place; letting go asks for the last one with `seek`.
+    """
     seek = Signal(int)
+    drag = Signal(int)
+    holding = Signal(bool)
 
     def __init__(self):
         super().__init__()
         self.duration = 0
         self.position = 0
         self.points = ()
+        self.loop = None  # the repeated part, (from, until) in ms
+        self.held = False
+        self._hover = None  # x of the pointer
+        self._pressed = 0
         self.setFixedHeight(60)
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.StrongFocus)
@@ -277,34 +318,67 @@ class ReviewScrubber(QWidget):
         self.setCursor(Qt.PointingHandCursor)
 
     def setTime(self, position, duration):
-        self.position, self.duration = position, duration
+        self.duration = duration
+        if not self.held:
+            self.position = position
         self.update()
+
+    def _hold(self, held):
+        if held != self.held:
+            self.held = held
+            self.holding.emit(held)
 
     def _x(self, ms):
         return 9 + max(1, self.width() - 18) * min(1, max(0, ms / max(self.duration, 1)))
 
+    def _ms(self, x):
+        return min(self.duration, max(0, round((x - 9) / max(1, self.width() - 18) * self.duration)))
+
     def _pick(self, point):
-        ms = round((point.x() - 9) / max(1, self.width() - 18) * self.duration)
         lane = 0 if point.y() < 24 else 1 if point.y() > 37 else None
         if lane is not None:
             nearest = min((entry for entry in self.points if entry[0] == lane),
                           key=lambda v: abs(self._x(v[1]) - point.x()), default=None)
             if nearest and abs(self._x(nearest[1]) - point.x()) < 7:
                 return nearest[1], nearest[4]
-        return min(self.duration, max(0, ms)), ''
+        return self._ms(point.x()), ''
 
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton and self.duration:
+            self._pressed = event.position().x()
             self.seek.emit(self._pick(event.position())[0])
 
     def mouseMoveEvent(self, event):
         if not self.duration:
             return
-        ms, label = self._pick(event.position())
+        self._hover = event.position().x()
         if event.buttons() & Qt.LeftButton:
-            self.seek.emit(ms)
+            # A click on a marker stays on it when the hand trembles
+            if not self.held and abs(self._hover - self._pressed) < 4:
+                return
+            ms, label = self._ms(self._hover), ''
+            self._hold(True)
+            self.position = ms
+            self.drag.emit(ms)
         else:
-            QToolTip.showText(event.globalPosition().toPoint(), escape(f'{clock_text(ms)}  {label}'), self)
+            self._hold(False)
+            ms, label = self._pick(event.position())
+        self.update()
+        QToolTip.showText(event.globalPosition().toPoint(), escape(f'{clock_text(ms)}  {label}'), self)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.LeftButton and self.held:
+            self.seek.emit(self.position)
+            self._hold(False)
+
+    def leaveEvent(self, event):
+        self._hover = None
+        self.update()
+        super().leaveEvent(event)
+
+    def hideEvent(self, event):
+        self._hold(False)
+        super().hideEvent(event)
 
     def keyPressEvent(self, event):
         if event.key() in (Qt.Key_Left, Qt.Key_Right):
@@ -317,11 +391,23 @@ class ReviewScrubber(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing)
         painter.setPen(Qt.NoPen)
+        # thicker under the pointer
+        height = 5 if self._hover is None and not self.held else 8
+        top = 29.5 - height / 2
         painter.setBrush(_color('#ced5dd', '#54585f'))
-        painter.drawRoundedRect(QRectF(9, 27, max(1, self.width() - 18), 5), 2.5, 2.5)
+        painter.drawRoundedRect(QRectF(9, top, max(1, self.width() - 18), height), height / 2, height / 2)
         x = self._x(self.position)
         painter.setBrush(themeColor())
-        painter.drawRoundedRect(QRectF(9, 27, max(0, x - 9), 5), 2.5, 2.5)
+        painter.drawRoundedRect(QRectF(9, top, max(0, x - 9), height), height / 2, height / 2)
+        if self.loop:
+            start, end = map(self._x, self.loop)
+            painter.setBrush(_color('#d97706', '#ffb454'))
+            painter.drawRect(QRectF(start, 28, max(2, end - start), 3))
+            for edge in (start, end):
+                painter.drawRect(QRectF(edge - 1, 22, 2, 15))
+        if self._hover is not None and self.duration:
+            painter.setBrush(subtext())
+            painter.drawRect(QRectF(self._x(self._ms(self._hover)) - 0.5, 21, 1, 17))
         for lane, ms, end, kind, _ in self.points:
             if ms > self.duration:
                 continue

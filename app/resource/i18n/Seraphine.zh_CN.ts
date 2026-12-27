@@ -8035,20 +8035,40 @@ when they are used by Seraphine, which will cost more time</source>
         <translation>播放或暂停（空格键）</translation>
     </message>
     <message>
-        <source>Back 5 seconds</source>
-        <translation>后退 5 秒</translation>
+        <source>Back 5 seconds (←)</source>
+        <translation>后退 5 秒（←）</translation>
     </message>
     <message>
-        <source>Forward 5 seconds</source>
-        <translation>前进 5 秒</translation>
+        <source>Forward 5 seconds (→)</source>
+        <translation>前进 5 秒（→）</translation>
     </message>
     <message>
-        <source>Mute or unmute</source>
-        <translation>静音或取消静音</translation>
+        <source>Mute or unmute (M)</source>
+        <translation>静音或取消静音（M）</translation>
     </message>
     <message>
         <source>Playback speed</source>
         <translation>播放速度</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>音量</translation>
+    </message>
+    <message>
+        <source>Playback speed: slower (X), faster (C), normal (Z)</source>
+        <translation>播放速度：减速（X）、加速（C）、原速（Z）</translation>
+    </message>
+    <message>
+        <source>Full screen (Enter)</source>
+        <translation>全屏（Enter）</translation>
+    </message>
+    <message>
+        <source>Volume %1% (↑ ↓ or the mouse wheel)</source>
+        <translation>音量 %1%（↑ ↓ 或鼠标滚轮）</translation>
+    </message>
+    <message>
+        <source>Leave full screen (Enter or Esc)</source>
+        <translation>退出全屏（Enter 或 Esc）</translation>
     </message>
     <message>
         <source>Add note</source>
@@ -8059,8 +8079,8 @@ when they are used by Seraphine, which will cost more time</source>
         <translation>保存片段</translation>
     </message>
     <message>
-        <source>Favorite this frame</source>
-        <translation>收藏当前画面</translation>
+        <source>Favorite this frame (P)</source>
+        <translation>收藏当前画面（P）</translation>
     </message>
     <message>
         <source>Reset event timing</source>

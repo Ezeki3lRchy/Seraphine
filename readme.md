@@ -273,15 +273,27 @@ The filters leave out recordings whose game the client no longer returns, and ot
 ### Playback controls
 
 A video opened from **Recordings** starts paused.
-Once it loads, press **Space** to play or pause.
+Once it loads, the keys and the mouse work as in PotPlayer with its default settings.
+Click the progress bar under the video to jump to a place, or drag along it to look through the recording.
+The marks above the bar are game events, the ones below it are your notes and clips.
 
 | Action | Control |
 | --- | --- |
-| Jump back or forward five seconds | Press **Tab** until the timeline has focus, then use **Left** or **Right**. The **−5 s** and **+5 s** buttons do the same. |
-| Change playback speed | Select **0.25×**, **0.5×**, **0.75×**, **1×**, **1.5×** or **2×**. |
+| Play or pause | **Space**, or click the video. |
+| Jump back or forward | **Left** / **Right**: 5 seconds. With **Ctrl**: 30 seconds. With **Shift**: 1 minute. With **Ctrl+Alt**: 5 minutes. **Backspace** goes to the start. |
+| Go one picture back or forward | **D** / **F**. |
+| Change the volume | **Up** / **Down**, the mouse wheel over the video, or the slider. **M** mutes. Seraphine remembers the volume. |
+| Change playback speed | **X** slower, **C** faster, **Z** back to 1× and again to the last speed. The list offers **0.25×**, **0.5×**, **0.75×**, **1×**, **1.5×** and **2×**. |
+| Full screen | **Enter**, or double-click the video. **Esc** also leaves it. The controls hide after 2.5 seconds and come back when you move the mouse. |
+| Repeat a part | **[** sets its start and **]** its end. **\\** turns the repeat off and on. |
+| Go to the previous or next event, note or clip | **Shift+Page Up** / **Shift+Page Down**. |
+| Add this picture to the favorites | **P**. |
 | Adjust automatic event markers | When events are available, **−1 s** and **+1 s** shift their timing for this game and recording. Playback stays at the same position. |
 
-Space is reserved for typing while you edit a note.
+On macOS, press **Command** in place of **Ctrl** and **Option** in place of **Alt**.
+On a Mac keyboard, Backspace is the **Delete** key, and **Fn+Up** / **Fn+Down** are Page Up / Page Down.
+While you edit a note, these keys type text.
+Seraphine leaves full screen when a game starts.
 Choose **System player** if the built-in player cannot play or seek through the recording.
 
 ### Events, notes and clips

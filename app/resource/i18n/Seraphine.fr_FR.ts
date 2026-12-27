@@ -6566,20 +6566,40 @@ Mac : Apple</translation>
         <translation>Lecture ou pause (Espace)</translation>
     </message>
     <message>
-        <source>Back 5 seconds</source>
-        <translation>Reculer de 5 secondes</translation>
+        <source>Back 5 seconds (←)</source>
+        <translation>Reculer de 5 secondes (←)</translation>
     </message>
     <message>
-        <source>Forward 5 seconds</source>
-        <translation>Avancer de 5 secondes</translation>
+        <source>Forward 5 seconds (→)</source>
+        <translation>Avancer de 5 secondes (→)</translation>
     </message>
     <message>
-        <source>Mute or unmute</source>
-        <translation>Couper ou rétablir le son</translation>
+        <source>Mute or unmute (M)</source>
+        <translation>Couper ou rétablir le son (M)</translation>
     </message>
     <message>
         <source>Playback speed</source>
         <translation>Vitesse de lecture</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
+    </message>
+    <message>
+        <source>Playback speed: slower (X), faster (C), normal (Z)</source>
+        <translation>Vitesse de lecture : ralentir (X), accélérer (C), normale (Z)</translation>
+    </message>
+    <message>
+        <source>Full screen (Enter)</source>
+        <translation>Plein écran (Entrée)</translation>
+    </message>
+    <message>
+        <source>Volume %1% (↑ ↓ or the mouse wheel)</source>
+        <translation>Volume %1 % (↑ ↓ ou molette de la souris)</translation>
+    </message>
+    <message>
+        <source>Leave full screen (Enter or Esc)</source>
+        <translation>Quitter le plein écran (Entrée ou Échap)</translation>
     </message>
     <message>
         <source>Add note</source>
@@ -6590,8 +6610,8 @@ Mac : Apple</translation>
         <translation>Enregistrer un extrait</translation>
     </message>
     <message>
-        <source>Favorite this frame</source>
-        <translation>Ajouter cette image aux favoris</translation>
+        <source>Favorite this frame (P)</source>
+        <translation>Ajouter cette image aux favoris (P)</translation>
     </message>
     <message>
         <source>Reset event timing</source>

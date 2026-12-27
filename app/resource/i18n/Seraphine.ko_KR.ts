@@ -6566,20 +6566,40 @@ Mac: Apple</translation>
         <translation>재생 또는 일시 정지(스페이스바)</translation>
     </message>
     <message>
-        <source>Back 5 seconds</source>
-        <translation>5초 뒤로</translation>
+        <source>Back 5 seconds (←)</source>
+        <translation>5초 뒤로(←)</translation>
     </message>
     <message>
-        <source>Forward 5 seconds</source>
-        <translation>5초 앞으로</translation>
+        <source>Forward 5 seconds (→)</source>
+        <translation>5초 앞으로(→)</translation>
     </message>
     <message>
-        <source>Mute or unmute</source>
-        <translation>음소거 켜기/끄기</translation>
+        <source>Mute or unmute (M)</source>
+        <translation>음소거 켜기/끄기(M)</translation>
     </message>
     <message>
         <source>Playback speed</source>
         <translation>재생 속도</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>볼륨</translation>
+    </message>
+    <message>
+        <source>Playback speed: slower (X), faster (C), normal (Z)</source>
+        <translation>재생 속도: 느리게(X), 빠르게(C), 보통(Z)</translation>
+    </message>
+    <message>
+        <source>Full screen (Enter)</source>
+        <translation>전체 화면(Enter)</translation>
+    </message>
+    <message>
+        <source>Volume %1% (↑ ↓ or the mouse wheel)</source>
+        <translation>볼륨 %1%(↑ ↓ 또는 마우스 휠)</translation>
+    </message>
+    <message>
+        <source>Leave full screen (Enter or Esc)</source>
+        <translation>전체 화면 종료(Enter 또는 Esc)</translation>
     </message>
     <message>
         <source>Add note</source>
@@ -6590,8 +6610,8 @@ Mac: Apple</translation>
         <translation>클립 저장</translation>
     </message>
     <message>
-        <source>Favorite this frame</source>
-        <translation>이 프레임을 즐겨찾기에 추가</translation>
+        <source>Favorite this frame (P)</source>
+        <translation>이 프레임을 즐겨찾기에 추가(P)</translation>
     </message>
     <message>
         <source>Reset event timing</source>

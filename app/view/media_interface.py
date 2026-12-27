@@ -37,7 +37,7 @@ async def reviewOffline(app, closed):
     page = MediaInterface()
     page.setWindowTitle('Seraphine · ' + QCoreApplication.translate('ReviewCatalog', 'Media library'))
     page.setWindowIcon(QIcon('app/resource/images/logo.png'))
-    page.setMinimumSize(820, 620)
+    page.setMinimumSize(880, 620)
     page.resize(1120, 760)
     try:
         page.show()
@@ -56,6 +56,8 @@ def _configured():
 class MediaInterface(SeraphineInterface):
     def __init__(self, parent=None):
         super().__init__(parent)
+        # A click beside the player leaves it the keys
+        self.setFocusPolicy(Qt.NoFocus)
         self.folder = _configured()
         self._obsFolder = self.folder
         self.owner = None
@@ -498,7 +500,7 @@ class MediaInterface(SeraphineInterface):
     def _external(self):
         item = self.player.review.item
         library = ReviewLibrary(self.folder)
-        self.player.media.pause()
+        self.player._pause()
 
         def launch(review):
             if self.isVisible() and self.player.review and self.player.review.item == item:

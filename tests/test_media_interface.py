@@ -36,12 +36,16 @@ class FakeMedia(QObject):
     class MediaStatus:
         LoadedMedia, BufferedMedia, EndOfMedia = 1, 2, 3
 
+    class PlaybackState:
+        StoppedState, PlayingState, PausedState = 0, 1, 2
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.url = QUrl()
         self.loads = 0
         self.ms = 0
         self.playing = False
+        self.stopped = True
         self.rate = 1
         self.can_seek = True
 
@@ -74,21 +78,103 @@ class FakeMedia(QObject):
     def isPlaying(self):
         return self.playing
 
+    def playbackState(self):
+        return (self.PlaybackState.StoppedState if self.stopped else
+                self.PlaybackState.PlayingState if self.playing else self.PlaybackState.PausedState)
+
+    def _change(self, playing, stopped):
+        self.playing, self.stopped = playing, stopped
+        self.playbackStateChanged.emit(self.playbackState())
+
     def play(self):
-        self.playing = True
-        self.playbackStateChanged.emit(1)
+        self._change(True, False)
 
     def pause(self):
-        self.playing = False
-        self.playbackStateChanged.emit(0)
+        self._change(False, False)
 
-    stop = pause
+    def stop(self):
+        self._change(False, True)
+
+    def end(self):
+        """Playback reaches the end of the file"""
+        self.setPosition(self.duration())
+        self.stop()
+        self.mediaStatusChanged.emit(self.MediaStatus.EndOfMedia)
 
     def duration(self):
         return 120000
 
     def isSeekable(self):
         return self.can_seek
+
+
+class FakeAudio(QObject):
+    volumeChanged = Signal(float)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.level = 1
+        self.muted = False
+        self.disconnected = []
+
+    def disconnectNotify(self, method):
+        self.disconnected.append(method.name())
+
+    def setVolume(self, level):
+        self.level = level
+
+    def isMuted(self):
+        return self.muted
+
+    def setMuted(self, muted):
+        self.muted = muted
+
+
+class FakeFrame:
+    """A picture of a 50 fps video, in the microseconds of QVideoFrame"""
+
+    def __init__(self, ms, end=None):
+        self.start, self.end = (ms // 20 * 20000, ms // 20 * 20000 + 20000) if end is None else (ms * 1000, end * 1000)
+
+    def startTime(self):
+        return self.start
+
+    def endTime(self):
+        return self.end
+
+    def isValid(self):
+        return self.start >= 0
+
+
+class FakeSink(QObject):
+    videoFrameChanged = Signal(object)
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.frame = FakeFrame(-1)
+
+    def videoFrame(self):
+        return self.frame
+
+    def setVideoFrame(self, frame):
+        """As Qt's, it does not report an empty picture that follows an empty one"""
+        if frame is not self.frame and (frame.isValid() or self.frame.isValid()):
+            self.frame = frame
+            self.videoFrameChanged.emit(frame)
+
+
+class FakeSurface(QWidget):
+    """The video widget. A test sends the picture of a position with `show_picture`."""
+
+    def __init__(self):
+        super().__init__()
+        self.sink = FakeSink(self)
+
+    def videoSink(self):
+        return self.sink
+
+    def show_picture(self, ms, end=None):
+        self.sink.setVideoFrame(FakeFrame(ms, end))
 
 
 class MediaTests(unittest.IsolatedAsyncioTestCase):
@@ -98,14 +184,15 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
         assert cls.app.platformName() == 'offscreen'
 
     async def asyncSetUp(self):
+        self.enterContext(patch.object(cfg, 'save'))  # the temporary folders stay out of the config file
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.folder = self.root / 'videos'
         self.folder.mkdir()
         self.enterContext(patch.object(lib, 'config_dir', return_value=str(self.root)))
         self.enterContext(patch.object(ui.connector, 'server', PROFILE.server))
         self.enterContext(patch('PySide6.QtMultimedia.QMediaPlayer', FakeMedia))
-        self.enterContext(patch('PySide6.QtMultimedia.QAudioOutput', Mock))
-        self.enterContext(patch('PySide6.QtMultimediaWidgets.QVideoWidget', QWidget))
+        self.enterContext(patch('PySide6.QtMultimedia.QAudioOutput', FakeAudio))
+        self.enterContext(patch('PySide6.QtMultimediaWidgets.QVideoWidget', FakeSurface))
         self.infos = self.enterContext(patch.object(ui, 'InfoBar'))
         self.outside = self.enterContext(patch.object(ui, 'QDesktopServices'))
         for item, value in ((cfg.obsEnabled, True), (cfg.obsFolder, str(self.folder))):
@@ -174,6 +261,7 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
         p.list._choose(p.list.item(0))
         self.assertTrue(p.media.isPlaying())
         self.assertEqual(p.media.position(), 0)
+        p.surface.show_picture(0)
         p.forward.click()
         self.assertEqual(p.media.position(), 5000)
         p.speed.setCurrentIndex(1)

@@ -6566,20 +6566,40 @@ Mac：Apple</translation>
         <translation>再生／一時停止（スペース）</translation>
     </message>
     <message>
-        <source>Back 5 seconds</source>
-        <translation>5 秒戻る</translation>
+        <source>Back 5 seconds (←)</source>
+        <translation>5 秒戻る（←）</translation>
     </message>
     <message>
-        <source>Forward 5 seconds</source>
-        <translation>5 秒進む</translation>
+        <source>Forward 5 seconds (→)</source>
+        <translation>5 秒進む（→）</translation>
     </message>
     <message>
-        <source>Mute or unmute</source>
-        <translation>ミュートを切り替え</translation>
+        <source>Mute or unmute (M)</source>
+        <translation>ミュートを切り替え（M）</translation>
     </message>
     <message>
         <source>Playback speed</source>
         <translation>再生速度</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>音量</translation>
+    </message>
+    <message>
+        <source>Playback speed: slower (X), faster (C), normal (Z)</source>
+        <translation>再生速度：遅く（X）、速く（C）、標準（Z）</translation>
+    </message>
+    <message>
+        <source>Full screen (Enter)</source>
+        <translation>全画面表示（Enter）</translation>
+    </message>
+    <message>
+        <source>Volume %1% (↑ ↓ or the mouse wheel)</source>
+        <translation>音量 %1%（↑ ↓ またはマウスホイール）</translation>
+    </message>
+    <message>
+        <source>Leave full screen (Enter or Esc)</source>
+        <translation>全画面表示を終了（Enter または Esc）</translation>
     </message>
     <message>
         <source>Add note</source>
@@ -6590,8 +6610,8 @@ Mac：Apple</translation>
         <translation>クリップを保存</translation>
     </message>
     <message>
-        <source>Favorite this frame</source>
-        <translation>このフレームをお気に入りに追加</translation>
+        <source>Favorite this frame (P)</source>
+        <translation>このフレームをお気に入りに追加（P）</translation>
     </message>
     <message>
         <source>Reset event timing</source>
