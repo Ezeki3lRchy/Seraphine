@@ -1,4 +1,5 @@
 import asyncio
+import functools
 import inspect
 import json
 import logging
@@ -98,6 +99,21 @@ def needLcu():
         return wrapper
 
     return decorator
+
+
+def clientGone(func):
+    """A request that close() overtakes fails with the quiet ReferenceError of needLcu: its
+    semaphore is None by then (TypeError) or its session closed (RuntimeError)."""
+    @functools.wraps(func)
+    async def wrapper(self, *args, **kwargs):
+        try:
+            return await func(self, *args, **kwargs)
+        except (TypeError, RuntimeError):
+            if self.stateSemaphore is None or self.lcuSess is None or self.lcuSess.closed:
+                raise ReferenceError from None
+            raise
+
+    return wrapper
 
 
 REDACTED = '<redacted>'
@@ -2118,6 +2134,35 @@ class LolClientConnector(QObject):
 
     async def getEogStatus(self):
         return await self.automationSnapshot('/lol-lobby/v2/party/eog-status')
+
+    @clientGone
+    async def getGameOptions(self):
+        """The in-game settings the client holds, ``{'game': {section: {name: value}}, 'input':
+        {...}}`` with typed values; None while it is still loading them after the login."""
+        if not await self.automationSnapshot('/lol-game-settings/v1/ready'):
+            return None
+        return {kind: await self.automationSnapshot(f'/lol-game-settings/v1/{kind}-settings')
+                for kind in ('game', 'input')}
+
+    @clientGone
+    async def patchGameOptions(self, kind, data):
+        """Change some in-game settings of the logged-in account; the request the client's own
+        settings page sends. ``kind``: 'game' or 'input'."""
+        async with self.stateSemaphore:
+            res = await self.__patch(f'/lol-settings/v2/account/GamePreferences/{kind}-settings',
+                                     {'schemaVersion': 1, 'data': data})
+            res.raise_for_status()
+            await res.read()
+
+    @clientGone
+    async def saveGameOptions(self):
+        """Have the client write its in-game settings to its files and the account."""
+        await self._automationPost('/lol-game-settings/v1/save')
+
+    @clientGone
+    async def reloadGameOptions(self):
+        """Have the client read the settings files again, as it does after a game."""
+        await self._automationPost('/lol-game-settings/v1/reload-post-game')
 
     async def _automationPost(self, path, data=None, valid=None, onSubmit=None):
         # Never retry a write or retain a chat message in the crash report's call stack.

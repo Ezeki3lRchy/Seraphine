@@ -418,8 +418,8 @@ Ils seront utilisés si les champions de votre poste sont indisponibles.</transl
         <translation>Client</translation>
     </message>
     <message>
-        <source>Game settings and client tools</source>
-        <translation>Paramètres du jeu et outils du client</translation>
+        <source>Client tools</source>
+        <translation>Outils du client</translation>
     </message>
     <message>
         <source>Accept a match after the delay you choose</source>
@@ -548,24 +548,8 @@ Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et
         <translation>Retirer la bordure de l’icône d’invocateur (niveau 525 minimum)</translation>
     </message>
     <message>
-        <source>Lock config</source>
-        <translation>Verrouiller les paramètres</translation>
-    </message>
-    <message>
-        <source>Make your game config unchangeable</source>
-        <translation>Conserver les paramètres de jeu en changeant de compte</translation>
-    </message>
-    <message>
         <source>Show the team lead over time and rank all players by item value in borderless or windowed mode</source>
         <translation>Afficher l’évolution de l’écart et le classement par valeur des objets en mode fenêtré ou sans bordures</translation>
-    </message>
-    <message>
-        <source>Game settings backups</source>
-        <translation>Sauvegardes des paramètres du jeu</translation>
-    </message>
-    <message>
-        <source>Save the game&apos;s settings (key bindings, smart cast, graphics, sound) and put them back later, e.g. after switching accounts</source>
-        <translation>Sauvegarder les raccourcis, le lancement rapide, les graphismes et le son pour les restaurer après un changement de compte</translation>
     </message>
     <message>
         <source>Fix client window</source>
@@ -618,25 +602,6 @@ Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et
     <message>
         <source>Auto ban champion</source>
         <translation>Bannissement automatique</translation>
-    </message>
-</context>
-<context>
-    <name>BackupNameMessageBox</name>
-    <message>
-        <source>Back up game settings</source>
-        <translation>Sauvegarder les paramètres du jeu</translation>
-    </message>
-    <message>
-        <source>Backup name</source>
-        <translation>Nom de la sauvegarde</translation>
-    </message>
-    <message>
-        <source>Save</source>
-        <translation>Enregistrer</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Annuler</translation>
     </message>
 </context>
 <context>
@@ -1511,6 +1476,79 @@ OP.GG n’a pas de données pour les serveurs chinois.</translation>
     <message>
         <source>Choose </source>
         <translation>Choisir </translation>
+    </message>
+</context>
+<context>
+    <name>CopiesPage</name>
+    <message>
+        <source>Save a copy</source>
+        <translation>Enregistrer une copie</translation>
+    </message>
+    <message>
+        <source>Import a file</source>
+        <translation>Importer un fichier</translation>
+    </message>
+    <message>
+        <source>Export to a file</source>
+        <translation>Exporter dans un fichier</translation>
+    </message>
+    <message>
+        <source>Keep several copies and switch between them, or export the settings to use them on another computer or give them to a friend. Before you use a copy or a file, you see what will change.</source>
+        <translation>Gardez plusieurs copies et passez de l&apos;une à l&apos;autre, ou exportez les paramètres pour les utiliser sur un autre ordinateur ou les donner à un ami. Avant d&apos;utiliser une copie ou un fichier, vous voyez ce qui va changer.</translation>
+    </message>
+    <message>
+        <source>Your copies</source>
+        <translation>Vos copies</translation>
+    </message>
+    <message>
+        <source>No copies yet.</source>
+        <translation>Aucune copie pour l&apos;instant.</translation>
+    </message>
+    <message>
+        <source>Automatic copies</source>
+        <translation>Copies automatiques</translation>
+    </message>
+    <message>
+        <source>Made before Seraphine changes the game&apos;s files. The newest {0} are kept.</source>
+        <translation>Créées avant que Seraphine modifie les fichiers du jeu. Les {0} plus récentes sont conservées.</translation>
+    </message>
+</context>
+<context>
+    <name>CopyNameBox</name>
+    <message>
+        <source>Save a copy</source>
+        <translation>Enregistrer une copie</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+</context>
+<context>
+    <name>CopyRow</name>
+    <message>
+        <source>Restore</source>
+        <translation>Restaurer</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>Utiliser</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exporter</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
     </message>
 </context>
 <context>
@@ -2414,97 +2452,246 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     </message>
 </context>
 <context>
-    <name>GameSettingsBackupCard</name>
+    <name>GameSettingsInterface</name>
     <message>
-        <source>Back up now</source>
-        <translation>Sauvegarder</translation>
+        <source>Game settings</source>
+        <translation>Paramètres du jeu</translation>
     </message>
     <message>
-        <source>No backups yet. Imports only work while the game is not running; the settings you had before an import are kept as &quot;Before last import&quot;.</source>
-        <translation>Aucune sauvegarde. Fermez le jeu avant d’importer. Vos paramètres actuels seront conservés sous «&#xa0;Avant le dernier import&#xa0;».</translation>
+        <source>Discard</source>
+        <translation>Abandonner</translation>
     </message>
     <message>
-        <source>Before last import</source>
-        <translation>Avant le dernier import</translation>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
     </message>
     <message>
-        <source>The game&apos;s settings file was not found. Set the client path in Settings, or start the client once.</source>
-        <translation>Fichier de paramètres introuvable. Indiquez le chemin du client dans les paramètres ou lancez le client une fois.</translation>
+        <source>Lock settings</source>
+        <translation>Verrouiller</translation>
     </message>
     <message>
-        <source>This is not a game settings file.</source>
-        <translation>Ce fichier ne contient pas de paramètres de jeu.</translation>
+        <source>Try again</source>
+        <translation>Réessayer</translation>
     </message>
     <message>
-        <source>Close the game first: it saves its own settings when it ends.</source>
-        <translation>Fermez d’abord le jeu. Il enregistre ses paramètres en quittant.</translation>
+        <source>Makes the game&apos;s settings files read-only, so that the client and the game cannot change them. You can still change them here.</source>
+        <translation>Met les fichiers de paramètres du jeu en lecture seule : le client et le jeu ne peuvent plus les modifier. Vous pouvez toujours les modifier ici.</translation>
+    </message>
+    <message>
+        <source>Copies and files</source>
+        <translation>Copies et fichiers</translation>
+    </message>
+    <message>
+        <source>Not saved: {0}</source>
+        <translation>Non enregistrés : {0}</translation>
+    </message>
+    <message>
+        <source>Locked: the client and the game cannot change these settings.</source>
+        <translation>Verrouillé : le client et le jeu ne peuvent pas modifier ces paramètres.</translation>
+    </message>
+    <message>
+        <source>Only some of the game&apos;s settings files are locked. Turn on the lock to lock all of them.</source>
+        <translation>Seuls certains fichiers de paramètres du jeu sont verrouillés. Activez le verrou pour les verrouiller tous.</translation>
+    </message>
+    <message>
+        <source>The client is open. Changes are also saved to your account.</source>
+        <translation>Le client est ouvert. Les modifications sont aussi enregistrées sur votre compte.</translation>
+    </message>
+    <message>
+        <source>At the next login the client puts your account&apos;s settings back. Lock the settings to keep your changes.</source>
+        <translation>À la prochaine connexion, le client remet les paramètres de votre compte. Verrouillez-les pour garder vos modifications.</translation>
+    </message>
+    <message>
+        <source>The copies cannot be shown</source>
+        <translation>Impossible d&apos;afficher les copies</translation>
+    </message>
+    <message>
+        <source>Import a file</source>
+        <translation>Importer un fichier</translation>
+    </message>
+    <message>
+        <source>Settings files</source>
+        <translation>Fichiers de paramètres</translation>
+    </message>
+    <message>
+        <source>Export to a file</source>
+        <translation>Exporter dans un fichier</translation>
+    </message>
+    <message>
+        <source>The game&apos;s settings files were not found. Choose the client&apos;s folder in Settings, or play one game so that the game makes them.</source>
+        <translation>Les fichiers de paramètres du jeu sont introuvables. Choisissez le dossier du client dans les Paramètres, ou jouez une partie pour que le jeu les crée.</translation>
+    </message>
+    <message>
+        <source>The file is damaged and cannot be read.</source>
+        <translation>Le fichier est endommagé et ne peut pas être lu.</translation>
+    </message>
+    <message>
+        <source>This file has no League of Legends settings in it.</source>
+        <translation>Ce fichier ne contient pas de paramètres de League of Legends.</translation>
+    </message>
+    <message>
+        <source>A game is running. The game writes its own settings when it ends, so try again after the game.</source>
+        <translation>Une partie est en cours. Le jeu écrit ses propres paramètres à la fin : réessayez après la partie.</translation>
+    </message>
+    <message>
+        <source>The file is in use by another program, or you have no permission to change it.</source>
+        <translation>Le fichier est utilisé par un autre programme, ou vous n&apos;avez pas le droit de le modifier.</translation>
+    </message>
+    <message>
+        <source>Only part of the settings was written. Restore the newest automatic copy.</source>
+        <translation>Seule une partie des paramètres a été écrite. Restaurez la copie automatique la plus récente.</translation>
     </message>
     <message>
         <source>The file could not be read or written.</source>
-        <translation>Impossible de lire ou d’écrire le fichier.</translation>
+        <translation>Impossible de lire ou d&apos;écrire le fichier.</translation>
     </message>
     <message>
-        <source>Backup failed</source>
-        <translation>Échec de la sauvegarde</translation>
+        <source>Not saved</source>
+        <translation>Non enregistré</translation>
     </message>
     <message>
-        <source>Replace backup?</source>
-        <translation>Remplacer la sauvegarde&#xa0;?</translation>
+        <source>Saved, but the client did not take every change</source>
+        <translation>Enregistré, mais le client n&apos;a pas pris toutes les modifications</translation>
     </message>
     <message>
-        <source>A backup named &quot;{0}&quot; already exists. Replace it?</source>
-        <translation>La sauvegarde «&#xa0;{0}&#xa0;» existe déjà. La remplacer&#xa0;?</translation>
+        <source>The files are changed, but the client can overwrite them. Close the client, save again and lock the settings.</source>
+        <translation>Les fichiers sont modifiés, mais le client peut les remplacer. Fermez le client, enregistrez de nouveau et verrouillez les paramètres.</translation>
     </message>
     <message>
-        <source>Game settings saved as &quot;{0}&quot;</source>
-        <translation>Paramètres du jeu enregistrés sous «&#xa0;{0}&#xa0;»</translation>
+        <source>Game settings saved</source>
+        <translation>Paramètres du jeu enregistrés</translation>
     </message>
     <message>
-        <source>Import failed</source>
-        <translation>Échec de l’import</translation>
+        <source>Lock the settings, or the client puts your account&apos;s settings back at the next login.</source>
+        <translation>Verrouillez-les, sinon le client remettra les paramètres de votre compte à la prochaine connexion.</translation>
     </message>
     <message>
-        <source>Import game settings?</source>
-        <translation>Importer les paramètres du jeu&#xa0;?</translation>
+        <source>These settings are in use already</source>
+        <translation>Ces paramètres sont déjà utilisés</translation>
     </message>
     <message>
-        <source>The game&apos;s current settings will be replaced by &quot;{0}&quot;. They are kept as &quot;{1}&quot;, so this can be undone.</source>
-        <translation>«&#xa0;{0}&#xa0;» remplacera vos paramètres actuels. Vous pourrez les restaurer à partir de «&#xa0;{1}&#xa0;».</translation>
+        <source>Not locked</source>
+        <translation>Non verrouillé</translation>
     </message>
     <message>
-        <source>Game settings imported</source>
-        <translation>Paramètres du jeu importés</translation>
+        <source>Not unlocked</source>
+        <translation>Non déverrouillé</translation>
     </message>
     <message>
-        <source>The file stays locked.</source>
-        <translation>Le fichier reste verrouillé.</translation>
+        <source>You have changes that are not saved</source>
+        <translation>Vous avez des modifications non enregistrées</translation>
     </message>
     <message>
-        <source>Turn on &quot;Lock config&quot; to keep them when you switch accounts.</source>
-        <translation>Activez «&#xa0;Verrouiller les paramètres&#xa0;» pour les conserver en changeant de compte.</translation>
+        <source>Save or discard them first.</source>
+        <translation>Enregistrez-les ou abandonnez-les d&apos;abord.</translation>
     </message>
     <message>
-        <source>Delete backup?</source>
-        <translation>Supprimer la sauvegarde&#xa0;?</translation>
+        <source>Copy not saved</source>
+        <translation>Copie non enregistrée</translation>
+    </message>
+    <message>
+        <source>Replace the copy?</source>
+        <translation>Remplacer la copie ?</translation>
+    </message>
+    <message>
+        <source>There is a copy named &quot;{0}&quot;.</source>
+        <translation>Il existe déjà une copie nommée « {0} ».</translation>
+    </message>
+    <message>
+        <source>Saved as &quot;{0}&quot;</source>
+        <translation>Enregistré sous « {0} »</translation>
+    </message>
+    <message>
+        <source>Nothing to change</source>
+        <translation>Rien à modifier</translation>
+    </message>
+    <message>
+        <source>Your settings are the same as in &quot;{0}&quot;.</source>
+        <translation>Vos paramètres sont les mêmes que dans « {0} ».</translation>
+    </message>
+    <message>
+        <source>Not imported</source>
+        <translation>Non importé</translation>
+    </message>
+    <message>
+        <source>Copy not used</source>
+        <translation>Copie non utilisée</translation>
+    </message>
+    <message>
+        <source>Restore this copy?</source>
+        <translation>Restaurer cette copie ?</translation>
+    </message>
+    <message>
+        <source>All game settings go back to how they were on {0}. The current ones are kept as an automatic copy.</source>
+        <translation>Tous les paramètres du jeu reviennent à leur état du {0}. Les paramètres actuels sont gardés dans une copie automatique.</translation>
+    </message>
+    <message>
+        <source>Not exported</source>
+        <translation>Non exporté</translation>
+    </message>
+    <message>
+        <source>Settings exported</source>
+        <translation>Paramètres exportés</translation>
+    </message>
+    <message>
+        <source>League settings</source>
+        <translation>Paramètres League of Legends</translation>
+    </message>
+    <message>
+        <source>Delete the copy?</source>
+        <translation>Supprimer la copie ?</translation>
     </message>
     <message>
         <source>&quot;{0}&quot; will be deleted.</source>
-        <translation>«&#xa0;{0}&#xa0;» sera supprimé.</translation>
+        <translation>« {0} » sera supprimée.</translation>
     </message>
     <message>
-        <source>Delete failed</source>
-        <translation>Échec de la suppression</translation>
-    </message>
-</context>
-<context>
-    <name>GameSettingsBackupRow</name>
-    <message>
-        <source>Import</source>
-        <translation>Importer</translation>
+        <source>Not deleted</source>
+        <translation>Non supprimée</translation>
     </message>
     <message>
-        <source>Delete</source>
-        <translation>Supprimer</translation>
+        <source>Hotkeys</source>
+        <translation>Raccourcis</translation>
+    </message>
+    <message>
+        <source>Game</source>
+        <translation>Jeu</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Caméra</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <translation>Interface</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>Son</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>Vidéo</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Autres</translation>
+    </message>
+    <message>
+        <source>Another game folder is in use now</source>
+        <translation>Un autre dossier du jeu est maintenant utilisé</translation>
+    </message>
+    <message>
+        <source>The changes you had not saved were for the other one and are discarded.</source>
+        <translation>Les modifications non enregistrées concernaient l&apos;autre dossier et sont abandonnées.</translation>
+    </message>
+    <message>
+        <source>Nothing was done. Try again.</source>
+        <translation>Rien n&apos;a été fait. Réessayez.</translation>
+    </message>
+    <message>
+        <source>The game&apos;s settings files are damaged. Restore a copy to repair them.</source>
+        <translation>Les fichiers de paramètres du jeu sont endommagés. Restaurez une copie pour les réparer.</translation>
     </message>
 </context>
 <context>
@@ -2804,6 +2991,33 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     </message>
 </context>
 <context>
+    <name>ImportBox</name>
+    <message>
+        <source>Use these settings?</source>
+        <translation>Utiliser ces paramètres ?</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>Utiliser</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Settings that are not in the file stay as they are.</source>
+        <translation>Les paramètres absents du fichier ne changent pas.</translation>
+    </message>
+    <message>
+        <source>Left out because the value is not valid: {0}.</source>
+        <translation>Ignorés car leur valeur n&apos;est pas valide : {0}.</translation>
+    </message>
+    <message>
+        <source>Left out because your game does not have them: {0}.</source>
+        <translation>Ignorés car votre jeu ne les a pas : {0}.</translation>
+    </message>
+</context>
+<context>
     <name>ItemBuildCard</name>
     <message>
         <source>Item build</source>
@@ -2980,6 +3194,52 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     </message>
 </context>
 <context>
+    <name>KeyBinding</name>
+    <message>
+        <source>Left click</source>
+        <translation>Clic gauche</translation>
+    </message>
+    <message>
+        <source>Right click</source>
+        <translation>Clic droit</translation>
+    </message>
+    <message>
+        <source>Middle click</source>
+        <translation>Clic central</translation>
+    </message>
+    <message>
+        <source>Mouse {0}</source>
+        <translation>Souris {0}</translation>
+    </message>
+</context>
+<context>
+    <name>KeyBindingBox</name>
+    <message>
+        <source>Press a key, or click in the box with a mouse button. Ctrl, Shift and Alt can be held at the same time.</source>
+        <translation>Appuyez sur une touche, ou cliquez dans le cadre avec un bouton de la souris. Vous pouvez maintenir Ctrl, Maj et Alt en même temps.</translation>
+    </message>
+    <message>
+        <source>No key</source>
+        <translation>Aucune touche</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Also used by: {0}</source>
+        <translation>Aussi utilisée par : {0}</translation>
+    </message>
+    <message>
+        <source>This key cannot be chosen here.</source>
+        <translation>Cette touche ne peut pas être choisie ici.</translation>
+    </message>
+</context>
+<context>
     <name>LabelContextMenu</name>
     <message>
         <source>Copy</source>
@@ -3059,17 +3319,6 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     </message>
 </context>
 <context>
-    <name>LockConfigCard</name>
-    <message>
-        <source>Error</source>
-        <translation>Erreur</translation>
-    </message>
-    <message>
-        <source>Failed to set file permissions</source>
-        <translation>Impossible de modifier les droits du fichier</translation>
-    </message>
-</context>
-<context>
     <name>LooseSwitchSettingCard</name>
     <message>
         <source>On</source>
@@ -3082,6 +3331,10 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>Game settings</source>
+        <translation>Paramètres du jeu</translation>
+    </message>
     <message>
         <source>LoL client not connected</source>
         <translation>Client LoL déconnecté</translation>
@@ -3638,6 +3891,45 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     <message>
         <source>Version: </source>
         <translation>Version&#xa0;: </translation>
+    </message>
+</context>
+<context>
+    <name>OptionRow</name>
+    <message>
+        <source>Default</source>
+        <translation>Par défaut</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Désactivé</translation>
+    </message>
+    <message>
+        <source>No key</source>
+        <translation>Aucune</translation>
+    </message>
+    <message>
+        <source>The game keeps this setting in a file that is not there yet. Play one game first.</source>
+        <translation>Le jeu garde ce paramètre dans un fichier qui n&apos;existe pas encore. Jouez d&apos;abord une partie.</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>Muet</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>Touche</translation>
+    </message>
+    <message>
+        <source>Second key</source>
+        <translation>2e touche</translation>
+    </message>
+    <message>
+        <source>Your key replaces the game&apos;s default keys.</source>
+        <translation>Votre touche remplace les touches par défaut du jeu.</translation>
     </message>
 </context>
 <context>

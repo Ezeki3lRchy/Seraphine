@@ -272,6 +272,8 @@ class ClassifyTest(unittest.TestCase):
         ('lcu', '/lol-chat/v1/me', 'chat'),
         ('lcu', '/entitlements/v1/token', 'entitlements'),
         ('lcu', '/lol-platform-config/v1/namespaces/PlayerPreferences', 'platform-config'),
+        ('lcu', '/lol-game-settings/v1/ready', 'game-settings'),
+        ('lcu', '/lol-settings/v2/account/GamePreferences/game-settings', 'game-settings'),
         ('lcu', '/data-store/v1/install-dir', 'other'),
         ('lcu', '/lol-perks/v1/currentpage', 'other'),
         ('lcu', '/riotclient/ux-show', 'other'),

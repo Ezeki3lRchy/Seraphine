@@ -1,0 +1,22 @@
+QLabel {
+    color: white;
+    background-color: transparent;
+}
+
+QLabel#titleLabel {
+    font: 33px 'Segoe UI', 'Microsoft YaHei';
+}
+
+QLabel#statusLabel, QLabel#folderLabel, QLabel#countLabel, QLabel#noteLabel, QLabel#timeLabel {
+    font: 13px 'Segoe UI', 'Microsoft YaHei';
+    color: rgb(180, 180, 180);
+}
+
+QLabel#messageLabel {
+    font: 15px 'Segoe UI', 'Microsoft YaHei';
+}
+
+QScrollArea, #settingsView, GameSettingsInterface {
+    border: none;
+    background-color: transparent;
+}

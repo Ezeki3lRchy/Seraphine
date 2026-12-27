@@ -63,6 +63,7 @@ class Window:
         self.searchInterface = page.searchBar
         self.savedPlayersInterface = mock.Mock()
         self.auxiliaryFuncInterface = mock.Mock()
+        self.gameSettingsInterface = mock.Mock()
         self.startInterface = mock.Mock()
         self.backgroundUpdater = mock.Mock()
         self.opggWindow = mock.Mock()

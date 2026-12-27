@@ -95,6 +95,7 @@ class Window:
         self.searchInterface = searchBar or mock.Mock()
         self.savedPlayersInterface = savedPage or mock.Mock()
         self.auxiliaryFuncInterface = mock.Mock()
+        self.gameSettingsInterface = mock.Mock()
         self.startInterface = mock.Mock()
         self.checkAndSwitchTo = mock.Mock()
 

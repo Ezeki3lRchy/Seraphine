@@ -72,6 +72,8 @@ def _selftest():
             'app/resource/ledger/ledger_baseline.json',
             # the ARAM balance numbers
             'app/resource/aram/aram_buffs.json',
+            # the names of the in-game settings
+            'app/resource/options/names.json',
         ] + [f'app/resource/images/icon-position-{lane}.svg'
              for lane in ('top', 'jng', 'mid', 'bot', 'sup')]
         if platform.IS_WINDOWS:

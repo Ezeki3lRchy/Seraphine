@@ -1,11 +1,10 @@
 """Offscreen checks for long values at the narrowest supported page sizes."""
 from unittest.mock import patch
 
-from PySide6.QtCore import QPoint, QSignalBlocker, Qt
+from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QSpinBox, QStyle, QStyleOptionButton
 
-from app.common import game_settings
 from app.components.multi_lol_path_setting import PathDraggableWidget
 from app.lol.recording_review import Games, Profile
 from app.view.auxiliary_interface import AuxiliaryInterface
@@ -88,30 +87,6 @@ class SettingsMediaLayoutTest(LayoutTestCase):
                 box.interpretText()
                 self.assertEqual(box.value(), 17)
                 self.assertEqual(box.lineEdit().text(), "17")
-
-    def test_long_backup_keeps_actions_onscreen_and_translated_header_readable(self):
-        self.enterContext(self.translated("fr_FR"))
-        name = "W" * game_settings.MAX_NAME
-        page = AuxiliaryInterface()
-        self.show(page, PAGE_WIDTH)
-        with patch.object(game_settings, "listBackups", return_value=[dict(name=name, time=1700000000, auto=False)]):
-            page.tabs.setCurrentItem("client")
-        card = page.gameSettingsBackupCard
-        self.app.processEvents()
-        card.setExpand(True)
-        card.expandAni.setCurrentTime(card.expandAni.duration())
-        self.app.processEvents()
-        label = card.card.contentLabel
-        self.assertTrue(label.wordWrap())
-        self.assertGreaterEqual(label.height(), label.heightForWidth(label.width()))
-        self.assertGreaterEqual(card.backupButton.width(), card.backupButton.sizeHint().width())
-        row = card.rows[0]
-        self.assertEqual(row.name, name)
-        for button in (row.importButton, row.deleteButton):
-            topLeft = button.mapTo(card.viewport(), QPoint())
-            self.assertTrue(card.viewport().rect().contains(button.rect().translated(topLeft)))
-        self.assertLess(row.nameLabel.geometry().right(), row.timeLabel.x())
-        self.assertEqual(card.horizontalScrollBar().maximum(), 0)
 
     def test_media_path_refits_when_the_filter_changes_without_a_window_resize(self):
         catalog = ReviewCatalog()

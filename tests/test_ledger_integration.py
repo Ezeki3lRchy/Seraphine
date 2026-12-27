@@ -338,7 +338,7 @@ class LedgerSettingsTest(unittest.TestCase):
         card = page.cooldownLedgerCard
         self.assertIs(card.configItem, cfg.enableCooldownLedger)
         self.assertEqual(card.titleLabel.text(), "Cooldown ledger")
-        # Overlays have their own tab, separate from the game settings backup.
+        # Overlays have their own tab.
         group = page.panelGroup
         order = [w for w in sorted((w for w in group.findChildren(QWidget)
                                     if w.parent() is group and w.isVisibleTo(group)
@@ -346,7 +346,6 @@ class LedgerSettingsTest(unittest.TestCase):
         self.assertEqual(order[-5:], [page.goldOverlayCard, page.goldOverlayOpacityCard,
                                       page.goldOverlayLockCard, card, page.cooldownLedgerScaleCard])
         self.assertEqual(len(order), 5)
-        self.assertIs(page.lockConfigCard.parent(), page.clientGroup)
         self.assertGreaterEqual(card.y(), page.goldOverlayLockCard.geometry().bottom())
         self.assertIs(page.goldOverlayCard.configItem, cfg.enableGoldOverlay)
         self.assertIs(page.goldOverlayOpacityCard.configItem, cfg.goldOverlayOpacity)
@@ -373,22 +372,22 @@ class LedgerSettingsTest(unittest.TestCase):
         page = self.buildPage()
         panelCards = {page.goldOverlayCard, page.goldOverlayOpacityCard, page.goldOverlayLockCard,
                       page.cooldownLedgerCard, page.cooldownLedgerScaleCard}
-        # game settings backups work from the configured client path
-        alwaysOn = panelCards | {page.gameSettingsBackupCard.card}
         cards = [w for w in page.findChildren(QWidget) if hasattr(w, 'titleLabel') and hasattr(w, 'iconLabel')]
         self.assertTrue(panelCards <= set(cards))
         for connected in (False, True, False):
             page.setClientConnected(connected)
             for card in cards:
                 with self.subTest(connected=connected, card=card.titleLabel.text()):
-                    self.assertEqual(card.isEnabled(), connected or card in alwaysOn)
+                    self.assertEqual(card.isEnabled(), connected or card in panelCards)
 
     def test_main_window_locks_through_set_client_connected(self):
         fake = types.SimpleNamespace(searchInterface=mock.Mock(), auxiliaryFuncInterface=mock.Mock(),
-                                     savedPlayersInterface=mock.Mock(), careerInterface=mock.Mock())
+                                     savedPlayersInterface=mock.Mock(), careerInterface=mock.Mock(),
+                                     gameSettingsInterface=mock.Mock())
         mw.MainWindow._MainWindow__lockInterface(fake)
         fake.auxiliaryFuncInterface.setClientConnected.assert_called_once_with(False)
         fake.auxiliaryFuncInterface.setEnabled.assert_not_called()
+        fake.gameSettingsInterface.setClient.assert_called_once_with("")
         mw.MainWindow._MainWindow__unlockInterface(fake)
         fake.auxiliaryFuncInterface.setClientConnected.assert_called_with(True)
         fake.auxiliaryFuncInterface.setEnabled.assert_not_called()

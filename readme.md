@@ -35,6 +35,7 @@ See the [release notes](document/notice.md) for changes by version.
   Both overlays are off by default.
 - **Career** shows match scores, average ranks where available, play style and champion statistics for the season.
 - **Recording and review** lets you [connect OBS](#link-obs-recordings-to-your-matches) or [review an existing video](#review-a-recording) with notes, favorites and clips.
+- **Game settings** lets you change League's hotkeys, quick cast, camera, interface, sound and video [before a game starts](#change-leagues-in-game-settings), lock them, and keep several sets to switch between.
 - 🍏 **Native macOS / Apple Silicon**: drag the `.dmg` and go, in-app **Update and Restart**, no Windows environment required.
 
 <p align='center'>
@@ -145,8 +146,9 @@ The configuration directory also holds your local recording index, notes and cli
     - Create a 5v5 custom practice lobby ✅
     - Spectate a same-server player under **Auxiliary Functions → Game → Spectate**.
       Use **LCU API** unless the connected Tencent server supplies the spectator credentials required by **CMD**.
-    - Lock in-game settings ✅
-    - Back up in-game settings and import them again ✅
+    - [Change League's in-game settings](#change-leagues-in-game-settings) before a game starts ✅
+    - Lock them, so that the client and the game cannot change them ✅
+    - Keep several copies, export them to a file and import them again ✅
 
   - Client features
     - Auto-reconnect after a disconnect ✅
@@ -162,6 +164,39 @@ The configuration directory also holds your local recording index, notes and cli
     - Remove your avatar frame in one click ✅
 
 > A few capabilities that depend on native Windows window handles (fixing the shrunken end-screen, docking the OPGG overlay to the client window) gracefully degrade on macOS — these will be filled in over later polishing stages.
+
+## Change League's in-game settings
+**Game settings** in the navigation shows the settings you otherwise change inside a game or in Practice Tool.
+The names of the settings are League's own, in the language of the interface.
+
+1. Open a tab: **Hotkeys**, **Game**, **Camera**, **Interface**, **Sound** or **Video**.
+2. Change what you want.
+   Changed rows get a colored mark.
+   For a key, click its button and press the new key, or click in the box with a mouse button.
+   Seraphine tells you which other settings use that key.
+3. Press **Save**, or **Discard** to go back.
+
+Settings can be changed with the League client open or closed, but not while a game is running, because the game writes its own settings when it ends.
+With the client open, a save also goes to your account.
+With the client closed, only the files on this computer change, and the client puts your account's settings back at the next login unless you lock them.
+
+**Lock settings** makes the game's settings files read-only, so that the client and the game cannot change them.
+You can still change the settings in Seraphine while they are locked.
+Turn the switch off to unlock them.
+
+**Copies and files** keeps several sets of settings:
+- **Save a copy** stores the current settings under a name, and **Use** switches to them.
+- **Export to a file** writes the settings to a file for another computer or a friend.
+  The name of your microphone is left out.
+- **Import a file** reads such a file, or one of the game's own files: `PersistedSettings.json`, `game.cfg` or `input.ini`.
+  Seraphine checks the file first and lists what will change, and you choose which parts to take.
+- **Automatic copies** are made before Seraphine changes the game's files.
+  **Restore** puts those exact files back.
+
+If the game's files are damaged, the page shows only your copies, and you can restore one to repair them.
+
+Copies are stored in `game_settings/` next to Seraphine's `config.json`.
+If the page says that the files were not found, choose the client's folder in **Settings**, or play one game so that the game makes them.
 
 ## Link OBS recordings to your matches
 
@@ -340,7 +375,9 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
   Only the rank name is shown where OP.GG has no data (such as CN servers and Ranked 5s) or its peak rank differs from the client's.
 - **Average rank per game**: each row of the Career match list shows the game's average rank (emblem, tier and division) under its stats, as OP.GG does. It is the rank at the time of the game, from OP.GG; where OP.GG has none (e.g. CN servers), Seraphine uses the ranks it recorded when the game started, or an estimate from the players' current ranks, marked with "≈". Flex games use flex ranks, all other queues Solo/Duo ranks; unranked players are left out.
 - **Match timeline**: under the graphs on a game's *Graphs* view, a timeline card shows the game's kills and objectives against game time, lined up with the graph above: one row with the kills, deaths and assists of the player last picked in the graph (by default you), drawn as the other champion's icon; one row with every champion kill, blue side above the line and red below; and one row with dragons, barons, heralds, voidgrubs, Atakhan, towers and inhibitors. Hover a marker for the time, who was involved and the two teams' gold difference at that moment. It uses the match timeline the graphs already load, so it costs no extra requests.
-- **Keep your in-game settings across accounts**: the League client replaces the game's settings file (key bindings, smart cast, graphics, sound) with each account's own copy when you log in. *Auxiliary Functions → Client → Lock config* makes the file read-only so it is not replaced; it now also works on Riot installs (non-CN servers), where the switch used to be greyed out. *Game settings backups* next to it saves the current settings under a name and imports one again later (only while the game is not running; the settings you had before are kept as "Before last import", so an import can be undone). Backups are stored next to `config.json` in `game_settings/`.
+- **Game settings page**: change League's in-game settings before a game, lock them, and [keep, export and import several sets](#change-leagues-in-game-settings).
+  The League client replaces the game's settings with each account's own copy when you log in, and the lock stops that.
+  Settings that Seraphine does not know stay in the files as they are.
 - **Launch at startup**: a switch in *Settings → General*, off by default. When on, Seraphine starts when you log in to the computer (Windows: a per-user entry under the registry's `Run` key, no admin rights; macOS: a per-user LaunchAgent). It works in the packaged app only; from source the switch shows "Not available". Turn on *Silently start* as well to have it start in the tray.
 - **Quiet ready check** (Windows, off by default): the League client brings its own window to the front when a match is found, and no outside program can stop that. With the switch on the *Auto accept* card (*Auxiliary Functions → Ban / Pick*) turned on, Seraphine minimizes the client right after, so the window you were using gets the focus back; you still see the client for a moment. The client comes back when champion select starts, or if the match could not be accepted automatically, and a client you were already looking at is left alone.
 - **Redesigned tooltips**: hover tips (items, runes, scores, charts) use a themed card that follows light / dark mode instead of the plain native tooltip.
@@ -497,7 +534,8 @@ This program consists of source code open-sourced on GitHub and the binaries upl
 1. The program's purpose is to provide **out-of-game** assistance for a better experience. We do not encourage or support anything that violates Riot's or Tencent's rules, or that could make the game environment unfair.
 2. The implementation complies with the [Riot Policies](https://developer.riotgames.com/policies/general), and the features comply with the requirements of the *League of Legends* game-plugin convention.
 3. Seraphine reads game data through the League client and related services.
-   Optional settings controls can make `PersistedSettings.json` read-only or replace it when you import a backup.
+   The Game settings page changes the game's settings files (`PersistedSettings.json`, `game.cfg` and `input.ini`) when you save, import or restore, and can make them read-only.
+   With the client open, it also changes the settings of your account.
    OBS setup can enable the local WebSocket server with your confirmation.
 4. We do our best to keep the program and the game client stable, but during specific game environments and Riot/Tencent service updates (e.g. anti-cheat or other protection updates), using the program may negatively affect your experience, such as client crashes or account bans.
 5. You bear all consequences of using this program. We are not responsible for any direct or indirect loss arising from its use. When deciding to use it, you should fully consider and bear all resulting risks and consequences yourself.

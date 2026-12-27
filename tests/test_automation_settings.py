@@ -53,7 +53,6 @@ class AutomationSettingsTest(unittest.TestCase):
         page.tabs.setCurrentItem("client")
         self.app.processEvents()
         self.assertEqual(scroll.value(), 0)
-        self.assertTrue(page.gameSettingsBackupCard.isEnabled())
         self.assertFalse(page.restartClientCard.isEnabled())
         page.tabs.setCurrentItem("profile")
         self.assertIs(reply, page.autoReplyCard)

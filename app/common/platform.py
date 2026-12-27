@@ -480,12 +480,19 @@ def game_settings_candidates(lol_folder):
     return [os.path.normpath(path) for path in candidates]
 
 
-def game_settings_path(lol_folder):
-    """The first existing ``PersistedSettings.json`` for ``lol_folder``, or ""."""
+# the account's settings, the game's own settings and its key bindings
+GAME_SETTINGS_FILES = ("PersistedSettings.json", "game.cfg", "input.ini")
+
+
+def game_settings_folder(lol_folder):
+    """The game's ``Config`` folder for ``lol_folder``: the first candidate that holds a
+    ``PersistedSettings.json``, else one with a ``game.cfg`` or ``input.ini``, or ""."""
     import os
 
-    for path in game_settings_candidates(lol_folder):
-        if os.path.isfile(path):
-            return path
+    folders = [os.path.dirname(path) for path in game_settings_candidates(lol_folder)]
+    for name in GAME_SETTINGS_FILES:
+        for folder in folders:
+            if os.path.isfile(os.path.join(folder, name)):
+                return folder
 
     return ""

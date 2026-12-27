@@ -83,6 +83,7 @@ CLASSES = (
     ('lcu', r'/lol-matchmaking/', 'ready-check'),
     ('lcu', r'/lol-lobby/', 'lobby'),
     ('lcu', r'/lol-chat/', 'chat'),
+    ('lcu', r'/lol-game-settings/|/lol-settings/', 'game-settings'),
     ('lcu', r'/entitlements/', 'entitlements'),
     ('lcu', r'/lol-platform-config/', 'platform-config'),
     ('rc', r'/chat/v5/participants', 'chat-participants'),

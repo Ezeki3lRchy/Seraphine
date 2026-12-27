@@ -418,8 +418,8 @@ If champions set by lane are not available, default settings will be used.</sour
         <translation>클라이언트</translation>
     </message>
     <message>
-        <source>Game settings and client tools</source>
-        <translation>게임 설정 및 클라이언트 도구</translation>
+        <source>Client tools</source>
+        <translation>클라이언트 도구</translation>
     </message>
     <message>
         <source>Accept a match after the delay you choose</source>
@@ -548,24 +548,8 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <translation>소환사 아이콘 테두리를 해제합니다(소환사 레벨 525 이상)</translation>
     </message>
     <message>
-        <source>Lock config</source>
-        <translation>게임 설정 잠금</translation>
-    </message>
-    <message>
-        <source>Make your game config unchangeable</source>
-        <translation>계정을 바꿔도 게임 설정을 유지합니다</translation>
-    </message>
-    <message>
         <source>Show the team lead over time and rank all players by item value in borderless or windowed mode</source>
         <translation>테두리 없음 또는 창 모드에서 팀 간 골드 차이 추이와 전체 플레이어의 아이템 가치 순위를 표시합니다</translation>
-    </message>
-    <message>
-        <source>Game settings backups</source>
-        <translation>게임 설정 백업</translation>
-    </message>
-    <message>
-        <source>Save the game&apos;s settings (key bindings, smart cast, graphics, sound) and put them back later, e.g. after switching accounts</source>
-        <translation>단축키, 즉시 시전, 그래픽, 소리 등 게임 설정을 저장하고 계정 전환 후 등에 복원합니다</translation>
     </message>
     <message>
         <source>Fix client window</source>
@@ -618,25 +602,6 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     <message>
         <source>Auto ban champion</source>
         <translation>챔피언 자동 금지</translation>
-    </message>
-</context>
-<context>
-    <name>BackupNameMessageBox</name>
-    <message>
-        <source>Back up game settings</source>
-        <translation>게임 설정 백업하기</translation>
-    </message>
-    <message>
-        <source>Backup name</source>
-        <translation>백업 이름</translation>
-    </message>
-    <message>
-        <source>Save</source>
-        <translation>저장</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>취소</translation>
     </message>
 </context>
 <context>
@@ -1511,6 +1476,79 @@ OP.GG에는 중국 서버의 데이터가 없습니다.</translation>
     <message>
         <source>Choose </source>
         <translation>선택: </translation>
+    </message>
+</context>
+<context>
+    <name>CopiesPage</name>
+    <message>
+        <source>Save a copy</source>
+        <translation>사본 저장</translation>
+    </message>
+    <message>
+        <source>Import a file</source>
+        <translation>파일 가져오기</translation>
+    </message>
+    <message>
+        <source>Export to a file</source>
+        <translation>파일로 내보내기</translation>
+    </message>
+    <message>
+        <source>Keep several copies and switch between them, or export the settings to use them on another computer or give them to a friend. Before you use a copy or a file, you see what will change.</source>
+        <translation>여러 사본을 저장해 두고 바꿔 쓰거나, 설정을 내보내 다른 컴퓨터에서 쓰거나 친구에게 줄 수 있습니다. 사본이나 파일을 사용하기 전에 무엇이 바뀌는지 보여 줍니다.</translation>
+    </message>
+    <message>
+        <source>Your copies</source>
+        <translation>내 사본</translation>
+    </message>
+    <message>
+        <source>No copies yet.</source>
+        <translation>아직 사본이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Automatic copies</source>
+        <translation>자동 사본</translation>
+    </message>
+    <message>
+        <source>Made before Seraphine changes the game&apos;s files. The newest {0} are kept.</source>
+        <translation>Seraphine이 게임 파일을 바꾸기 전에 자동으로 저장합니다. 최근 {0}개를 보관합니다.</translation>
+    </message>
+</context>
+<context>
+    <name>CopyNameBox</name>
+    <message>
+        <source>Save a copy</source>
+        <translation>사본 저장</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>이름</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+</context>
+<context>
+    <name>CopyRow</name>
+    <message>
+        <source>Restore</source>
+        <translation>복원</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>사용</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>내보내기</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>삭제</translation>
     </message>
 </context>
 <context>
@@ -2414,97 +2452,246 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     </message>
 </context>
 <context>
-    <name>GameSettingsBackupCard</name>
+    <name>GameSettingsInterface</name>
     <message>
-        <source>Back up now</source>
-        <translation>지금 백업</translation>
+        <source>Game settings</source>
+        <translation>게임 설정</translation>
     </message>
     <message>
-        <source>No backups yet. Imports only work while the game is not running; the settings you had before an import are kept as &quot;Before last import&quot;.</source>
-        <translation>아직 백업이 없습니다. 게임이 실행 중이 아닐 때만 가져올 수 있습니다. 기존 설정은 ‘마지막으로 가져오기 전’으로 저장됩니다.</translation>
+        <source>Discard</source>
+        <translation>변경 취소</translation>
     </message>
     <message>
-        <source>Before last import</source>
-        <translation>마지막으로 가져오기 전</translation>
+        <source>Save</source>
+        <translation>저장</translation>
     </message>
     <message>
-        <source>The game&apos;s settings file was not found. Set the client path in Settings, or start the client once.</source>
-        <translation>게임 설정 파일을 찾을 수 없습니다. 설정에서 클라이언트 경로를 지정하거나 클라이언트를 한 번 실행하세요.</translation>
+        <source>Lock settings</source>
+        <translation>설정 잠금</translation>
     </message>
     <message>
-        <source>This is not a game settings file.</source>
-        <translation>게임 설정 파일이 아닙니다.</translation>
+        <source>Try again</source>
+        <translation>다시 시도</translation>
     </message>
     <message>
-        <source>Close the game first: it saves its own settings when it ends.</source>
-        <translation>게임 종료 시 설정이 저장되므로 먼저 게임을 종료하세요.</translation>
+        <source>Makes the game&apos;s settings files read-only, so that the client and the game cannot change them. You can still change them here.</source>
+        <translation>게임 설정 파일을 읽기 전용으로 만들어 클라이언트와 게임이 바꾸지 못하게 합니다. 여기에서는 계속 바꿀 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Copies and files</source>
+        <translation>사본과 파일</translation>
+    </message>
+    <message>
+        <source>Not saved: {0}</source>
+        <translation>저장 안 됨: {0}개</translation>
+    </message>
+    <message>
+        <source>Locked: the client and the game cannot change these settings.</source>
+        <translation>잠김: 클라이언트와 게임이 이 설정을 바꿀 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Only some of the game&apos;s settings files are locked. Turn on the lock to lock all of them.</source>
+        <translation>게임 설정 파일 중 일부만 잠겨 있습니다. 모두 잠그려면 잠금을 켜세요.</translation>
+    </message>
+    <message>
+        <source>The client is open. Changes are also saved to your account.</source>
+        <translation>클라이언트가 열려 있습니다. 변경 내용은 계정에도 저장됩니다.</translation>
+    </message>
+    <message>
+        <source>At the next login the client puts your account&apos;s settings back. Lock the settings to keep your changes.</source>
+        <translation>다음에 로그인하면 클라이언트가 계정의 설정으로 되돌립니다. 변경 내용을 유지하려면 설정을 잠그세요.</translation>
+    </message>
+    <message>
+        <source>The copies cannot be shown</source>
+        <translation>사본을 표시할 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Import a file</source>
+        <translation>파일 가져오기</translation>
+    </message>
+    <message>
+        <source>Settings files</source>
+        <translation>설정 파일</translation>
+    </message>
+    <message>
+        <source>Export to a file</source>
+        <translation>파일로 내보내기</translation>
+    </message>
+    <message>
+        <source>The game&apos;s settings files were not found. Choose the client&apos;s folder in Settings, or play one game so that the game makes them.</source>
+        <translation>게임 설정 파일을 찾을 수 없습니다. 설정에서 클라이언트 폴더를 선택하거나, 게임을 한 판 플레이해 파일이 만들어지게 하세요.</translation>
+    </message>
+    <message>
+        <source>The file is damaged and cannot be read.</source>
+        <translation>파일이 손상되어 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>This file has no League of Legends settings in it.</source>
+        <translation>이 파일에는 리그 오브 레전드 설정이 없습니다.</translation>
+    </message>
+    <message>
+        <source>A game is running. The game writes its own settings when it ends, so try again after the game.</source>
+        <translation>게임이 진행 중입니다. 게임은 끝날 때 자체 설정을 저장하므로, 게임이 끝난 뒤 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>The file is in use by another program, or you have no permission to change it.</source>
+        <translation>다른 프로그램이 파일을 사용 중이거나, 파일을 바꿀 권한이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Only part of the settings was written. Restore the newest automatic copy.</source>
+        <translation>설정의 일부만 저장되었습니다. 가장 최근의 자동 사본을 복원하세요.</translation>
     </message>
     <message>
         <source>The file could not be read or written.</source>
         <translation>파일을 읽거나 쓸 수 없습니다.</translation>
     </message>
     <message>
-        <source>Backup failed</source>
-        <translation>백업 실패</translation>
+        <source>Not saved</source>
+        <translation>저장하지 못했습니다</translation>
     </message>
     <message>
-        <source>Replace backup?</source>
-        <translation>백업을 덮어쓸까요?</translation>
+        <source>Saved, but the client did not take every change</source>
+        <translation>저장했지만 클라이언트가 일부 변경을 받아들이지 않았습니다</translation>
     </message>
     <message>
-        <source>A backup named &quot;{0}&quot; already exists. Replace it?</source>
-        <translation>‘{0}’ 백업이 이미 있습니다. 덮어쓸까요?</translation>
+        <source>The files are changed, but the client can overwrite them. Close the client, save again and lock the settings.</source>
+        <translation>파일은 바뀌었지만 클라이언트가 덮어쓸 수 있습니다. 클라이언트를 닫고 다시 저장한 뒤 설정을 잠그세요.</translation>
     </message>
     <message>
-        <source>Game settings saved as &quot;{0}&quot;</source>
-        <translation>게임 설정을 ‘{0}’ 이름으로 저장했습니다</translation>
+        <source>Game settings saved</source>
+        <translation>게임 설정을 저장했습니다</translation>
     </message>
     <message>
-        <source>Import failed</source>
-        <translation>가져오기 실패</translation>
+        <source>Lock the settings, or the client puts your account&apos;s settings back at the next login.</source>
+        <translation>설정을 잠그지 않으면 다음 로그인 때 클라이언트가 계정의 설정으로 되돌립니다.</translation>
     </message>
     <message>
-        <source>Import game settings?</source>
-        <translation>게임 설정을 가져올까요?</translation>
+        <source>These settings are in use already</source>
+        <translation>이미 이 설정을 사용하고 있습니다</translation>
     </message>
     <message>
-        <source>The game&apos;s current settings will be replaced by &quot;{0}&quot;. They are kept as &quot;{1}&quot;, so this can be undone.</source>
-        <translation>현재 게임 설정을 ‘{0}’ 설정으로 바꿉니다. 기존 설정은 ‘{1}’ 이름으로 저장되므로 되돌릴 수 있습니다.</translation>
+        <source>Not locked</source>
+        <translation>잠그지 못했습니다</translation>
     </message>
     <message>
-        <source>Game settings imported</source>
-        <translation>게임 설정을 가져왔습니다</translation>
+        <source>Not unlocked</source>
+        <translation>잠금을 풀지 못했습니다</translation>
     </message>
     <message>
-        <source>The file stays locked.</source>
-        <translation>파일은 잠긴 상태로 유지됩니다.</translation>
+        <source>You have changes that are not saved</source>
+        <translation>저장하지 않은 변경 내용이 있습니다</translation>
     </message>
     <message>
-        <source>Turn on &quot;Lock config&quot; to keep them when you switch accounts.</source>
-        <translation>계정을 전환해도 설정을 유지하려면 ‘게임 설정 잠금’을 켜세요.</translation>
+        <source>Save or discard them first.</source>
+        <translation>먼저 저장하거나 취소하세요.</translation>
     </message>
     <message>
-        <source>Delete backup?</source>
-        <translation>백업을 삭제할까요?</translation>
+        <source>Copy not saved</source>
+        <translation>사본을 저장하지 못했습니다</translation>
+    </message>
+    <message>
+        <source>Replace the copy?</source>
+        <translation>사본을 바꿀까요?</translation>
+    </message>
+    <message>
+        <source>There is a copy named &quot;{0}&quot;.</source>
+        <translation>이름이 &quot;{0}&quot;인 사본이 있습니다.</translation>
+    </message>
+    <message>
+        <source>Saved as &quot;{0}&quot;</source>
+        <translation>&quot;{0}&quot;(으)로 저장했습니다</translation>
+    </message>
+    <message>
+        <source>Nothing to change</source>
+        <translation>바꿀 내용이 없습니다</translation>
+    </message>
+    <message>
+        <source>Your settings are the same as in &quot;{0}&quot;.</source>
+        <translation>현재 설정이 &quot;{0}&quot;와(과) 같습니다.</translation>
+    </message>
+    <message>
+        <source>Not imported</source>
+        <translation>가져오지 못했습니다</translation>
+    </message>
+    <message>
+        <source>Copy not used</source>
+        <translation>사본을 사용하지 못했습니다</translation>
+    </message>
+    <message>
+        <source>Restore this copy?</source>
+        <translation>이 사본을 복원할까요?</translation>
+    </message>
+    <message>
+        <source>All game settings go back to how they were on {0}. The current ones are kept as an automatic copy.</source>
+        <translation>모든 게임 설정이 {0} 상태로 돌아갑니다. 현재 설정은 자동 사본으로 보관됩니다.</translation>
+    </message>
+    <message>
+        <source>Not exported</source>
+        <translation>내보내지 못했습니다</translation>
+    </message>
+    <message>
+        <source>Settings exported</source>
+        <translation>설정을 내보냈습니다</translation>
+    </message>
+    <message>
+        <source>League settings</source>
+        <translation>롤 설정</translation>
+    </message>
+    <message>
+        <source>Delete the copy?</source>
+        <translation>사본을 삭제할까요?</translation>
     </message>
     <message>
         <source>&quot;{0}&quot; will be deleted.</source>
-        <translation>‘{0}’ 백업을 삭제합니다.</translation>
+        <translation>&quot;{0}&quot;을(를) 삭제합니다.</translation>
     </message>
     <message>
-        <source>Delete failed</source>
-        <translation>삭제 실패</translation>
-    </message>
-</context>
-<context>
-    <name>GameSettingsBackupRow</name>
-    <message>
-        <source>Import</source>
-        <translation>가져오기</translation>
+        <source>Not deleted</source>
+        <translation>삭제하지 못했습니다</translation>
     </message>
     <message>
-        <source>Delete</source>
-        <translation>삭제</translation>
+        <source>Hotkeys</source>
+        <translation>단축키</translation>
+    </message>
+    <message>
+        <source>Game</source>
+        <translation>게임</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>카메라</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <translation>인터페이스</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>소리</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>비디오</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>기타</translation>
+    </message>
+    <message>
+        <source>Another game folder is in use now</source>
+        <translation>사용 중인 게임 폴더가 바뀌었습니다</translation>
+    </message>
+    <message>
+        <source>The changes you had not saved were for the other one and are discarded.</source>
+        <translation>저장하지 않은 변경은 이전 폴더의 것이므로 취소되었습니다.</translation>
+    </message>
+    <message>
+        <source>Nothing was done. Try again.</source>
+        <translation>아무것도 바꾸지 않았습니다. 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>The game&apos;s settings files are damaged. Restore a copy to repair them.</source>
+        <translation>게임 설정 파일이 손상되었습니다. 사본을 복원하면 고칠 수 있습니다.</translation>
     </message>
 </context>
 <context>
@@ -2804,6 +2991,33 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     </message>
 </context>
 <context>
+    <name>ImportBox</name>
+    <message>
+        <source>Use these settings?</source>
+        <translation>이 설정을 사용할까요?</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>사용</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Settings that are not in the file stay as they are.</source>
+        <translation>파일에 없는 설정은 그대로 둡니다.</translation>
+    </message>
+    <message>
+        <source>Left out because the value is not valid: {0}.</source>
+        <translation>값이 올바르지 않아 제외: {0}개.</translation>
+    </message>
+    <message>
+        <source>Left out because your game does not have them: {0}.</source>
+        <translation>이 게임에 없는 설정이라 제외: {0}개.</translation>
+    </message>
+</context>
+<context>
     <name>ItemBuildCard</name>
     <message>
         <source>Item build</source>
@@ -2980,6 +3194,52 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     </message>
 </context>
 <context>
+    <name>KeyBinding</name>
+    <message>
+        <source>Left click</source>
+        <translation>왼쪽 클릭</translation>
+    </message>
+    <message>
+        <source>Right click</source>
+        <translation>오른쪽 클릭</translation>
+    </message>
+    <message>
+        <source>Middle click</source>
+        <translation>가운데 클릭</translation>
+    </message>
+    <message>
+        <source>Mouse {0}</source>
+        <translation>마우스 {0}</translation>
+    </message>
+</context>
+<context>
+    <name>KeyBindingBox</name>
+    <message>
+        <source>Press a key, or click in the box with a mouse button. Ctrl, Shift and Alt can be held at the same time.</source>
+        <translation>키를 누르거나 상자 안을 마우스 버튼으로 클릭하세요. Ctrl, Shift, Alt를 함께 누를 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>No key</source>
+        <translation>키 없음</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Also used by: {0}</source>
+        <translation>이 키를 쓰는 다른 설정: {0}</translation>
+    </message>
+    <message>
+        <source>This key cannot be chosen here.</source>
+        <translation>이 키는 여기서 선택할 수 없습니다.</translation>
+    </message>
+</context>
+<context>
     <name>LabelContextMenu</name>
     <message>
         <source>Copy</source>
@@ -3059,17 +3319,6 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     </message>
 </context>
 <context>
-    <name>LockConfigCard</name>
-    <message>
-        <source>Error</source>
-        <translation>오류</translation>
-    </message>
-    <message>
-        <source>Failed to set file permissions</source>
-        <translation>파일 권한을 설정하지 못했습니다</translation>
-    </message>
-</context>
-<context>
     <name>LooseSwitchSettingCard</name>
     <message>
         <source>On</source>
@@ -3082,6 +3331,10 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>Game settings</source>
+        <translation>게임 설정</translation>
+    </message>
     <message>
         <source>LoL client not connected</source>
         <translation>LoL 클라이언트에 연결되지 않음</translation>
@@ -3638,6 +3891,45 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     <message>
         <source>Version: </source>
         <translation>버전: </translation>
+    </message>
+</context>
+<context>
+    <name>OptionRow</name>
+    <message>
+        <source>Default</source>
+        <translation>기본값</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>켬</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>끔</translation>
+    </message>
+    <message>
+        <source>No key</source>
+        <translation>없음</translation>
+    </message>
+    <message>
+        <source>The game keeps this setting in a file that is not there yet. Play one game first.</source>
+        <translation>이 설정을 저장하는 게임 파일이 아직 없습니다. 먼저 게임을 한 판 플레이하세요.</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>음소거</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>키</translation>
+    </message>
+    <message>
+        <source>Second key</source>
+        <translation>두 번째 키</translation>
+    </message>
+    <message>
+        <source>Your key replaces the game&apos;s default keys.</source>
+        <translation>설정한 키가 게임의 기본 키를 대신합니다.</translation>
     </message>
 </context>
 <context>

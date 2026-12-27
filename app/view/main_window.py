@@ -26,6 +26,7 @@ from app.view.saved_players_interface import SavedPlayersInterface
 from app.view.media_interface import MediaInterface
 from app.view.game_info_interface import GameInfoInterface
 from app.view.auxiliary_interface import AuxiliaryInterface
+from app.view.game_settings_interface import GameSettingsInterface
 from app.view.opgg_window import OpggWindow
 from app.common.client_launch import find_riot_league
 from app.common.util import github, getLoLPathByRegistry, getLoLPathByScan, checkUpdateOutcome
@@ -128,6 +129,7 @@ class MainWindow(FluentWindow):
         self.mediaInterface = MediaInterface(self)
         self.gameInfoInterface = GameInfoInterface(self)
         self.auxiliaryFuncInterface = AuxiliaryInterface(self)
+        self.gameSettingsInterface = GameSettingsInterface(self)
         self.settingInterface = SettingInterface(self)
 
         logger.critical("Seraphine interfaces initialized", TAG)
@@ -315,6 +317,7 @@ class MainWindow(FluentWindow):
         self.mediaInterface.setObjectName("mediaInterface")
         self.gameInfoInterface.setObjectName("gameInfoInterface")
         self.auxiliaryFuncInterface.setObjectName("auxiliaryFuncInterface")
+        self.gameSettingsInterface.setObjectName("gameSettingsInterface")
         self.settingInterface.setObjectName("settingInterface")
 
     def __initNavigation(self):
@@ -338,6 +341,9 @@ class MainWindow(FluentWindow):
         self.addSubInterface(
             self.auxiliaryFuncInterface, Icon.WRENCH,
             self.tr("Auxiliary Functions"), pos)
+        self.addSubInterface(
+            self.gameSettingsInterface, Icon.SLIDERS,
+            self.tr("Game settings"), pos)
 
         pos = NavigationItemPosition.BOTTOM
 
@@ -1346,7 +1352,7 @@ class MainWindow(FluentWindow):
         asyncio.create_task(self.auxiliaryFuncInterface.initChampionList())
 
         # the connected client's own folder: cfg.lolFolder[0] may be another install
-        self.auxiliaryFuncInterface.lockConfigCard.loadNowMode(folder)
+        self.gameSettingsInterface.setClient(folder)
 
         championsInit = asyncio.create_task(ChampionAlias.checkAndUpdate())
 
@@ -1538,6 +1544,7 @@ class MainWindow(FluentWindow):
         self.searchInterface.setClientConnected(False)
         self.careerInterface.showOfflineHome()
         self.auxiliaryFuncInterface.setClientConnected(False)
+        self.gameSettingsInterface.setClient("")
         self.savedPlayersInterface.setClientConnected(False)
 
     def __onSystemThemeChanged(self):

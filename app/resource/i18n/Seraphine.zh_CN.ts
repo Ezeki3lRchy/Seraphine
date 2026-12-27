@@ -600,18 +600,8 @@ If champions set by lane are not available, default settings will be used.</sour
     </message>
     <message>
         <location filename="../../view/auxiliary_interface.py" line="57"/>
-        <source>Game settings and client tools</source>
-        <translation>游戏设置与客户端工具</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="256"/>
-        <source>Game settings backups</source>
-        <translation>游戏设置备份</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="257"/>
-        <source>Save the game&apos;s settings (key bindings, smart cast, graphics, sound) and put them back later, e.g. after switching accounts</source>
-        <translation>保存游戏内设置（按键、智能施法、画面、声音），之后可以导入回来，例如切换账号后</translation>
+        <source>Client tools</source>
+        <translation>客户端工具</translation>
     </message>
     <message>
         <location filename="../../view/auxiliary_interface.py" line="45"/>
@@ -784,16 +774,6 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <translation type="obsolete">在盲选开始时自动亮起英雄</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="72"/>
-        <source>Lock config</source>
-        <translation>锁定游戏设置</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="73"/>
-        <source>Make your game config unchangeable</source>
-        <translation>让你的游戏设置不会因为切换账号而改变</translation>
-    </message>
-    <message>
         <location filename="../../view/auxiliary_interface.py" line="109"/>
         <source>Accept a match after the delay you choose</source>
         <translation>在你设置的秒数之后自动接受对局匹配</translation>
@@ -890,29 +870,6 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <location filename="../../view/auxiliary_interface.py" line="242"/>
         <source>Remove prestige crest from your profile icon (need your summoner level &gt;= 525)</source>
         <translation>卸下你的召唤师头像框（需要召唤师等级大于等于 525）</translation>
-    </message>
-</context>
-<context>
-    <name>BackupNameMessageBox</name>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1381"/>
-        <source>Back up game settings</source>
-        <translation>备份游戏设置</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1384"/>
-        <source>Backup name</source>
-        <translation>备份名称</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1390"/>
-        <source>Save</source>
-        <translation>保存</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1391"/>
-        <source>Cancel</source>
-        <translation>取消</translation>
     </message>
 </context>
 <context>
@@ -1982,6 +1939,79 @@ OP.GG 没有国服的数据。</translation>
     </message>
 </context>
 <context>
+    <name>CopiesPage</name>
+    <message>
+        <source>Save a copy</source>
+        <translation>保存备份</translation>
+    </message>
+    <message>
+        <source>Import a file</source>
+        <translation>导入文件</translation>
+    </message>
+    <message>
+        <source>Export to a file</source>
+        <translation>导出为文件</translation>
+    </message>
+    <message>
+        <source>Keep several copies and switch between them, or export the settings to use them on another computer or give them to a friend. Before you use a copy or a file, you see what will change.</source>
+        <translation>你可以保存多份备份并随时切换，也可以把设置导出为文件，用在另一台电脑上或分享给朋友。使用备份或导入文件之前，会先列出将要更改的内容。</translation>
+    </message>
+    <message>
+        <source>Your copies</source>
+        <translation>我的备份</translation>
+    </message>
+    <message>
+        <source>No copies yet.</source>
+        <translation>还没有备份。</translation>
+    </message>
+    <message>
+        <source>Automatic copies</source>
+        <translation>自动备份</translation>
+    </message>
+    <message>
+        <source>Made before Seraphine changes the game&apos;s files. The newest {0} are kept.</source>
+        <translation>Seraphine 每次修改游戏文件之前自动保存，保留最近的 {0} 份。</translation>
+    </message>
+</context>
+<context>
+    <name>CopyNameBox</name>
+    <message>
+        <source>Save a copy</source>
+        <translation>保存备份</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
+<context>
+    <name>CopyRow</name>
+    <message>
+        <source>Restore</source>
+        <translation>还原</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>使用</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>导出</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+</context>
+<context>
     <name>CounterChampionWidget</name>
     <message>
         <source>Games</source>
@@ -2532,121 +2562,246 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     </message>
 </context>
 <context>
-    <name>GameSettingsBackupCard</name>
+    <name>GameSettingsInterface</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1440"/>
-        <source>Back up now</source>
-        <translation>立即备份</translation>
+        <source>Game settings</source>
+        <translation>游戏设置</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1449"/>
-        <source>No backups yet. Imports only work while the game is not running; the settings you had before an import are kept as &quot;Before last import&quot;.</source>
-        <translation>还没有备份。只能在游戏没有运行时导入；导入前的设置会保存为“上次导入前”。</translation>
+        <source>Discard</source>
+        <translation>放弃更改</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1460"/>
-        <source>Before last import</source>
-        <translation>上次导入前</translation>
+        <source>Save</source>
+        <translation>保存</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1505"/>
-        <source>The game&apos;s settings file was not found. Set the client path in Settings, or start the client once.</source>
-        <translation>找不到游戏设置文件。请在设置中设置客户端路径，或先启动一次客户端。</translation>
+        <source>Lock settings</source>
+        <translation>锁定设置</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1506"/>
-        <source>This is not a game settings file.</source>
-        <translation>这不是游戏设置文件。</translation>
+        <source>Try again</source>
+        <translation>重试</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1508"/>
-        <source>Close the game first: it saves its own settings when it ends.</source>
-        <translation>请先关闭游戏：游戏结束时会写回它自己的设置。</translation>
+        <source>Makes the game&apos;s settings files read-only, so that the client and the game cannot change them. You can still change them here.</source>
+        <translation>将游戏的设置文件设为只读，客户端和游戏就无法修改它们。你仍然可以在这里修改。</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1509"/>
+        <source>Copies and files</source>
+        <translation>备份与文件</translation>
+    </message>
+    <message>
+        <source>Not saved: {0}</source>
+        <translation>未保存：{0} 项</translation>
+    </message>
+    <message>
+        <source>Locked: the client and the game cannot change these settings.</source>
+        <translation>已锁定：客户端和游戏无法修改这些设置。</translation>
+    </message>
+    <message>
+        <source>Only some of the game&apos;s settings files are locked. Turn on the lock to lock all of them.</source>
+        <translation>只锁定了一部分游戏设置文件。打开锁定开关即可全部锁定。</translation>
+    </message>
+    <message>
+        <source>The client is open. Changes are also saved to your account.</source>
+        <translation>客户端已打开，更改也会保存到你的账号。</translation>
+    </message>
+    <message>
+        <source>At the next login the client puts your account&apos;s settings back. Lock the settings to keep your changes.</source>
+        <translation>下次登录时，客户端会恢复账号里的设置。要保留更改，请锁定设置。</translation>
+    </message>
+    <message>
+        <source>The copies cannot be shown</source>
+        <translation>无法显示备份</translation>
+    </message>
+    <message>
+        <source>Import a file</source>
+        <translation>导入文件</translation>
+    </message>
+    <message>
+        <source>Settings files</source>
+        <translation>设置文件</translation>
+    </message>
+    <message>
+        <source>Export to a file</source>
+        <translation>导出为文件</translation>
+    </message>
+    <message>
+        <source>The game&apos;s settings files were not found. Choose the client&apos;s folder in Settings, or play one game so that the game makes them.</source>
+        <translation>没有找到游戏的设置文件。请在“设置”里选择客户端所在的文件夹，或者先玩一局游戏，让游戏生成这些文件。</translation>
+    </message>
+    <message>
+        <source>The file is damaged and cannot be read.</source>
+        <translation>文件已损坏，无法读取。</translation>
+    </message>
+    <message>
+        <source>This file has no League of Legends settings in it.</source>
+        <translation>这个文件里没有英雄联盟的设置。</translation>
+    </message>
+    <message>
+        <source>A game is running. The game writes its own settings when it ends, so try again after the game.</source>
+        <translation>游戏正在进行。游戏结束时会写入自己的设置，请在这局结束后再试。</translation>
+    </message>
+    <message>
+        <source>The file is in use by another program, or you have no permission to change it.</source>
+        <translation>文件正被其他程序使用，或者你没有修改它的权限。</translation>
+    </message>
+    <message>
+        <source>Only part of the settings was written. Restore the newest automatic copy.</source>
+        <translation>只写入了一部分设置。请还原最新的自动备份。</translation>
+    </message>
+    <message>
         <source>The file could not be read or written.</source>
         <translation>无法读取或写入文件。</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1518"/>
-        <location filename="../../view/auxiliary_interface.py" line="1538"/>
-        <source>Backup failed</source>
-        <translation>备份失败</translation>
+        <source>Not saved</source>
+        <translation>未保存</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1532"/>
-        <source>Replace backup?</source>
-        <translation>替换备份？</translation>
+        <source>Saved, but the client did not take every change</source>
+        <translation>已保存，但客户端没有接受全部更改</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1533"/>
-        <source>A backup named &quot;{0}&quot; already exists. Replace it?</source>
-        <translation>已经有名为“{0}”的备份，要替换它吗？</translation>
+        <source>The files are changed, but the client can overwrite them. Close the client, save again and lock the settings.</source>
+        <translation>文件已经修改，但客户端可能会覆盖它们。请关闭客户端，重新保存并锁定设置。</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1544"/>
-        <source>Game settings saved as &quot;{0}&quot;</source>
-        <translation>游戏设置已保存为“{0}”</translation>
+        <source>Game settings saved</source>
+        <translation>游戏设置已保存</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1549"/>
-        <location filename="../../view/auxiliary_interface.py" line="1562"/>
-        <source>Import failed</source>
+        <source>Lock the settings, or the client puts your account&apos;s settings back at the next login.</source>
+        <translation>请锁定设置，否则下次登录时客户端会恢复账号里的设置。</translation>
+    </message>
+    <message>
+        <source>These settings are in use already</source>
+        <translation>当前已经是这些设置</translation>
+    </message>
+    <message>
+        <source>Not locked</source>
+        <translation>锁定失败</translation>
+    </message>
+    <message>
+        <source>Not unlocked</source>
+        <translation>解锁失败</translation>
+    </message>
+    <message>
+        <source>You have changes that are not saved</source>
+        <translation>你有未保存的更改</translation>
+    </message>
+    <message>
+        <source>Save or discard them first.</source>
+        <translation>请先保存或放弃这些更改。</translation>
+    </message>
+    <message>
+        <source>Copy not saved</source>
+        <translation>备份未保存</translation>
+    </message>
+    <message>
+        <source>Replace the copy?</source>
+        <translation>要替换这份备份吗？</translation>
+    </message>
+    <message>
+        <source>There is a copy named &quot;{0}&quot;.</source>
+        <translation>已有名为“{0}”的备份。</translation>
+    </message>
+    <message>
+        <source>Saved as &quot;{0}&quot;</source>
+        <translation>已保存为“{0}”</translation>
+    </message>
+    <message>
+        <source>Nothing to change</source>
+        <translation>没有需要更改的内容</translation>
+    </message>
+    <message>
+        <source>Your settings are the same as in &quot;{0}&quot;.</source>
+        <translation>当前设置与“{0}”相同。</translation>
+    </message>
+    <message>
+        <source>Not imported</source>
         <translation>导入失败</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1553"/>
-        <source>Import game settings?</source>
-        <translation>导入游戏设置？</translation>
+        <source>Copy not used</source>
+        <translation>未能使用备份</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1555"/>
-        <source>The game&apos;s current settings will be replaced by &quot;{0}&quot;. They are kept as &quot;{1}&quot;, so this can be undone.</source>
-        <translation>游戏当前的设置将被“{0}”替换。当前设置会保存为“{1}”，可以撤销。</translation>
+        <source>Restore this copy?</source>
+        <translation>要还原这份备份吗？</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1568"/>
-        <source>Game settings imported</source>
-        <translation>游戏设置已导入</translation>
+        <source>All game settings go back to how they were on {0}. The current ones are kept as an automatic copy.</source>
+        <translation>所有游戏设置都会恢复到 {0} 时的状态。当前设置会保留为一份自动备份。</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1569"/>
-        <source>The file stays locked.</source>
-        <translation>设置文件仍保持锁定。</translation>
+        <source>Not exported</source>
+        <translation>导出失败</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1570"/>
-        <source>Turn on &quot;Lock config&quot; to keep them when you switch accounts.</source>
-        <translation>打开“锁定游戏内设置”，切换账号时就不会被改掉。</translation>
+        <source>Settings exported</source>
+        <translation>设置已导出</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1573"/>
-        <source>Delete backup?</source>
-        <translation>删除备份？</translation>
+        <source>League settings</source>
+        <translation>英雄联盟设置</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1574"/>
+        <source>Delete the copy?</source>
+        <translation>要删除这份备份吗？</translation>
+    </message>
+    <message>
         <source>&quot;{0}&quot; will be deleted.</source>
         <translation>将删除“{0}”。</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1580"/>
-        <source>Delete failed</source>
+        <source>Not deleted</source>
         <translation>删除失败</translation>
     </message>
-</context>
-<context>
-    <name>GameSettingsBackupRow</name>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1411"/>
-        <source>Import</source>
-        <translation>导入</translation>
+        <source>Hotkeys</source>
+        <translation>快捷键</translation>
     </message>
     <message>
-        <location filename="../../view/auxiliary_interface.py" line="1413"/>
-        <source>Delete</source>
-        <translation>删除</translation>
+        <source>Game</source>
+        <translation>游戏</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>镜头</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <translation>界面</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>声音</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>视频</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>其他</translation>
+    </message>
+    <message>
+        <source>Another game folder is in use now</source>
+        <translation>现在使用的是另一个游戏文件夹</translation>
+    </message>
+    <message>
+        <source>The changes you had not saved were for the other one and are discarded.</source>
+        <translation>未保存的更改属于之前的文件夹，已放弃。</translation>
+    </message>
+    <message>
+        <source>Nothing was done. Try again.</source>
+        <translation>没有进行任何操作，请重试。</translation>
+    </message>
+    <message>
+        <source>The game&apos;s settings files are damaged. Restore a copy to repair them.</source>
+        <translation>游戏的设置文件已损坏。还原一份备份即可修复。</translation>
     </message>
 </context>
 <context>
@@ -3069,6 +3224,33 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     </message>
 </context>
 <context>
+    <name>ImportBox</name>
+    <message>
+        <source>Use these settings?</source>
+        <translation>要使用这些设置吗？</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>使用</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Settings that are not in the file stay as they are.</source>
+        <translation>文件里没有的设置保持不变。</translation>
+    </message>
+    <message>
+        <source>Left out because the value is not valid: {0}.</source>
+        <translation>因数值无效而跳过：{0} 项。</translation>
+    </message>
+    <message>
+        <source>Left out because your game does not have them: {0}.</source>
+        <translation>因你的游戏没有这些设置而跳过：{0} 项。</translation>
+    </message>
+</context>
+<context>
     <name>ItemBuildCard</name>
     <message>
         <location filename="../../components/match_build_widgets.py" line="395"/>
@@ -3291,6 +3473,52 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     </message>
 </context>
 <context>
+    <name>KeyBinding</name>
+    <message>
+        <source>Left click</source>
+        <translation>鼠标左键</translation>
+    </message>
+    <message>
+        <source>Right click</source>
+        <translation>鼠标右键</translation>
+    </message>
+    <message>
+        <source>Middle click</source>
+        <translation>鼠标中键</translation>
+    </message>
+    <message>
+        <source>Mouse {0}</source>
+        <translation>鼠标键 {0}</translation>
+    </message>
+</context>
+<context>
+    <name>KeyBindingBox</name>
+    <message>
+        <source>Press a key, or click in the box with a mouse button. Ctrl, Shift and Alt can be held at the same time.</source>
+        <translation>请按下一个按键，或用鼠标按键点击方框。可以同时按住 Ctrl、Shift 和 Alt。</translation>
+    </message>
+    <message>
+        <source>No key</source>
+        <translation>不设按键</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>确定</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Also used by: {0}</source>
+        <translation>同样使用此按键：{0}</translation>
+    </message>
+    <message>
+        <source>This key cannot be chosen here.</source>
+        <translation>这里不能选择这个按键。</translation>
+    </message>
+</context>
+<context>
     <name>LateItemsCard</name>
     <message>
         <location filename="../../components/opgg_build_widgets.py" line="987"/>
@@ -3373,19 +3601,6 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     </message>
 </context>
 <context>
-    <name>LockConfigCard</name>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1345"/>
-        <source>Error</source>
-        <translation>错误</translation>
-    </message>
-    <message>
-        <location filename="../../view/auxiliary_interface.py" line="1346"/>
-        <source>Failed to set file permissions</source>
-        <translation>设置文件读写属性失败</translation>
-    </message>
-</context>
-<context>
     <name>LooseSwitchSettingCard</name>
     <message>
         <location filename="../../components/setting_cards.py" line="516"/>
@@ -3400,6 +3615,10 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>Game settings</source>
+        <translation>游戏设置</translation>
+    </message>
     <message>
         <source>LoL client not connected</source>
         <translation>未连接到游戏客户端</translation>
@@ -4270,6 +4489,45 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <location filename="../../view/opgg_window.py" line="503"/>
         <source>Version: </source>
         <translation>游戏版本：</translation>
+    </message>
+</context>
+<context>
+    <name>OptionRow</name>
+    <message>
+        <source>Default</source>
+        <translation>默认</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>开</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>关</translation>
+    </message>
+    <message>
+        <source>No key</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>The game keeps this setting in a file that is not there yet. Play one game first.</source>
+        <translation>保存这项设置的游戏文件还不存在。请先玩一局游戏。</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>静音</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>按键</translation>
+    </message>
+    <message>
+        <source>Second key</source>
+        <translation>备用按键</translation>
+    </message>
+    <message>
+        <source>Your key replaces the game&apos;s default keys.</source>
+        <translation>你设置的按键会取代游戏的默认按键。</translation>
     </message>
 </context>
 <context>

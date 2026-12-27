@@ -418,8 +418,8 @@ If champions set by lane are not available, default settings will be used.</sour
         <translation>クライアント</translation>
     </message>
     <message>
-        <source>Game settings and client tools</source>
-        <translation>ゲーム設定とクライアントツール</translation>
+        <source>Client tools</source>
+        <translation>クライアントツール</translation>
     </message>
     <message>
         <source>Accept a match after the delay you choose</source>
@@ -548,24 +548,8 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <translation>サモナーアイコンの枠を外します（サモナーレベル525以上）</translation>
     </message>
     <message>
-        <source>Lock config</source>
-        <translation>ゲーム設定をロック</translation>
-    </message>
-    <message>
-        <source>Make your game config unchangeable</source>
-        <translation>アカウントを切り替えてもゲーム設定を維持します</translation>
-    </message>
-    <message>
         <source>Show the team lead over time and rank all players by item value in borderless or windowed mode</source>
         <translation>ボーダーレスまたはウィンドウモードで、両チームの差の推移と全員のアイテム価値ランキングを表示します</translation>
-    </message>
-    <message>
-        <source>Game settings backups</source>
-        <translation>ゲーム設定のバックアップ</translation>
-    </message>
-    <message>
-        <source>Save the game&apos;s settings (key bindings, smart cast, graphics, sound) and put them back later, e.g. after switching accounts</source>
-        <translation>キー割り当て、クイックキャスト、映像、音声などの設定を保存し、アカウント切り替え後などに復元できます</translation>
     </message>
     <message>
         <source>Fix client window</source>
@@ -618,25 +602,6 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     <message>
         <source>Auto ban champion</source>
         <translation>チャンピオンの自動BAN</translation>
-    </message>
-</context>
-<context>
-    <name>BackupNameMessageBox</name>
-    <message>
-        <source>Back up game settings</source>
-        <translation>ゲーム設定をバックアップ</translation>
-    </message>
-    <message>
-        <source>Backup name</source>
-        <translation>バックアップ名</translation>
-    </message>
-    <message>
-        <source>Save</source>
-        <translation>保存</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>キャンセル</translation>
     </message>
 </context>
 <context>
@@ -1511,6 +1476,79 @@ OP.GGには中国サーバーのデータがありません。</translation>
     <message>
         <source>Choose </source>
         <translation>選択：</translation>
+    </message>
+</context>
+<context>
+    <name>CopiesPage</name>
+    <message>
+        <source>Save a copy</source>
+        <translation>コピーを保存</translation>
+    </message>
+    <message>
+        <source>Import a file</source>
+        <translation>ファイルを読み込む</translation>
+    </message>
+    <message>
+        <source>Export to a file</source>
+        <translation>ファイルに書き出す</translation>
+    </message>
+    <message>
+        <source>Keep several copies and switch between them, or export the settings to use them on another computer or give them to a friend. Before you use a copy or a file, you see what will change.</source>
+        <translation>複数のコピーを保存して切り替えたり、設定を書き出して別のパソコンで使ったり友達に渡したりできます。コピーやファイルを使う前に、変更される内容を確認できます。</translation>
+    </message>
+    <message>
+        <source>Your copies</source>
+        <translation>保存したコピー</translation>
+    </message>
+    <message>
+        <source>No copies yet.</source>
+        <translation>コピーはまだありません。</translation>
+    </message>
+    <message>
+        <source>Automatic copies</source>
+        <translation>自動コピー</translation>
+    </message>
+    <message>
+        <source>Made before Seraphine changes the game&apos;s files. The newest {0} are kept.</source>
+        <translation>Seraphineがゲームのファイルを変更する前に自動で保存します。新しい{0}件が残ります。</translation>
+    </message>
+</context>
+<context>
+    <name>CopyNameBox</name>
+    <message>
+        <source>Save a copy</source>
+        <translation>コピーを保存</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>名前</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+</context>
+<context>
+    <name>CopyRow</name>
+    <message>
+        <source>Restore</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>使う</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>書き出す</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>削除</translation>
     </message>
 </context>
 <context>
@@ -2414,97 +2452,246 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     </message>
 </context>
 <context>
-    <name>GameSettingsBackupCard</name>
+    <name>GameSettingsInterface</name>
     <message>
-        <source>Back up now</source>
-        <translation>今すぐバックアップ</translation>
+        <source>Game settings</source>
+        <translation>ゲーム設定</translation>
     </message>
     <message>
-        <source>No backups yet. Imports only work while the game is not running; the settings you had before an import are kept as &quot;Before last import&quot;.</source>
-        <translation>バックアップはまだありません。インポートはゲーム終了後に行ってください。現在の設定は「前回のインポート前」として保存されます。</translation>
+        <source>Discard</source>
+        <translation>変更を破棄</translation>
     </message>
     <message>
-        <source>Before last import</source>
-        <translation>前回のインポート前</translation>
+        <source>Save</source>
+        <translation>保存</translation>
     </message>
     <message>
-        <source>The game&apos;s settings file was not found. Set the client path in Settings, or start the client once.</source>
-        <translation>ゲーム設定ファイルが見つかりません。設定でクライアントのパスを指定するか、クライアントを一度起動してください。</translation>
+        <source>Lock settings</source>
+        <translation>設定をロック</translation>
     </message>
     <message>
-        <source>This is not a game settings file.</source>
-        <translation>このファイルはゲーム設定ファイルではありません。</translation>
+        <source>Try again</source>
+        <translation>再試行</translation>
     </message>
     <message>
-        <source>Close the game first: it saves its own settings when it ends.</source>
-        <translation>ゲーム終了時に設定が保存されるため、先にゲームを終了してください。</translation>
+        <source>Makes the game&apos;s settings files read-only, so that the client and the game cannot change them. You can still change them here.</source>
+        <translation>ゲームの設定ファイルを読み取り専用にして、クライアントとゲームが変更できないようにします。ここからは変更できます。</translation>
+    </message>
+    <message>
+        <source>Copies and files</source>
+        <translation>コピーとファイル</translation>
+    </message>
+    <message>
+        <source>Not saved: {0}</source>
+        <translation>未保存：{0}件</translation>
+    </message>
+    <message>
+        <source>Locked: the client and the game cannot change these settings.</source>
+        <translation>ロック中：クライアントとゲームはこれらの設定を変更できません。</translation>
+    </message>
+    <message>
+        <source>Only some of the game&apos;s settings files are locked. Turn on the lock to lock all of them.</source>
+        <translation>ゲームの設定ファイルの一部だけがロックされています。すべてロックするには、ロックをオンにしてください。</translation>
+    </message>
+    <message>
+        <source>The client is open. Changes are also saved to your account.</source>
+        <translation>クライアントが起動中です。変更はアカウントにも保存されます。</translation>
+    </message>
+    <message>
+        <source>At the next login the client puts your account&apos;s settings back. Lock the settings to keep your changes.</source>
+        <translation>次のログイン時に、クライアントがアカウントの設定に戻します。変更を残すには、設定をロックしてください。</translation>
+    </message>
+    <message>
+        <source>The copies cannot be shown</source>
+        <translation>コピーを表示できません</translation>
+    </message>
+    <message>
+        <source>Import a file</source>
+        <translation>ファイルを読み込む</translation>
+    </message>
+    <message>
+        <source>Settings files</source>
+        <translation>設定ファイル</translation>
+    </message>
+    <message>
+        <source>Export to a file</source>
+        <translation>ファイルに書き出す</translation>
+    </message>
+    <message>
+        <source>The game&apos;s settings files were not found. Choose the client&apos;s folder in Settings, or play one game so that the game makes them.</source>
+        <translation>ゲームの設定ファイルが見つかりません。「設定」でクライアントのフォルダーを選ぶか、一度ゲームをプレイしてファイルを作成してください。</translation>
+    </message>
+    <message>
+        <source>The file is damaged and cannot be read.</source>
+        <translation>ファイルが壊れているため、読み込めません。</translation>
+    </message>
+    <message>
+        <source>This file has no League of Legends settings in it.</source>
+        <translation>このファイルにはリーグ・オブ・レジェンドの設定がありません。</translation>
+    </message>
+    <message>
+        <source>A game is running. The game writes its own settings when it ends, so try again after the game.</source>
+        <translation>ゲームが進行中です。ゲームは終了時に自分の設定を書き込むため、ゲームが終わってからもう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>The file is in use by another program, or you have no permission to change it.</source>
+        <translation>ファイルがほかのプログラムで使用中か、変更する権限がありません。</translation>
+    </message>
+    <message>
+        <source>Only part of the settings was written. Restore the newest automatic copy.</source>
+        <translation>設定の一部しか書き込めませんでした。最新の自動コピーに戻してください。</translation>
     </message>
     <message>
         <source>The file could not be read or written.</source>
-        <translation>ファイルの読み取りまたは書き込みができませんでした。</translation>
+        <translation>ファイルを読み書きできませんでした。</translation>
     </message>
     <message>
-        <source>Backup failed</source>
-        <translation>バックアップに失敗しました</translation>
+        <source>Not saved</source>
+        <translation>保存できませんでした</translation>
     </message>
     <message>
-        <source>Replace backup?</source>
-        <translation>バックアップを上書きしますか？</translation>
+        <source>Saved, but the client did not take every change</source>
+        <translation>保存しましたが、クライアントに反映されない変更があります</translation>
     </message>
     <message>
-        <source>A backup named &quot;{0}&quot; already exists. Replace it?</source>
-        <translation>「{0}」というバックアップがすでにあります。上書きしますか？</translation>
+        <source>The files are changed, but the client can overwrite them. Close the client, save again and lock the settings.</source>
+        <translation>ファイルは変更しましたが、クライアントが上書きすることがあります。クライアントを閉じてもう一度保存し、設定をロックしてください。</translation>
     </message>
     <message>
-        <source>Game settings saved as &quot;{0}&quot;</source>
-        <translation>ゲーム設定を「{0}」として保存しました</translation>
+        <source>Game settings saved</source>
+        <translation>ゲーム設定を保存しました</translation>
     </message>
     <message>
-        <source>Import failed</source>
-        <translation>インポートに失敗しました</translation>
+        <source>Lock the settings, or the client puts your account&apos;s settings back at the next login.</source>
+        <translation>設定をロックしないと、次のログイン時にクライアントがアカウントの設定に戻します。</translation>
     </message>
     <message>
-        <source>Import game settings?</source>
-        <translation>ゲーム設定をインポートしますか？</translation>
+        <source>These settings are in use already</source>
+        <translation>すでにこの設定になっています</translation>
     </message>
     <message>
-        <source>The game&apos;s current settings will be replaced by &quot;{0}&quot;. They are kept as &quot;{1}&quot;, so this can be undone.</source>
-        <translation>現在のゲーム設定を「{0}」で置き換えます。元の設定は「{1}」として保存されるため、後から元に戻せます。</translation>
+        <source>Not locked</source>
+        <translation>ロックできませんでした</translation>
     </message>
     <message>
-        <source>Game settings imported</source>
-        <translation>ゲーム設定をインポートしました</translation>
+        <source>Not unlocked</source>
+        <translation>ロックを解除できませんでした</translation>
     </message>
     <message>
-        <source>The file stays locked.</source>
-        <translation>ファイルのロックは維持されます。</translation>
+        <source>You have changes that are not saved</source>
+        <translation>保存していない変更があります</translation>
     </message>
     <message>
-        <source>Turn on &quot;Lock config&quot; to keep them when you switch accounts.</source>
-        <translation>アカウント切り替え後も設定を維持するには「ゲーム設定をロック」を有効にしてください。</translation>
+        <source>Save or discard them first.</source>
+        <translation>先に保存するか、破棄してください。</translation>
     </message>
     <message>
-        <source>Delete backup?</source>
-        <translation>バックアップを削除しますか？</translation>
+        <source>Copy not saved</source>
+        <translation>コピーを保存できませんでした</translation>
+    </message>
+    <message>
+        <source>Replace the copy?</source>
+        <translation>コピーを置き換えますか？</translation>
+    </message>
+    <message>
+        <source>There is a copy named &quot;{0}&quot;.</source>
+        <translation>「{0}」という名前のコピーがあります。</translation>
+    </message>
+    <message>
+        <source>Saved as &quot;{0}&quot;</source>
+        <translation>「{0}」として保存しました</translation>
+    </message>
+    <message>
+        <source>Nothing to change</source>
+        <translation>変更はありません</translation>
+    </message>
+    <message>
+        <source>Your settings are the same as in &quot;{0}&quot;.</source>
+        <translation>今の設定は「{0}」と同じです。</translation>
+    </message>
+    <message>
+        <source>Not imported</source>
+        <translation>読み込めませんでした</translation>
+    </message>
+    <message>
+        <source>Copy not used</source>
+        <translation>コピーを使えませんでした</translation>
+    </message>
+    <message>
+        <source>Restore this copy?</source>
+        <translation>このコピーに戻しますか？</translation>
+    </message>
+    <message>
+        <source>All game settings go back to how they were on {0}. The current ones are kept as an automatic copy.</source>
+        <translation>すべてのゲーム設定が{0}の状態に戻ります。今の設定は自動コピーとして残ります。</translation>
+    </message>
+    <message>
+        <source>Not exported</source>
+        <translation>書き出せませんでした</translation>
+    </message>
+    <message>
+        <source>Settings exported</source>
+        <translation>設定を書き出しました</translation>
+    </message>
+    <message>
+        <source>League settings</source>
+        <translation>LoL設定</translation>
+    </message>
+    <message>
+        <source>Delete the copy?</source>
+        <translation>コピーを削除しますか？</translation>
     </message>
     <message>
         <source>&quot;{0}&quot; will be deleted.</source>
         <translation>「{0}」を削除します。</translation>
     </message>
     <message>
-        <source>Delete failed</source>
-        <translation>削除に失敗しました</translation>
-    </message>
-</context>
-<context>
-    <name>GameSettingsBackupRow</name>
-    <message>
-        <source>Import</source>
-        <translation>インポート</translation>
+        <source>Not deleted</source>
+        <translation>削除できませんでした</translation>
     </message>
     <message>
-        <source>Delete</source>
-        <translation>削除</translation>
+        <source>Hotkeys</source>
+        <translation>ホットキー</translation>
+    </message>
+    <message>
+        <source>Game</source>
+        <translation>ゲーム</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>カメラ</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <translation>インターフェース</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>サウンド</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>ビデオ</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>その他</translation>
+    </message>
+    <message>
+        <source>Another game folder is in use now</source>
+        <translation>使用中のゲームフォルダーが変わりました</translation>
+    </message>
+    <message>
+        <source>The changes you had not saved were for the other one and are discarded.</source>
+        <translation>保存していなかった変更は前のフォルダーのものなので、破棄しました。</translation>
+    </message>
+    <message>
+        <source>Nothing was done. Try again.</source>
+        <translation>何も変更していません。もう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>The game&apos;s settings files are damaged. Restore a copy to repair them.</source>
+        <translation>ゲームの設定ファイルが壊れています。コピーを元に戻すと直ります。</translation>
     </message>
 </context>
 <context>
@@ -2804,6 +2991,33 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     </message>
 </context>
 <context>
+    <name>ImportBox</name>
+    <message>
+        <source>Use these settings?</source>
+        <translation>この設定を使いますか？</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>使う</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Settings that are not in the file stay as they are.</source>
+        <translation>ファイルにない設定は変わりません。</translation>
+    </message>
+    <message>
+        <source>Left out because the value is not valid: {0}.</source>
+        <translation>値が正しくないため除外：{0}件。</translation>
+    </message>
+    <message>
+        <source>Left out because your game does not have them: {0}.</source>
+        <translation>このゲームにない設定のため除外：{0}件。</translation>
+    </message>
+</context>
+<context>
     <name>ItemBuildCard</name>
     <message>
         <source>Item build</source>
@@ -2980,6 +3194,52 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     </message>
 </context>
 <context>
+    <name>KeyBinding</name>
+    <message>
+        <source>Left click</source>
+        <translation>左クリック</translation>
+    </message>
+    <message>
+        <source>Right click</source>
+        <translation>右クリック</translation>
+    </message>
+    <message>
+        <source>Middle click</source>
+        <translation>中クリック</translation>
+    </message>
+    <message>
+        <source>Mouse {0}</source>
+        <translation>マウス{0}</translation>
+    </message>
+</context>
+<context>
+    <name>KeyBindingBox</name>
+    <message>
+        <source>Press a key, or click in the box with a mouse button. Ctrl, Shift and Alt can be held at the same time.</source>
+        <translation>キーを押すか、枠の中をマウスのボタンでクリックしてください。Ctrl、Shift、Altを同時に押すこともできます。</translation>
+    </message>
+    <message>
+        <source>No key</source>
+        <translation>キーなし</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Also used by: {0}</source>
+        <translation>このキーを使う設定：{0}</translation>
+    </message>
+    <message>
+        <source>This key cannot be chosen here.</source>
+        <translation>このキーはここでは選択できません。</translation>
+    </message>
+</context>
+<context>
     <name>LabelContextMenu</name>
     <message>
         <source>Copy</source>
@@ -3059,17 +3319,6 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     </message>
 </context>
 <context>
-    <name>LockConfigCard</name>
-    <message>
-        <source>Error</source>
-        <translation>エラー</translation>
-    </message>
-    <message>
-        <source>Failed to set file permissions</source>
-        <translation>ファイルのアクセス権を設定できませんでした</translation>
-    </message>
-</context>
-<context>
     <name>LooseSwitchSettingCard</name>
     <message>
         <source>On</source>
@@ -3082,6 +3331,10 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>Game settings</source>
+        <translation>ゲーム設定</translation>
+    </message>
     <message>
         <source>LoL client not connected</source>
         <translation>LoLクライアント未接続</translation>
@@ -3638,6 +3891,45 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     <message>
         <source>Version: </source>
         <translation>バージョン：</translation>
+    </message>
+</context>
+<context>
+    <name>OptionRow</name>
+    <message>
+        <source>Default</source>
+        <translation>デフォルト</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>オン</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
+    </message>
+    <message>
+        <source>No key</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <source>The game keeps this setting in a file that is not there yet. Play one game first.</source>
+        <translation>この設定を保存するゲームのファイルがまだありません。先に一度ゲームをプレイしてください。</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>ミュート</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>キー</translation>
+    </message>
+    <message>
+        <source>Second key</source>
+        <translation>2つ目のキー</translation>
+    </message>
+    <message>
+        <source>Your key replaces the game&apos;s default keys.</source>
+        <translation>設定したキーは、ゲームの既定のキーと置き換わります。</translation>
     </message>
 </context>
 <context>
