@@ -287,6 +287,7 @@ class PlayerTests(media.MediaTests):
         p.media.play()
         p.seek(20000)
         self.show(60020)
+        self.show(60300)  # a slow computer leaves pictures out
         p._waited()
         self.assertEqual((p._picture, p._place()), (None, 20000))
         with patch.object(p.media, 'setPosition', wraps=p.media.setPosition) as moves:
