@@ -6,6 +6,35 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.41
+- **Media library** can now show only the recordings you want.
+  Choose a champion, victories or defeats, and a game mode in the three lists above the recordings.
+  They also work on **Clips** and **Favorites**, together with the search box.
+- Recordings that kept their original file names now show their champion, result and K/D/A too.
+  Seraphine looks these up while the League client is open and **Media library** is on screen.
+- The window now has four fixed sizes: 1280 × 720, 1440 × 810 (the default), 1600 × 900 and 1920 × 1080.
+  Choose one in **Settings → Personalization → Window size**.
+  You can no longer drag the window to another size or maximize it.
+  With the navigation expanded, a 16:9 recording fills the player without black bars at every size.
+- The button at the right end of each match row on **Career** is now as high as the row and easier to click.
+- At the default size, **Game Information** shows all five players of a team side by side.
+- You can now look up players with the League client closed.
+  On **Career**, type a Riot ID as name#tag in the search field, choose the region in the box next to it and press Enter.
+  Seraphine shows the player's rank and newest 20 games from OP.GG, and all ten players of a game when you open its row.
+  OP.GG has no data for Chinese servers.
+- Seraphine remembers the account you last signed in with on a server OP.GG covers, and shows it when you open **Career** without the client.
+  Saved players with a known region open the same way.
+- OP.GG's data can be old, and the page says when OP.GG last updated the player.
+  Choose **Open on OP.GG**, press Update there, then press **Refresh** in Seraphine.
+- With the client closed there is no **Build** or **Graphs** tab, no **Load more**, no details for Arena games, no **Recent teammates** and no **Played with** filter.
+  **Tier graph** shows only for your remembered account and for a saved player opened from **Saved players**.
+  A game's MVP / SVP badge shows when the player had the best score of the whole game, or after you open the game's row.
+  Saving a new player other than your own remembered account needs the client.
+- Fixed the average rank on match rows for servers outside China.
+  Seraphine compared your game with the wrong time from OP.GG, so rows did not get OP.GG's average rank: most showed Seraphine's own estimate from the players' current ranks (marked ≈), and some showed the rank of another game.
+  Seraphine looks the stored values up again.
+- On macOS, a short tag such as #NA1 in a game's scoreboard is no longer cut off.
+
 ### v1.4.40
 - Fixed the **Minimize to tray on close** switch in **Settings → General**.
   If you chose **Minimize** the first time you closed the window, the switch showed off after every restart, and turning it on was not saved.
