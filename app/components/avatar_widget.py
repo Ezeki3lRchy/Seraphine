@@ -14,6 +14,10 @@ class NavigationAvatarWidget(NavigationWidget):
         self.avatar = QImage(avatar).scaled(
             24, 24, Qt.KeepAspectRatio, Qt.SmoothTransformation
         )
+        # never from paintEvent: setting a style sheet schedules another paint
+        self.setStyleSheet(
+            "NavigationWidget{font: 14px 'Segoe UI', 'Microsoft YaHei'}"
+        )
 
     def paintEvent(self, e):
         painter = QPainter(self)
@@ -42,6 +46,3 @@ class NavigationAvatarWidget(NavigationWidget):
 
             painter.drawText(QRect(44, -1, 255, 36),
                              Qt.AlignVCenter, self.name)
-            self.setStyleSheet(
-                "NavigationWidget{font: 14px 'Segoe UI', 'Microsoft YaHei'}"
-            )
