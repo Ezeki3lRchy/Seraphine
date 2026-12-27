@@ -6,6 +6,10 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.42
+- Fixed high CPU use while the navigation on the left is expanded.
+  Seraphine redrew your profile icon there without stopping, which could keep about one CPU core busy, also during a game.
+
 ### v1.4.41
 - **Media library** can now show only the recordings you want.
   Choose a champion, victories or defeats, and a game mode in the three lists above the recordings.
