@@ -6,6 +6,21 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.44
+- The recording player in **Media library** now has a progress bar and works as in PotPlayer with its default settings.
+  Click the bar under the video to jump to a place, or drag along it to look through the recording.
+- **Left** / **Right** jump 5 seconds, with **Ctrl** 30 seconds, with **Shift** 1 minute and with **Ctrl+Alt** 5 minutes.
+  **Backspace** goes to the start, and **D** / **F** go one picture back or forward.
+- **Enter** or a double click on the video turns full screen on and off, and **Esc** leaves it.
+  The controls hide after 2.5 seconds and come back when you move the mouse.
+  Seraphine leaves full screen when a game starts.
+- The player has a volume slider.
+  **Up** / **Down** and the mouse wheel change the volume, **M** mutes, and Seraphine remembers the volume.
+- **X** / **C** make the video slower or faster, and **Z** goes back to 1×.
+- **[** and **]** set the start and the end of a part to repeat, and **\\** turns the repeat off and on.
+- **Shift+Page Up** / **Shift+Page Down** go to the previous or next event, note or clip, and **P** adds the picture to your favorites.
+- On macOS, press **Command** in place of **Ctrl** and **Option** in place of **Alt**.
+
 ### v1.4.43
 - New page **Game settings**: change League's in-game settings before a game starts, without opening Practice Tool.
   It has hotkeys and quick cast, game, camera, interface, sound and video settings, with League's own names.
