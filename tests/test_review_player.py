@@ -1,5 +1,6 @@
 """The recording player's progress bar, keys, mouse actions, volume, repeated part and full screen."""
 import os
+import time
 import unittest
 from unittest.mock import call, patch
 
@@ -40,6 +41,9 @@ class PlayerTests(media.MediaTests):
         cfg.set(cfg.reviewVolume, 100)
         self.add()
         self.p = await self.open_one()
+        # On a slow computer no timer runs out between two lines of a test
+        self.p._landing.setInterval(60000)
+        self.p._keepVolume.setInterval(60000)
         self.view.activateWindow()
         self.app.processEvents()
         self.show(0)
@@ -47,6 +51,13 @@ class PlayerTests(media.MediaTests):
     def show(self, ms, end=None):
         """The picture of this position arrives, or one with this start and end"""
         self.p.surface.show_picture(ms, end)
+
+    def until(self, done):
+        """Wait for a short timer, which can come late on a slow computer"""
+        end = time.monotonic() + 20
+        while not done() and time.monotonic() < end:
+            QTest.qWait(5)
+        self.assertTrue(done())
 
     def press(self, key, modifiers=Qt.NoModifier, widget=None):
         QTest.keyClick(widget or self.p, key, modifiers)
@@ -133,8 +144,7 @@ class PlayerTests(media.MediaTests):
         self.at(60000)
         self.press(Qt.Key_Right)
         self.press(Qt.Key_Right)
-        QTest.qWait(30)
-        self.assertEqual(p.media.position(), 70000)
+        self.until(lambda: p.media.position() == 70000)
 
     async def test_dragging_the_bar(self):
         p, bar = self.p, self.p.scrubber
@@ -259,9 +269,8 @@ class PlayerTests(media.MediaTests):
         p._landing.setInterval(1)
         self.show(500, 516)  # refused as one from before the jump, until no other comes
         self.assertIsNone(p._picture)
-        QTest.qWait(30)
-        self.assertEqual(p._picture, (500, 516))
-        p._landing.setInterval(1000)
+        self.until(lambda: p._picture == (500, 516))
+        p._landing.setInterval(60000)
         self.press(Qt.Key_D)
         for _ in range(30):
             if p._picture is None:
@@ -326,8 +335,7 @@ class PlayerTests(media.MediaTests):
         for place in (55000, 50000, 45000):
             p.seek(place + 5000)
             self.show(63000)
-            QTest.qWait(30)
-            self.assertEqual(p._picture, (63000, 63020))
+            self.until(lambda: p._picture == (63000, 63020))
             self.press(Qt.Key_Left)
             self.assertEqual(p.media.position(), place)
 
@@ -421,12 +429,11 @@ class PlayerTests(media.MediaTests):
         self.at(10000)
         p.media.play()
         p.seek(100000)
-        QTest.qWait(30)
-        self.assertFalse(p._landing.isActive())
+        self.until(lambda: not p._landing.isActive())
         with patch.object(p.media, 'setPosition', wraps=p.media.setPosition) as moves:
             self.press(Qt.Key_Space)
             self.assertEqual([c.args[0] for c in moves.call_args_list], [100000])
-            QTest.qWait(30)
+            self.until(lambda: not p._landing.isActive())
             self.press(Qt.Key_F)
             self.assertEqual(moves.call_count, 1)
             self.show(100000)
@@ -577,8 +584,7 @@ class PlayerTests(media.MediaTests):
         self.assertEqual(cfg.get(cfg.reviewVolume), 100)
         p._keepVolume.setInterval(1)
         self.press(Qt.Key_Up)
-        QTest.qWait(30)
-        self.assertEqual(cfg.get(cfg.reviewVolume), 45)
+        self.until(lambda: cfg.get(cfg.reviewVolume) == 45)
         p._keepVolume.setInterval(60000)
         p.volume.setValue(40)
         self.view.hide()
@@ -825,8 +831,7 @@ class PlayerTests(media.MediaTests):
             self.app.sendEvent(p.sound, QEvent(QEvent.Leave))
             point = QPointF(5, 5)
             self.app.sendEvent(p.sound, QEnterEvent(point, point, point))
-            QTest.qWait(5)
-            self.assertTrue(hint._tooltip.isVisible())
+            self.until(lambda: hint._tooltip is not None and hint._tooltip.isVisible())
             self.assertIs(hint._tooltip.parent(), p.sound.window())
 
         hover()
@@ -844,8 +849,7 @@ class PlayerTests(media.MediaTests):
         hint.setToolTipDelay(0)
         point = QPointF(5, 5)
         self.app.sendEvent(p.volume, QEnterEvent(point, point, point))
-        QTest.qWait(5)
-        self.assertTrue(hint._tooltip.isVisible())
+        self.until(lambda: hint._tooltip is not None and hint._tooltip.isVisible())
         p._louder(-5)
         self.assertIn('95%', hint._tooltip.text())
 
