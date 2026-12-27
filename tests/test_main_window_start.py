@@ -33,6 +33,10 @@ native._initFrameless = frameless
 for name in ('updateFrameless', '_updateSystemTitleBar', 'setSystemTitleBarButtonVisible'):
     if hasattr(native, name):
         setattr(native, name, lambda *args: None)
+if sys.platform == 'win32':
+    # asked at every change of the window state, with a handle Windows does not know
+    from qframelesswindow.utils import win32_utils
+    win32_utils.isMaximized = lambda handle: False
 
 from app.common.config import cfg
 from app.common.window_size import WINDOW_SIZES
