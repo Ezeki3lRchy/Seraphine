@@ -6,6 +6,19 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.43
+- New page **Game settings**: change League's in-game settings before a game starts, without opening Practice Tool.
+  It has hotkeys and quick cast, game, camera, interface, sound and video settings, with League's own names.
+  Press **Save** when you are done.
+- It works with the League client open or closed, but not while a game is running.
+  With the client open, a save also goes to your account.
+- **Lock settings** makes the game's settings files read-only, so that the client and the game cannot change them.
+  You can still change the settings in Seraphine while they are locked.
+  It replaces **Lock config** on **Auxiliary Functions**, which locked only one of the three files.
+- On **Copies and files** you can keep several sets of settings and switch between them, export them to a file and import a file.
+  Before you use a copy or a file, Seraphine shows what will change, and it keeps an automatic copy of the files before each change.
+  Your game settings backups from earlier versions are there too.
+
 ### v1.4.42
 - Fixed high CPU use while the navigation on the left is expanded.
   Seraphine redrew your profile icon there without stopping, which could keep about one CPU core busy, also during a game.
