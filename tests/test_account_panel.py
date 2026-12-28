@@ -61,7 +61,8 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
 
     def setUp(self):
         self.protection = fakeProtection(self)
-        self.store = AccountStore(self.enterContext(tempfile.TemporaryDirectory()))
+        self.folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.store = AccountStore(self.folder)
         self.one = self.store.add(Login("one", "secret"))
         self.two = self.store.add(puuid=SECOND, name="Second", tag="NA1")
         self.enterContext(patch.object(account_switch, "AccountSwitch", FakeSwitch))
@@ -143,23 +144,55 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(FakeSwitch.last, first)
 
     async def test_a_list_that_cannot_be_read_or_saved(self):
-        self.window.hide()
         with patch.object(self.store, "entries", side_effect=PermissionError):
+            late = view.AccountPanel(self.store, self.window)  # as when the app starts
+            late.show()
+            self.assertEqual(late.rows, [])
+            self.assertEqual(late.emptyLabel.text(), late.errorText("list"))
             self.panel.rebuild()
-            self.window.show()  # reads it again
-            self.assertEqual(self.panel.rows, [])
-            self.assertEqual(self.panel.emptyLabel.text(), self.panel.errorText("list"))
+            self.assertEqual(self.names(), ["one", "Second#NA1"])  # as it was read last
             self.panel.editLogin(self.one)
             self.bar.error.assert_called_once()
-        self.window.hide()
-        self.window.show()
-        self.assertEqual(self.names(), ["one", "Second#NA1"])
+        signalBus.recordingOwnerChanged.emit(None)  # each reads it again
+        self.assertEqual(len(late.rows), 2)
+        self.assertFalse(late.isUnreadable or self.panel.isUnreadable)
         self.bar.reset_mock()
         with patch.object(self.store, "remove", side_effect=PermissionError), \
                 patch.object(view.MessageBox, "exec", return_value=True):
             self.panel.removeAccount(self.one)
         self.assertEqual(self.bar.error.call_args.kwargs["content"], self.panel.errorText("list"))
         self.assertEqual(len(self.panel.rows), 2)
+        # a second Seraphine window removed it meanwhile
+        AccountStore(self.folder).remove(self.one)
+        with self.answering(lambda box: (box.nameEdit.setText("n"), box.passwordEdit.setText("p"))):
+            self.panel.editLogin(self.one)
+        self.assertEqual(self.bar.error.call_args.kwargs["content"], self.panel.errorText("gone"))
+        self.assertEqual(self.names(), ["Second#NA1"])
+
+    async def test_the_list_stays_where_it_is_during_a_switch(self):
+        for n in range(4):
+            self.store.add(Login(f"more{n}", "x"))
+        self.panel.rebuild()
+        self.window.resize(900, 300)
+        self.panel.resize(view.PANEL_WIDTH, 260)
+        self.window.activateWindow()
+        bar = self.panel.scrollArea.verticalScrollBar()
+        for index in (0, 5):
+            self.app.processEvents()
+            self.assertGreater(bar.maximum(), 0)
+            bar.setValue(bar.maximum() if index else 0)
+            place, row = bar.value(), self.panel.rows[index]
+            row.button.setFocus()  # as a click does
+            row.button.click()
+            await until(lambda: self.panel.isBusy() and FakeSwitch.last.entry == row.entryId)
+            self.app.processEvents()
+            self.assertEqual(bar.value(), place)
+            self.assertTrue(row.stopButton.hasFocus())
+            row.stopButton.click()
+            await until(lambda: not self.panel.isBusy())
+            for _ in range(3):
+                self.app.processEvents()
+            self.assertEqual(bar.value(), place)
 
     async def test_an_error_is_told_and_logged_by_its_code(self):
         for code in ("busy", "league"):

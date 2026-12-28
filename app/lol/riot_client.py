@@ -208,15 +208,17 @@ class RiotClient:
         return bool(running(("LeagueClient.exe",)))
 
     def _askLeague(self, method, path):
-        """The answer of every League client that runs"""
+        """The answer of every League client that runs, None for one that gives none"""
         answers = []
         for process in running(("LeagueClientUx.exe",)):
             try:
                 port, token, _ = getPortTokenServerByPidViaPsutil(process.pid)
-            except psutil.Error:
+            except psutil.NoSuchProcess:
                 continue
-            if port and token:
-                answers.append(_request(int(port), "riot", token, method, path))
+            except psutil.Error:
+                port = token = None
+            answers.append(_request(int(port), "riot", token, method, path)
+                           if port and token else None)
         return answers
 
     def isBusy(self, wait):

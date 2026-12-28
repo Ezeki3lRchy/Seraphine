@@ -178,10 +178,13 @@ class AccountRow(QFrame):
         self.running = running
         self.stateText.setText(text)
         self.rankLabel.setVisible(not running)
-        self.button.setVisible(not running)
-        self.button.setEnabled(enabled and not signedIn)
         self.stopButton.setVisible(running)
         self.stopButton.setEnabled(True)
+        if running and self.button.hasFocus():
+            # else Qt hands the focus from row to row and the list scrolls after it
+            self.stopButton.setFocus()
+        self.button.setVisible(not running)
+        self.button.setEnabled(enabled and not signedIn)
         self.menuButton.setEnabled(enabled and not running)
 
 
@@ -245,18 +248,22 @@ class AccountPanel(QFrame):
     # ---- list ----
 
     def rebuild(self):
+        entries = self._entries()
+        if self.isUnreadable and self.rows:  # what was read last stays, to try again on
+            self._showStates()
+            return
         for row in self.rows:
             self.listLayout.removeWidget(row)
             row.hide()
             row.deleteLater()
         self.rows = []
-        entries = self._entries()
         for entry, username in entries:
             row = AccountRow(entry, username)
             row.logInRequested.connect(self.logIn)
             row.stopRequested.connect(self._stopByUser)
             row.menuRequested.connect(self._showRowMenu)
             self.listLayout.addWidget(row)
+            row.show()  # now, or the list is empty for a moment and loses its scroll position
             self.rows.append(row)
         self.scrollArea.setRows(len(entries))
         self.scrollArea.setVisible(bool(entries))
@@ -305,18 +312,20 @@ class AccountPanel(QFrame):
 
     def showEvent(self, event):
         super().showEvent(event)
+        self._refresh()  # "2 hours ago" moves on
+
+    def _refresh(self):
         if self.isBusy():
             return
         if self.isUnreadable:
             self.rebuild()
         else:
-            self._showStates()  # "2 hours ago" moves on
+            self._showStates()
 
     def _onPlayerChanged(self, player):
         """The connected client's player, None without a client"""
         self.signedIn = player.get("puuid") if player else None
-        if not self.isBusy():
-            self._showStates()
+        self._refresh()
 
     def _onAccountsChanged(self):
         if not self.isBusy():  # the end of a switch rebuilds the list
@@ -480,7 +489,6 @@ class AccountPanel(QFrame):
             action()
         except AccountError as e:
             self._showError(title, e.code)
-            return
         except OSError as e:
             self._showStoreError(title, e)
         self.rebuild()

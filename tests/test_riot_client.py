@@ -136,7 +136,7 @@ class RiotClientTests(unittest.TestCase):
                                 ("EndOfGame", False), (None, False)):
                 self.answers[phase] = 200, value
                 self.assertEqual(self.client.isBusy(wait), busy, value)
-            arguments.side_effect = psutil.AccessDenied
+            arguments.side_effect = psutil.NoSuchProcess(1)
             self.assertFalse(self.client.isBusy(wait))
         wait.assert_not_called()
         self.process("league of legends.exe")
@@ -170,6 +170,12 @@ class RiotClientTests(unittest.TestCase):
             with self.assertRaises(RiotClientError) as caught:
                 self.client.isBusy(Mock())
             self.assertEqual(caught.exception.code, "silent")
+            for unknown in (psutil.AccessDenied, lambda pid: (None, None, None)):
+                with patch.object(riot_client, "getPortTokenServerByPidViaPsutil",
+                                  side_effect=unknown), \
+                        self.assertRaises(RiotClientError) as caught:
+                    self.client.isBusy(Mock())
+                self.assertEqual(caught.exception.code, "silent")
             # a slow one answers the second time, and one that was just closing is gone
             late = Mock(side_effect=lambda _: self.answers.update({phase: (200, "Lobby")}))
             self.assertFalse(self.client.isBusy(late))

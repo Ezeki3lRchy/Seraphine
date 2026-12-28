@@ -40,8 +40,8 @@ _NOBODY = {"puuid": None, "name": "", "tag": "", "icon": None, "rank": None, "la
 
 
 class AccountError(Exception):
-    """`code`: "full", "empty", "same-name" (of the login), "same-account" (the puuid belongs to
-    another entry), "locked" (this Windows user cannot decrypt it)"""
+    """`code`: "gone" (no such entry), "full", "empty", "same-name" (of the login), "same-account"
+    (the puuid belongs to another entry), "locked" (this Windows user cannot decrypt it)"""
 
     def __init__(self, code):
         super().__init__(code)
@@ -184,14 +184,18 @@ class AccountStore:
 
     def remove(self, entry_id):
         """Nothing of the account stays. That includes the backups of a damaged list and a
-        sign-in that no entry of the list owns."""
+        sign-in that no entry of the list owns. The entry goes last: while one of the files is
+        held, it can be removed again."""
         with self._lock:
-            accounts = [a for a in self._load() if a["id"] != entry_id]
-            self._save(accounts)
+            before = self._load()
+            accounts = [a for a in before if a["id"] != entry_id]
+            if len(accounts) == len(before):  # nothing is deleted: the list may just be damaged
+                raise AccountError("gone")
             owned = {self._sessionPath(a["id"]) for a in accounts}
             for path in (*self._path.parent.glob(f"{self._path.name}.*.bak"),
                          *(set(self._sessions.glob("*")) - owned)):
                 _patiently(partial(path.unlink, missing_ok=True))
+            self._save(accounts)
 
     # ---- login ----
 
@@ -217,7 +221,7 @@ class AccountStore:
         with self._lock:
             account = self.find(entry_id)
             if account is None:
-                return
+                raise AccountError("gone")
             values = {"login": self._sealLogin(entry_id, login)}
             if account.get("login") and not _isNamed(account, login.username.strip()):
                 self.dropSession(entry_id)  # first: it must never outlive who it belongs to

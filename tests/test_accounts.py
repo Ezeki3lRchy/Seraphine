@@ -155,22 +155,48 @@ class AccountStoreTests(unittest.TestCase):
     def test_a_file_that_another_program_holds_for_a_moment(self):
         entry = self.store.add(Login("one", "x"))
         self.store.saveSession(entry, b"token")
-        replace, read = os.replace, Path.read_bytes
-        for name, target, real, action in (
-                ("replace", accounts.os, replace, lambda: self.store.used(entry, now=5)),
-                ("read_bytes", Path, read, lambda: self.store.session(entry))):
-            held = [PermissionError, PermissionError]
 
-            def once(*args):
-                if held:
-                    raise held.pop()
-                return real(*args)
+        def held(target, name, action):
+            """What `action` returns while the first two calls of `name` are refused"""
+            real, refusals = getattr(target, name), [PermissionError, PermissionError]
 
-            with patch.object(target, name, once):
+            def call(*args, **kwargs):
+                if refusals:
+                    raise refusals.pop()
+                return real(*args, **kwargs)
+
+            with patch.object(target, name, call):
                 result = action()
-            self.assertEqual(held, [])
-        self.assertEqual(result, b"token")
-        self.assertEqual(self.store.find(entry)["lastUsed"], 5)
+            self.assertEqual(refusals, [])
+            return result
+
+        held(accounts.os, "replace", lambda: self.store.used(entry, now=5))
+        self.assertEqual(held(Path, "read_bytes", self.store.entries)[0]["lastUsed"], 5)
+        self.assertEqual(held(Path, "read_bytes", lambda: self.store.session(entry)), b"token")
+        held(Path, "unlink", lambda: self.store.dropSession(entry))
+        self.assertFalse(self.store.hasSession(entry))
+        (self.folder / "accounts.json").write_text("{", encoding="utf-8")
+        self.assertEqual(held(accounts.os, "replace", self.store.entries), [])
+
+    def test_removing_can_be_tried_again(self):
+        entry, other = self.store.add(Login("one", "x")), self.store.add(Login("two", "x"))
+        for owner in (entry, other):
+            self.store.saveSession(owner, b"token")
+        with patch.object(accounts, "FILE_TIMEOUT", 0.05), \
+                patch.object(Path, "unlink", side_effect=PermissionError), \
+                self.assertRaises(PermissionError):
+            self.store.remove(entry)
+        self.assertIsNotNone(self.store.find(entry))
+        self.store.remove(entry)
+        self.assertFalse(self.store.hasSession(entry))
+        # gone already, for example removed in a second window
+        self.refused("gone", self.store.remove, entry)
+        self.refused("gone", self.store.setLogin, entry, Login("one", "x"))
+        # a list that is damaged at that moment costs nobody else's data
+        (self.folder / "accounts.json").write_text("{", encoding="utf-8")
+        self.refused("gone", self.store.remove, other)
+        self.assertEqual(len(list(self.folder.glob("accounts.json.*.bak"))), 1)
+        self.assertTrue(self.store.hasSession(other))
 
     def test_two_seraphine_windows_keep_each_others_accounts(self):
         first = self.store.add(Login("one", "x"))

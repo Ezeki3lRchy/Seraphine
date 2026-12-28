@@ -285,10 +285,12 @@ class AccountSwitchTests(unittest.TestCase):
         with self.assertRaises(SwitchStopped):
             self.switch(self.one)
         self.assertEqual((self.client.log, self.form.logins), ([], []))
-        switch = AccountSwitch(self.store, self.client, lambda stage: None, self.form)
+        stages = []
+        switch = AccountSwitch(self.store, self.client, stages.append, self.form)
         switch.stop()
         with self.assertRaises(SwitchStopped):
             switch.run(self.one)
+        self.assertEqual(stages, [])  # it did not come as far as asking the client to close
 
     def test_nothing_private_is_logged(self):
         self.client.names[FIRST] = "First", "NA1"
