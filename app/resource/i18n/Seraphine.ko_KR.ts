@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ko_KR" sourcelanguage="en_US">
 <context>
+    <name>SingleInstance</name>
+    <message>
+        <source>Seraphine is already running, but it does not answer. Wait a moment, or end it in the Task Manager (Activity Monitor on a Mac) and start it again.</source>
+        <translation>Seraphine이 이미 실행 중이지만 응답하지 않습니다. 잠시 기다리거나 작업 관리자(Mac에서는 활성 상태 보기)에서 종료한 뒤 다시 시작하세요.</translation>
+    </message>
+</context>
+<context>
     <name>AccountBox</name>
     <message>
         <source>Edit account</source>

@@ -13,6 +13,7 @@ from app.common.config import cfg
 from app.common.logger import logger
 from app.common.qfluentwidgets import InfoBar, InfoBarPosition, isDarkTheme, qconfig
 from app.common.signals import signalBus
+from app.common.single_instance import Listener
 from app.components.seraphine_interface import SeraphineInterface
 from app.lol.connector import connector
 from app.lol.recording_library import VIDEO_SUFFIXES
@@ -39,10 +40,12 @@ async def reviewOffline(app, closed):
     page.setWindowIcon(QIcon('app/resource/images/logo.png'))
     page.setMinimumSize(880, 620)
     page.resize(1120, 760)
+    listener = Listener(page)
     try:
         page.show()
         await closed.wait()
     finally:
+        listener.close()
         await page.aclose()
         app.lastWindowClosed.disconnect(closed.set)
         page.deleteLater()

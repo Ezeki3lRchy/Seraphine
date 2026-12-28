@@ -53,8 +53,9 @@ class CloseToTrayTest(unittest.TestCase):
 
     def closeWindow(self, answer):
         """Click the close button and give the first-close dialog `answer`."""
+        self.closing = mock.Mock()
         window = types.SimpleNamespace(
-            tr=str, update=mock.Mock(), hide=mock.Mock(), isTrayExit=False, _gameEntry=main_window._GameEntry(),
+            tr=str, closing=self.closing, update=mock.Mock(), hide=mock.Mock(), isTrayExit=False, _gameEntry=main_window._GameEntry(),
             _MainWindow__terminateListeners=mock.Mock(side_effect=ShutdownStarted))
         dialog = mock.Mock()
         dialog.exec.return_value = answer
@@ -66,6 +67,7 @@ class CloseToTrayTest(unittest.TestCase):
         card = self.card()
         self.assertFalse(card.switchButton.isChecked())
         self.assertEqual(self.closeWindow(1), 1)
+        self.closing.emit.assert_not_called()  # a second start still finds this window
         self.assertIs(self.saved(), True)
         self.assertTrue(card.switchButton.isChecked())
         qconfig.load()
@@ -76,6 +78,7 @@ class CloseToTrayTest(unittest.TestCase):
         card = self.card()
         with self.assertRaises(ShutdownStarted):
             self.closeWindow(0)
+        self.closing.emit.assert_called_once_with()
         self.assertIs(self.saved(), False)
         self.assertFalse(card.switchButton.isChecked())
 

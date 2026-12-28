@@ -100,6 +100,12 @@ def _selftest():
 if __name__ == '__main__' and len(sys.argv) == 2 and sys.argv[1] == '--selftest':
     _selftest()
 
+from app.common import single_instance
+
+# before the settings are read (see the module)
+if __name__ == '__main__' and not single_instance.claim():
+    sys.exit(0)
+
 from PySide6.QtGui import QFont
 from PySide6.QtCore import QLocale, Qt, QTranslator
 from app.common.qfluentwidgets import FluentTranslator
@@ -184,6 +190,8 @@ def main():
             from app.view.main_window import MainWindow
             w = MainWindow()
             w.show()
+            listener = single_instance.Listener(w)
+            w.closing.connect(listener.close)
             eventLoop.run_until_complete(appCloseEvent.wait())
     finally:
         eventLoop.close()

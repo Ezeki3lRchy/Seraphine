@@ -159,6 +159,8 @@ class MainWindow(FluentWindow):
     showExceptionMessageBox = Signal(str)
     # Same routing for the non-fatal outcomes: (error_policy action, reason, text)
     showExceptionNotice = Signal(str, str, str)
+    # Seraphine ends, the window does not go to the tray
+    closing = Signal()
 
     def __init__(self):
         super().__init__()
@@ -1653,6 +1655,7 @@ class MainWindow(FluentWindow):
             cfg.set(cfg.enableCloseToTray, msgBox.exec())
 
         if not cfg.get(cfg.enableCloseToTray) or self.isTrayExit:
+            self.closing.emit()
             self._gameEntry.reset()
             self.__terminateListeners()
             self.opggWindow.close()

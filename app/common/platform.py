@@ -243,6 +243,33 @@ def bring_to_front(hwnd):
             pass
 
 
+def allow_foreground():
+    """Windows: let another program bring its window to the front in place of this one, which
+    the user has just started. Windows may refuse, which is fine. Non-Windows: no-op."""
+    if IS_WINDOWS:
+        import ctypes
+        ctypes.WinDLL("user32").AllowSetForegroundWindow(-1)  # ASFW_ANY
+
+
+def lock_file(path):
+    """A descriptor that holds `path` locked until it is closed or this process ends, None
+    while another one holds it. Raises OSError when the file cannot be opened."""
+    import os
+
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        if IS_WINDOWS:
+            import msvcrt
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except (PermissionError, BlockingIOError):  # what Windows and the others say when it is held
+        os.close(fd)
+        return None
+    return fd
+
+
 def install_dir():
     """Install root of a packaged (PyInstaller-frozen) build, or None from source.
 

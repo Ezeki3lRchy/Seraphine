@@ -87,6 +87,7 @@ class Window:
     canInvite = MW._MainWindow__canInvite
 
     def __init__(self, searchBar=None, savedPage=None):
+        self.closing = mock.Mock()
         self.isClientProcessRunning = False
         self._gameEntry = mw._GameEntry()
         self._offlineOpenSeq = 0
