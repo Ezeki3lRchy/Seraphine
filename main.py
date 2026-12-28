@@ -43,7 +43,8 @@ def _selftest():
         lazy = ['qfluentwidgets.common.smooth_scroll',
                 'qfluentwidgets.components.widgets.scroll_bar',
                 'PySide6.QtMultimedia', 'PySide6.QtMultimediaWidgets',
-                'app.view.review_player', 'app.lol.recording_transfer']
+                'app.view.review_player', 'app.lol.recording_transfer',
+                'app.view.jungle_dialog']
         if platform.IS_WINDOWS:
             lazy += ['py7zr', 'app.common.update_archive', 'win32api', 'win32gui', 'win32con', 'win32crypt', 'win32process',
                      'pywintypes', 'winreg']
@@ -68,7 +69,8 @@ def _selftest():
             'app/resource/images/logo.png',
             'app/resource/images/game.png',
             'app/resource/icons/Alert_black.svg',
-            'app/resource/qss',
+            'app/resource/qss/light/jungle_routes.qss',
+            'app/resource/qss/dark/jungle_routes.qss',
             # the cooldown ledger's database and lane icons
             'app/resource/ledger/ledger_baseline.json',
             # the ARAM balance numbers

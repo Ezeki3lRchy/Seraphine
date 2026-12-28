@@ -21,7 +21,10 @@ Ported from League Akari (https://github.com/LeagueAkari/LeagueAkari, MIT Licens
 # SOFTWARE.
 
 ANALYSIS_MINUTES = 14
-FIRST_CLEAR_FRAME = 1
+MINUTE_MS = 60_000
+# Real minute frames are a little off the clock. An end-of-game frame can fall anywhere.
+MINUTE_TOLERANCE_MS = 2_000
+START_CAMP_RADIUS = 900
 KILL_WEIGHT = 5
 SMITE_SPELL_ID = 11
 SUMMONERS_RIFT_MAP_ID = 11
@@ -49,10 +52,13 @@ _OBJECTIVES = {
 }
 
 
-def detectStartCamp(x, y) -> tuple[str, str]:
-    nearest = min(BLUE_SIDE_CAMPS + RED_SIDE_CAMPS,
-                  key=lambda camp: (x - camp['x']) ** 2 + (y - camp['y']) ** 2)
-    return nearest['camp'], nearest['side']
+def detectStartCamp(x, y) -> tuple[str, str] | None:
+    """Estimate the opening camp when exactly one recognized camp is close to the sample."""
+    nearby = [camp for camp in BLUE_SIDE_CAMPS + RED_SIDE_CAMPS
+              if (x - camp['x']) ** 2 + (y - camp['y']) ** 2 <= START_CAMP_RADIUS ** 2]
+    if len(nearby) == 1:
+        return nearby[0]['camp'], nearby[0]['side']
+    return None
 
 
 def classifyMapZone(x, y) -> str:
@@ -103,42 +109,109 @@ def isJungleGame(mapId, position, spellIds) -> bool:
 
 
 def _participantFrame(frame, participantId):
-    participants = frame['participantFrames']
+    participants = frame.get('participantFrames')
+    if not isinstance(participants, dict):
+        return None
     key = str(participantId)
-    if key in participants:
-        return participants[key]
-    return participants.get(participantId)
+    participant = participants.get(key, participants.get(participantId))
+    return participant if isinstance(participant, dict) else None
 
 
-def _detailed(frame):
-    return 'damageStats' in frame and 'championStats' in frame
+def _number(value, low=0, high=2 ** 53):
+    return type(value) in (int, float) and low <= value <= high
 
 
-def _earlyGanks(frames, participantId, kills3, kills4):
-    if len(frames) <= 3:
-        return False, False
-    frame3 = _participantFrame(frames[3], participantId)
+def _position(data):
+    position = data.get('position')
+    if not isinstance(position, dict):
+        return None
+    x, y = position.get('x'), position.get('y')
+    if _number(x, 0, 15000) and _number(y, 0, 15000):
+        return x, y
+    return None
+
+
+def _basePosition(x, y):
+    # The fountains are in the southwest and northeast corners of the minimap.
+    return (x < 2000 and y < 2000) or (x > 13_000 and y > 13_000)
+
+
+def _frameEvents(frame):
+    events = frame.get('events')
+    if isinstance(events, (list, tuple)):
+        return (event for event in events if isinstance(event, dict))
+    return ()
+
+
+def _events(frames, eventType):
+    events = [event for frame in frames if isinstance(frame, dict)
+              for event in _frameEvents(frame)
+              if event.get('type') == eventType and _number(event.get('timestamp'))]
+    return sorted(events, key=lambda event: event['timestamp'])
+
+
+def _minuteParticipants(frames, participantId):
+    minutes = {}
+    offsets = {}
+    for frame in frames:
+        if not isinstance(frame, dict):
+            continue
+        timestamp = frame.get('timestamp')
+        if not _number(timestamp):
+            continue
+        minute = round(timestamp / MINUTE_MS)
+        offset = abs(timestamp - minute * MINUTE_MS)
+        if (not 1 <= minute <= ANALYSIS_MINUTES
+                or offset > MINUTE_TOLERANCE_MS
+                or offset >= offsets.get(minute, float('inf'))):
+            continue
+        if any(event.get('type') == 'GAME_END' for event in _frameEvents(frame)):
+            continue
+        participant = _participantFrame(frame, participantId)
+        if participant is not None:
+            minutes[minute] = participant
+            offsets[minute] = offset
+    return minutes
+
+
+def _championDamage(frame):
+    damage = frame.get('damageStats')
+    if isinstance(damage, dict) and 'championStats' in frame:
+        value = damage.get('totalDamageDoneToChampions')
+        if _number(value):
+            return value
+    return None
+
+
+def _earlyGanks(minutes, kills3, kills4):
+    frame3 = minutes.get(3)
     if frame3 is None:
         return False, False
 
-    cs = (frame3.get('minionsKilled') or 0) + (frame3.get('jungleMinionsKilled') or 0)
-    damage3 = 0
-    if _detailed(frame3):
-        damage3 = frame3['damageStats']['totalDamageDoneToChampions']
-        fought3 = damage3 > 0
-    else:
-        fought3 = bool(kills3)
+    counts = (frame3.get(key) for key in ('minionsKilled', 'jungleMinionsKilled'))
+    cs = sum(count for count in counts if _number(count))
+    damage3 = _championDamage(frame3)
+    fought3 = bool(kills3) if damage3 is None else damage3 > 0
     detected3 = 12 <= cs < 20 and frame3.get('level') == 3 and fought3
 
-    detected4 = False
-    if len(frames) > 4:
-        frame4 = _participantFrame(frames[4], participantId)
-        if frame4 is not None:
-            # Minute four needs new damage or a takedown, regardless of the player's level.
-            detected4 = bool(kills4) or (
-                _detailed(frame4) and frame4['damageStats']['totalDamageDoneToChampions'] > damage3
-            )
+    frame4 = minutes.get(4)
+    if frame4 is None:
+        return detected3, False
+    # Minute four needs new damage or a takedown, regardless of the player's level.
+    damage4 = _championDamage(frame4)
+    detected4 = bool(kills4) or (damage4 is not None and damage4 > (damage3 or 0))
     return detected3, detected4
+
+
+def _assistIds(event):
+    ids = event.get('assistingParticipantIds')
+    return ids if isinstance(ids, (list, tuple)) else ()
+
+
+def _teamForParticipant(participantId):
+    if type(participantId) is int and 1 <= participantId <= 10:
+        return 100 if participantId <= 5 else 200
+    return None
 
 
 def singleJungle(frames, participantId) -> dict:
@@ -146,42 +219,54 @@ def singleJungle(frames, participantId) -> dict:
     ganks = dict.fromkeys(_LANES, 0)
     minutePositions = []
     startCamp = None
-    for minute in range(1, min(len(frames), ANALYSIS_MINUTES + 1)):
-        participant = _participantFrame(frames[minute], participantId)
-        if participant is None or participant.get('position') is None:
+    minutes = _minuteParticipants(frames, participantId)
+    for minute, participant in sorted(minutes.items()):
+        position = _position(participant)
+        if position is None:
             continue
-        position = participant['position']
-        x, y = position['x'], position['y']
-        zone = classifyMapZone(x, y)
-        weights[zone] += 1
+        x, y = position
+        zone = 'base' if _basePosition(x, y) else classifyMapZone(x, y)
+        if zone != 'base':
+            weights[zone] += 1
         minutePositions.append({'x': x, 'y': y, 'lane': zone, 'minute': minute})
-        if minute == FIRST_CLEAR_FRAME:
-            camp, side = detectStartCamp(x, y)
-            startCamp = {'camp': camp, 'side': side}
+        if minute == 1 and zone != 'base':
+            nearby = detectStartCamp(x, y)
+            if nearby is not None:
+                startCamp = {'camp': nearby[0], 'side': nearby[1]}
 
     level3KillPositions = []
     level4KillPositions = []
     gankPositions = []
-    timeLimit = ANALYSIS_MINUTES * 60_000
-    for frame in frames:
-        for event in frame.get('events') or ():
-            if event['type'] != 'CHAMPION_KILL' or event['timestamp'] > timeLimit:
-                continue
-            if event['killerId'] != participantId and participantId not in (event.get('assistingParticipantIds') or ()):
-                continue
-            position = event['position']
-            x, y = position['x'], position['y']
-            zone = classifyMapZone(x, y)
-            weights[zone] += KILL_WEIGHT
-            lane = classifyGankLane(x, y)
-            if lane is not None:
-                ganks[lane] += 1
-                gankPositions.append({'x': x, 'y': y, 'lane': lane})
-            if event['timestamp'] <= 240_000:
-                positions = level3KillPositions if event['timestamp'] <= 180_000 else level4KillPositions
-                positions.append({'x': x, 'y': y, 'lane': lane or zone})
+    takedowns = []
+    fought3 = fought4 = False
+    for event in _events(frames, 'CHAMPION_KILL'):
+        timestamp = event['timestamp']
+        if timestamp > ANALYSIS_MINUTES * MINUTE_MS:
+            break
+        killer = event.get('killerId') == participantId
+        if not killer and participantId not in _assistIds(event):
+            continue
+        fought3 |= timestamp <= 3 * MINUTE_MS
+        fought4 |= 3 * MINUTE_MS < timestamp <= 4 * MINUTE_MS
+        position = _position(event)
+        if position is None:
+            takedowns.append({'x': None, 'y': None, 'lane': None,
+                              'seconds': timestamp / 1000, 'assist': not killer})
+            continue
+        x, y = position
+        zone = classifyMapZone(x, y)
+        takedowns.append({'x': x, 'y': y, 'lane': zone,
+                          'seconds': timestamp / 1000, 'assist': not killer})
+        weights[zone] += KILL_WEIGHT
+        lane = classifyGankLane(x, y)
+        if lane is not None:
+            ganks[lane] += 1
+            gankPositions.append({'x': x, 'y': y, 'lane': lane})
+        if timestamp <= 4 * MINUTE_MS:
+            positions = level3KillPositions if timestamp <= 3 * MINUTE_MS else level4KillPositions
+            positions.append({'x': x, 'y': y, 'lane': lane or zone})
 
-    level3, level4 = _earlyGanks(frames, participantId, level3KillPositions, level4KillPositions)
+    level3, level4 = _earlyGanks(minutes, fought3, fought4)
     return {
         'topZoneWeightSum': weights['top'],
         'midZoneWeightSum': weights['mid'],
@@ -197,6 +282,7 @@ def singleJungle(frames, participantId) -> dict:
         'level4KillPositions': level4KillPositions,
         'gankPositions': gankPositions,
         'minutePositions': minutePositions,
+        'takedowns': takedowns,
     }
 
 
@@ -206,24 +292,28 @@ def singleObjectives(frames, participantId, teamId) -> dict:
         result[count] = 0
         result[firstTime] = None
 
-    for frame in frames:
-        for event in frame.get('events') or ():
-            if event['type'] != 'ELITE_MONSTER_KILL' or event['monsterType'] not in _OBJECTIVES:
-                continue
-            killerTeam = event.get('killerTeamId')
-            if killerTeam is None:
-                killerTeam = 100 if 1 <= event['killerId'] <= 5 else 200
-            isDragon = event['monsterType'] == 'DRAGON'
-            if isDragon and result['gotFirstDragon'] is None:
+    seenDragon = False
+    for event in _events(frames, 'ELITE_MONSTER_KILL'):
+        monster = event.get('monsterType')
+        if not isinstance(monster, str) or monster not in _OBJECTIVES:
+            continue
+        killer = event.get('killerId')
+        killerTeam = event.get('killerTeamId')
+        if killerTeam not in (100, 200):
+            killerTeam = _teamForParticipant(killer)
+        isDragon = monster == 'DRAGON'
+        if isDragon and not seenDragon:
+            if killerTeam is not None:
                 result['gotFirstDragon'] = killerTeam == teamId
-            if killerTeam != teamId:
-                continue
-            count, firstTime = _OBJECTIVES[event['monsterType']]
-            result[count] += 1
-            if result[firstTime] is None:
-                result[firstTime] = event['timestamp'] / 1000
-            if isDragon and event['killerId'] == participantId and not event.get('assistingParticipantIds'):
-                result['soloDragons'] += 1
+            seenDragon = True
+        if killerTeam is None or killerTeam != teamId:
+            continue
+        count, firstTime = _OBJECTIVES[monster]
+        result[count] += 1
+        if result[firstTime] is None:
+            result[firstTime] = event['timestamp'] / 1000
+        if isDragon and killer == participantId and not event.get('assistingParticipantIds'):
+            result['soloDragons'] += 1
     return result
 
 
@@ -303,6 +393,9 @@ def aggregateJungle(samples) -> dict | None:
 
 def jungleSample(frames, participantId, teamId) -> dict:
     """One game's input to aggregateJungle."""
+    if teamId not in (100, 200):
+        # LCU can omit the side. Use the same Rift participant slots as for objective events.
+        teamId = _teamForParticipant(participantId)
     return {
         'jungle': singleJungle(frames, participantId),
         'objectives': singleObjectives(frames, participantId, teamId),

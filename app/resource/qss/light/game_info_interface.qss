@@ -70,12 +70,6 @@ SummonerName:disabled {
     color: rgba(0, 0, 0, 0.6);
 }
 
-#jungleText {
-    font: 12px 'Segoe UI', 'Microsoft YaHei';
-    color: rgba(0, 0, 0, 0.8);
-}
-
-
 GameRow #kills,
 GameRow #deaths,
 GameRow #assists {

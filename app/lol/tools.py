@@ -1121,6 +1121,8 @@ def isCurrentJungler(item):
     (``assignedPosition``, ``spell1Id`` / ``spell2Id``) or an in-game ``teamOne`` / ``teamTwo``
     entry (``selectedPosition``, plus ``spellIds`` from ``withSessionSpells``)
     """
+    if item.get('revealed') or item.get('nameVisibilityType') == 'HIDDEN':
+        return False
     position = item.get('selectedPosition') or item.get('assignedPosition') or ''
     spells = item.get('spellIds') or (item.get('spell1Id'), item.get('spell2Id'))
     return position.upper() == 'JUNGLE' or SMITE_SPELL_ID in spells
@@ -1152,19 +1154,43 @@ async def loadJungleSamples(games):
     """
     Per-game jungle pathing samples (``app/lol/jungle.py``, ported from League Akari) of the
     games ``jungleGames`` picked. One timeline request per game, from the source the game came
-    from (its participant ids belong to that source); a game whose timeline fails is left out.
+    from (its participant ids belong to that source). A game with no usable evidence is left out.
 
-    Returns ``[{'championId', 'sample'}]``; ``jungleSummary`` aggregates them
+    Returns ``[{'gameId', 'championId', 'shortTime', 'sample'}]``. ``jungleSummary`` aggregates them.
     """
-    async def timeline(game):
-        if game['source'] == 'sgp':
-            return await connector.getGameTimelineViaSgpQuietly(game['gameId'])
-        return await connector.getGameTimelineQuietly(game['gameId'])
+    async def load(game):
+        if not isinstance(game, dict):
+            return None
+        gameId = game.get('gameId')
+        source = game.get('source')
+        participantId = game.get('participantId')
+        championId = game.get('championId')
+        if (not gameId or source not in ('lcu', 'sgp') or championId is None
+                or type(participantId) is not int or not 1 <= participantId <= 10):
+            return None
+        fetch = (connector.getGameTimelineViaSgpQuietly if source == 'sgp'
+                 else connector.getGameTimelineQuietly)
+        try:
+            data = await fetch(gameId)
+        except Exception as e:
+            logger.warning(f"jungle timeline request failed: {type(e).__name__}", "Tools")
+            return None
+        frames = data.get('frames') if isinstance(data, dict) else None
+        if not isinstance(frames, (list, tuple)) or not frames:
+            return None
+        sample = jungleSample(frames, participantId, game.get('teamId'))
+        route = sample['jungle']
+        objectives = sample['objectives']
+        hasObjective = (objectives['gotFirstDragon'] is not None
+                        or any(value is not None for key, value in objectives.items() if key.startswith('first')))
+        if not (route['minutePositions'] or route['takedowns'] or hasObjective
+                or route['level3GankDetected'] or route['level4GankDetected']):
+            return None
+        return {'gameId': gameId, 'championId': championId,
+                'shortTime': game.get('shortTime') or '', 'sample': sample}
 
-    timelines = await asyncio.gather(*(timeline(game) for game in games))
-    return [{'championId': game['championId'],
-             'sample': jungleSample(data['frames'], game['participantId'], game['teamId'])}
-            for game, data in zip(games, timelines) if data]
+    samples = await asyncio.gather(*(load(game) for game in games))
+    return [sample for sample in samples if sample is not None]
 
 
 def jungleSummary(samples, championId):

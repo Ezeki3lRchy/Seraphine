@@ -1,0 +1,167 @@
+JungleDialog,
+QWidget#routePane,
+QScrollArea#routeScroll,
+QScrollArea#routeTempoScroll,
+QWidget#routeTempoRows,
+QScrollArea#routeScroll > QWidget > QWidget {
+    background-color: #fdfefe;
+    border: none;
+}
+
+JungleDialog QLabel {
+    color: #182529;
+    font: 13px 'Segoe UI', 'Microsoft YaHei', 'PingFang SC';
+    background: transparent;
+    border: none;
+}
+
+JungleDialog QLabel#routeTitle {
+    font-size: 19px;
+    font-weight: bold;
+}
+
+JungleDialog QLabel#routeHeading {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+JungleDialog QLabel#routeAccent {
+    color: #006e64;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+JungleDialog QLabel#routeMuted {
+    color: #53636d;
+    font-size: 12px;
+}
+
+QFrame#routeInset {
+    background-color: #f1f5f7;
+    border-radius: 8px;
+    border: none;
+}
+
+QFrame#routeRule {
+    background: #d9e1e5;
+    border: none;
+}
+
+QPushButton#routeChoice, QPushButton#routeLink, QPushButton#routePrimary,
+QPushButton#routeTab, QPushButton#routeSlot, QPushButton#routeNumber,
+QPushButton#routeBlue, QPushButton#routeRed {
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font: 13px 'Segoe UI', 'Microsoft YaHei', 'PingFang SC';
+    color: #182529;
+    background: transparent;
+}
+
+QPushButton#routeChoice, QPushButton#routeBlue, QPushButton#routeRed {
+    background: #f1f5f7;
+}
+QPushButton#routeBlue:checked {
+    color: #205f9c;
+    border-color: #205f9c;
+    font-weight: bold;
+}
+QPushButton#routeRed:checked {
+    color: #aa4245;
+    border-color: #aa4245;
+    font-weight: bold;
+}
+QPushButton#routeLink {
+    color: #006e64;
+    font-weight: bold;
+}
+QPushButton#routeNumber {
+    color: #006e64;
+    background: #e1f5ef;
+    font: bold 12px 'Segoe UI', 'Microsoft YaHei', 'PingFang SC';
+    padding: 3px 4px;
+}
+QPushButton#routeTab {
+    border-radius: 0;
+    border-bottom: 3px solid transparent;
+    padding: 6px 7px 8px;
+    font-size: 14px;
+    color: #53636d;
+}
+QPushButton#routeTab:checked {
+    color: #006e64;
+    border-bottom-color: #006e64;
+    font-weight: bold;
+}
+QPushButton#routeSlot {
+    text-align: left;
+    padding: 4px 9px;
+}
+QPushButton#routeChoice:checked, QPushButton#routeSlot:checked, QPushButton#routeLink:checked {
+    background: #e1f5ef;
+    color: #006e64;
+    font-weight: bold;
+}
+QPushButton#routePrimary {
+    background: #006e64;
+    color: #ffffff;
+    font-weight: bold;
+    padding: 8px;
+}
+QPushButton#routePrimary:hover {
+    background: #008170;
+}
+QPushButton#routeChoice:hover, QPushButton#routeNumber:hover, QPushButton#routeSlot:hover,
+QPushButton#routeLink:hover, QPushButton#routeTab:hover, QPushButton#routeBlue:hover, QPushButton#routeRed:hover {
+    background: #e1f5ef;
+    color: #006e64;
+}
+QPushButton#routeChoice:focus, QPushButton#routeSlot:focus, QPushButton#routePrimary:focus,
+QPushButton#routeLink:focus, QPushButton#routeNumber:focus, QPushButton#routeNumber:hover,
+QPushButton#routeTab:focus, QPushButton#routeBlue:focus, QPushButton#routeRed:focus {
+    border: 1px solid #006e64;
+}
+QPushButton#routeChoice:disabled, QPushButton#routeBlue:disabled, QPushButton#routeRed:disabled {
+    color: #768089;
+    background: #f1f5f7;
+}
+QSlider#routeMinute::groove:horizontal {
+    height: 5px;
+    background: #d3e1e1;
+    border-radius: 2px;
+}
+QSlider#routeMinute::sub-page:horizontal {
+    background: #006e64;
+    border-radius: 2px;
+}
+QSlider#routeMinute::handle:horizontal {
+    width: 15px;
+    margin: -5px 0;
+    background: #006e64;
+    border-radius: 7px;
+}
+QSlider#routeMinute:focus::handle:horizontal {
+    border: 2px solid #182529;
+}
+
+JungleDialog QScrollBar:vertical {
+    width: 9px;
+    margin: 0;
+    background: transparent;
+    border: none;
+}
+JungleDialog QScrollBar::handle:vertical {
+    background: #b7c7cd;
+    min-height: 26px;
+    border-radius: 4px;
+}
+JungleDialog QScrollBar::handle:vertical:hover {
+    background: #78909a;
+}
+JungleDialog QScrollBar::add-line:vertical, JungleDialog QScrollBar::sub-line:vertical {
+    height: 0;
+    border: none;
+}
+JungleDialog QScrollBar::add-page:vertical, JungleDialog QScrollBar::sub-page:vertical {
+    background: transparent;
+}

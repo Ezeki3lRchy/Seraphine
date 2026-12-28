@@ -1,4 +1,3 @@
-import math
 import html
 import asyncio
 from typing import Dict
@@ -25,7 +24,7 @@ from app.components.design_tokens import (deathsColor, palette, numberFont, text
 from app.components.scoreboard import drawTag, tagWidth, fitPills
 from app.lol.tools import (parseSummonerOrder, summarizeGames, translatePositionKey,
                            needsScores, attachSummonerScores, playerInsights,
-                           jungleGames, loadJungleSamples, jungleSummary, isCurrentJungler)
+                           jungleGames, loadJungleSamples, isCurrentJungler)
 from app.common.logger import logger
 from app.common import perf_log
 from app.lol.connector import connector
@@ -34,9 +33,8 @@ from app.lol.premade import premadeTeamMap
 from app.lol.aram import AramBuff
 from app.components.seraphine_interface import SeraphineInterface
 from app.components.item_gold_panel import ItemGoldPanel
+from .jungle_card import JungleSection
 
-
-NBSP = "\u00a0"  # 不间断空格
 
 # 每名玩家一列 (Reveal / OP.GG 风格), 列宽下限; 五列放不下时整页横向滚动
 # 默认窗口 (1440 x 810, 导航栏展开) 放得下五列
@@ -70,6 +68,7 @@ class GameInfoInterface(SeraphineInterface):
         self.goldPanel = ItemGoldPanel()
         self.allyView = TeamColumnsView()
         self.enemyView = TeamColumnsView()
+        signalBus.liveGameDataChanged.connect(self._syncJungleSide)
         self.allyScrollArea = SmoothScrollArea()
         self.enemyScrollArea = SmoothScrollArea()
 
@@ -95,8 +94,6 @@ class GameInfoInterface(SeraphineInterface):
         # flight by key (cancelled by clear() / cancelJungleLoads())
         self._jungleSamples = {}
         self._jungleTasks = {}
-        # order of the recorded roles (TeamColumnsView.jungleRoles): the newest one wins
-        self._jungleRoleSeq = 0
 
         self.__initWidget()
         self.__initLayout()
@@ -196,7 +193,7 @@ class GameInfoInterface(SeraphineInterface):
         self.__refreshPlayerTags()
         perf_log.shown(type(self).__name__, 'ally-columns', len(self.allyView.items))
         self.__fillScoresLater(self.allyView, info['summoners'])
-        self.__fillJungleLater(self.allyView, info['summoners'])
+        self.__fillJungleLater(self.allyView)
 
         self.allyButton.setVisible(True)
         self.enemyButton.setVisible(True)
@@ -211,7 +208,7 @@ class GameInfoInterface(SeraphineInterface):
         self.__refreshPlayerTags()
         perf_log.shown(type(self).__name__, 'enemy-columns', len(self.enemyView.items))
         self.__fillScoresLater(self.enemyView, info['summoners'])
-        self.__fillJungleLater(self.enemyView, info['summoners'])
+        self.__fillJungleLater(self.enemyView)
 
         self.allyButton.setVisible(True)
         self.enemyButton.setVisible(True)
@@ -348,33 +345,46 @@ class GameInfoInterface(SeraphineInterface):
             note = '' if column.info.get('isSelf') else notes.get(puuid, '')
             column.header.setPlayerTags(None if column.inLobby else groups.get(puuid), note)
 
-    def __fillJungleLater(self, view, summoners):
-        """
-        Jungle pathing of the players who jungle this game: one timeline request per past
-        jungle game, in the background; each column shows its section once the samples it
-        asked for are in. Who jungles comes from the newest session (``updateJunglers``); a
-        player no session has named yet keeps the value parsed with the column (``isJungler``)
-        """
+    def _syncJungleSide(self, summary):
+        """Starting Seraphine during a game skips champion select. Reuse the known local side."""
+        if not summary or not summary.get('localKnown'):
+            return
+        side = {'ORDER': 'blue', 'CHAOS': 'red'}.get(summary.get('team'))
+        if side is not None and self.allyView.blueSide != (side == 'blue'):
+            self.setJungleSide(side)
+            for view in (self.allyView, self.enemyView):
+                for column in view.items.values():
+                    if column.jungleSamples:
+                        column.setJungleSamples(column.jungleSamples)
+
+    def setJungleSide(self, side):
+        """Use the side the client supplied, independent of the ally/enemy tab order."""
+        self.allyView.blueSide = side == 'blue' if side in ('blue', 'red') else None
+        self.enemyView.blueSide = side == 'red' if side in ('blue', 'red') else None
+
+    def __fillJungleLater(self, view):
+        """Use the initial parsed role only until a current team snapshot is available."""
         for column in view.items.values():
-            role = self.__roleOf(view, column.info)
-            if role is not None:
-                column.info['isJungler'] = role
-            if column.info.get('isJungler'):
+            info = column.info
+            if view.jungleRoles is not None:
+                byPuuid = view.jungleRoles.get(info.get('puuid'))
+                info['isJungler'] = (byPuuid if byPuuid is not None
+                                     else view.jungleRoles.get(info.get('summonerId'), False))
+            if info.get('isJungler'):
                 self.__fillJungle(column)
             else:
                 column.hideJungle()
 
-    @staticmethod
-    def __roleOf(view, info):
-        """the newest role recorded for this player, by summonerId or puuid; None if none"""
-        recorded = [view.jungleRoles[key] for key in (info.get('summonerId'), info.get('puuid'))
-                    if key and key in view.jungleRoles]
-        return max(recorded)[1] if recorded else None
-
     def __fillJungle(self, column):
+        if not column.tagsActive or not (column.info.get('isPublic') or column.info.get('isSelf')):
+            column.hideJungle()
+            return
         games = jungleGames(column.info.get('gamesInfo') or [])
         key = (column.info['puuid'], tuple((game['source'], game['gameId']) for game in games))
-        column.jungleKey = key
+        if column.jungleKey != key or (key not in self._jungleSamples and key not in self._jungleTasks):
+            column.jungleKey = key
+            column.jungleSamples = None
+            column.jungleSection.loading()
         if key in self._jungleSamples:
             column.setJungleSamples(self._jungleSamples[key])
         elif key not in self._jungleTasks:
@@ -384,9 +394,13 @@ class GameInfoInterface(SeraphineInterface):
         task = asyncio.current_task()
         try:
             samples = await loadJungleSamples(games)
+            if self._jungleTasks.get(key) is not task:
+                return  # The old connection completed despite cancellation.
         except Exception as e:
             logger.error(f"jungle pathing failed: {type(e).__name__}", "GameInfoInterface")
-            return
+            if self._jungleTasks.get(key) is not task:
+                return
+            samples = []
         finally:
             if self._jungleTasks.get(key) is task:
                 del self._jungleTasks[key]
@@ -399,27 +413,18 @@ class GameInfoInterface(SeraphineInterface):
                     column.setJungleSamples(samples)
 
     def updateJunglers(self, view, team):
+        """Replace the complete roster, including slots whose identities disappeared.
+
+        A player column may arrive before or after this session. Remember both client
+        identifiers, but do not let an old identifier revive a missing player.
         """
-        Who jungles in ``view``, from the newest champ-select or in-game session of that side
-        (``team``, see ``isCurrentJungler``): recorded by summonerId and puuid, so a column
-        built later reads it too, and applied to the columns there now. A jungler without its
-        section (e.g. a load cancelled by a disconnect) is loaded again
-        """
+        view.jungleRoles = {}
         for item in team:
-            isJungler = isCurrentJungler(item)
-            self._jungleRoleSeq += 1
+            role = isCurrentJungler(item)
             for key in (item.get('summonerId'), item.get('puuid')):
                 if key:
-                    view.jungleRoles[key] = (self._jungleRoleSeq, isJungler)
-
-            column = self.__columnOf(view, item)
-            if column is None:
-                continue
-            column.info['isJungler'] = isJungler
-            if isJungler:
-                self.__fillJungle(column)
-            else:
-                column.hideJungle()
+                    view.jungleRoles[key] = role
+        self.__fillJungleLater(view)
 
     @staticmethod
     def __columnOf(view, item):
@@ -434,8 +439,21 @@ class GameInfoInterface(SeraphineInterface):
 
     def resetJungleRoles(self):
         """A new champ select or game: the roles recorded for the last one no longer hold"""
-        self.allyView.jungleRoles = {}
-        self.enemyView.jungleRoles = {}
+        retained = set()
+        for view in (self.allyView, self.enemyView):
+            view.jungleRoles = None
+            for column in view.items.values():
+                if column.tagsActive:
+                    retained.add(column.info['puuid'])
+                else:
+                    column.hideJungle()
+        # Share successful loads from champion select with game start. An unavailable
+        # timeline can be retried once at the transition, never on every roster update.
+        self._jungleSamples = {key: rows for key, rows in self._jungleSamples.items()
+                               if key[0] in retained and (rows or not key[1])}
+        for key in list(self._jungleTasks):
+            if key[0] not in retained:
+                self._jungleTasks.pop(key).cancel()
 
     def cancelJungleLoads(self):
         """Cancel the loads in flight and drop the samples (the client went away, or a new page)"""
@@ -443,6 +461,10 @@ class GameInfoInterface(SeraphineInterface):
             task.cancel()
         self._jungleTasks = {}
         self._jungleSamples = {}
+        self.setJungleSide(None)
+        for view in (self.allyView, self.enemyView):
+            for column in view.items.values():
+                column.hideJungle()
 
     def clearAlly(self):
         self.allyChampions = {}
@@ -488,9 +510,9 @@ class TeamColumnsView(QFrame):
         self.hBoxLayout.setContentsMargins(0, 0, 0, 0)
         self.hBoxLayout.setSpacing(0)
         self.items: Dict[int, PlayerColumn] = {}
-        # who jungles by summonerId and by puuid, from the newest session (updateJunglers):
-        # key -> (order recorded, isJungler)
-        self.jungleRoles = {}
+        self.blueSide = None
+        # None means no team snapshot yet. An empty dict means no visible players.
+        self.jungleRoles = None
 
     def __relayout(self, columns):
         while self.hBoxLayout.count():
@@ -518,6 +540,7 @@ class TeamColumnsView(QFrame):
             column = previous.pop(summoner["summonerId"], None)
             if column is None or column.info is not summoner:
                 if column is not None:
+                    column.hideJungle()
                     column.deleteLater()
 
                 aramInfo = None
@@ -532,6 +555,7 @@ class TeamColumnsView(QFrame):
             columns.append(column)
 
         for column in previous.values():
+            column.hideJungle()
             column.deleteLater()
 
         self.__relayout(columns)
@@ -557,10 +581,11 @@ class TeamColumnsView(QFrame):
         while self.hBoxLayout.count():
             item = self.hBoxLayout.takeAt(0)
             if item is not None and item.widget():
+                item.widget().hideJungle()
                 item.widget().deleteLater()
 
         self.items = {}
-        self.jungleRoles = {}
+        self.jungleRoles = None
 
 
 class PlayerColumn(QFrame):
@@ -626,14 +651,14 @@ class PlayerColumn(QFrame):
             self.setJungleSamples(self.jungleSamples)
 
     def hideJungle(self):
-        self.jungleSamples = None
-        self.jungleSection.hide()
+        self.jungleKey = self.jungleSamples = None
+        self.jungleSection.clear()
 
     def setJungleSamples(self, samples):
         self.jungleSamples = samples
-        championId = self.header.championId
-        self.jungleSection.setSummary(jungleSummary(samples, championId),
-                                      connector.manager.champs.get(championId, ""))
+        self.jungleSection.setSamples(samples, self.header.championId,
+                                      getattr(connector.manager, 'champs', {}),
+                                      self.header.nameWithTag(), getattr(self.parent(), 'blueSide', None))
         self.jungleSection.show()
 
     def updateTeamColor(self, team):
@@ -643,96 +668,6 @@ class PlayerColumn(QFrame):
         self.header.refreshScores()
         for row in self.gameRows:
             row.refreshScores()
-
-
-class JungleSection(QWidget):
-    """
-    Jungle pathing of a player who jungles this game (method from League Akari): where the
-    first clear starts, which part of the map the first 14 minutes are spent in, level 3 / 4
-    ganks and the first dragon, over the player's recent jungle games. Shows the games on the
-    current champion when there are any, else all jungle games
-    """
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.vBoxLayout = QVBoxLayout(self)
-        self.vBoxLayout.setContentsMargins(0, 4, 0, 0)
-        self.vBoxLayout.setSpacing(2)
-
-        self.title = QLabel()
-        self.title.setObjectName("sectionTitle")
-        self.text = QLabel()
-        self.text.setObjectName("jungleText")
-        self.text.setTextFormat(Qt.RichText)
-        self.text.setWordWrap(True)
-        self.vBoxLayout.addWidget(self.title)
-        self.vBoxLayout.addWidget(self.text)
-
-        self.setToolTip(self.tr(
-            "From this player's recent jungle games: the first camp is the camp nearest to "
-            "the player at 1:00; the map share counts the position each minute and takedowns "
-            "in the first 14 minutes; a level 3 gank is 12-19 CS at level 3 with a takedown "
-            "(or champion damage) by 3:00. Method from League Akari"))
-
-    def campName(self, camp):
-        return {'red': self.tr("Red buff"), 'blue': self.tr("Blue buff"),
-                'wolves': self.tr("Wolves"), 'raptors': self.tr("Raptors")}[camp]
-
-    def setSummary(self, summary, championName):
-        analysis = summary['champion'] or summary['all']
-        if analysis is None:
-            self.title.setText(self.tr("Jungle"))
-            self.text.setText(self.tr("No timeline of a recent jungle game"))
-            return
-
-        games = analysis['gamesAnalyzed']
-        if summary['champion'] is not None and championName:
-            scope = self.tr("%1, %2 games").replace("%1", championName).replace("%2", str(games))
-        else:
-            scope = self.tr("all champions, %1 games").replace("%1", str(games))
-        self.title.setText(self.tr("Jungle · %1").replace("%1", scope))
-
-        def pct(value):
-            # half up, as Akari (JavaScript Math.round); Python's round() goes to even
-            return f"{math.floor(value * 100 + 0.5)}%"
-
-        # each line is a lead and its items; a line breaks only between items
-        lines = []
-        firstClear = analysis['firstClearCamp']
-        for side, lead in (('blue', self.tr("Blue side start (%1):")),
-                           ('red', self.tr("Red side start (%1):"))):
-            total = firstClear[side + 'Games']
-            if not total:
-                continue
-            own = sorted(((count, camp) for camp, count in firstClear[side].items() if count),
-                         reverse=True)
-            items = [f"{self.campName(camp)} {count}" for count, camp in own]
-            invades = sum(firstClear[side + 'Invade'].values())
-            if invades:
-                items.append(self.tr("invade %1").replace("%1", str(invades)))
-            lines.append((lead.replace("%1", str(total)), items))
-
-        lines.append((self.tr("First 14 min:"), [
-            self.tr("top %1").replace("%1", pct(analysis['avgTopZonePercentage'])),
-            self.tr("mid %1").replace("%1", pct(analysis['avgMidZonePercentage'])),
-            self.tr("bot %1").replace("%1", pct(analysis['avgBotZonePercentage']))]))
-        early = analysis['earlyGank']
-        lines.append((self.tr("Ganks:"), [
-            self.tr("level 3 %1/%2").replace("%1", str(early['level3GankCount']))
-            .replace("%2", str(games)),
-            self.tr("level 4 %1/%2").replace("%1", str(early['level4GankCount']))
-            .replace("%2", str(games))]))
-        lines.append((self.tr("First dragon"), [pct(analysis['objectives']['firstDragonRate'])]))
-
-        def keep(text):
-            return html.escape(text).replace(" ", NBSP)
-
-        def line(lead, items):
-            # a full-width colon (Chinese) needs no space after it
-            space = "" if lead.endswith("\uff1a") else " "
-            return f"{keep(lead)}{space}{' · '.join(keep(item) for item in items)}"
-
-        self.text.setText("<br>".join(line(lead, items) for lead, items in lines))
 
 
 def winRateColor(winRate):

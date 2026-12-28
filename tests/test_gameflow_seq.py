@@ -116,6 +116,11 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
         for _ in range(10):
             await asyncio.sleep(0)
 
+    async def test_route_card_reuses_the_map_side_from_champion_select(self):
+        await self.event('ChampSelect')
+        self.fake.gameInfoInterface.setJungleSide.assert_called_once_with('blue')
+        self.assertEqual(self.conn.calls.count('getMapSide'), 1)
+
     async def test_dodge_while_the_side_loads(self):
         self.conn.gates['getMapSide'] = asyncio.Event()
         champSelect = self.event('ChampSelect')

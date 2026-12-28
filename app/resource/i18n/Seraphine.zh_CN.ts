@@ -3405,111 +3405,385 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     </message>
 </context>
 <context>
+    <name>JungleDialog</name>
+    <message>
+        <source>Jungle routes</source>
+        <translation>打野路线</translation>
+    </message>
+    <message>
+        <source>Champion</source>
+        <translation>英雄</translation>
+    </message>
+    <message>
+        <source>Opening paths</source>
+        <translation>开野去向</translation>
+    </message>
+    <message>
+        <source>By game</source>
+        <translation>逐局路线</translation>
+    </message>
+    <message>
+        <source>Objectives</source>
+        <translation>资源节奏</translation>
+    </message>
+    <message>
+        <source>Opening camp</source>
+        <translation>开局位置</translation>
+    </message>
+    <message>
+        <source>Historical game</source>
+        <translation>历史对局</translation>
+    </message>
+    <message>
+        <source>Historical positions</source>
+        <translation>历史位置示意图</translation>
+    </message>
+    <message>
+        <source>Previous minute</source>
+        <translation>前一分钟</translation>
+    </message>
+    <message>
+        <source>Next minute</source>
+        <translation>后一分钟</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>分钟</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>全部英雄</translation>
+    </message>
+    <message>
+        <source>Small sample</source>
+        <translation>样本少</translation>
+    </message>
+    <message>
+        <source>Remove area filter</source>
+        <translation>取消分区筛选</translation>
+    </message>
+    <message>
+        <source>First 30 minutes</source>
+        <translation>前 30 分钟</translation>
+    </message>
+    <message>
+        <source>First 14 minutes</source>
+        <translation>前 14 分钟</translation>
+    </message>
+    <message>
+        <source>Team first dragon: %1. Objectives show the team&apos;s first of each type. Medians exclude games without a record.</source>
+        <translation>该队拿下全场首龙 %1。资源按全队首次获取的时间统计，无记录的对局不计入中位数。</translation>
+    </message>
+    <message>
+        <source>◆ 1:00 start    ● Game # at %1:00    ┄ Sample order</source>
+        <translation>◆ 1:00 起点    ● %1:00 位置（局号）    ┄ 采样顺序</translation>
+    </message>
+    <message>
+        <source>Select an area or game number. Starts are estimated from the 1:00 position. × marks a kill or assist in that area during the indicated period.</source>
+        <translation>点分区筛选，点局号看单局。开野营地按 1:00 位置估计。× 表示该时段在同一区域有击杀或助攻。</translation>
+    </message>
+    <message>
+        <source>Numbers = minutes    × Takedown    ◆ Dragon    ● Grubs</source>
+        <translation>数字为分钟    × 击杀或助攻    ◆ 小龙    ● 巢虫</translation>
+    </message>
+    <message>
+        <source>The dashed lines connect minute samples, not exact paths. Takedown markers show where the kill happened.</source>
+        <translation>虚线仅连接相邻的分钟采样点，无法还原完整路径。参杀标记表示击杀发生地点。</translation>
+    </message>
+</context>
+<context>
+    <name>JungleRoutes</name>
+    <message>
+        <source>Top side</source>
+        <translation>上半区</translation>
+    </message>
+    <message>
+        <source>Middle</source>
+        <translation>中部</translation>
+    </message>
+    <message>
+        <source>Bot side</source>
+        <translation>下半区</translation>
+    </message>
+    <message>
+        <source>Base</source>
+        <translation>基地</translation>
+    </message>
+    <message>
+        <source>No position</source>
+        <translation>位置缺失</translation>
+    </message>
+    <message>
+        <source>All starts</source>
+        <translation>全部开局</translation>
+    </message>
+    <message>
+        <source>Unknown start</source>
+        <translation>首营未知</translation>
+    </message>
+    <message>
+        <source>Enemy %1</source>
+        <translation>对侧%1</translation>
+    </message>
+    <message>
+        <source>Dragon</source>
+        <translation>小龙</translation>
+    </message>
+    <message>
+        <source>Grubs</source>
+        <translation>巢虫</translation>
+    </message>
+    <message>
+        <source>Herald</source>
+        <translation>先锋</translation>
+    </message>
+    <message>
+        <source>Baron</source>
+        <translation>大龙</translation>
+    </message>
+    <message>
+        <source>Dragon pit</source>
+        <translation>小龙坑附近</translation>
+    </message>
+    <message>
+        <source>Baron pit</source>
+        <translation>上方龙坑附近</translation>
+    </message>
+    <message>
+        <source>Top river</source>
+        <translation>上河道</translation>
+    </message>
+    <message>
+        <source>Bot river</source>
+        <translation>下河道</translation>
+    </message>
+    <message>
+        <source>Top lane</source>
+        <translation>上路</translation>
+    </message>
+    <message>
+        <source>Bot lane</source>
+        <translation>下路</translation>
+    </message>
+    <message>
+        <source>Mid lane</source>
+        <translation>中路</translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation>击杀</translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation>助攻</translation>
+    </message>
+    <message>
+        <source>Blue side</source>
+        <translation>蓝色方</translation>
+    </message>
+    <message>
+        <source>Red side</source>
+        <translation>红色方</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1 局</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1 局</translation>
+    </message>
+</context>
+<context>
     <name>JungleSection</name>
     <message>
-        <location filename="../../view/game_info_interface.py" line="674"/>
-        <source>From this player&apos;s recent jungle games: the first camp is the camp nearest to the player at 1:00; the map share counts the position each minute and takedowns in the first 14 minutes; a level 3 gank is 12-19 CS at level 3 with a takedown (or champion damage) by 3:00. Method from League Akari</source>
-        <translation>来自该玩家最近的打野对局：开野营地是 1:00 时离他最近的营地；地图占比统计前 14 分钟每分钟的位置和参与击杀的位置；3 级抓人指 3 级、补刀 12-19，并在 3:00 前参与击杀（或对英雄造成伤害）。方法来自 League Akari</translation>
+        <source>Loading routes…</source>
+        <translation>正在加载历史路线…</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="677"/>
+        <source>Jungle routes</source>
+        <translation>打野路线</translation>
+    </message>
+    <message>
+        <source>No timeline of a recent jungle game</source>
+        <translation>近期没有可用的打野时间线</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>全部英雄</translation>
+    </message>
+    <message>
+        <source>Mixed starts</source>
+        <translation>开局分散</translation>
+    </message>
+    <message>
+        <source>Mixed areas</source>
+        <translation>去向分散</translation>
+    </message>
+    <message>
+        <source>Activity · first 14 min</source>
+        <translation>前 14 分钟活动权重</translation>
+    </message>
+    <message>
+        <source>Each position counts once and each takedown counts five times.</source>
+        <translation>每个分钟位置记 1 份，每次击杀或助攻记 5 份。</translation>
+    </message>
+    <message>
+        <source>Level 3</source>
+        <translation>3 级</translation>
+    </message>
+    <message>
+        <source>Possible early fights</source>
+        <translation>早期交战估计</translation>
+    </message>
+    <message>
+        <source>First dragon</source>
+        <translation>首龙</translation>
+    </message>
+    <message>
+        <source>Open historical routes</source>
+        <translation>点击查看历史打野路线</translation>
+    </message>
+    <message>
         <source>Red buff</source>
-        <translation>红buff</translation>
+        <translation>红 Buff</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="677"/>
         <source>Blue buff</source>
-        <translation>蓝buff</translation>
+        <translation>蓝 Buff</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="678"/>
         <source>Wolves</source>
         <translation>三狼</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="678"/>
         <source>Raptors</source>
-        <translation>F6</translation>
+        <translation>锋喙鸟</translation>
+    </message>
+</context>
+<context>
+    <name>JungleTempo</name>
+    <message>
+        <source>No record</source>
+        <translation>无记录</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="683"/>
-        <source>Jungle</source>
-        <translation>打野</translation>
+        <source>First team objective</source>
+        <translation>该队最先拿到的资源</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="684"/>
-        <source>No timeline of a recent jungle game</source>
-        <translation>最近的打野对局没有可用的 timeline</translation>
+        <source>Median first dragon</source>
+        <translation>首条小龙 · 中位时间</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="689"/>
-        <source>%1, %2 games</source>
-        <translation>%1，%2 局</translation>
+        <source>Median first grubs</source>
+        <translation>首只巢虫 · 中位时间</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="691"/>
-        <source>all champions, %1 games</source>
-        <translation>全部英雄，%1 局</translation>
+        <source>First events by game</source>
+        <translation>每局首次记录</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="692"/>
-        <source>Jungle · %1</source>
-        <translation>打野 · %1</translation>
+        <source>First takedown</source>
+        <translation>首次参杀</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="701"/>
-        <source>Blue side start (%1):</source>
-        <translation>蓝色方开野（%1 局）：</translation>
+        <source>Game</source>
+        <translation>对局</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="702"/>
-        <source>Red side start (%1):</source>
-        <translation>红色方开野（%1 局）：</translation>
+        <source>First objective</source>
+        <translation>首个资源</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="714"/>
-        <source>First 14 min:</source>
-        <translation>前 14 分钟：</translation>
+        <source>View route</source>
+        <translation>回看路线</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="715"/>
-        <source>top %1</source>
-        <translation>上半区 %1</translation>
+        <source>View %1 on the route</source>
+        <translation>在路线上查看 %1</translation>
+    </message>
+</context>
+<context>
+    <name>_GameLog</name>
+    <message>
+        <source>min</source>
+        <translation>分</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="716"/>
-        <source>mid %1</source>
-        <translation>中路 %1</translation>
+        <source>Compare objectives</source>
+        <translation>比较资源节奏</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="717"/>
-        <source>bot %1</source>
-        <translation>下半区 %1</translation>
+        <source>Team’s first %1</source>
+        <translation>该队首次拿到%1</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="719"/>
-        <source>Ganks:</source>
-        <translation>抓人：</translation>
+        <source>Near %1</source>
+        <translation>%1 附近</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="720"/>
-        <source>level 3 %1/%2</source>
-        <translation>3 级 %1/%2</translation>
+        <source>Team objective</source>
+        <translation>团队事件</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="722"/>
-        <source>level 4 %1/%2</source>
-        <translation>4 级 %1/%2</translation>
+        <source>Position sample</source>
+        <translation>位置采样</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="724"/>
-        <source>First dragon</source>
-        <translation>首条小龙</translation>
+        <source>Takedown location</source>
+        <translation>击杀发生地点</translation>
     </message>
     <message>
-        <location filename="../../view/game_info_interface.py" line="711"/>
-        <source>invade %1</source>
-        <translation>入侵 %1</translation>
+        <source>First takedown</source>
+        <translation>首次参杀</translation>
+    </message>
+    <message>
+        <source>No takedown by 14:00</source>
+        <translation>前 14 分钟无参杀记录</translation>
+    </message>
+</context>
+<context>
+    <name>_Openings</name>
+    <message>
+        <source>Start at 1:00</source>
+        <translation>1:00 开局位置</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>后续位置</translation>
+    </message>
+    <message>
+        <source>Later minutes</source>
+        <translation>后续分钟</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>更多</translation>
+    </message>
+    <message>
+        <source>Area / game #</source>
+        <translation>分区 / 局号</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>全部</translation>
+    </message>
+    <message>
+        <source>Same-area takedowns</source>
+        <translation>分钟同区参杀</translation>
+    </message>
+    <message>
+        <source>View routes</source>
+        <translation>逐局查看</translation>
+    </message>
+    <message>
+        <source>Missing</source>
+        <translation>缺失</translation>
     </message>
 </context>
 <context>

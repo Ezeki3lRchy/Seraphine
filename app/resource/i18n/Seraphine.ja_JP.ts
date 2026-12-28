@@ -3303,10 +3303,248 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     </message>
 </context>
 <context>
+    <name>JungleDialog</name>
+    <message>
+        <source>Jungle routes</source>
+        <translation>ジャングルルート</translation>
+    </message>
+    <message>
+        <source>Champion</source>
+        <translation>チャンピオン</translation>
+    </message>
+    <message>
+        <source>Opening paths</source>
+        <translation>序盤ルート</translation>
+    </message>
+    <message>
+        <source>By game</source>
+        <translation>試合別</translation>
+    </message>
+    <message>
+        <source>Objectives</source>
+        <translation>オブジェクト</translation>
+    </message>
+    <message>
+        <source>Opening camp</source>
+        <translation>開始キャンプ</translation>
+    </message>
+    <message>
+        <source>Historical game</source>
+        <translation>過去の試合</translation>
+    </message>
+    <message>
+        <source>Historical positions</source>
+        <translation>過去の位置</translation>
+    </message>
+    <message>
+        <source>Previous minute</source>
+        <translation>1分前</translation>
+    </message>
+    <message>
+        <source>Next minute</source>
+        <translation>1分後</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>分</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>全チャンピオン</translation>
+    </message>
+    <message>
+        <source>Small sample</source>
+        <translation>少数の試合</translation>
+    </message>
+    <message>
+        <source>Remove area filter</source>
+        <translation>エリアの絞り込みを解除</translation>
+    </message>
+    <message>
+        <source>First 30 minutes</source>
+        <translation>最初の30分</translation>
+    </message>
+    <message>
+        <source>First 14 minutes</source>
+        <translation>最初の14分</translation>
+    </message>
+    <message>
+        <source>Team first dragon: %1. Objectives show the team&apos;s first of each type. Medians exclude games without a record.</source>
+        <translation>チームが最初のドラゴンを獲得：%1。各オブジェクトはチームが最初に獲得した時刻。記録がない試合は中央値の集計対象外です。</translation>
+    </message>
+    <message>
+        <source>◆ 1:00 start    ● Game # at %1:00    ┄ Sample order</source>
+        <translation>◆ 1:00の開始位置    ● %1:00の位置（試合番号）    ┄ 記録順</translation>
+    </message>
+    <message>
+        <source>Select an area or game number. Starts are estimated from the 1:00 position. × marks a kill or assist in that area during the indicated period.</source>
+        <translation>エリアまたは試合番号を選択してください。開始キャンプは1:00の位置から推定します。×は表示時間帯にそのエリアでキルまたはアシストした試合です。</translation>
+    </message>
+    <message>
+        <source>Numbers = minutes    × Takedown    ◆ Dragon    ● Grubs</source>
+        <translation>数字は分    × キル関与    ◆ ドラゴン    ● グラブ</translation>
+    </message>
+    <message>
+        <source>The dashed lines connect minute samples, not exact paths. Takedown markers show where the kill happened.</source>
+        <translation>破線は1分ごとの位置を結んだ目安です。キル関与マーカーはキルが発生した場所を示します。</translation>
+    </message>
+</context>
+<context>
+    <name>JungleRoutes</name>
+    <message>
+        <source>Top side</source>
+        <translation>上側</translation>
+    </message>
+    <message>
+        <source>Middle</source>
+        <translation>中央</translation>
+    </message>
+    <message>
+        <source>Bot side</source>
+        <translation>下側</translation>
+    </message>
+    <message>
+        <source>Base</source>
+        <translation>本拠地</translation>
+    </message>
+    <message>
+        <source>No position</source>
+        <translation>位置の記録なし</translation>
+    </message>
+    <message>
+        <source>All starts</source>
+        <translation>全開始位置</translation>
+    </message>
+    <message>
+        <source>Unknown start</source>
+        <translation>開始位置不明</translation>
+    </message>
+    <message>
+        <source>Enemy %1</source>
+        <translation>敵の%1</translation>
+    </message>
+    <message>
+        <source>Dragon</source>
+        <translation>ドラゴン</translation>
+    </message>
+    <message>
+        <source>Grubs</source>
+        <translation>グラブ</translation>
+    </message>
+    <message>
+        <source>Herald</source>
+        <translation>ヘラルド</translation>
+    </message>
+    <message>
+        <source>Baron</source>
+        <translation>バロン</translation>
+    </message>
+    <message>
+        <source>Dragon pit</source>
+        <translation>ドラゴンピット</translation>
+    </message>
+    <message>
+        <source>Baron pit</source>
+        <translation>バロンピット</translation>
+    </message>
+    <message>
+        <source>Top river</source>
+        <translation>上側の川</translation>
+    </message>
+    <message>
+        <source>Bot river</source>
+        <translation>下側の川</translation>
+    </message>
+    <message>
+        <source>Top lane</source>
+        <translation>トップレーン</translation>
+    </message>
+    <message>
+        <source>Bot lane</source>
+        <translation>ボットレーン</translation>
+    </message>
+    <message>
+        <source>Mid lane</source>
+        <translation>ミッドレーン</translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation>キル</translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation>アシスト</translation>
+    </message>
+    <message>
+        <source>Blue side</source>
+        <translation>青側</translation>
+    </message>
+    <message>
+        <source>Red side</source>
+        <translation>赤側</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1試合</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1試合</translation>
+    </message>
+</context>
+<context>
     <name>JungleSection</name>
     <message>
-        <source>From this player&apos;s recent jungle games: the first camp is the camp nearest to the player at 1:00; the map share counts the position each minute and takedowns in the first 14 minutes; a level 3 gank is 12-19 CS at level 3 with a takedown (or champion damage) by 3:00. Method from League Akari</source>
-        <translation>このプレイヤーの直近のジャングル戦を集計します。最初のキャンプは1:00時点で最も近いキャンプです。エリア別の割合は最初の14分間の毎分の位置とキル関与から算出します。レベル3ガンクは3:00までにレベル3、12～19 CSでキルに関与するか、敵チャンピオンにダメージを与えた場合です。集計方法はLeague Akariに基づきます。</translation>
+        <source>Loading routes…</source>
+        <translation>ルートを読み込み中…</translation>
+    </message>
+    <message>
+        <source>Jungle routes</source>
+        <translation>ジャングルルート</translation>
+    </message>
+    <message>
+        <source>No timeline of a recent jungle game</source>
+        <translation>最近のジャングル戦のタイムラインがありません</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>全チャンピオン</translation>
+    </message>
+    <message>
+        <source>Mixed starts</source>
+        <translation>開始位置が分散</translation>
+    </message>
+    <message>
+        <source>Mixed areas</source>
+        <translation>エリアが分散</translation>
+    </message>
+    <message>
+        <source>Activity · first 14 min</source>
+        <translation>活動範囲 · 最初の14分</translation>
+    </message>
+    <message>
+        <source>Each position counts once and each takedown counts five times.</source>
+        <translation>位置の記録を1点、キル関与を5点として集計します。</translation>
+    </message>
+    <message>
+        <source>Level 3</source>
+        <translation>レベル3</translation>
+    </message>
+    <message>
+        <source>Possible early fights</source>
+        <translation>序盤の戦闘傾向</translation>
+    </message>
+    <message>
+        <source>First dragon</source>
+        <translation>最初のドラゴン</translation>
+    </message>
+    <message>
+        <source>Open historical routes</source>
+        <translation>過去のルートを開く</translation>
     </message>
     <message>
         <source>Red buff</source>
@@ -3324,69 +3562,126 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <source>Raptors</source>
         <translation>ラプター</translation>
     </message>
+</context>
+<context>
+    <name>JungleTempo</name>
     <message>
-        <source>Jungle</source>
-        <translation>ジャングル</translation>
+        <source>No record</source>
+        <translation>記録なし</translation>
     </message>
     <message>
-        <source>No timeline of a recent jungle game</source>
-        <translation>最近のジャングル戦のタイムラインがありません</translation>
+        <source>First team objective</source>
+        <translation>チームの最初のオブジェクト</translation>
     </message>
     <message>
-        <source>%1, %2 games</source>
-        <translation>%1、%2試合</translation>
+        <source>Median first dragon</source>
+        <translation>初ドラゴン · 中央値</translation>
     </message>
     <message>
-        <source>all champions, %1 games</source>
-        <translation>全チャンピオン、%1試合</translation>
+        <source>Median first grubs</source>
+        <translation>初グラブ · 中央値</translation>
     </message>
     <message>
-        <source>Jungle · %1</source>
-        <translation>ジャングル · %1</translation>
+        <source>First events by game</source>
+        <translation>試合別の初回イベント</translation>
     </message>
     <message>
-        <source>Blue side start (%1):</source>
-        <translation>ブルー側の初手（%1試合）：</translation>
+        <source>First takedown</source>
+        <translation>初キル関与</translation>
     </message>
     <message>
-        <source>Red side start (%1):</source>
-        <translation>レッド側の初手（%1試合）：</translation>
+        <source>Game</source>
+        <translation>試合</translation>
     </message>
     <message>
-        <source>invade %1</source>
-        <translation>インベード %1</translation>
+        <source>First objective</source>
+        <translation>初オブジェクト</translation>
     </message>
     <message>
-        <source>First 14 min:</source>
-        <translation>最初の14分：</translation>
+        <source>View route</source>
+        <translation>ルートを見る</translation>
     </message>
     <message>
-        <source>top %1</source>
-        <translation>トップ %1</translation>
+        <source>View %1 on the route</source>
+        <translation>ルートで%1を見る</translation>
+    </message>
+</context>
+<context>
+    <name>_GameLog</name>
+    <message>
+        <source>min</source>
+        <translation>分</translation>
     </message>
     <message>
-        <source>mid %1</source>
-        <translation>ミッド %1</translation>
+        <source>Compare objectives</source>
+        <translation>オブジェクトを比較</translation>
     </message>
     <message>
-        <source>bot %1</source>
-        <translation>ボット %1</translation>
+        <source>Team’s first %1</source>
+        <translation>チームの初%1</translation>
     </message>
     <message>
-        <source>Ganks:</source>
-        <translation>ガンク：</translation>
+        <source>Near %1</source>
+        <translation>%1付近</translation>
     </message>
     <message>
-        <source>level 3 %1/%2</source>
-        <translation>レベル3 %1/%2</translation>
+        <source>Team objective</source>
+        <translation>チームのオブジェクト</translation>
     </message>
     <message>
-        <source>level 4 %1/%2</source>
-        <translation>レベル4 %1/%2</translation>
+        <source>Position sample</source>
+        <translation>位置の記録</translation>
     </message>
     <message>
-        <source>First dragon</source>
-        <translation>最初のドラゴン</translation>
+        <source>Takedown location</source>
+        <translation>キル発生地点</translation>
+    </message>
+    <message>
+        <source>First takedown</source>
+        <translation>初キル関与</translation>
+    </message>
+    <message>
+        <source>No takedown by 14:00</source>
+        <translation>14:00までキル関与なし</translation>
+    </message>
+</context>
+<context>
+    <name>_Openings</name>
+    <message>
+        <source>Start at 1:00</source>
+        <translation>1:00の開始位置</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>位置</translation>
+    </message>
+    <message>
+        <source>Later minutes</source>
+        <translation>経過時間</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>その他</translation>
+    </message>
+    <message>
+        <source>Area / game #</source>
+        <translation>エリア / 試合番号</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>Same-area takedowns</source>
+        <translation>同エリアでキル関与</translation>
+    </message>
+    <message>
+        <source>View routes</source>
+        <translation>ルートを見る</translation>
+    </message>
+    <message>
+        <source>Missing</source>
+        <translation>記録なし</translation>
     </message>
 </context>
 <context>

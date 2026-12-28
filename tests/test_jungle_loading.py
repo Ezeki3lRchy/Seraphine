@@ -1,4 +1,4 @@
-"""Jungle pathing on the game info page: who counts as a jungler, which timelines are loaded, the section text."""
+"""Game Information jungle roles, loading, compact card and dialog lifetime."""
 import asyncio
 import unittest
 from unittest import mock
@@ -39,6 +39,8 @@ class CurrentJunglerTest(unittest.TestCase):
         self.assertTrue(tools.isCurrentJungler({'selectedPosition': 'NONE', 'spellIds': [4, 11]}))
         self.assertFalse(tools.isCurrentJungler({'selectedPosition': 'MIDDLE', 'spellIds': [4, 14]}))
         self.assertFalse(tools.isCurrentJungler({}))
+        self.assertFalse(tools.isCurrentJungler({'assignedPosition': 'jungle', 'nameVisibilityType': 'HIDDEN'}))
+        self.assertFalse(tools.isCurrentJungler({'spellIds': [11, 4], 'revealed': True}))
 
     def test_session_spells_by_puuid(self):
         gameData = {'playerChampionSelections': [
@@ -118,49 +120,40 @@ class JungleSectionTest(unittest.TestCase):
             return asyncio.run(tools.loadJungleSamples(
                 [pastGame(1), pastGame(2), pastGame(3, championId=5)]))
 
-    def test_percentages_round_half_up_as_akari(self):
+    def card(self):
         from app.view.game_info_interface import JungleSection
-        section = JungleSection()
-        summary = tools.jungleSummary(self.samples(), 64)
-        summary['champion']['objectives']['firstDragonRate'] = 1 / 8   # 12.5%
-        section.setSummary(summary, "Lee Sin")
-        self.assertEqual(self.lines(section)[-1], "First dragon 13%")
+        card = JungleSection()
+        self.addCleanup(card.deleteLater)
+        return card
+
+    def test_percentages_round_half_up_as_akari(self):
+        section = self.card()
+        samples = [self.samples()[0] for _ in range(8)]
+        for i, s in enumerate(samples):
+            s['sample']['objectives']['gotFirstDragon'] = i == 0
+        section.setSamples(samples, 64, {64: 'Lee Sin'}, 'Player')
+        self.assertIn("First dragon  1/8 · 13%", section.toolTip())
 
     def test_current_champion_first_then_all(self):
-        from app.view.game_info_interface import JungleSection
-        section = JungleSection()
+        section = self.card()
         samples = self.samples()
-
-        section.setSummary(tools.jungleSummary(samples, 64), "Lee Sin")
-        self.assertEqual(section.title.text(), "Jungle · Lee Sin, 2 games")
-        # the red buff at 1:00 lies in the bottom zone: 1 of 4 minutes
-        self.assertEqual(self.lines(section), [
-            "Blue side start (2): Red buff 2",
-            "First 14 min: top 0% · mid 75% · bot 25%",
-            "Ganks: level 3 0/2 · level 4 0/2",
-            "First dragon 0%"])
-
-        section.setSummary(tools.jungleSummary(samples, 99), "Ekko")
-        self.assertEqual(section.title.text(), "Jungle · all champions, 3 games")
-        # game 3 starts at the red side's red buff while on the blue team: an invade
-        self.assertEqual(self.lines(section)[0], "Blue side start (3): Red buff 2 · invade 1")
-
-    @staticmethod
-    def lines(section):
-        """the shown lines; inside an item spaces are non-breaking, so a line breaks only between items"""
-        text = section.text.text()
-        for item in text.split("<br>"):
-            lead, _, rest = item.partition(" ")
-            assert all(" " not in part for part in rest.split(" · ")), item
-        return [line.replace("\u00a0", " ") for line in text.split("<br>")]
+        section.setSamples(samples, 64, {64: "Lee Sin"}, 'Player')
+        self.assertEqual(section.lines, ["Jungle routes", "Lee Sin · 2 games",
+                                         "1:00  Red buff  2/2", "3:00  Middle  2/2"])
+        self.assertIn("Top side 0% · Middle 75% · Bot side 25%", section.toolTip())
+        self.assertIn("Level 3 0/2 · 3:00–4:00 0/2", section.toolTip())
+        self.assertIn("First dragon  —", section.toolTip())
+        section.setSamples(samples, 99, {99: "Ekko"}, 'Player')
+        self.assertEqual(section.lines[1], "All champions · 3 games")
+        self.assertEqual(section.history.camps, {'red': 2, 'invade:red': 1})
 
     def test_no_timeline(self):
-        from app.view.game_info_interface import JungleSection
-        section = JungleSection()
-        section.setSummary({'all': None, 'champion': None}, "Lee Sin")
-        self.assertEqual(section.title.text(), "Jungle")
-        self.assertEqual(section.text.text(), "No timeline of a recent jungle game")
-
+        section = self.card()
+        section.setSamples([], 64, {}, 'Player')
+        self.assertFalse(section.isEnabled())
+        self.assertEqual(section.lines[-1], "No timeline of a recent jungle game")
+        section.click()
+        self.assertIsNone(section.dialog)
 
 
 def summoner(summonerId, puuid, isJungler, jungleGames):
@@ -243,6 +236,43 @@ class GameInfoJungleTest(unittest.TestCase):
         for _ in range(5):
             await asyncio.sleep(0)
 
+    def test_anonymized_roster_closes_report_and_disallows_late_player_column(self):
+        async def main():
+            v = self.page.enemyView
+            seen = {'summonerId': 1, 'puuid': 'a', 'assignedPosition': 'jungle'}
+            hidden = {'summonerId': 0, 'puuid': '', 'nameVisibilityType': 'HIDDEN', 'spellIds': [4, 11]}
+            self.page.updateJunglers(v, [seen])
+            self.page.updateEnemySummoners(self.team(summoner(1, 'a', True, [pastGame(10)])))
+            await self.settle()
+            card = v.items[1].jungleSection
+            card.click()
+            self.assertIsNotNone(card.dialog)
+            self.page.updateJunglers(v, [hidden])
+            self.assertTrue(card.isHidden())
+            self.assertIsNone(card.dialog)
+            self.page.updateEnemySummoners(self.team(summoner(1, 'a', True, [pastGame(11)])))
+            await self.settle()
+            self.assertFalse(self.shown(v, 1))
+            self.assertEqual(self.calls, [[10]])
+            self.page.updateJunglers(v, [seen])
+            await self.settle()
+            self.assertTrue(self.shown(v, 1))
+            self.assertEqual(self.calls, [[10], [11]])
+        self.runAsync(main())
+
+    def test_leave_roster_while_timeline_loads_does_not_restore_card(self):
+        async def main():
+            self.gates[10] = asyncio.Event()
+            self.page.updateEnemySummoners(self.team(summoner(1, 'a', True, [pastGame(10)])))
+            await asyncio.sleep(0)
+            self.page.updateJunglers(self.page.enemyView, [])
+            self.gates[10].set()
+            await self.settle()
+            card = self.page.enemyView.items[1].jungleSection
+            self.assertTrue(card.isHidden())
+            self.assertIsNone(card.history)
+        self.runAsync(main())
+
     def test_a_load_from_before_clear_is_dropped(self):
         async def main():
             self.gates[10] = asyncio.Event()
@@ -320,6 +350,110 @@ class GameInfoJungleTest(unittest.TestCase):
             await self.settle()
             self.assertEqual(self.samplesOf(self.page.enemyView, 1), [11, 10])
 
+        self.runAsync(main())
+
+    def test_card_reuses_one_report_closes_on_role_and_player_changes(self):
+        async def main():
+            info = summoner(1, 'a', True, [pastGame(10)])
+            self.page.setJungleSide('red')
+            self.page.updateEnemySummoners(self.team(info))
+            await self.settle()
+            column = self.page.enemyView.items[1]
+            card = column.jungleSection
+            self.assertTrue(card.preferredSide)
+            card.click()
+            self.assertIsNotNone(card.dialog)
+            dialog = card.dialog
+            dialog.tabs[1].click()
+            self.page.updateEnemySummoners(self.team(info))
+            self.page.updateJunglers(self.page.enemyView, [{'puuid': 'a', 'spellIds': [11, 4]}])
+            self.assertIs(card.dialog, dialog)
+            self.assertEqual(dialog.tab, dialog.SINGLE)
+            column.updateChampion(99, "")
+            self.assertIsNone(card.dialog)
+            self.assertEqual(self.calls, [[10]])
+            card.click()
+            self.page.updateJunglers(self.page.enemyView, [{'puuid': 'a', 'spellIds': [4, 14]}])
+            self.assertIsNone(card.dialog)
+            self.assertTrue(card.isHidden())
+            self.page.updateJunglers(self.page.enemyView, [{'puuid': 'a', 'spellIds': [11, 4]}])
+            card.click()
+            self.page.updateEnemySummoners(self.team(summoner(1, 'b', False, [])))
+            self.assertIsNone(card.dialog)
+            self.assertFalse(self.shown(self.page.enemyView, 1))
+        self.runAsync(main())
+
+    def test_anonymous_or_private_other_player_does_not_request_jungle_history(self):
+        async def main():
+            other = dict(summoner(1, 'a', True, [pastGame(10)]), isPublic=False)
+            self.page.updateEnemySummoners(self.team(other))
+            await self.settle()
+            self.assertEqual(self.calls, [])
+            self.assertFalse(self.shown(self.page.enemyView, 1))
+            self.page.updateJunglers(self.page.enemyView,
+                                     [{'puuid': 'b', 'nameVisibilityType': 'HIDDEN', 'spellIds': [4, 11]}])
+            self.page.updateEnemySummoners(self.team(summoner(2, 'b', True, [pastGame(11)])))
+            await self.settle()
+            self.assertEqual(self.calls, [])
+            mine = dict(summoner(3, 'c', True, [pastGame(13)]), isPublic=False, isSelf=True)
+            self.page.updateAllySummoners(self.team(mine))
+            await self.settle()
+            self.assertEqual(self.calls, [[13]])
+        self.runAsync(main())
+
+    def test_only_failed_timelines_get_one_new_attempt_at_game_start(self):
+        async def main():
+            view = self.page.allyView
+            member = {'summonerId': 1, 'puuid': 'a', 'spellIds': [11, 4]}
+            other = {'summonerId': 2, 'puuid': 'b', 'spellIds': [11, 4]}
+            with mock.patch('app.view.game_info_interface.loadJungleSamples', new=mock.AsyncMock(return_value=[])):
+                self.page.updateAllySummoners(self.team(summoner(1, 'a', True, [pastGame(10)])))
+                await self.settle()
+            self.assertFalse(view.items[1].jungleSection.isEnabled())
+            self.page.updateAllySummoners(self.team(summoner(1, 'a', True, [pastGame(10)]),
+                                                    summoner(2, 'b', True, [pastGame(11)])))
+            await self.settle()
+            self.page.updateJunglers(view, [member, other])
+            await self.settle()
+            self.assertEqual(self.calls, [[11]])
+            self.page.resetPlayerTags([member, other], [])
+            self.page.resetJungleRoles()
+            self.page.updateJunglers(view, [member, other])
+            await self.settle()
+            self.assertEqual(self.calls, [[11], [10]])
+            self.assertTrue(view.items[1].jungleSection.isEnabled())
+        self.runAsync(main())
+
+    def test_disconnect_drops_open_dialog_and_history_even_if_preserving_the_roster(self):
+        async def main():
+            self.page.updateEnemySummoners(self.team(summoner(1, 'a', True, [pastGame(10)])))
+            await self.settle()
+            column = self.page.enemyView.items[1]
+            card = column.jungleSection
+            card.click()
+            self.assertIsNotNone(card.dialog)
+            self.page.cancelJungleLoads()
+            self.assertIsNone(card.dialog)
+            self.assertTrue(card.isHidden())
+            self.assertIsNone(column.jungleSamples)
+            self.assertFalse(self.page._jungleSamples)
+        self.runAsync(main())
+
+    def test_existing_game_side_info_used_without_another_history_request(self):
+        async def main():
+            self.page.updateAllySummoners(self.team(summoner(1, 'a', True, [pastGame(10)])))
+            self.page.updateEnemySummoners(self.team(summoner(2, 'b', True, [pastGame(11)])))
+            await self.settle()
+            ally = self.page.allyView.items[1].jungleSection
+            enemy = self.page.enemyView.items[2].jungleSection
+            self.page._syncJungleSide({'localKnown': False, 'team': 'ORDER'})
+            self.assertIsNone(ally.preferredSide)
+            self.page._syncJungleSide({'localKnown': True, 'team': 'CHAOS'})
+            self.assertFalse(ally.preferredSide)
+            self.assertTrue(enemy.preferredSide)
+            self.page._syncJungleSide(None)
+            self.assertFalse(ally.preferredSide)
+            self.assertEqual(self.calls, [[10], [11]])
         self.runAsync(main())
 
     def test_a_role_change_touches_only_its_own_side(self):
