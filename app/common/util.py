@@ -173,16 +173,18 @@ def selectDeltaAsset(assets, currentVersion, releaseVersion):
     return None
 
 
-def _sha256OfFile(path, chunkSize=1024 * 1024) -> str:
+def _sha256OfFile(path, chunkSize=1024 * 1024, *, stop=None) -> str:
     """流式计算文件的 SHA-256 (十六进制小写). 分块读取, 避免把整个安装包读进内存."""
     h = hashlib.sha256()
     with open(path, 'rb') as f:
         for block in iter(lambda: f.read(chunkSize), b''):
+            if stop is not None and stop.is_set():
+                raise InterruptedError("update paused")
             h.update(block)
     return h.hexdigest()
 
 
-def verifyAssetDigest(path, asset):
+def verifyAssetDigest(path, asset, stop=None):
     """校验下载的安装包是否与 GitHub release API 公布的 SHA-256 一致.
 
     GitHub 会在 release 资源里附带 ``asset['digest'] == 'sha256:<hex>'``, 通过
@@ -206,7 +208,7 @@ def verifyAssetDigest(path, asset):
         logger.error("release asset has no sha256 digest; refusing it", TAG)
         return False, 'no sha256 digest'
 
-    actual = _sha256OfFile(path).lower()
+    actual = _sha256OfFile(path, stop=stop).lower()
     if actual != expected:
         logger.error(
             f"asset digest mismatch: expected {expected}, got {actual}", TAG)

@@ -45,7 +45,7 @@ def _selftest():
                 'PySide6.QtMultimedia', 'PySide6.QtMultimediaWidgets',
                 'app.view.review_player', 'app.lol.recording_transfer']
         if platform.IS_WINDOWS:
-            lazy += ['py7zr', 'win32api', 'win32gui', 'win32con', 'win32crypt', 'win32process',
+            lazy += ['py7zr', 'app.common.update_archive', 'win32api', 'win32gui', 'win32con', 'win32crypt', 'win32process',
                      'pywintypes', 'winreg']
         for name in lazy:
             importlib.import_module(name)

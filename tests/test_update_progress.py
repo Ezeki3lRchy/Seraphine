@@ -173,6 +173,12 @@ class BackgroundProgressTest(TempDirMixin, unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(0.01)
         self.fail('the background updater did not finish')
 
+    async def waitForBytes(self, count):
+        # The worker must finish cleaning the previous stage before downloading.
+        async with asyncio.timeout(15):
+            while not any(e[0] == 'downloading' and e[2] >= count for e in self.events):
+                await asyncio.sleep(.01)
+
     async def test_states_through_to_ready_with_phase_timings(self):
         bu = self.make(RangeSession(self.data))
         with self.assertLogs('Seraphine', level='INFO') as logs:
@@ -198,19 +204,19 @@ class BackgroundProgressTest(TempDirMixin, unittest.IsolatedAsyncioTestCase):
         verified = []
         real = us.verifyAssetDigest
 
-        def spy(path, asset):
+        def spy(path, asset, stop=None):
             data = readBytes(path)
             verified.append((len(data), hashlib.sha256(data).hexdigest()))
-            return real(path, asset)
+            return real(path, asset, stop)
 
         with mock.patch.object(us, 'verifyAssetDigest', side_effect=spy), \
                 self.assertLogs('Seraphine', level='INFO') as logs:
             bu.offer(self.info)
-            await self.settle()
+            await self.waitForBytes(48)
             self.assertTrue(bu.isBusy())
 
             bu.setGameStatus('InProgress')  # the game starts mid-download
-            await self.settle()
+            await self.waitIdle(bu)
             self.assertFalse(bu.isBusy())
             part = os.path.join(self.base, STAGED_ASSET + '.part')
             self.assertEqual(readBytes(part), self.data[:48])
@@ -233,9 +239,9 @@ class BackgroundProgressTest(TempDirMixin, unittest.IsolatedAsyncioTestCase):
     async def test_game_pause_without_resumable_restarts(self):
         bu = self.make(RangeSession(self.data, stallAfter=48), resumable=False)
         bu.offer(self.info)
-        await self.settle()
+        await self.waitForBytes(48)
         bu.setGameStatus('ChampSelect')
-        await self.settle()
+        await self.waitIdle(bu)
         self.assertFalse(os.path.exists(os.path.join(self.base, STAGED_ASSET + '.part')))
         bu.setGameStatus('None')
         await self.settle()

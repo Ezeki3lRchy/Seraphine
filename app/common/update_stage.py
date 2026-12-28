@@ -33,6 +33,7 @@ import os
 import re
 import shutil
 import sys
+import threading
 import time
 import weakref
 
@@ -41,7 +42,7 @@ import aiohttp
 from app.common import platform
 from app.common.config import cfg, VERSION
 from app.common.logger import logger
-from app.common.util import (parseVersion, selectDeltaAsset, selectReleaseAsset,
+from app.common.util import (_sha256OfFile, parseVersion, selectDeltaAsset, selectReleaseAsset,
                              verifyAssetDigest)
 
 TAG = "UpdateStage"
@@ -703,17 +704,30 @@ def installWritable():
     return all(_probeWritable(d) for d in dirs)
 
 
-async def _blocking(func, *args):
-    """Run func in a worker thread. If cancelled meanwhile, wait for the thread to
-    finish (it cannot be interrupted) before re-raising, so cleanup is safe."""
+async def _blocking(func, *args, interruptible=False):
+    """Keep the stage lock until the worker exits, even on repeated cancellation.
+
+    Interruptible workers take a final stop event. Directory cleanup always runs
+    to completion, so a subsequent stage cannot race the previous one's writes.
+    """
+    stop = threading.Event() if interruptible else None
+    if stop is not None:
+        args = (*args, stop)
     fut = asyncio.get_running_loop().run_in_executor(None, func, *args)
     try:
         return await asyncio.shield(fut)
     except asyncio.CancelledError:
-        try:
-            await fut
-        except Exception:
-            pass
+        if stop is not None:
+            stop.set()
+        while not fut.done():
+            try:
+                # wait() never cancels the executor future when its own caller
+                # is cancelled again (e.g. InProgress immediately after GameStart).
+                await asyncio.wait([fut])
+            except asyncio.CancelledError:
+                continue
+        if not fut.cancelled():
+            fut.exception()  # consume worker errors; cancellation takes precedence
         raise
 
 
@@ -830,11 +844,10 @@ async def downloadAsset(url, dest, onProgress=None, session=None, proxy=None, re
             await sess.close()
 
 
-def _extract(archive, dest):
-    import py7zr  # only the updater needs it; keeps start-up fast
+def _extract(archive, dest, stop=None):
+    from app.common.update_archive import extractPackage  # keep py7zr off the startup path
 
-    with py7zr.SevenZipFile(archive, mode='r') as z:
-        z.extractall(dest)
+    extractPackage(archive, dest, stop)
 
 
 # The in-app delta precheck: a Python mirror of the Windows updater's step 4b
@@ -915,25 +928,19 @@ def _trimmedByWindows(entry):
     return any(s != '.' and s.endswith(('.', ' ')) for s in segments)
 
 
-def _sha256File(path):
-    h = hashlib.sha256()
-    with open(path, 'rb') as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b''):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def _fileMatches(path, size, sha):
+def _fileMatches(path, size, sha, stop=None):
     """The file exists with this size and SHA-256 (case-insensitive); a read error
     counts as no."""
     try:
         return os.path.isfile(path) and os.path.getsize(path) == size \
-            and _sha256File(path) == sha.lower()
+            and _sha256OfFile(path, stop=stop) == sha.lower()
+    except InterruptedError:
+        raise
     except OSError:
         return False
 
 
-def deltaFits(packageDir, installDir):
+def deltaFits(packageDir, installDir, stop=None):
     """The extracted delta ``packageDir`` can be applied over ``installDir`` (what
     the updater's step 4b requires, so it will not refuse with failed:9): a usable
     manifest that lists exactly the new filelist's files, once each; every package
@@ -955,6 +962,8 @@ def deltaFits(packageDir, installDir):
             raise DeltaMisfit(f"the new filelist has an entry Windows would trim ({entry})")
     covered = set()
     for sha, size, entry in manifest:
+        if stop is not None and stop.is_set():
+            raise InterruptedError("update paused")
         parts = _entryParts(entry)
         rel = '\\'.join(parts) if parts else entry
         key = rel.lower()
@@ -968,10 +977,10 @@ def deltaFits(packageDir, installDir):
         installed = os.path.join(installDir, *parts)
         shipped = os.path.join(packageDir, *parts)
         if os.path.isfile(shipped):
-            if not _fileMatches(shipped, size, sha) and \
-                    (key in _KEEP_IN_PACKAGE or not _fileMatches(installed, size, sha)):
+            if not _fileMatches(shipped, size, sha, stop) and \
+                    (key in _KEEP_IN_PACKAGE or not _fileMatches(installed, size, sha, stop)):
                 raise DeltaMisfit(f"the delta's {rel} differs from its manifest")
-        elif not _fileMatches(installed, size, sha):
+        elif not _fileMatches(installed, size, sha, stop):
             raise DeltaMisfit(f"the install does not match the delta ({rel} differs)")
     for entry in fileList:
         parts = _entryParts(entry)
@@ -994,8 +1003,9 @@ async def stagedUpdateAsync(currentVersion, base=None):
     """stagedUpdate off the UI thread, serialised with staging: its clean-up can
     never remove a stage the dialog / background updater is creating right now."""
     async with _stageLock():
-        return await asyncio.get_running_loop().run_in_executor(
-            None, stagedUpdate, currentVersion, base)
+        if _applying or _applyStarted:
+            return None
+        return await _blocking(stagedUpdate, currentVersion, base)
 
 
 async def stageRelease(info, base=None, onProgress=None, session=None, resumable=False,
@@ -1092,11 +1102,11 @@ async def _stageRelease(info, base, onProgress, session, resumable=False, instal
     if result and result.get('status') == 'ok':
         # a finished run the start-up pass has not cleaned yet: its 'ok' branch
         # would later remove everything, including the stage created now
-        clearStage(base)
-    else:
+        await _blocking(clearStage, base)
+    elif result:
         # a failed:9 / failed delta the start-up pass has not seen yet (first, so
         # that a run counted now already blocks below)
-        _consumeFailedResult(base, result, readMarker(base))
+        await _blocking(_consumeFailedResult, base, result, readMarker(base))
     if updateBlocked(releaseVersion(info)):
         # two distinct failed:9 runs of this version: the manual download instead
         raise StageError("update blocked after repeated failures")
@@ -1125,7 +1135,7 @@ async def _stageRelease(info, base, onProgress, session, resumable=False, instal
         # a partial download is kept while it matches its own resume key
         return _partialNames(path) if _partMatches(path + '.part', k) else ()
 
-    _clearStaging(base, check=True, keep=kept(assetPath, key) + kept(deltaPath, deltaKey))
+    await _blocking(_clearStaging, base, True, kept(assetPath, key) + kept(deltaPath, deltaKey))
     result = readResult(base)
     if result is not None and not _hasRollback(base) \
             and str(result.get('version') or '') != releaseVersion(info):
@@ -1148,9 +1158,9 @@ async def _stageRelease(info, base, onProgress, session, resumable=False, instal
             why = str(e) if isinstance(e, StageError) else type(e).__name__
             logger.info(f"delta not used ({why}); staging the full package", TAG)
             if _deltaFailedForGood(e):
-                _addNoDelta(releaseVersion(info))
+                await _blocking(_addNoDelta, releaseVersion(info))
         # may remove an empty base; a paused full download stays
-        _clearStaging(base, check=True, keep=kept(assetPath, key))
+        await _blocking(_clearStaging, base, True, kept(assetPath, key))
         os.makedirs(base, exist_ok=True)
 
     marker = await _stagePackage(info, asset, assetPath, 'full', base, onProgress,
@@ -1179,7 +1189,7 @@ async def _stagePackage(info, asset, assetPath, kind, base, onProgress, session,
         if report:
             report('verify', 0, 0)
         started = time.monotonic()
-        ok, detail = await _blocking(verifyAssetDigest, assetPath, asset)
+        ok, detail = await _blocking(verifyAssetDigest, assetPath, asset, interruptible=True)
         logger.info(f"verify: {time.monotonic() - started:.1f} s", TAG)
         if not ok:
             raise StageError(f"verification failed: {detail}")
@@ -1188,14 +1198,14 @@ async def _stagePackage(info, asset, assetPath, kind, base, onProgress, session,
             if report:
                 report('extract', 0, 0)
             started = time.monotonic()
-            await _blocking(_extract, assetPath, package + '.part')
+            await _blocking(_extract, assetPath, package + '.part', interruptible=True)
             logger.info(f"extract: {time.monotonic() - started:.1f} s", TAG)
             for required in ('Seraphine.exe', 'filelist.txt'):
                 if not os.path.isfile(os.path.join(package + '.part', required)):
                     raise StageError(f"package has no {required}")
             if kind == 'delta':
                 started = time.monotonic()
-                checked = await _blocking(deltaFits, package + '.part', installDir)
+                checked = await _blocking(deltaFits, package + '.part', installDir, interruptible=True)
                 logger.info(f"delta precheck: {checked} files in "
                             f"{time.monotonic() - started:.1f} s", TAG)
             os.replace(package + '.part', package)
@@ -1222,7 +1232,7 @@ async def _stagePackage(info, asset, assetPath, kind, base, onProgress, session,
         return marker
     except asyncio.CancelledError:
         if key is None:
-            _clearStaging(base, keep=preserve)
+            await _blocking(_clearStaging, base, False, preserve)
             raise
         # paused: keep the download for the next run (a complete but unverified
         # file goes back to .part; the next run verifies it without downloading)
@@ -1232,10 +1242,10 @@ async def _stagePackage(info, asset, assetPath, kind, base, onProgress, session,
             except OSError:
                 pass
         own = partial if _partMatches(assetPath + '.part', key) else ()
-        _clearStaging(base, keep=own + tuple(preserve))
+        await _blocking(_clearStaging, base, False, own + tuple(preserve))
         raise
     except BaseException:
-        _clearStaging(base, keep=preserve)
+        await _blocking(_clearStaging, base, False, preserve)
         raise
 
 
@@ -1250,8 +1260,10 @@ async def applyStagedUpdate(marker, base=None, startTimeout=UPDATER_START_TIMEOU
     it cannot act later) - the app should stay running.
     """
     global _applying, _applyStarted
-    if _applying:
-        logger.warning("an update is already being applied", TAG)
+    # Do not queue a restart behind a download. In particular, the old marker
+    # may still be present while an executor is about to clean that stage.
+    if _applying or _applyStarted or _stageLock().locked():
+        logger.warning("an update is already being prepared or applied", TAG)
         return False
     _applying = True
     try:
@@ -1357,6 +1369,7 @@ class BackgroundUpdater:
         self.base = base
         self.stage = stage or stageRelease
         self.task = None
+        self._started = False
         self.pendingInfo = None
         self.heldMarker = None
         self.gaming = None
@@ -1383,15 +1396,23 @@ class BackgroundUpdater:
 
     def setGameStatusUnknown(self):
         self.gaming = None
+        self.__pause()
+
+    def __pause(self):
+        if not self.isBusy() or self.pausedByGame:
+            return
+        logger.info("game state changed; pausing update", TAG)
+        self.pausedByGame = True
+        # A task cancelled before its first turn never enters its finally block.
+        # Let __run handle that case and resume if the game has already ended.
+        if self._started:
+            self.task.cancel()
 
     def setGameStatus(self, status):
         """status: a gameflow phase, or None for "no client running"."""
         self.gaming = status in GAME_PHASES
         if self.gaming:
-            if self.task is not None and not self.task.done():
-                logger.info("game started; pausing update download", TAG)
-                self.pausedByGame = True
-                self.task.cancel()
+            self.__pause()
             return
 
         if self.heldMarker is not None:
@@ -1448,13 +1469,15 @@ class BackgroundUpdater:
     async def __run(self, info):
         marker = None
         version = releaseVersion(info)
+        self._started = True
+        self._lastBytes = (0, 0)
+        self.kind = 'full'
         try:
+            if self.pausedByGame:
+                raise asyncio.CancelledError
             if self.onProgress is None and not self.resumable:
                 marker = await self.stage(info, self.base)
             else:
-                self._lastBytes = (0, 0)
-                self.kind = 'full'
-
                 def progress(*a):
                     self.__stageProgress(version, *a)
                 progress.takesKind = True  # stageRelease passes the kind
@@ -1475,6 +1498,7 @@ class BackgroundUpdater:
                 self.pendingInfo = None
             self.__report('failed', version)
         finally:
+            self._started = False
             self.task = None
 
         if marker is None:

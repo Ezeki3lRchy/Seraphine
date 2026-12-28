@@ -319,9 +319,9 @@ class StageResumeTest(TempDirMixin, unittest.IsolatedAsyncioTestCase):
         sess, verified = RangeSession(self.data), []
         real = us.verifyAssetDigest
 
-        def spy(path, asset):
+        def spy(path, asset, stop=None):
             verified.append(hashlib.sha256(readBytes(path)).hexdigest())
-            return real(path, asset)
+            return real(path, asset, stop)
 
         with mock.patch.object(us, 'verifyAssetDigest', side_effect=spy):
             marker = await us.stageRelease(self.info, self.base, None, sess, resumable=True)
@@ -358,10 +358,10 @@ class StageResumeTest(TempDirMixin, unittest.IsolatedAsyncioTestCase):
         info = assetInfo(self.data, size=0)
         writePart(self.part, self.data[:self.half], self.key)
         sess = RangeSession(self.data, stallAfter=32)
+        received = asyncio.Event()
         task = asyncio.ensure_future(
-            us.stageRelease(info, self.base, None, sess, resumable=True))
-        for _ in range(50):
-            await asyncio.sleep(0)
+            us.stageRelease(info, self.base, lambda *_: received.set(), sess, resumable=True))
+        await asyncio.wait_for(received.wait(), 15)
         self.assertEqual(sess.ranges, [None])
         task.cancel()
         with self.assertRaises(asyncio.CancelledError):
@@ -372,10 +372,10 @@ class StageResumeTest(TempDirMixin, unittest.IsolatedAsyncioTestCase):
         entered, release = threading.Event(), threading.Event()
         real = us.verifyAssetDigest
 
-        def slow(path, asset):
+        def slow(path, asset, stop=None):
             entered.set()
             release.wait(10)
-            return real(path, asset)
+            return real(path, asset, stop)
 
         sess = RangeSession(self.data)
         with mock.patch.object(us, 'verifyAssetDigest', side_effect=slow):

@@ -244,10 +244,10 @@ class StageReleaseTest(TempBaseMixin, unittest.IsolatedAsyncioTestCase):
     async def test_cancel_mid_download_cleans_up(self):
         gate = asyncio.Event()
         sess = FakeSession(FakeResp(self.data, gate=gate))
+        received = asyncio.Event()
         task = asyncio.ensure_future(
-            us.stageRelease(_info(self.data), self.base, None, sess))
-        for _ in range(20):
-            await asyncio.sleep(0)
+            us.stageRelease(_info(self.data), self.base, lambda *_: received.set(), sess))
+        await asyncio.wait_for(received.wait(), 15)
         self.assertTrue(os.path.exists(os.path.join(self.base, 'Seraphine.7z.part')))
         task.cancel()
         with self.assertRaises(asyncio.CancelledError):
@@ -865,6 +865,13 @@ class ApplyStagedUpdateTest(TempBaseMixin, unittest.IsolatedAsyncioTestCase):
         self.assertFalse(task.done())
         lock.release()
         self.assertIsNone(await task)
+
+    async def test_startup_cleanup_is_skipped_while_the_updater_takes_ownership(self):
+        for flag in ('_applying', '_applyStarted'):
+            with self.subTest(flag=flag), mock.patch.object(us, flag, True):
+                marker = self.stage('1.0.0')
+                self.assertIsNone(await us.stagedUpdateAsync('1.4.48', self.base))
+                self.assertEqual(us.readMarker(self.base), marker)
 
     async def test_stale_marker_is_refused_without_launching(self):
         marker = self.stage('9.9.9')

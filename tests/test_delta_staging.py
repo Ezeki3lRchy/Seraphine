@@ -379,9 +379,10 @@ class DeltaFallbackTest(DeltaMixin, unittest.IsolatedAsyncioTestCase):
 
     async def test_a_cancelled_delta_does_not_fall_back(self):
         sess = self.server()
-        task = asyncio.ensure_future(self.stage(self.info(), _StallingServer(sess)))
-        for _ in range(50):
-            await asyncio.sleep(0)
+        received = asyncio.Event()
+        task = asyncio.ensure_future(self.stage(self.info(), _StallingServer(sess),
+                                                 onProgress=lambda *_: received.set()))
+        await asyncio.wait_for(received.wait(), 15)
         task.cancel()
         with self.assertRaises(asyncio.CancelledError):
             await task
