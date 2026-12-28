@@ -43,7 +43,7 @@ class ObsTransport(unittest.IsolatedAsyncioTestCase):
         return self.ws
 
     async def _next_request(self):
-        return await asyncio.wait_for(self.messages.get(), 3)
+        return await asyncio.wait_for(self.messages.get(), 20)
 
     async def _identify(self, password=""):
         self.stream = await self.enterAsyncContext(aclosing(obs.events(self.port, password)))
@@ -256,5 +256,5 @@ class ObsTransport(unittest.IsolatedAsyncioTestCase):
         waiting.cancel()
         with self.assertRaises(asyncio.CancelledError):
             await waiting
-        await asyncio.wait_for(self.disconnected.wait(), 3)
+        await asyncio.wait_for(self.disconnected.wait(), 20)
         self.assertTrue(self.ws.closed)

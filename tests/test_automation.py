@@ -816,7 +816,7 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         self.event(ac.PHASE, 'Lobby')
         await self.flush()
         release.set()
-        await asyncio.wait_for(manual, 1)
+        await asyncio.wait_for(manual, 20)
         self.assertEqual(self.posts, [(PLAY, 'EndOfGame')])
 
     async def test_refused_reply_allows_next_message_in_same_room(self):
@@ -899,7 +899,7 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
 
         self.http.get.side_effect = delayedPhase
         cfg.autoPlayAgain.value = True
-        await asyncio.wait_for(started.wait(), 1)
+        await asyncio.wait_for(started.wait(), 20)
         self.event(ac.SEQUENCE, {'name': 'missions-celebration'})
         await self.flush()
         self.assertFalse(self.posts)

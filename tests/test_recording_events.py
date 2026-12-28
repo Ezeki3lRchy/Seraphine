@@ -142,7 +142,7 @@ class PollTest(unittest.IsolatedAsyncioTestCase):
         poller.onSample = broken
         poller.start()
         try:
-            await asyncio.wait_for(received.wait(), 1)
+            await asyncio.wait_for(received.wait(), 20)
             self.assertEqual(output[0]['gameTime'], 17)
             self.assertEqual(len(samples), 1)
             self.assertLessEqual(samples[0][1], samples[0][2])

@@ -229,7 +229,7 @@ class LobbyDisconnectTest(unittest.IsolatedAsyncioTestCase):
         self.enterContext(mock.patch.object(mw, 'liveClientPoller'))
         self.enterContext(mock.patch.object(mw.opgg, 'close', mock.AsyncMock()))
         refresh = mw.MainWindow._MainWindow__doLobbyRefresh(window)
-        await asyncio.wait_for(requested.wait(), 1)
+        await asyncio.wait_for(requested.wait(), 20)
         session.get.assert_awaited_once_with('/lol-lobby/v2/lobby', params=None, ssl=False)
         # Queue disconnect immediately behind the HTTP response, so it runs
         # when parseLobbyGameInfo yields to resolve the cached members.

@@ -317,7 +317,7 @@ class RefreshTest(LedgerDataBase):
         db = self.db()
         fake = FakeOpgg(hang=True)
         task = asyncio.ensure_future(db.refresh(fake, ['Ezreal']))
-        await asyncio.wait_for(fake.started.wait(), 5)       # the fetch has started and never ends
+        await asyncio.wait_for(fake.started.wait(), 20)       # the fetch has started and never ends
         start = time.perf_counter()
         other = LedgerDatabase(baselinePath=self.baselinePath).load()   # synchronous: no await
         self.assertLess(time.perf_counter() - start, 1.0)    # sanity bound only

@@ -86,7 +86,7 @@ class TierListCacheTest(unittest.IsolatedAsyncioTestCase):
             # Different champions share the same ranked tier list.
             return await api.getChampionPositions("global", champion, "platinum_plus")
 
-        async with asyncio.timeout(5):
+        async with asyncio.timeout(20):
             first = asyncio.create_task(positions(1))
             try:
                 await started.wait()

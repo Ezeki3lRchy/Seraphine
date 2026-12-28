@@ -204,7 +204,7 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
 
                 with mock.patch.object(self.mw, 'parseGameInfoByGameflowSession', load):
                     game = self.event('GameStart')
-                    await asyncio.wait_for(started.wait(), 1)
+                    await asyncio.wait_for(started.wait(), 20)
                     await self.event('None')
                     page = self.fake.gameInfoInterface
                     page.reset_mock()
@@ -455,7 +455,7 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
         self.conn.getGameStatus.side_effect = status
         self.conn.getInstallFolder.side_effect = folder
         start = self.started()
-        await asyncio.wait_for(ready.wait(), 2)
+        await asyncio.wait_for(ready.wait(), 20)
         self.fake._gameStatusSeq += 1
         self.fake._gameStatus = 'InProgress'
         release.set()

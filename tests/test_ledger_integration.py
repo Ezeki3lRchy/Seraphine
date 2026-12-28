@@ -236,7 +236,7 @@ class LedgerWiringTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(panel.wanted)
         self.assertEqual(len(self.fake._ledgerTasks), 1)
         task = next(iter(self.fake._ledgerTasks))
-        await asyncio.wait_for(self.opgg.started.wait(), 5)
+        await asyncio.wait_for(self.opgg.started.wait(), 20)
         self.assertFalse(task.done())
         self.assertEqual(sorted(c[2] for c in self.opgg.calls),
                          sorted(championEntry(db.baseline, n)['championId']

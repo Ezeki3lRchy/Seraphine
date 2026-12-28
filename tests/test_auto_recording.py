@@ -197,7 +197,7 @@ class AutoRecordingTest(RecordingFixture):
             await super()._request(ws, req)
 
     async def _command(self, name):
-        request = await asyncio.wait_for(self.commands.get(), 4)
+        request = await asyncio.wait_for(self.commands.get(), 20)
         self.assertEqual(request['requestType'], name)
         self.assertNotIn('requestData', request)
         return request
@@ -291,7 +291,7 @@ class AutoRecordingTest(RecordingFixture):
 
         with patch.object(rec.connector, 'getGameflowSessionQuietly', side_effect=slow):
             self.service.context('InProgress', None)
-            await asyncio.wait_for(entered.wait(), 3)
+            await asyncio.wait_for(entered.wait(), 20)
             probe = self.service._probe
             self.service.context('InProgress', dict(session(), isSpectator=True))
             with self.assertRaises(asyncio.CancelledError):

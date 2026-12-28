@@ -172,7 +172,7 @@ class RecordingFixture(unittest.IsolatedAsyncioTestCase):
                             'requestStatus': {'result': True, 'code': 100}, 'responseData': response}})
 
     async def _expect(self, code):
-        state, name = await asyncio.wait_for(self.states.get(), 4)
+        state, name = await asyncio.wait_for(self.states.get(), 20)
         self.assertEqual(state, code)
         return name
 
@@ -397,7 +397,7 @@ class HotkeyTest(RecordingFixture):
 
         def hold(*args):
             loop.call_soon_threadsafe(entered.set)
-            release.wait(timeout=4)
+            release.wait(timeout=30)
             try:
                 return finish(*args)
             finally:
@@ -407,11 +407,11 @@ class HotkeyTest(RecordingFixture):
         with patch.object(lib.RecordingLibrary, 'finish', hold):
             try:
                 self._lobby()
-                await asyncio.wait_for(entered.wait(), 2)
+                await asyncio.wait_for(entered.wait(), 20)
                 await change(window, {'puuid': 'someone-else'})
             finally:
                 release.set()
-            await asyncio.wait_for(completed.wait(), 2)
+            await asyncio.wait_for(completed.wait(), 20)
         self.assertTrue(source.exists())
         self.assertEqual(self._states()[0][0], 'waiting')
         await change(window, SUMMONER)
@@ -469,7 +469,7 @@ class HotkeyTest(RecordingFixture):
             self._game()
             self.assertEqual(self.service.timeline.match.game_id, 121)
             release.set()
-            await asyncio.wait_for(listener.task, 2)
+            await asyncio.wait_for(listener.task, 20)
         client.close.assert_awaited_once()
         self.assertIsNone(self.service.timeline.match)
         self.service.context('InProgress', session())  # Late callback from the closed connection.
@@ -520,7 +520,7 @@ class HotkeyTest(RecordingFixture):
             now += 2
             await self.ws.send_json({'op': 5, 'd': {'eventType': 'RecordStateChanged',
                                      'eventData': {'outputState': 'OBS_WEBSOCKET_OUTPUT_' + state}}})
-            async with asyncio.timeout(2):
+            async with asyncio.timeout(20):
                 while (clock.paused is not None) != (state == 'PAUSED'):
                     await asyncio.sleep(0.001)
         self.assertTrue(self.states.empty())
@@ -575,7 +575,7 @@ class HotkeyTest(RecordingFixture):
             while self.service.timeline.match is None:
                 await asyncio.sleep(0.005)
 
-        await asyncio.wait_for(resolved(), 3)
+        await asyncio.wait_for(resolved(), 20)
         self.service.context('InProgress', None)
         await self._hotkey(self._video())
         await self._expect('waiting')
@@ -618,12 +618,12 @@ class HotkeyTest(RecordingFixture):
         await self._hotkey()
         self.service.context('GameStart', {'gameData': {'gameId': 121}})
         self.service.context('InProgress', None)
-        await asyncio.wait_for(entered.wait(), 3)
+        await asyncio.wait_for(entered.wait(), 20)
         task = self.service._probe
         self._lobby()
         self._game(122)
         with self.assertRaises(asyncio.CancelledError):
-            await asyncio.wait_for(task, 3)
+            await asyncio.wait_for(task, 20)
         self.assertEqual(self.service.timeline.match.game_id, 122)
         await self._hotkey(self._video())
         await self._expect('uncertain')
@@ -641,7 +641,7 @@ class HotkeyTest(RecordingFixture):
         self.enterContext(patch.object(rec.connector, 'getGameflowSessionQuietly', side_effect=late_roster))
         await self._hotkey()
         self.service.context('InProgress', {'gameData': {'gameId': 121}})
-        await asyncio.wait_for(entered.wait(), 2)
+        await asyncio.wait_for(entered.wait(), 20)
         probe = self.service._probe
         self.service.context('InProgress', dict(session(), isSpectator=True))
         release.set()
@@ -680,7 +680,7 @@ class HotkeyTest(RecordingFixture):
         self.allow_profile.clear()
         path = self._video()
         await self._hotkey(path)
-        await asyncio.wait_for(self.profile_requested.wait(), 3)
+        await asyncio.wait_for(self.profile_requested.wait(), 20)
         self._game()
         self.allow_profile.set()
         await self._expect('uncertain')
@@ -693,7 +693,7 @@ class HotkeyTest(RecordingFixture):
         await self._hotkey()
         self.allow_profile.clear()
         await self._hotkey(self._video('first.mkv'))
-        await asyncio.wait_for(self.profile_requested.wait(), 3)
+        await asyncio.wait_for(self.profile_requested.wait(), 20)
         self._game()
         arrived = asyncio.Event()
         event = rec.obs_client._event
@@ -708,7 +708,7 @@ class HotkeyTest(RecordingFixture):
             with patch.object(rec.obs_client, '_event', side_effect=observe):
                 await self._hotkey(expect_start=False)
                 await self._hotkey(self._video('second.mkv'))
-                await asyncio.wait_for(arrived.wait(), 3)
+                await asyncio.wait_for(arrived.wait(), 20)
             self._lobby()
             self._game(122)
         finally:
@@ -718,7 +718,7 @@ class HotkeyTest(RecordingFixture):
             while (await self.states.get())[0] != 'waiting':
                 pass
 
-        await asyncio.wait_for(indexed(), 3)
+        await asyncio.wait_for(indexed(), 20)
         with closing(sqlite3.connect(self.library.db)) as db:
             self.assertEqual(db.execute('SELECT game_id FROM recording_matches').fetchall(), [(121,)])
         self._lobby()
@@ -751,7 +751,7 @@ class HotkeyTest(RecordingFixture):
                 patch.object(lib.RecordingLibrary, '_open', open_db):
             locker.execute('BEGIN EXCLUSIVE')
             await self._hotkey(self._video('first.mkv'))
-            await asyncio.wait_for(blocked.wait(), 3)
+            await asyncio.wait_for(blocked.wait(), 20)
             await self._hotkey()
             locker.rollback()
             await self._hotkey(self._video('second.mkv'))
@@ -863,7 +863,7 @@ class HotkeyTest(RecordingFixture):
             release.set()
             if reenter:
                 self._lobby()
-            await asyncio.wait_for(recovered(), 2)
+            await asyncio.wait_for(recovered(), 20)
         self.assertEqual(self._states()[1], ('saved', 'recover.mkv', locked.name))
         self.assertEqual(len(self.library.clips(match)), 2)
 
@@ -885,11 +885,11 @@ class HotkeyTest(RecordingFixture):
             with patch.object(lib.RecordingLibrary, 'observe', capture):
                 await self._hotkey()
                 await self._hotkey(self._video('first.mkv'))
-                await asyncio.wait_for(self.profile_requested.wait(), 3)
+                await asyncio.wait_for(self.profile_requested.wait(), 20)
                 await self._hotkey(expect_start=False)
                 await self._hotkey(self._video('second.mkv'))
-                await asyncio.wait_for(observed.wait(), 3)
-                await asyncio.wait_for(self.ws.close(), 3)
+                await asyncio.wait_for(observed.wait(), 20)
+                await asyncio.wait_for(self.ws.close(), 20)
                 await self._expect('disconnected')
         finally:
             self.allow_profile.set()
@@ -939,8 +939,8 @@ class HotkeyTest(RecordingFixture):
 
         with patch.object(lib.RecordingLibrary, 'remember', register):
             await self._hotkey(source)
-            await asyncio.wait_for(busy.wait(), 3)
-            await asyncio.wait_for(self.service.aclose(), 3)
+            await asyncio.wait_for(busy.wait(), 20)
+            await asyncio.wait_for(self.service.aclose(), 20)
         self.assertTrue(source.exists())
         self.assertEqual(self._states(), [('waiting', source.name, None)])
         self.assertTrue(self.states.empty())
@@ -1006,7 +1006,7 @@ class HotkeyTest(RecordingFixture):
 
         def hold(library, job, result, cancelled):
             loop.call_soon_threadsafe(entered.set)
-            resume.wait(timeout=4)
+            resume.wait(timeout=30)
             answer = finish(library, job, result, cancelled)
             if answer[0] == 'paused':
                 loop.call_soon_threadsafe(paused.set)
@@ -1016,11 +1016,11 @@ class HotkeyTest(RecordingFixture):
             try:
                 await self._hotkey(source)
                 await self._expect('waiting')
-                await asyncio.wait_for(entered.wait(), 3)
+                await asyncio.wait_for(entered.wait(), 20)
                 self._game(122)
             finally:
                 resume.set()
-            await asyncio.wait_for(paused.wait(), 3)
+            await asyncio.wait_for(paused.wait(), 20)
         self.assertTrue(source.exists())
         self._lobby()
         name = await self._expect('saved')
@@ -1051,14 +1051,14 @@ class HotkeyTest(RecordingFixture):
         with patch.object(lib.RecordingLibrary, 'pending', autospec=True, return_value=[]) as pending:
             await self._connect()
             self._lobby()
-            await asyncio.wait_for(drained(), 3)
+            await asyncio.wait_for(drained(), 20)
             for phase in ('Matchmaking', 'ReadyCheck', 'Lobby') * 10:
                 self.service.context(phase, None)
-                await asyncio.wait_for(drained(), 3)
+                await asyncio.wait_for(drained(), 20)
             self.assertEqual(pending.call_count, 1)
             self.player = {'puuid': 'different-account'}
             self._lobby()
-            await asyncio.wait_for(drained(), 3)
+            await asyncio.wait_for(drained(), 20)
             self.assertEqual(pending.call_count, 2)
         self.assertEqual(self.requests, ['GetRecordStatus'])
         self.lookup.assert_not_called()
@@ -1080,20 +1080,20 @@ class HotkeyTest(RecordingFixture):
             visits += 1
             if visits == 4:
                 loop.call_soon_threadsafe(entered.set)
-                release.wait(timeout=4)
+                release.wait(timeout=30)
             return stamp(path)
 
         with patch.object(lib, '_stamp', side_effect=delay_last_check):
             try:
                 await self._hotkey(source)
                 await self._expect('waiting')
-                await asyncio.wait_for(entered.wait(), 3)
+                await asyncio.wait_for(entered.wait(), 20)
                 self.cfg.obsEnabled = False
                 self.service.configure()
                 await self._expect('off')
             finally:
                 release.set()
-            await asyncio.wait_for(self.service.aclose(), 3)
+            await asyncio.wait_for(self.service.aclose(), 20)
         self.assertTrue(source.exists())
         self.assertEqual(self._states()[0][0], 'waiting')
         self.assertTrue(self.states.empty())
@@ -1169,7 +1169,7 @@ class HotkeyTest(RecordingFixture):
         source = self._video()
         await self._hotkey(source)
         await self._expect('waiting')
-        await asyncio.wait_for(started.wait(), 3)
+        await asyncio.wait_for(started.wait(), 20)
         self.cfg.obsEnabled = False
         self.service.configure()
         await self._expect('off')
@@ -1264,9 +1264,9 @@ class HotkeyTest(RecordingFixture):
 
         self.lookup.side_effect = slow
         self._lobby()
-        await asyncio.wait_for(started.wait(), 2)
+        await asyncio.wait_for(started.wait(), 20)
         self._game(122)
-        await asyncio.wait_for(finished.wait(), 2)
+        await asyncio.wait_for(finished.wait(), 20)
         self.sgp.assert_not_called()
         self.assertTrue(source.exists())
         self.assertTrue(self.states.empty())

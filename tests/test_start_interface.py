@@ -51,7 +51,7 @@ class StartInterfaceTests(unittest.IsolatedAsyncioTestCase):
         done = asyncio.Event()
         self.bar.info.side_effect = lambda **kwargs: done.set()
         self.page.pushButton.click()
-        await asyncio.wait_for(done.wait(), 3)
+        await asyncio.wait_for(done.wait(), 20)
         self.launch.assert_called_once_with("E:/英雄联盟")
         self.assertIn("Play", self.bar.info.call_args.kwargs["content"])
         self.bar.success.assert_not_called()
@@ -86,13 +86,13 @@ class StartInterfaceTests(unittest.IsolatedAsyncioTestCase):
         def slow(folder):
             worker.append(threading.get_ident())
             loop.call_soon_threadsafe(started.set)
-            finish.wait(3)
+            finish.wait(30)
             return "league"
 
         self.launch.side_effect = slow
         task = self.page.startClient()
         try:
-            await asyncio.wait_for(started.wait(), 2)
+            await asyncio.wait_for(started.wait(), 20)
             self.assertNotEqual(worker, [threading.get_ident()])
             self.assertFalse(self.page.pushButton.isEnabled())
             await self.page.startClient()

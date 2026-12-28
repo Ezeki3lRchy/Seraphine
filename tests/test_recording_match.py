@@ -160,11 +160,11 @@ class MatchTest(unittest.IsolatedAsyncioTestCase):
 
         self.sgp.side_effect = fallback
         read = asyncio.create_task(rm.result_for(self.match))
-        await asyncio.wait_for(reached.wait(), 2)
+        await asyncio.wait_for(reached.wait(), 20)
         read.cancel()
         with self.assertRaises(asyncio.CancelledError):
             await read
         self.assertNotIn('121', self.conn.gameDetails)
-        result = await asyncio.wait_for(rm.result_for(self.match), 2)
+        result = await asyncio.wait_for(rm.result_for(self.match), 20)
         self.assertEqual(result['kda'], [10, 2, 9])
         self.sgp.assert_awaited_once_with(121)

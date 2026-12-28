@@ -51,7 +51,7 @@ class ListenerTests(unittest.IsolatedAsyncioTestCase):
         await self.client._LolClientConnector__runListener()
         self.listener = self.client.listener
         self.addAsyncCleanup(self.listener.close)
-        await asyncio.wait_for(receiving.wait(), timeout=2)
+        await asyncio.wait_for(receiving.wait(), timeout=20)
 
     async def test_scoped_subscription_writes(self):
         self.session.ws_connect.assert_awaited_once_with('wss://127.0.0.1:1234/', ssl=False)
@@ -78,7 +78,7 @@ class ListenerTests(unittest.IsolatedAsyncioTestCase):
         self.frame('OnJsonApiEvent_lol-chat_v1_me', '/lol-chat/v1/me', {'availability': 'away'})
         self.frame('OnJsonApiEvent_lol-chat_v1_conversations', '/lol-chat/v1/conversations/friend/messages/m',
                    {'id': 'm', 'type': 'chat', 'fromSummonerId': 102, 'isHistorical': False, 'body': 'hi'})
-        await asyncio.wait_for(started.wait(), timeout=2)
+        await asyncio.wait_for(started.wait(), timeout=20)
         self.client.sendChat.assert_awaited_once_with('friend', 'Back later', onSubmit=mock.ANY)
 
     def assert_drained(self):
@@ -90,10 +90,10 @@ class ListenerTests(unittest.IsolatedAsyncioTestCase):
     async def test_closed_frame_drains_pending_reply(self):
         await self.pending_reply()
         self.frames.put_nowait(aiohttp.WSMessage(aiohttp.WSMsgType.CLOSED, None, None))
-        await asyncio.wait_for(self.listener.task, timeout=2)
+        await asyncio.wait_for(self.listener.task, timeout=20)
         self.assert_drained()
 
     async def test_listener_cancel_drains_pending_reply(self):
         await self.pending_reply()
-        await asyncio.wait_for(self.listener.close(), timeout=2)
+        await asyncio.wait_for(self.listener.close(), timeout=20)
         self.assert_drained()

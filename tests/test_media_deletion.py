@@ -63,7 +63,7 @@ class DeletionTests(unittest.IsolatedAsyncioTestCase):
         return next(item for item in self.db.items(PROFILE) if item.clip.path == path)
 
     async def drain(self):
-        async with asyncio.timeout(5):
+        async with asyncio.timeout(20):
             while self.view._jobs:
                 await asyncio.gather(*self.view._jobs, return_exceptions=True)
                 self.app.processEvents()

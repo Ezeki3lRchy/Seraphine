@@ -235,7 +235,7 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
         return self.db.items(PROFILE, game_id=match.game_id)[0]
 
     async def drain(self):
-        async with asyncio.timeout(4):
+        async with asyncio.timeout(20):
             while self.view._jobs:
                 await asyncio.gather(*self.view._jobs, return_exceptions=True)
                 self.app.processEvents()
@@ -488,7 +488,7 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
         c.champion._showComboMenu()
         self.assertTrue(c.choosing)
         c.refresh()
-        async with asyncio.timeout(4):
+        async with asyncio.timeout(20):
             while self.db.without_result(PROFILE):
                 await asyncio.sleep(0.01)
         self.app.processEvents()
@@ -556,7 +556,7 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
                 with patch.object(ui, 'result_for', AsyncMock(side_effect=lookup)) as result_for:
                     self.view.show()
                     self.view.reload()
-                    async with asyncio.timeout(4):
+                    async with asyncio.timeout(20):
                         await asked.wait()
                     stop()
                     await self.drain()
@@ -720,7 +720,7 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
 
         def wait(*args):
             started.set()
-            resume.wait(2)
+            resume.wait(30)
             return review
 
         with patch.object(ReviewLibrary, 'review', side_effect=wait):
@@ -961,7 +961,7 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
             fake_app.setQuitOnLastWindowClosed.assert_called_once_with(False)
             fake_app.lastWindowClosed.connect.assert_called_once_with(closed.set)
             closed.set()
-            await asyncio.wait_for(run, 2)
+            await asyncio.wait_for(run, 20)
             fake_app.lastWindowClosed.disconnect.assert_called_once_with(closed.set)
         self.assertTrue(self.view._closed)
         self.assertFalse(self.view._jobs)

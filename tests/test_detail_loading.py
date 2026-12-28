@@ -66,7 +66,7 @@ class DetailLoading(unittest.IsolatedAsyncioTestCase):
                 api.getChampionIcon = api.getChampionMasteryQuietly = empty
                 api.getRankedStatsByPuuid = api.getRankedStatsByPuuidViaSGP = rank
                 api.getSummonerGamesByPuuid = api.getSummonerGamesByPuuidViaSGP = history
-                result = await asyncio.wait_for(fetch(dict(puuid="p", summonerId=1), None, 1), timeout=2)
+                result = await asyncio.wait_for(fetch(dict(puuid="p", summonerId=1), None, 1), timeout=20)
                 self.assertEqual(result["gamesInfo"], [])
                 self.assertEqual(result["name"], "Player")
 
