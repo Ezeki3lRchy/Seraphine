@@ -6,6 +6,11 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.49
+- Starting with this version, the background updater pauses verification and Windows unpacking when champion select or a game begins. After the game, it reuses the downloaded data and verifies it again.
+- On Windows, the updater unpacks large files in smaller chunks to reduce peak memory use. It waits for the unpacker to stop before cleaning up temporary files in the background.
+- The update to 1.4.49 still runs through your installed version's updater. These changes take effect on the following update.
+
 ### v1.4.48
 - Only one Seraphine runs at a time.
   When you start it again, the window that is already open comes to the front, also when it was minimized or, on Windows, in the tray.
