@@ -101,12 +101,16 @@ def championEntry(db, champion):
         return None
     if champion in champions:
         return champions[champion]
-    norm = _norm(champion)
-    return next((c for name, c in champions.items() if norm in (_norm(name), _norm(c.get('id') or ''))),
+    normalized = normalizeChampionName(champion)
+    findAlias = getattr(db, 'findChampionAlias', None)
+    if findAlias is not None:
+        return findAlias(normalized)
+    return next((row for name, row in champions.items()
+                 if normalized in (normalizeChampionName(name), normalizeChampionName(row.get('id') or ''))),
                 None)
 
 
-def _norm(name):
+def normalizeChampionName(name):
     return ''.join(ch for ch in str(name).lower() if ch.isalnum())
 
 
@@ -157,7 +161,7 @@ def cooldown(db, champion, cell, level, items, spells=None):
     """
     data = _data(db)
     if cell in ABILITIES:
-        row = championEntry(data, champion)
+        row = championEntry(db, champion)
         if row is None:
             return None
         ranks = estimateRanks(level, row.get('priority'), row.get('maxRank'), row.get('rLevels'))
@@ -340,6 +344,15 @@ class LedgerTimers:
     def active(self):
         """True while any timer runs (the panel ticks only then)"""
         return any(self._running(*k) for k in list(self._timers))
+
+    def activeLabels(self):
+        """Displayed text by cell. Taking a snapshot also retires expired timers."""
+        labels = {}
+        for row, cell in tuple(self._timers):
+            text = cellText(cell, self.state(row, cell))
+            if text:
+                labels[row, cell] = text
+        return labels
 
     def clear(self):
         self._timers.clear()

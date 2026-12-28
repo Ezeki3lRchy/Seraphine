@@ -205,7 +205,8 @@ class LedgerPanelTest(unittest.TestCase):
         self.panel = P.LedgerPanel(copy.deepcopy(DB), clock=self.clock)
 
     def tearDown(self):
-        self.panel.disconnectSources()
+        if not self.panel._closed:
+            self.panel.disconnectSources()
         self.panel.deleteLater()
         for item, value in self.saved.items():
             item.value = value
@@ -615,6 +616,57 @@ class LedgerPanelTest(unittest.TestCase):
         self.panel.setSummary(summary(gameTime=600.0 + length + 1))
         self.panel._LedgerPanel__onTick()
         self.assertEqual(timerState(self.panel, 1, 'Q'), 'idle')
+        self.assertFalse(self.panel.ticker.isActive())
+
+    def test_return_time_does_not_repaint_until_it_expires(self):
+        self.show(summary(gameTime=600))
+        self.click('D', 0)
+        self.panel.setSummary(summary(gameTime=898))
+        redraws = []
+        self.panel.update = lambda: redraws.append(self.panel.cellView(0, 'D')['text'])
+        for _ in range(3):
+            self.clock.t += .5
+            self.panel.ticker.timeout.emit()
+        self.assertEqual(redraws, [])
+        self.assertTrue(self.panel.ticker.isActive())
+        self.clock.t += .5
+        self.panel.ticker.timeout.emit()
+        self.assertEqual(redraws, ['Fl'])
+        self.assertFalse(self.panel.ticker.isActive())
+
+    def test_only_changed_seconds_trigger_a_countdown_paint(self):
+        self.show(self.hexflashSummary())
+        self.click('D', 0)
+        self.click('Q', 0)
+        self.click('item0', 2)  # Hexflash
+        redraws = []
+        self.panel.update = lambda: redraws.append(
+            (self.panel.cellView(0, 'Q')['text'], self.panel.cellView(2, 'item0')['text']))
+        for _ in range(4):
+            self.clock.t += .5
+            self.panel.ticker.timeout.emit()
+        self.assertEqual(redraws, [('119', '19'), ('118', '18')])
+        self.clock.t += 30  # no new game samples, so the extrapolated clock freezes
+        self.panel.ticker.timeout.emit()
+        self.assertEqual(redraws[-1], ('114', '14'))
+        self.clock.t += 30
+        self.panel.ticker.timeout.emit()
+        self.assertEqual(len(redraws), 3)
+
+    def test_expiring_one_of_two_fixed_timers_refreshes_only_that_tick(self):
+        self.show()
+        self.click('D', 0)
+        self.click('item0', 2)
+        self.panel.setSummary(summary(gameTime=719.5))
+        redraws = []
+        self.panel.update = lambda: redraws.append(self.panel.cellView(2, 'item0')['running'])
+        self.clock.t += .5
+        self.panel.ticker.timeout.emit()
+        self.assertTrue(self.panel.ticker.isActive())
+        self.clock.t += .5
+        self.panel.ticker.timeout.emit()
+        self.assertEqual(redraws, [False])
+        self.click('D', 0)
         self.assertFalse(self.panel.ticker.isActive())
 
     def test_spell_upgrade_in_place_keeps_the_timer(self):

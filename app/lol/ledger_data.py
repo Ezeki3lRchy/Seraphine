@@ -20,7 +20,7 @@ import os
 
 from app.common import platform
 from app.common.logger import logger
-from app.lol.ledger_model import LANES, championEntry, validPriority
+from app.lol.ledger_model import LANES, championEntry, normalizeChampionName, validPriority
 
 TAG = "ledger"
 SCHEMA = 1
@@ -87,6 +87,7 @@ class LedgerDatabase:
         self.cache = None
         self.override = {}
         self.data = None
+        self._championAliases = {}
         self.fetchTimeout = self.FETCH_TIMEOUT
         self._attempted = set()
 
@@ -155,7 +156,17 @@ class LedgerDatabase:
                 if ('R' in priority) != (row.get('rLevels') == []):
                     continue
                 row['priority'] = priority
-        self.data = data
+        aliases = {}
+        for name, row in data['champions'].items():
+            if isinstance(row, dict):
+                # Like championEntry's scan, keep the first row when aliases collide.
+                aliases.setdefault(normalizeChampionName(name), row)
+                aliases.setdefault(normalizeChampionName(row.get('id') or ''), row)
+        self.data, self._championAliases = data, aliases
+
+    def findChampionAlias(self, normalizedName):
+        """Look up a normalized alias in the current merged champion data."""
+        return self._championAliases.get(normalizedName)
 
     def _wanted(self, champions):
         """[(name, championId, opggPosition)] of champions to fetch now"""
@@ -183,12 +194,12 @@ class LedgerDatabase:
         try:
             result = await asyncio.wait_for(fetchBuild(region, mode, championId, position, tier),
                                             self.fetchTimeout)
+            return priorityFromBuild(result)
         except (asyncio.CancelledError, KeyboardInterrupt, SystemExit):
             raise
         except BaseException as e:
             logger.warning(f"ledger refresh: one champion failed ({type(e).__name__})", TAG)
             return None, None
-        return priorityFromBuild(result)
 
     async def refresh(self, fetchBuild, champions, region='global', tier='emerald_plus', mode='ranked'):
         """
@@ -198,8 +209,8 @@ class LedgerDatabase:
         opgg.getChampionBuild), each bounded by fetchTimeout. A response of another patch starts a
         new cache. Returns the number of champions stored.
 
-        With opgg.getChampionBuild a cold session can mean MAX_FETCHES + 1 GETs: it also loads the
-        tier list once (cached afterwards) to check the champion's positions
+        The ledger uses opgg.getChampionBuildData to skip build formatting and icon loads.
+        A cold session can still need MAX_FETCHES + 1 GETs for the builds and the shared tier list.
         """
         try:
             if self.baseline is None:

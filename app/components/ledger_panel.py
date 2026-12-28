@@ -316,6 +316,7 @@ class LedgerPanel(QWidget):
                             | Qt.WindowDoesNotAcceptFocus | Qt.NoDropShadowWindowHint)
         self.__applyScale()
 
+        self._timerLabels = {}
         self.ticker = QTimer(self)
         self.ticker.setInterval(TICK_MS)
         self.ticker.timeout.connect(self.__onTick)
@@ -463,15 +464,20 @@ class LedgerPanel(QWidget):
     # ---------------- timers ----------------
 
     def __updateTicker(self):
-        if self.wanted and self.timers.active():
+        self._timerLabels = self.timers.activeLabels() if self.wanted else {}
+        if self._timerLabels:
             if not self.ticker.isActive():
                 self.ticker.start()
         elif self.ticker.isActive():
             self.ticker.stop()
 
     def __onTick(self):
-        self.update()
+        # Spell and item return times stay fixed until expiry. Countdown labels
+        # change once a second at most, and can also stop when the game pauses.
+        previous = self._timerLabels
         self.__updateTicker()
+        if self._timerLabels != previous:
+            self.update()
 
     def cellIdAt(self, row, column):
         """Timer cell id of a grid cell, 'lock', or None (lane icon, empty slot, no row)"""

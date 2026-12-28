@@ -13,7 +13,7 @@ from unittest import mock
 from app.common import platform
 from app.lol import ledger_data
 from app.lol.ledger_data import LedgerDatabase, LedgerDataError
-from app.lol.ledger_model import HEXFLASH
+from app.lol.ledger_model import HEXFLASH, championEntry, cooldown
 
 FIXTURE = os.path.join(os.path.dirname(__file__), 'fixtures', 'ledger', 'baseline_rows_16_23.json')
 
@@ -94,6 +94,34 @@ class LoadTest(LedgerDataBase):
         self.assertIsNone(db.cachePatch)
         self.assertEqual(db.baselinePatch, '16.23')
         self.assertEqual(db.data['champions'], self.baseline['champions'])
+
+    def test_alias_lookups_and_cooldowns_skip_scanning_the_roster(self):
+        class NoRosterScan(dict):
+            def items(self):
+                raise AssertionError("scanned the champion roster during lookup")
+
+        db = self.db()
+        expected = cooldown(db.data, 'MonkeyKing', 'R', 11, [])
+        db.data['champions'] = NoRosterScan(db.data['champions'])
+        for alias in ('MonkeyKing', 'MONKEY-KING'):
+            with self.subTest(alias=alias):
+                self.assertIs(championEntry(db, alias), db.data['champions']['Wukong'])
+                self.assertEqual(cooldown(db, alias, 'R', 11, []), expected)
+        self.assertIsNone(championEntry(db, 'UnknownChampion'))
+
+    def test_exact_names_win_and_normalized_ties_use_baseline_order(self):
+        champions = self.baseline['champions']
+        champions['Ahri']['id'] = 'MonkeyKing'
+        champions['MonkeyKing'] = champions['Wukong'].copy()
+        with open(self.baselinePath, 'w', encoding='utf-8') as file:
+            json.dump(self.baseline, file)
+
+        db = self.db()
+        for name, expected in (('MonkeyKing', 'MonkeyKing'), ('monkey king', 'Ahri'), (AHRI, 'Ahri')):
+            with self.subTest(name=name):
+                row = db.data['champions'][expected]
+                self.assertIs(championEntry(db, name), row)
+                self.assertIs(championEntry(db.data, name), row)
 
     def test_corrupt_cache_baseline(self):
         os.makedirs(self.ledgerDir())
@@ -223,6 +251,35 @@ class RefreshTest(LedgerDataBase):
         self.assertEqual(sorted(p for p in written if p != self.baselinePath),
                          [os.path.join(self.ledgerDir(), 'cache.json')])
         self.assertTrue(all(p.startswith(under) for p in written if p != self.baselinePath))
+
+    async def test_alias_resolves_to_current_row_after_cache_and_override_merge(self):
+        os.makedirs(self.ledgerDir())
+        with open(os.path.join(self.ledgerDir(), 'priorities.json'), 'w', encoding='utf-8') as file:
+            json.dump({'monkey-king': 'EWQ'}, file)
+        db = self.db()
+        previous = championEntry(db, 'MonkeyKing')
+        self.assertEqual(previous['priority'], 'EWQ')
+
+        self.assertEqual(await db.refresh(FakeOpgg({62: 'WQE'}), ['Wukong']), 1)
+        current = championEntry(db, 'MonkeyKing')
+        self.assertIsNot(current, previous)
+        self.assertIs(current, db.data['champions']['Wukong'])
+        self.assertEqual(current['priority'], 'EWQ')
+        self.assertEqual(self.readCache()['champions']['Wukong']['priority'], 'WQE')
+
+    async def test_malformed_raw_build_keeps_another_champions_priority(self):
+        db = self.db()
+
+        async def fetch(region, mode, championId, position, tier):
+            masteries = ['bad shape'] if championId == EZREAL else [{'ids': list('WQE')}]
+            return {'data': {'skill_masteries': masteries}, 'meta': {'version': '16.23'}}
+
+        with self.assertLogs('Seraphine', 'WARNING') as logs:
+            self.assertEqual(await db.refresh(fetch, ['Ezreal', 'Ahri']), 1)
+        self.assertEqual(self.priority(db, 'Ezreal'), 'QEW')
+        self.assertEqual(self.priority(db, 'Ahri'), 'WQE')
+        self.assertEqual(set(self.readCache()['champions']), {'Ahri'})
+        self.assertTrue(any('one champion failed (AttributeError)' in line for line in logs.output))
 
     async def test_refresh_failure_keeps_cache(self):
         self.writeCache({'Karma': {'priority': 'EQW'}})

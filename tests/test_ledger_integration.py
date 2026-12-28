@@ -88,7 +88,7 @@ class NeverOpgg:
         self.calls = []
         self.started = asyncio.Event()
 
-    async def getChampionBuild(self, region, mode, championId, position, tier):
+    async def getChampionBuildData(self, region, mode, championId, position, tier):
         self.calls.append((region, mode, championId, position, tier))
         self.started.set()
         await asyncio.Event().wait()

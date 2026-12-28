@@ -13,6 +13,7 @@ from unittest import mock
 
 from app.lol import opgg as opggModule
 from app.lol.connector import isReported
+from app.lol.ledger_data import priorityFromBuild
 from app.lol.opgg import OpggDataParser
 from tests.test_connector_state_changes import _Handler, _LcuTestCase
 
@@ -101,6 +102,49 @@ class TierListCacheTest(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(0)  # Let the old request's cache callback run.
             self.assertEqual(await positions(3), ["TOP"])
             self.assertEqual(api._Opgg__get.await_count, 2)
+
+
+class ChampionBuildDataTest(unittest.IsolatedAsyncioTestCase):
+    async def test_aram_and_arena_builds_do_not_wait_for_ranked_positions(self):
+        for mode in ('aram', 'arena'):
+            with self.subTest(mode=mode):
+                api = opggModule.Opgg()
+                raw = load(f"opgg_build_{mode}.json")
+                champion = raw["data"]["summary"]["id"]
+                path = f"/api/global/champions/{mode}/{champion}"
+                if mode == 'aram':
+                    path += '/none'
+                fetch = mock.AsyncMock(return_value=raw)
+                with (mock.patch.object(api, "_Opgg__get", fetch),
+                      mock.patch.object(opggModule, 'connector', FakeConnector())):
+                    result = await api.getChampionBuild('global', mode, champion, 'none', 'all')
+                self.assertEqual(result['mode'], mode)
+                fetch.assert_awaited_once_with(path, {"tier": "all"})
+
+    async def test_raw_build_skips_icons_and_shares_ranked_fallback_with_build_page(self):
+        api = opggModule.Opgg()
+        raw = load("opgg_build_ranked_adc.json")
+        championId = raw["data"]["summary"]["id"]
+        tierList = {"data": [{"id": championId, "positions": [{"name": "ADC"}]}]}
+        fetch = mock.AsyncMock(side_effect=[tierList, raw])
+        arguments = ("global", "ranked", championId, "MID", "emerald_plus")
+
+        with (mock.patch.object(api, "_Opgg__get", fetch),
+              mock.patch.object(opggModule, "connector", wraps=FakeConnector()) as connector):
+            light = await api.getChampionBuildData(*arguments)
+            self.assertIs(light, raw)
+            self.assertEqual(connector.mock_calls, [])
+            self.assertEqual(priorityFromBuild(light), ('QEW', '16.20'))
+
+            # A later visit to the build page uses the same raw response, then loads icons.
+            parsed = await api.getChampionBuild(*arguments)
+            self.assertEqual(parsed["data"]["summary"]["position"], "ADC")
+            self.assertEqual(priorityFromBuild(parsed), priorityFromBuild(light))
+            connector.getChampionIcon.assert_called()
+            self.assertEqual(fetch.await_args_list, [
+                mock.call("/api/global/champions/ranked", {"tier": "emerald_plus"}),
+                mock.call(f"/api/global/champions/ranked/{championId}/ADC", {"tier": "emerald_plus"}),
+            ])
 
 
 class RankedBuildTest(unittest.TestCase):

@@ -273,7 +273,7 @@ class MainWindow(FluentWindow):
         session = opgg.session
         if session is None or session.closed:  # no client session: try in a later game
             return
-        task = asyncio.ensure_future(self.ledgerDb.refresh(opgg.getChampionBuild, enemies))
+        task = asyncio.ensure_future(self.ledgerDb.refresh(opgg.getChampionBuildData, enemies))
         self._ledgerTasks.add(task)
         task.add_done_callback(self._ledgerTasks.discard)
 

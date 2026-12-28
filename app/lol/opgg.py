@@ -36,13 +36,23 @@ class Opgg:
 
         return await self.__get(url, params)
 
-    @alru_cache(maxsize=512)
-    async def getChampionBuild(self, region, mode, championId, position, tier):
-        positions = await self.getChampionPositions(region, championId, tier)
-        if positions and position not in positions and mode == 'ranked':
-            position = positions[0]
+    async def __resolveChampionBuild(self, region, mode, championId, position, tier):
+        if mode == 'ranked':
+            positions = await self.getChampionPositions(region, championId, tier)
+            if positions and position not in positions:
+                position = positions[0]
 
         raw = await self.__fetchChampionBuild(region, mode, championId, position, tier)
+        return raw, position
+
+    async def getChampionBuildData(self, region, mode, championId, position, tier):
+        """Return the cached OP.GG response for the ledger's skill-priority lookup."""
+        raw, _ = await self.__resolveChampionBuild(region, mode, championId, position, tier)
+        return raw
+
+    @alru_cache(maxsize=512)
+    async def getChampionBuild(self, region, mode, championId, position, tier):
+        raw, position = await self.__resolveChampionBuild(region, mode, championId, position, tier)
 
         if mode != 'arena':
             res = await OpggDataParser.parseOtherChampionBuild(raw, position)
