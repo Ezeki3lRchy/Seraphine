@@ -187,6 +187,7 @@ class AccountStoreTests(unittest.TestCase):
                 self.assertRaises(PermissionError):
             self.store.remove(entry)
         self.assertIsNotNone(self.store.find(entry))
+        (self.folder / "accounts" / "folder").mkdir()  # not Seraphine's: no reason to fail
         self.store.remove(entry)
         self.assertFalse(self.store.hasSession(entry))
         # gone already, for example removed in a second window

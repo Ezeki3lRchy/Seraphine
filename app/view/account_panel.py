@@ -181,8 +181,9 @@ class AccountRow(QFrame):
         self.stopButton.setVisible(running)
         self.stopButton.setEnabled(True)
         if running and self.button.hasFocus():
-            # else Qt hands the focus from row to row and the list scrolls after it
-            self.stopButton.setFocus()
+            # else Qt hands the focus from row to row and the list scrolls after it; on Cancel
+            # a second press of Space would stop the switch
+            self.setFocus()
         self.button.setVisible(not running)
         self.button.setEnabled(enabled and not signedIn)
         self.menuButton.setEnabled(enabled and not running)
@@ -485,13 +486,17 @@ class AccountPanel(QFrame):
                          lambda: self.store.remove(entryId))
 
     def _change(self, title, action):
+        changed = False
         try:
             action()
+            changed = True
         except AccountError as e:
             self._showError(title, e.code)
         except OSError as e:
             self._showStoreError(title, e)
         self.rebuild()
+        if changed and self.isUnreadable:  # the rows are still those of before the change
+            self._showError(self.tr("My accounts"), "list")
 
     def _showStoreError(self, title, error):
         logger.warning(f"account list not changed: {type(error).__name__}", TAG)

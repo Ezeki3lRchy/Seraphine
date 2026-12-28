@@ -194,7 +194,8 @@ class AccountStore:
             owned = {self._sessionPath(a["id"]) for a in accounts}
             for path in (*self._path.parent.glob(f"{self._path.name}.*.bak"),
                          *(set(self._sessions.glob("*")) - owned)):
-                _patiently(partial(path.unlink, missing_ok=True))
+                if path.is_file():
+                    _patiently(partial(path.unlink, missing_ok=True))
             self._save(accounts)
 
     # ---- login ----

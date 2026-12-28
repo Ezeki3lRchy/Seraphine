@@ -10,6 +10,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QMouseEvent
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
 from app.common.signals import signalBus
@@ -162,6 +163,14 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
             self.panel.removeAccount(self.one)
         self.assertEqual(self.bar.error.call_args.kwargs["content"], self.panel.errorText("list"))
         self.assertEqual(len(self.panel.rows), 2)
+        # changed, but the list cannot be read afterwards
+        self.bar.reset_mock()
+        with patch.object(self.store, "entries", side_effect=PermissionError), \
+                patch.object(self.store, "remove"), \
+                patch.object(view.MessageBox, "exec", return_value=True):
+            self.panel.removeAccount(self.one)
+        self.bar.error.assert_called_once()
+        self.assertEqual(self.bar.error.call_args.kwargs["content"], self.panel.errorText("list"))
         # a second Seraphine window removed it meanwhile
         AccountStore(self.folder).remove(self.one)
         with self.answering(lambda box: (box.nameEdit.setText("n"), box.passwordEdit.setText("p"))):
@@ -183,12 +192,16 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
             bar.setValue(bar.maximum() if index else 0)
             place, row = bar.value(), self.panel.rows[index]
             row.button.setFocus()  # as a click does
-            row.button.click()
+            QTest.keyClick(row.button, Qt.Key_Space)
             await until(lambda: self.panel.isBusy() and FakeSwitch.last.entry == row.entryId)
             self.app.processEvents()
             self.assertEqual(bar.value(), place)
+            # a second press of Space does not cancel; Cancel is the next stop of Tab
+            QTest.keyClick(self.app.focusWidget(), Qt.Key_Space)
+            self.assertFalse(FakeSwitch.last.stopped)
+            QTest.keyClick(self.app.focusWidget(), Qt.Key_Tab)
             self.assertTrue(row.stopButton.hasFocus())
-            row.stopButton.click()
+            QTest.keyClick(row.stopButton, Qt.Key_Space)
             await until(lambda: not self.panel.isBusy())
             for _ in range(3):
                 self.app.processEvents()
