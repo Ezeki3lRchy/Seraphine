@@ -73,6 +73,22 @@ for name in ('automation', 'overlays', 'clientTools'):
     items[f'{name}Interface'].widget.clicked.emit(True)
     app.processEvents()
     assert window.stackedWidget.currentWidget() is page and page.groups[0].isVisible(), name
+
+# the OBS page stays while the window is in the tray; after another page the sidebar opens the recordings
+media = window.mediaInterface
+def visit(page):
+    items[page.objectName()].widget.clicked.emit(True)
+    app.processEvents()
+visit(media)
+media.catalog.obs.click()
+window.hide()
+window.show()
+app.processEvents()
+assert media.obs.isVisible()
+visit(window.overlaysInterface)
+visit(media)
+assert media.catalog.isVisible()
+
 window.setFixedSize(1280, 672)  # a 1280 x 720 screen with a taskbar
 for _ in range(3):
     app.processEvents()

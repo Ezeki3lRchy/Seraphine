@@ -223,7 +223,8 @@ class MediaInterface(SeraphineInterface):
         if not self._busy and self.job is not None and not self.job.done():
             self.job.cancel()
             self._dirty = True
-        if not event.spontaneous() and self.obs is not None and self.stack.currentWidget() is self.obs:
+        if (self.obs is not None and self.stack.currentWidget() is self.obs
+                and not event.spontaneous() and self.window().isVisible()):
             self.stack.setCurrentWidget(self.catalog)  # the sidebar opens the recordings again
         super().hideEvent(event)
 

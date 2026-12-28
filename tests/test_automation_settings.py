@@ -82,7 +82,7 @@ class AutomationSettingsTest(unittest.TestCase):
         for page, name in ((overlays, "goldOverlayOpacityCard"), (overlays, "cooldownLedgerScaleCard"),
                            (self.page, "autoAcceptMatchingCard")):
             with self.subTest(name):
-                page.resize(1000, 400)
+                page.resize(2000, 400)  # without fonts the letters are wide
                 self.app.processEvents()
                 control = getattr(page, name)
                 control = control.lineEdit if control is accept else control.slider

@@ -757,13 +757,6 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
             await self.drain()
             self.assertIs(view.stack.currentWidget(), catalog)
 
-        # after another page the sidebar opens the recordings
-        catalog.obs.click()
-        view.hide()
-        view.show()
-        await self.drain()
-        self.assertIs(view.stack.currentWidget(), catalog)
-
         # saving another folder keeps the page, which shows the connection; the library follows
         other = self.root / 'new'
         other.mkdir()
