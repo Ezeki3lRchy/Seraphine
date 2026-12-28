@@ -3,6 +3,8 @@
 近期走势条), 以及单局战绩行. 全部自绘, 颜色与字体见 design_tokens.py.
 """
 import time
+from collections import OrderedDict
+from weakref import ref
 
 from PySide6.QtCore import Qt, QPointF, QRectF, QRect, QEvent, QCoreApplication
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QFontMetrics, QPixmap, QPolygonF
@@ -218,6 +220,9 @@ class RecentSummaryCard(QFrame):
         self.dayMax = max(max(d['games'] for d in self.days), 1)
         self._cacheKey = None
         self.update()
+
+    def clearPaintCache(self):
+        self._cache = self._cacheKey = None
 
     # ---------------- 交互: 走势条每格 / 活跃时段 ----------------
 
@@ -497,6 +502,38 @@ class RecentSummaryCard(QFrame):
             self.dayRects.append((QRect(int(sx), int(y), self.DAY_PITCH, int(barH + 20)), day))
 
 
+class CareerRowPaintCache:
+    """Keep the most recently painted rows of one Career page in memory."""
+
+    # Keep one default history page warm, even when more pages are appended.
+    MAX_ROWS = 20
+
+    def __init__(self):
+        self._rows = OrderedDict()
+
+    def touch(self, row):
+        key = ref(row)
+        self._rows[key] = None
+        self._rows.move_to_end(key)
+        if len(self._rows) > self.MAX_ROWS:
+            oldest, _ = self._rows.popitem(last=False)
+            self._clearRow(oldest())
+
+    def discard(self, row):
+        self._rows.pop(ref(row), None)
+        self._clearRow(row)
+
+    def clear(self):
+        for key in self._rows:
+            self._clearRow(key())
+        self._rows.clear()
+
+    @staticmethod
+    def _clearRow(row):
+        if row is not None:
+            row._cache = row._cacheKey = None
+
+
 class CareerGameRow(ColorAnimationFrame):
     """
     生涯页一局 (记分表一行), 整行自绘:
@@ -523,7 +560,7 @@ class CareerGameRow(ColorAnimationFrame):
     # 数据列的行数 (3 行 + 对线得分 + 平均段位) -> (行距, 第一行到行中线的距离)
     STATS_LAYOUT = {3: (21, 30), 4: (18, 37), 5: (17, 44)}
 
-    def __init__(self, game: dict, currentPuuid=None, parent=None):
+    def __init__(self, game: dict, currentPuuid=None, parent=None, *, paintCache=None):
         type = resultType(game)
 
         super().__init__(type=type, parent=parent)
@@ -539,6 +576,7 @@ class CareerGameRow(ColorAnimationFrame):
         self.expandHover = False
         self.resultType = type
         self.currentPuuid = currentPuuid
+        self._paintCache = paintCache
 
         self.championPixmap = QPixmap(game["championIcon"])
         self.spells = [QPixmap(game["spell1Icon"]), QPixmap(game["spell2Icon"])]
@@ -789,6 +827,8 @@ class CareerGameRow(ColorAnimationFrame):
         p.restore()
 
         p.drawPixmap(0, 0, self.__content())
+        if self._paintCache is not None:
+            self._paintCache.touch(self)
         # 展开按钮的箭头: 收起时朝下, 展开后朝上
         p.setPen(QPen(pal['ink'], 2.5, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
         p.setBrush(Qt.NoBrush)

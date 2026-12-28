@@ -5,9 +5,11 @@
 - Cached pixmaps are keyed on a data version bumped by every setter, not on id() of the
   data (CPython reuses ids of freed objects, so a stale pixmap could match).
 """
+import gc
 import os
 import types
 import unittest
+import weakref
 from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -15,6 +17,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
 
 from app.common.style_sheet import colorManager
+from app.common.signals import signalBus
 from app.components import design_tokens
 
 
@@ -47,6 +50,103 @@ class CareerRowDeathsColourTest(unittest.TestCase):
             for _ in range(3):
                 self.assertEqual(content(row), "cached")
         self.assertLessEqual(asked.count('deaths'), 1)
+
+
+class CareerRowRetentionTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        from PySide6.QtCore import QEvent
+        from app.view.career_interface import CareerInterface
+
+        self.page = CareerInterface()
+        self.addCleanup(self.app.sendPostedEvents, None, QEvent.DeferredDelete)
+        self.addCleanup(self.page.deleteLater)
+        self.page.resize(1320, 790)
+        self.page.setLoadingPageEnabled(False)
+        self.page.show()
+        self.app.processEvents()
+
+    def rows(self, count):
+        from app.components.career_widgets import CareerGameRow
+
+        icon = 'app/resource/images/champion-0.png'
+        self.page.games = {'games': [
+            dict(gameId=i, queueId=420, name='Ranked Solo/Duo', win=True, remake=False,
+                 championId=1, championIcon=icon, spell1Icon=icon, spell2Icon=icon,
+                 champLevel=18, itemIcons=[icon] * 7, itemIds=list(range(1, 8)),
+                 durationSecs=1800, timeStamp=1, kills=19, deaths=12, assists=22,
+                 participants=[dict(name='Player', puuid='other', teamId=100,
+                                    championId=1, championIcon=icon)])
+            for i in range(count)]}
+        self.page._CareerInterface__updateGameInfo()
+        return [widget for i in range(self.page.gameInfoLayout.count())
+                if isinstance(widget := self.page.gameInfoLayout.itemAt(i).widget(), CareerGameRow)]
+
+    def test_only_recent_rasters_are_held_and_evicted_rows_repaint(self):
+        # A full default page stays hot. Going past it evicts the least recent row.
+        rows = self.rows(22)
+        for row in rows[:20]:
+            row.grab()
+        self.assertTrue(all(row._cache is not None for row in rows[:20]))
+        first = rows[0]._cache.cacheKey()
+        rows[0].grab()  # touching a row renews it even when its bitmap is already cached
+        rows[20].grab()
+        self.assertEqual(rows[0]._cache.cacheKey(), first)
+        self.assertIsNone(rows[1]._cache)
+        self.assertIsNone(rows[1]._cacheKey)
+        rows[21].grab()
+        self.assertEqual(sum(row._cache is not None for row in rows), 20)
+        self.assertFalse(rows[1].grab().isNull())
+        self.assertIsNotNone(rows[1]._cache)
+        self.assertEqual(len(rows[1].itemRects), 7)
+        self.assertEqual(len(rows[1].playerRects), 1)
+
+    def test_hiding_career_releases_bitmaps_and_preserves_row_hits(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+
+        row, = self.rows(1)
+        row.grab()
+        self.page.summaryCard.grab()
+        bitmap = weakref.ref(row._cache)
+        self.page.hide()
+        self.assertIsNone(bitmap())
+        self.assertIsNone(self.page.summaryCard._cache)
+        self.assertIs(row.game, self.page.games['games'][0])
+
+        self.page.resize(1030, 790)
+        self.page.show()
+        self.app.processEvents()
+        row.grab()
+        rosterRect, player = row.playerRects[0]
+        self.assertEqual(player['puuid'], 'other')
+        self.assertTrue(row.rect().contains(rosterRect))
+        self.assertFalse(rosterRect.intersects(row.expandRect()))
+        sent = []
+        signalBus.toCareerInterface.connect(sent.append)
+        self.addCleanup(signalBus.toCareerInterface.disconnect, sent.append)
+        QTest.mouseClick(row, Qt.LeftButton, pos=rosterRect.center())
+        self.assertEqual(sent, ['other'])
+
+    def test_replacing_rows_releases_their_rasters_before_deferred_delete(self):
+        from PySide6.QtCore import QEvent
+
+        row, = self.rows(1)
+        row.grab()
+        self.app.processEvents()
+        bitmap = weakref.ref(row._cache)
+        oldRow = weakref.ref(row)
+        newRow, = self.rows(1)
+        self.assertIsNot(row, newRow)
+        self.assertIsNone(bitmap())
+        self.assertFalse(newRow.grab().isNull())
+        self.app.sendPostedEvents(None, QEvent.DeferredDelete)
+        del row
+        gc.collect()
+        self.assertIsNone(oldRow())
 
 
 class ChampionStatsDataVersionTest(unittest.TestCase):

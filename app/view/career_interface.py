@@ -15,7 +15,8 @@ from ..common.qfluentwidgets import (TableWidget, PushButton,
                                      InfoBarPosition, SegmentedWidget, FluentIcon, setFont,
                                      HyperlinkButton)
 
-from app.components.career_widgets import RankCard, RecentSummaryCard, CareerGameRow, tierText, timeAgo
+from app.components.career_widgets import (RankCard, RecentSummaryCard, CareerGameRow,
+                                            CareerRowPaintCache, tierText, timeAgo)
 from app.components.elided_text import ElidedText
 from app.components.history_filters import HistoryFilters
 from app.lol.history_filter import BOT_PUUID, HistoryFilter, historyParticipants, matchesHistory
@@ -127,6 +128,7 @@ class CareerInterface(SeraphineInterface):
         self.fivesCard = RankCard(self.tr("Ranked 5s"))
         self.tierGraphCard = TierGraphCard()
         self.summaryCard = RecentSummaryCard()
+        self._rowPaintCache = CareerRowPaintCache()
         # 近期 vs 本赛季 (赛季样本在页面显示后后台翻页拉取)
         self.performancePanel = PerformancePanel()
         # Overview (everything above) / Play style (season sample statistics); the choice
@@ -577,6 +579,11 @@ class CareerInterface(SeraphineInterface):
         # A client that has loaded its data shows the signed-in player on this page
         if homeSeq == self._loadSeq and not connector.hasClientData and opgg_source.rememberedAccount():
             self.__loadHome(homeSeq)
+
+    def hideEvent(self, e):
+        super().hideEvent(e)
+        self._rowPaintCache.clear()
+        self.summaryCard.clearPaintCache()
 
     @asyncSlot()
     async def __loadHome(self, homeSeq):
@@ -1522,12 +1529,15 @@ class CareerInterface(SeraphineInterface):
             if background and isinstance(widget, CareerGameRow) and widget.gameId in visible:
                 rows[widget.gameId] = widget
             elif widget and widget is not self.detailPanel:
+                if isinstance(widget, CareerGameRow):
+                    self._rowPaintCache.discard(widget)
                 widget.deleteLater()
 
         if self.detailPanel and not self.detailRow:
             self.gameInfoLayout.addWidget(self.detailPanel)
         for game in hitGames:
-            bar = rows.get(game['gameId']) or CareerGameRow(game, self.puuid)
+            bar = rows.get(game['gameId']) or CareerGameRow(game, self.puuid,
+                                                           paintCache=self._rowPaintCache)
             self.gameInfoLayout.addWidget(bar)
             if bar is self.detailRow:
                 self.gameInfoLayout.addWidget(self.detailPanel)
