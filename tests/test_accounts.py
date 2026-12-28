@@ -112,6 +112,15 @@ class AccountStoreTests(unittest.TestCase):
         self.assertEqual(list((self.folder / "accounts").iterdir()), [])
         self.store.saveSession(entry, b"late")  # a switch that ends after it
         self.assertFalse(self.store.hasSession(entry))
+        # after a damaged list too: its backup and the sign-ins of its entries
+        self.store.saveSession(other, b"token")
+        (self.folder / "accounts.json").write_text("{", encoding="utf-8")
+        again, kept = self.store.add(Login("two", "x")), self.store.add(Login("three", "x"))
+        self.store.saveSession(kept, b"token")
+        (self.folder / "accounts" / f"{again}.bin.tmp").write_bytes(b"part")
+        self.store.remove(again)
+        self.assertCountEqual([p.name for p in self.folder.rglob("*") if p.is_file()],
+                              ["accounts.json", f"{kept}.bin"])
 
     def test_refresh_keeps_what_is_not_known(self):
         entry = self.store.add(puuid=FIRST, name="Name", tag="NA1")
@@ -132,11 +141,75 @@ class AccountStoreTests(unittest.TestCase):
         self.assertEqual([a["id"] for a in AccountStore(self.folder).entries()], ["a" * 32])
 
     def test_a_failed_write_changes_nothing(self):
-        self.store.add(Login("one", "x"))
-        with patch.object(accounts.os, "replace", side_effect=PermissionError), \
-                self.assertRaises(PermissionError):
-            self.store.add(Login("two", "x"))
+        entry = self.store.add(Login("one", "x"))
+        with patch.object(accounts, "FILE_TIMEOUT", 0.05), \
+                patch.object(accounts.os, "replace", side_effect=PermissionError):
+            for action in (lambda: self.store.add(Login("two", "x")),
+                           lambda: self.store.saveSession(entry, b"token"),
+                           lambda: self.store.remove(entry)):
+                with self.assertRaises(PermissionError):
+                    action()
         self.assertEqual(len(self.store.entries()), 1)
+        self.assertEqual([p.name for p in self.folder.rglob("*") if p.is_file()], ["accounts.json"])
+
+    def test_a_file_that_another_program_holds_for_a_moment(self):
+        entry = self.store.add(Login("one", "x"))
+        self.store.saveSession(entry, b"token")
+        replace, read = os.replace, Path.read_bytes
+        for name, target, real, action in (
+                ("replace", accounts.os, replace, lambda: self.store.used(entry, now=5)),
+                ("read_bytes", Path, read, lambda: self.store.session(entry))):
+            held = [PermissionError, PermissionError]
+
+            def once(*args):
+                if held:
+                    raise held.pop()
+                return real(*args)
+
+            with patch.object(target, name, once):
+                result = action()
+            self.assertEqual(held, [])
+        self.assertEqual(result, b"token")
+        self.assertEqual(self.store.find(entry)["lastUsed"], 5)
+
+    def test_two_seraphine_windows_keep_each_others_accounts(self):
+        first = self.store.add(Login("one", "x"))
+        other = AccountStore(self.folder)
+        self.assertEqual(len(other.entries()), 1)
+        second = self.store.add(Login("two", "y"))
+        other.used(first, now=5)
+        self.assertEqual(self.store.login(second).password, "y")
+        self.assertEqual(self.store.find(first)["lastUsed"], 5)
+
+    def test_another_user_name_is_another_account(self):
+        entry = self.store.add(Login("one", "x"))
+
+        def signedIn():
+            self.store.identify(entry, FIRST, "Name", "NA1")
+            self.store.refresh(FIRST, icon=7, rank=("GOLD", "II"))
+            self.store.used(entry, now=5)
+            self.store.saveSession(entry, b"token")
+
+        signedIn()
+        before = self.store.find(entry)
+        self.store.setLogin(entry, Login("ONE ", "new"))  # only the password
+        after = self.store.find(entry)
+        self.assertEqual({**after, "login": None}, {**before, "login": None})
+        self.assertEqual(self.store.session(entry), b"token")
+        for user in (b"user one", b"user two"):  # readable, and saved on another PC
+            self.protection.user = user
+            self.store.setLogin(entry, Login("two" + user.decode(), "y"))
+            after = self.store.find(entry)
+            self.assertEqual([after[k] for k in ("puuid", "name", "tag", "icon", "rank", "lastUsed")],
+                             [None, "", "", None, None, 0])
+            self.assertFalse(self.store.hasSession(entry))
+            signedIn()
+        # an account that was signed in when it was added gets its first login
+        taken = self.store.add(puuid=SECOND, name="Taken", tag="NA1")
+        self.store.saveSession(taken, b"token")
+        self.store.setLogin(taken, Login("three", "z"))
+        self.assertEqual(self.store.find(taken)["puuid"], SECOND)
+        self.assertTrue(self.store.hasSession(taken))
 
 
 class ProtectionTests(unittest.TestCase):

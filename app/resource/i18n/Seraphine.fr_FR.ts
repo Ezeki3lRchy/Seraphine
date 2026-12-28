@@ -135,8 +135,16 @@
         <translation>Ces identifiants sont ceux d&apos;un compte déjà présent dans la liste.</translation>
     </message>
     <message>
-        <source>You are signed in, but League did not open. Press Play in the Riot Client.</source>
-        <translation>Vous êtes connecté, mais LoL ne s&apos;est pas lancé. Cliquez sur Jouer dans le Riot Client.</translation>
+        <source>The League client does not answer, so it could be in champion select. Close it yourself and try again.</source>
+        <translation>Le client LoL ne répond pas ; il est peut-être en sélection des champions. Fermez-le vous-même puis réessayez.</translation>
+    </message>
+    <message>
+        <source>The account list cannot be read or saved. Try again in a moment.</source>
+        <translation>La liste des comptes ne peut être ni lue ni enregistrée. Réessayez dans un instant.</translation>
+    </message>
+    <message>
+        <source>You are signed in, but League has not opened yet. It may still be updating; otherwise press Play in the Riot Client.</source>
+        <translation>Vous êtes connecté, mais LoL n&apos;est pas encore lancé. Il est peut-être en cours de mise à jour ; sinon, cliquez sur Jouer dans le Riot Client.</translation>
     </message>
     <message>
         <source>The list is full.</source>
@@ -177,6 +185,10 @@
     <message>
         <source>Could not save the account</source>
         <translation>Impossible d&apos;enregistrer le compte</translation>
+    </message>
+    <message>
+        <source>Could not remove the account</source>
+        <translation>Impossible de retirer le compte</translation>
     </message>
     <message>
         <source>Remove this account from the list?</source>

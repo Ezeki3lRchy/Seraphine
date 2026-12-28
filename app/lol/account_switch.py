@@ -30,7 +30,8 @@ LEAGUE = "league"      # League opens
 
 POLL = 0.5
 CLIENT_TIMEOUT = 180   # the client may update itself before it can say who is signed in
-REFUSED_AFTER = 3      # seconds signed out until a saved sign-in counts as refused
+REFUSED_AFTER = 3      # seconds signed out until the client wants a login: it can say so for a
+                       # moment before it signs in with what it saved
 SIGNING_TIMEOUT = 15   # then the text asks the user to look at the client
 SIGN_IN_TIMEOUT = 300
 IDENTITY_TIMEOUT = 10  # the client can name the account a moment after the sign-in
@@ -42,9 +43,10 @@ LEAGUE_TIMEOUT = 15
 
 class SwitchError(Exception):
     """`code`: "gone" (the account was removed), "busy" (a game or champion select), "missing",
-    "close", "file", "start" (see RiotClientError), "client" (it never became ready), "sign-in"
-    (nobody signed in in time), "other-account" (somebody else is signed in), "same-account" (the
-    login belongs to another entry), "league" (signed in, but League does not open)"""
+    "silent", "close", "file", "start" (see RiotClientError), "client" (it never became ready),
+    "sign-in" (nobody signed in in time), "other-account" (somebody else is signed in),
+    "same-account" (the login belongs to another entry), "list" (a file of the store cannot be
+    read or written), "league" (signed in, but League does not open)"""
 
     def __init__(self, code):
         super().__init__(code)
@@ -79,18 +81,22 @@ class AccountSwitch:
             return self._run(entry_id)
         except RiotClientError as e:
             raise SwitchError(e.code) from None
+        except OSError as e:  # of the store
+            logger.error(f"account list: {type(e).__name__}", TAG)
+            raise SwitchError("list") from None
 
     def _run(self, entry_id):
         account = self._store.find(entry_id)
         if account is None:
             raise SwitchError("gone")
         exe = self._client.executable()
-        if self._client.isBusy():
+        if self._client.isBusy(self._wait):
             raise SwitchError("busy")
 
         already = (self._client.signIn() == SIGNED_IN and account["puuid"] is not None
                    and self._client.account()[0] == account["puuid"])
         if not already:
+            self._wait(0)
             self._report(CLOSING)
             self._client.close(self._wait)
             restored = self._exchangeSignIn(account)
@@ -99,7 +105,10 @@ class AccountSwitch:
             self._client.start(exe)
             self._signIn(exe, entry_id, restored)
             self._identify(entry_id, account["puuid"])
-        self._store.used(entry_id)
+        try:
+            self._store.used(entry_id)
+        except OSError as e:  # only the time shown in the list
+            logger.warning(f"last use not saved: {type(e).__name__}", TAG)
         self._openLeague(exe, settle=0 if already else LEAGUE_SETTLE)
         return already
 
@@ -128,7 +137,7 @@ class AccountSwitch:
         return self._client.signIn() == SIGNED_IN
 
     def _signIn(self, exe, entry_id, restored):
-        if self._waitForClient(restored):
+        if self._waitForClient():
             if not restored:  # nobody typed anything: it kept a sign-in it should not have
                 raise SwitchError("other-account")
             return
@@ -139,7 +148,8 @@ class AccountSwitch:
         else:
             self._report(FILLING)
             pressed = self._form.signIn(lambda: self._client.windows(exe), login,
-                                        wait=self._wait, signedIn=self._isSignedIn)
+                                        wait=self._wait, signedIn=self._isSignedIn,
+                                        missing=lambda: self._report(MANUAL))
             logger.info(f"login page filled in: {pressed}", TAG)
             self._report(SIGNING if pressed else MANUAL)
         begin = self._clock()
@@ -159,7 +169,7 @@ class AccountSwitch:
         except AccountError:
             return None  # saved on another PC: the user signs in by hand
 
-    def _waitForClient(self, restored):
+    def _waitForClient(self):
         """True once signed in, False once the client wants a login."""
         begin, refused = self._clock(), None
         while True:
@@ -170,7 +180,7 @@ class AccountSwitch:
                 refused = None
             elif refused is None:
                 refused = now
-            if refused is not None and (not restored or now - refused >= REFUSED_AFTER):
+            if refused is not None and now - refused >= REFUSED_AFTER:
                 return False
             if now - begin >= CLIENT_TIMEOUT:
                 raise SwitchError("client")

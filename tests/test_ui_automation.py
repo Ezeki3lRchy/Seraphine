@@ -4,6 +4,7 @@ import sys
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
 from app.common import platform
 
@@ -102,6 +103,11 @@ class UiAutomationTests(unittest.TestCase):
                 automation.window(0x7FFFFFF0)
 
         self.onWorker(work)
+
+    def test_a_window_that_closes_while_they_are_listed(self):
+        with patch("win32gui.EnumWindows", lambda visit, extra: visit(0x7FFFFFF0, extra)), \
+                patch("win32gui.IsWindowVisible", return_value=True):
+            self.assertEqual(platform.windows_of({os.getpid()}), [])
 
     def test_a_minimized_window_comes_back(self):
         import win32con

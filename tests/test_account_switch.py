@@ -1,7 +1,7 @@
 """The steps of a switch with a stand-in client, a stand-in login page and a clock of its own."""
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from app.lol import account_switch as flow
 from app.lol import riot_login_form as form
@@ -33,7 +33,7 @@ class FakeClient:
     def executable(self):
         return "exe"
 
-    def isBusy(self):
+    def isBusy(self, wait):
         return self.busy
 
     def isLeagueRunning(self):
@@ -80,10 +80,13 @@ class FakeForm:
         self.logins = []
         self.right = {"one": FIRST, "two": SECOND}
         self.presses = True
+        self.late = False
 
-    def signIn(self, windows, login, wait, signedIn):
+    def signIn(self, windows, login, wait, signedIn, missing):
         self.case.assertEqual(windows(), [1])
         self.logins.append((login.username, login.password))
+        if self.late:
+            missing()
         client = self.case.client
         if self.presses and login.username in self.right:
             client.puuid = self.right[login.username]
@@ -174,6 +177,33 @@ class AccountSwitchTests(unittest.TestCase):
         self.assertIsNone(self.store.find(self.one)["puuid"])
         self.assertEqual(self.form.logins, [])
 
+    def test_a_client_that_says_signed_out_before_it_signs_in_by_itself(self):
+        self.client.writeSignIn = lambda data: None
+        self.client.file = signInFile(THIRD)
+        self.client.valid.clear()
+        self.after[4] = lambda: setattr(self.client, "puuid", THIRD)
+        self.fails("other-account", self.one)
+        self.assertIsNone(self.store.find(self.one)["puuid"])
+
+    def test_an_entry_that_gets_the_login_of_another_account(self):
+        self.switch(self.one)
+        self.switch(self.two)
+        self.store.setLogin(self.one, Login("three", "z"))
+        self.form.right["three"] = THIRD
+        self.switch(self.one)
+        self.assertEqual(self.form.logins, [("three", "z")])
+        self.assertEqual((self.client.puuid, self.store.find(self.one)["puuid"]), (THIRD, THIRD))
+
+    def test_a_file_of_the_list_that_stays_locked(self):
+        self.switch(self.one)
+        with patch.object(self.store, "saveSession", side_effect=PermissionError):
+            self.fails("list", self.two)
+        self.assertEqual(self.client.file, signInFile(FIRST))  # the only copy
+        self.assertIn("PermissionError", str(self.logger.mock_calls))
+        with patch.object(self.store, "used", side_effect=PermissionError):
+            self.switch(self.two)  # the time of the last use is not worth an error
+        self.assertTrue(self.client.league)
+
     def test_another_account_than_the_chosen_one(self):
         self.switch(self.one)
         self.switch(self.two)
@@ -221,6 +251,11 @@ class AccountSwitchTests(unittest.TestCase):
             self.assertNotIn(flow.CHECK, self.stages)
             self.store.setLogin(entry, Login("three", "z"))
 
+    def test_a_late_login_page(self):
+        self.form.late = True
+        self.switch(self.one)
+        self.assertEqual(self.stages[2:], [flow.FILLING, flow.MANUAL, flow.SIGNING, flow.LEAGUE])
+
     def test_a_client_that_updates_itself_first(self):
         self.client.boot = 100
         self.switch(self.one)
@@ -234,7 +269,7 @@ class AccountSwitchTests(unittest.TestCase):
         self.assertIsNone(self.store.find(self.one)["puuid"])
 
     def test_league_that_opens_by_itself_is_not_asked_for(self):
-        self.after[4] = lambda: setattr(self.client, "league", True)
+        self.after[7] = lambda: setattr(self.client, "league", True)
         self.switch(self.one)
         self.assertEqual(self.stages[-1], flow.LEAGUE)
         self.assertEqual(self.client.log, ["close", "start"])
@@ -276,6 +311,7 @@ class Control:
         return self.password
 
     def isSame(self, other):
+        self.page.touch()
         return self is other
 
     def setText(self, text):
@@ -355,6 +391,7 @@ class LoginFormTests(unittest.TestCase):
 
         self.now = 0.0
         self.events = {}
+        self.missing = Mock()
         self.enterContext(patch.object(form, "Automation", FakeAutomation))
         self.enterContext(patch.object(form.time, "monotonic", lambda: self.now))
         self.platform = self.enterContext(patch.object(form, "platform"))
@@ -366,7 +403,7 @@ class LoginFormTests(unittest.TestCase):
             self.events.pop(when)()
 
     def signIn(self, signedIn=lambda: False):
-        return form.signIn(lambda: list(self.pages), self.LOGIN, self.wait, signedIn)
+        return form.signIn(lambda: list(self.pages), self.LOGIN, self.wait, signedIn, self.missing)
 
     def test_it_fills_in_ticks_and_presses_once(self):
         page = Page()
@@ -386,9 +423,20 @@ class LoginFormTests(unittest.TestCase):
 
     def test_it_waits_for_the_page_and_starts_over_when_it_is_drawn_again(self):
         page = Page()
-        page.failures = 1
-        self.events[20] = lambda: self.pages.update({1: page})
+        for failures in range(1, 5):  # at each of the calls into it
+            page.pressed.clear()
+            page.failures = failures
+            self.pages.clear()
+            self.events[self.now + 10] = lambda: self.pages.update({1: page})
+            self.assertTrue(self.signIn())
+            self.assertEqual(len(page.pressed), 1)
+        self.missing.assert_not_called()
+
+    def test_a_late_page_is_told_and_still_filled_in(self):
+        page = Page()
+        self.events[form.PAGE_LATE + 20] = lambda: self.pages.update({1: page})
         self.assertTrue(self.signIn())
+        self.missing.assert_called_once_with()
         self.assertEqual(len(page.pressed), 1)
 
     def test_a_box_that_would_show_the_password_gets_none(self):

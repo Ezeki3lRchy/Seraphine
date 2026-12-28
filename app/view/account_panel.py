@@ -3,8 +3,9 @@ in to the chosen account and opens League. The accounts are in app/lol/accounts.
 switch in app/lol/account_switch.py; here are the list, its dialog and the texts."""
 import asyncio
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout,
+                               QWidget)
 from qasync import asyncSlot
 from shiboken6 import isValid
 
@@ -30,16 +31,17 @@ PANEL_WIDTH = 680
 ROW_HEIGHT = 52
 ROW_SPACING = 6
 SHOWN_ROWS = 5  # further ones scroll
+LEAST_ROWS = 2  # shown in a low window
 
 
 class AccountBox(MessageBoxBase):
     """Asks for the user name and password of one account."""
 
-    def __init__(self, username="", hasPassword=False, parent=None):
+    def __init__(self, username="", hasPassword=False, isNew=True, parent=None):
         super().__init__(parent)
         self.hasPassword = hasPassword
         self.titleLabel = SubtitleLabel(
-            self.tr("Edit account") if username else self.tr("Add account"), self)
+            self.tr("Add account") if isNew else self.tr("Edit account"), self)
         self.nameLabel = BodyLabel(self.tr("Riot user name (not the name shown in the game)"), self)
         self.nameEdit = LineEdit(self)
         self.nameEdit.setText(username)
@@ -82,6 +84,43 @@ class AccountBox(MessageBoxBase):
         return self.passwordEdit.text()
 
 
+class LogInButton(PrimaryPushButton):
+    """It and the Cancel button take each other's place at a click, so the second click of a
+    double-click would press the other one."""
+
+    def mouseDoubleClickEvent(self, event):
+        event.accept()
+
+
+class StopButton(PushButton):
+    """See LogInButton"""
+
+    def mouseDoubleClickEvent(self, event):
+        event.accept()
+
+
+class RowArea(SmoothScrollArea):
+    """As high as its rows, and lower where the window has no room for that"""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.fullHeight = 0
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+
+    def setRows(self, count):
+        self.fullHeight = self._height(min(count, SHOWN_ROWS))
+        self.setMinimumHeight(self._height(min(count, LEAST_ROWS)))
+        self.setMaximumHeight(self.fullHeight)
+        self.updateGeometry()
+
+    @staticmethod
+    def _height(rows):
+        return max(0, rows * (ROW_HEIGHT + ROW_SPACING) - ROW_SPACING)
+
+    def sizeHint(self):
+        return QSize(super().sizeHint().width(), self.fullHeight)
+
+
 class AccountRow(QFrame):
     logInRequested = Signal(str)
     stopRequested = Signal()
@@ -105,9 +144,9 @@ class AccountRow(QFrame):
         self.stateText = ElidedText(self.stateLabel, "", Qt.ElideRight)
         self.rankLabel = QLabel(rankText(entry) if entry.get("rank") is not None else "")
         self.rankLabel.setObjectName("accountRank")
-        self.button = PrimaryPushButton(self.tr("Log in"))
+        self.button = LogInButton(self.tr("Log in"))
         self.button.setMinimumWidth(88)
-        self.stopButton = PushButton(self.tr("Cancel"))
+        self.stopButton = StopButton(self.tr("Cancel"))
         self.stopButton.setMinimumWidth(88)
         self.stopButton.hide()
         self.menuButton = TransparentToolButton(FluentIcon.MORE)
@@ -158,19 +197,19 @@ class AccountPanel(QFrame):
         self.switching = None   # its account's id
         self.signedIn = None    # puuid of the connected client's player
         self.rows = []
+        self.isUnreadable = False
 
         self.titleLabel = QLabel(self.tr("My accounts"))
         self.titleLabel.setObjectName("accountTitle")
         self.addButton = PushButton(FluentIcon.ADD, self.tr("Add account"))
-        self.emptyLabel = QLabel(self.tr(
-            "Save your Riot accounts here, then one click signs in and opens League."))
+        self.emptyLabel = QLabel()
         self.emptyLabel.setObjectName("accountHint")
         self.emptyLabel.setWordWrap(True)
         self.settingsLink = HyperlinkLabel(
             self.tr("Lock the in-game settings to use the same ones on every account"))
         self.settingsLink.clicked.connect(self.gameSettingsRequested)
 
-        self.scrollArea = SmoothScrollArea()
+        self.scrollArea = RowArea()
         self.scrollArea.setObjectName("accountScroll")
         self.scrollArea.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.scrollArea.setWidgetResizable(True)
@@ -211,20 +250,33 @@ class AccountPanel(QFrame):
             row.hide()
             row.deleteLater()
         self.rows = []
-        entries = self.store.entries()
-        for entry in entries:
-            row = AccountRow(entry, "" if entry.get("name") else self._username(entry["id"]))
+        entries = self._entries()
+        for entry, username in entries:
+            row = AccountRow(entry, username)
             row.logInRequested.connect(self.logIn)
             row.stopRequested.connect(self._stopByUser)
             row.menuRequested.connect(self._showRowMenu)
             self.listLayout.addWidget(row)
             self.rows.append(row)
-        shown = min(len(entries), SHOWN_ROWS)
-        self.scrollArea.setFixedHeight(max(0, shown * (ROW_HEIGHT + ROW_SPACING) - ROW_SPACING))
+        self.scrollArea.setRows(len(entries))
         self.scrollArea.setVisible(bool(entries))
+        self.emptyLabel.setText(self.errorText("list") if self.isUnreadable else self.tr(
+            "Save your Riot accounts here, then one click signs in and opens League."))
         self.emptyLabel.setVisible(not entries)
         self.settingsLink.setVisible(len(entries) > 1)
         self._showStates()
+
+    def _entries(self):
+        """[(entry, its user name when it has no other name yet)]"""
+        try:
+            entries = [(entry, "" if entry.get("name") else self._username(entry["id"]))
+                       for entry in self.store.entries()]
+        except OSError as e:
+            logger.warning(f"account list not read: {type(e).__name__}", TAG)
+            self.isUnreadable = True
+            return []
+        self.isUnreadable = False
+        return entries
 
     def _username(self, entryId):
         try:
@@ -253,7 +305,11 @@ class AccountPanel(QFrame):
 
     def showEvent(self, event):
         super().showEvent(event)
-        if not self.isBusy():
+        if self.isBusy():
+            return
+        if self.isUnreadable:
+            self.rebuild()
+        else:
             self._showStates()  # "2 hours ago" moves on
 
     def _onPlayerChanged(self, player):
@@ -286,6 +342,8 @@ class AccountPanel(QFrame):
             "gone": self.tr("This account is no longer in the list."),
             "busy": self.tr("A game or champion select is running. Switch after it."),
             "missing": self.tr("The Riot Client is not installed on this PC."),
+            "silent": self.tr("The League client does not answer, so it could be in champion "
+                              "select. Close it yourself and try again."),
             "close": self.tr("The Riot Client does not close. Close it yourself and try again."),
             "file": self.tr("The Riot Client's sign-in file cannot be read or written."),
             "start": self.tr("Windows did not start the Riot Client."),
@@ -295,8 +353,10 @@ class AccountPanel(QFrame):
                 "The Riot Client is signed in to another account than the chosen one."),
             "same-account": self.tr(
                 "This login belongs to an account that is already in the list."),
+            "list": self.tr("The account list cannot be read or saved. Try again in a moment."),
             "league": self.tr(
-                "You are signed in, but League did not open. Press Play in the Riot Client."),
+                "You are signed in, but League has not opened yet. It may still be updating; "
+                "otherwise press Play in the Riot Client."),
             "full": self.tr("The list is full."),
             "same-name": self.tr("This user name is already in the list."),
         }[code]
@@ -379,20 +439,30 @@ class AccountPanel(QFrame):
 
     def addLogin(self):
         box = AccountBox(parent=self.window())
-        if box.exec():
-            self._change(self.tr("Could not add the account"),
-                         lambda: self.store.add(Login(box.username(), box.password())))
+        try:
+            if box.exec():
+                self._change(self.tr("Could not add the account"),
+                             lambda: self.store.add(Login(box.username(), box.password())))
+        finally:
+            box.deleteLater()  # with the password in it
 
     def editLogin(self, entryId):
         try:
             saved = self.store.login(entryId)
         except AccountError:
             saved = None  # from another PC: both have to be entered again
-        box = AccountBox(saved.username if saved else "", saved is not None, self.window())
-        if box.exec():
-            password = box.password() or saved.password
-            self._change(self.tr("Could not save the account"),
-                         lambda: self.store.setLogin(entryId, Login(box.username(), password)))
+        except OSError as e:
+            self._showStoreError(self.tr("Could not save the account"), e)
+            return
+        box = AccountBox(saved.username if saved else "", saved is not None, isNew=False,
+                         parent=self.window())
+        try:
+            if box.exec():
+                password = box.password() or saved.password
+                self._change(self.tr("Could not save the account"),
+                             lambda: self.store.setLogin(entryId, Login(box.username(), password)))
+        finally:
+            box.deleteLater()  # with the password in it
 
     def removeAccount(self, entryId):
         box = MessageBox(
@@ -402,16 +472,22 @@ class AccountPanel(QFrame):
         box.yesButton.setText(self.tr("Remove"))
         box.cancelButton.setText(self.tr("Cancel"))
         if box.exec():
-            self.store.remove(entryId)
-            self.rebuild()
+            self._change(self.tr("Could not remove the account"),
+                         lambda: self.store.remove(entryId))
 
     def _change(self, title, action):
         try:
             action()
         except AccountError as e:
             self._showError(title, e.code)
-        else:
-            self.rebuild()
+            return
+        except OSError as e:
+            self._showStoreError(title, e)
+        self.rebuild()
+
+    def _showStoreError(self, title, error):
+        logger.warning(f"account list not changed: {type(error).__name__}", TAG)
+        self._showError(title, "list")
 
     @asyncSlot()
     async def addSignedIn(self):

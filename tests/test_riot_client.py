@@ -1,6 +1,7 @@
 """The Riot Client's file, interface and processes: made-up files, fake answers, no client."""
 import base64
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -85,7 +86,6 @@ class RiotClientTests(unittest.TestCase):
         self.processes = []
         self.enterContext(patch.object(riot_client.psutil, "process_iter",
                                        side_effect=lambda attrs: list(self.processes)))
-        self.enterContext(patch.object(riot_client.psutil, "wait_procs"))
         self.enterContext(patch.object(riot_client, "logger"))
 
     def process(self, name, pid=1, exe="", ends=True):
@@ -124,22 +124,57 @@ class RiotClientTests(unittest.TestCase):
         self.assertEqual(self.client.account()[0], other)
 
     def test_a_game_or_champion_select_is_not_left(self):
-        phase = "GET /lol-gameflow/v1/gameflow-phase"
-        self.assertFalse(self.client.isBusy())
+        phase, wait = "GET /lol-gameflow/v1/gameflow-phase", Mock()
+        self.assertFalse(self.client.isBusy(wait))
         self.answers[phase] = 200, "ChampSelect"
-        self.assertFalse(self.client.isBusy())  # no League client runs
+        self.assertFalse(self.client.isBusy(wait))  # no League client runs
         self.process("LeagueClientUx.exe")
         with patch.object(riot_client, "getPortTokenServerByPidViaPsutil",
                           return_value=("77", "token", "NA")) as arguments:
-            self.assertTrue(self.client.isBusy())
+            self.assertTrue(self.client.isBusy(wait))
             for value, busy in (("ReadyCheck", True), ("InProgress", True), ("Lobby", False),
                                 ("EndOfGame", False), (None, False)):
                 self.answers[phase] = 200, value
-                self.assertEqual(self.client.isBusy(), busy, value)
+                self.assertEqual(self.client.isBusy(wait), busy, value)
             arguments.side_effect = psutil.AccessDenied
-            self.assertFalse(self.client.isBusy())
+            self.assertFalse(self.client.isBusy(wait))
+        wait.assert_not_called()
         self.process("league of legends.exe")
-        self.assertTrue(self.client.isBusy())
+        self.assertTrue(self.client.isBusy(wait))
+
+    def test_every_league_client_is_asked(self):
+        for pid in (1, 2):
+            self.process("LeagueClientUx.exe", pid)
+        phases = {71: "Lobby", 72: "ChampSelect"}
+        asked = []
+
+        def request(port, user, password, method, path):
+            asked.append((port, method))
+            return 200, phases[port]
+
+        with patch.object(riot_client, "getPortTokenServerByPidViaPsutil",
+                          side_effect=lambda pid: (str(70 + pid), "token", "NA")), \
+                patch.object(riot_client, "_request", request):
+            self.assertTrue(self.client.isBusy(Mock()))
+            self.assertEqual(asked, [(71, "GET"), (72, "GET")])
+            asked.clear()
+            self.lockfile.unlink()
+            self.client.close(Mock(side_effect=lambda _: self.processes.clear()))
+            self.assertEqual(asked, [(71, "POST"), (72, "POST")])
+
+    def test_a_league_client_that_does_not_answer_is_not_closed(self):
+        phase = "GET /lol-gameflow/v1/gameflow-phase"
+        process = self.process("LeagueClientUx.exe")
+        with patch.object(riot_client, "getPortTokenServerByPidViaPsutil",
+                          return_value=("77", "token", "NA")):
+            with self.assertRaises(RiotClientError) as caught:
+                self.client.isBusy(Mock())
+            self.assertEqual(caught.exception.code, "silent")
+            # a slow one answers the second time, and one that was just closing is gone
+            late = Mock(side_effect=lambda _: self.answers.update({phase: (200, "Lobby")}))
+            self.assertFalse(self.client.isBusy(late))
+            self.answers.clear()
+            self.assertFalse(self.client.isBusy(lambda _: self.processes.remove(process)))
 
     def test_closing_asks_first_and_ends_only_what_is_left(self):
         wait = Mock()
@@ -158,11 +193,13 @@ class RiotClientTests(unittest.TestCase):
             self.client.close(Mock())
             client.terminate.assert_called_once()
             other.terminate.assert_not_called()
-            self.process("LeagueClient.exe", ends=False)
-            with patch.object(riot_client, "KILL_TIMEOUT", 0.05), \
-                    self.assertRaises(RiotClientError) as caught:
-                self.client.close(Mock())
-        self.assertEqual(caught.exception.code, "close")
+            left = self.process("LeagueClient.exe", ends=False)
+            for error in (None, psutil.AccessDenied):  # it runs as administrator
+                left.terminate.side_effect = error
+                with patch.object(riot_client, "KILL_TIMEOUT", 0.05), \
+                        self.assertRaises(RiotClientError) as caught:
+                    self.client.close(Mock())
+                self.assertEqual(caught.exception.code, "close")
 
     def test_opening_league(self):
         exe, launch = Path("/riot/RiotClientServices.exe"), \
@@ -193,6 +230,15 @@ class RiotClientTests(unittest.TestCase):
         windows.assert_called_once_with({1})
         self.processes.clear()
         self.assertEqual(self.client.windows(exe), [])
+
+    @unittest.skipIf(sys.platform == "win32", "a link needs more rights there")
+    def test_a_client_folder_that_is_a_link(self):
+        home = self.folder.resolve()
+        (home / "real").mkdir()
+        (home / "link").symlink_to(home / "real")
+        self.process("Riot Client.exe", 1, str(home / "real" / "UX" / "Riot Client.exe"))
+        with patch.object(riot_client.platform, "windows_of", return_value=[9]):
+            self.assertEqual(self.client.windows(home / "link" / "RiotClientServices.exe"), [9])
 
     def test_the_sign_in_file_is_replaced_as_a_whole(self):
         self.assertIsNone(self.client.readSignIn())

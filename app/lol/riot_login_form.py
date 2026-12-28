@@ -19,6 +19,7 @@ USERNAME, PASSWORD, REMEMBER = "username", "password", "remember-me"
 SUBMIT_CLASS = "icon-button"  # the button has neither an id nor a name
 
 PAGE_TIMEOUT = 120    # the client may still be updating itself
+PAGE_LATE = 20        # then the user is told: Windows hides the page of a client with more rights
 SETTLE = 0.3          # the page can be drawn once more right after it appears
 TEXT_TIMEOUT = 3
 BUTTON_TIMEOUT = 5
@@ -89,28 +90,32 @@ def _fill(page, login, wait):
     return _until(lambda: _submitButton(page), BUTTON_TIMEOUT, wait)
 
 
-def signIn(windows, login, wait, signedIn):
+def signIn(windows, login, wait, signedIn, missing):
     """True when the button was pressed, False when the user has to sign in by hand or
     `signedIn()` became true meanwhile. `windows()` lists the client's windows; `wait(seconds)`
-    sleeps, and raises when the user stops the switch."""
+    sleeps, and raises when the user stops the switch; `missing()` is called once when the page
+    is late, and it is still filled in after that."""
     try:
         with Automation() as automation:
-            return _signIn(automation, windows, login, wait, signedIn)
+            return _signIn(automation, windows, login, wait, signedIn, missing)
     except AutomationError as e:
         logger.error(f"login page not filled in: {e}", TAG)
         return False
 
 
-def _signIn(automation, windows, login, wait, signedIn):
-    deadline = time.monotonic() + PAGE_TIMEOUT
-    while time.monotonic() < deadline:
+def _signIn(automation, windows, login, wait, signedIn, missing):
+    begin, told = time.monotonic(), False
+    while (passed := time.monotonic() - begin) < PAGE_TIMEOUT:
         if signedIn():
             return False
-        page = _find(automation, windows, wait)
-        if page is None:
-            wait(SETTLE)
-            continue
+        if passed >= PAGE_LATE and not told:
+            told = True
+            missing()
         try:
+            page = _find(automation, windows, wait)
+            if page is None:
+                wait(SETTLE)
+                continue
             button = _fill(page, login, wait)
         except AutomationError as e:
             logger.warning(f"the login page changed: {e}", TAG)

@@ -1034,9 +1034,12 @@ class CareerInterface(SeraphineInterface):
                                   region=opgg_source.parsePlayerId(puuid)[0] if opgg else None)
         if not opgg and saved_players.refresh(puuid, riotId, info['iconId'], rank):
             signalBus.savedPlayersChanged.emit()
-        if not opgg and accounts.store.refresh(puuid, info['name'], info['tagLine'],
-                                               info['iconId'], rank):
-            signalBus.accountsChanged.emit()
+        try:
+            if not opgg and accounts.store.refresh(puuid, info['name'], info['tagLine'],
+                                                   info['iconId'], rank):
+                signalBus.accountsChanged.emit()
+        except OSError as e:  # the list then shows the older name, icon and rank
+            logger.warning(f"account list not updated: {type(e).__name__}", TAG)
         self.tierGraphCard.setPuuid(clientPuuid)
         # the graph draws the rank history stored under a client puuid, and an OP.GG page
         # stores none: without a linked client puuid the card is left out

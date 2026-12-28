@@ -8,7 +8,8 @@ from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QEvent
+from PySide6.QtCore import QEvent, QPointF, Qt
+from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import QApplication, QWidget
 
 from app.common.signals import signalBus
@@ -16,6 +17,7 @@ from app.lol import account_switch, accounts
 from app.lol.account_switch import SwitchError, SwitchStopped
 from app.lol.accounts import AccountStore, Login
 from app.view import account_panel as view
+from app.view import start_interface
 from tests.layout_case import LOCALES, PAGE_WIDTH, LayoutTestCase
 from tests.test_accounts import FIRST, SECOND, fakeProtection
 
@@ -114,6 +116,51 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(FakeSwitch.last.stopped)
         self.bar.error.assert_not_called()
 
+    async def doubleClick(self, entry):
+        """Both clicks go to whatever button is at that place of the row."""
+        row = self.row(entry)
+        self.app.processEvents()
+        shown = row.button if row.button.isVisible() else row.stopButton
+        place = shown.mapTo(self.window, shown.rect().center())
+        for kind in (QEvent.MouseButtonPress, QEvent.MouseButtonRelease,
+                     QEvent.MouseButtonDblClick, QEvent.MouseButtonRelease):
+            await asyncio.sleep(0.05)
+            self.app.processEvents()
+            target = self.window.childAt(place)
+            button = Qt.NoButton if kind == QEvent.MouseButtonRelease else Qt.LeftButton
+            self.app.sendEvent(target, QMouseEvent(
+                kind, QPointF(target.mapFrom(self.window, place)),
+                QPointF(self.window.mapToGlobal(place)), Qt.LeftButton, button, Qt.NoModifier))
+
+    async def test_a_double_click_does_not_press_the_button_that_takes_its_place(self):
+        await self.doubleClick(self.one)
+        await until(lambda: self.panel.isBusy() and FakeSwitch.last.entry == self.one)
+        self.assertFalse(FakeSwitch.last.stopped)
+        first = FakeSwitch.last
+        await self.doubleClick(self.one)
+        await until(lambda: not self.panel.isBusy())
+        self.assertTrue(first.stopped)
+        self.assertIs(FakeSwitch.last, first)
+
+    async def test_a_list_that_cannot_be_read_or_saved(self):
+        self.window.hide()
+        with patch.object(self.store, "entries", side_effect=PermissionError):
+            self.panel.rebuild()
+            self.window.show()  # reads it again
+            self.assertEqual(self.panel.rows, [])
+            self.assertEqual(self.panel.emptyLabel.text(), self.panel.errorText("list"))
+            self.panel.editLogin(self.one)
+            self.bar.error.assert_called_once()
+        self.window.hide()
+        self.window.show()
+        self.assertEqual(self.names(), ["one", "Second#NA1"])
+        self.bar.reset_mock()
+        with patch.object(self.store, "remove", side_effect=PermissionError), \
+                patch.object(view.MessageBox, "exec", return_value=True):
+            self.panel.removeAccount(self.one)
+        self.assertEqual(self.bar.error.call_args.kwargs["content"], self.panel.errorText("list"))
+        self.assertEqual(len(self.panel.rows), 2)
+
     async def test_an_error_is_told_and_logged_by_its_code(self):
         for code in ("busy", "league"):
             self.bar.reset_mock()
@@ -171,6 +218,7 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
         shown = []
 
         def rename(box):
+            self.assertEqual(box.titleLabel.text(), "Edit account")
             shown.append((box.nameEdit.text(), box.passwordEdit.text(),
                           box.passwordEdit.placeholderText()))
             box.nameEdit.setText("uno")
@@ -184,6 +232,9 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
             self.protection.user = b"other"
             self.panel.editLogin(self.one)
             self.assertEqual(shown[-1], ("", "", ""))
+        # no dialog stays behind with what was typed into it
+        self.app.sendPostedEvents(None, QEvent.DeferredDelete)
+        self.assertEqual(self.window.findChildren(view.AccountBox), [])
         with patch.object(view.MessageBox, "exec", return_value=False):
             self.panel.removeAccount(self.one)
             self.assertIsNotNone(self.store.find(self.one))
@@ -193,7 +244,7 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.panel.rows), 2)
 
     async def test_the_password_is_shown_as_dots(self):
-        box = view.AccountBox("one", True, self.window)
+        box = view.AccountBox("one", True, isNew=False, parent=self.window)
         self.addCleanup(box.deleteLater)
         self.assertFalse(box.passwordEdit.isPasswordVisible())
         self.assertTrue(box.yesButton.isEnabled())
@@ -201,8 +252,9 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(box.yesButton.isEnabled())
 
     async def test_every_code_and_stage_has_a_text(self):
-        for code in ("gone", "busy", "missing", "close", "file", "start", "client", "sign-in",
-                     "other-account", "same-account", "league", "full", "same-name"):
+        for code in ("gone", "busy", "missing", "silent", "close", "file", "start", "client",
+                     "sign-in", "other-account", "same-account", "list", "league", "full",
+                     "same-name"):
             self.assertTrue(self.panel.errorText(code))
         for stage in (account_switch.CLOSING, account_switch.STARTING, account_switch.FILLING,
                       account_switch.SIGNING, account_switch.CHECK, account_switch.MANUAL,
@@ -239,6 +291,31 @@ class AccountPanelLayoutTests(LayoutTestCase):
                 self.assertEqual(panel.scrollArea.height(), 5 * 52 + 4 * 6)
                 self.assertGreaterEqual(panel.settingsLink.width(),
                                         panel.settingsLink.sizeHint().width())
+
+
+    def test_the_start_page_reaches_every_account_in_a_low_window(self):
+        fakeProtection(self)
+        store = AccountStore(self.enterContext(tempfile.TemporaryDirectory()))
+        for n in range(view.SHOWN_ROWS):
+            store.add(Login(f"user{n}", "x"))
+        with patch.object(accounts, "store", store), \
+                patch.object(view.AccountPanel, "isSupported", return_value=True):
+            page = start_interface.StartInterface()
+        self.show(page, PAGE_WIDTH)
+        # the page of a 1280x720 window, then with Windows' or our own zoom on a 1080p screen
+        for height in (672, 624, 521, 468):
+            with self.subTest(height=height):
+                page.resize(PAGE_WIDTH, height)
+                self.app.processEvents()
+                panel = page.accountPanel
+                area, link = panel.scrollArea, panel.settingsLink
+                hidden = area.widget().height() - area.viewport().height()
+                self.assertEqual(area.verticalScrollBar().maximum(), max(0, hidden))
+                self.assertGreaterEqual(area.height(), 2 * view.ROW_HEIGHT + view.ROW_SPACING)
+                self.assertLessEqual(area.geometry().bottom(), link.geometry().top())
+                self.assertLessEqual(link.mapTo(page, link.rect().bottomLeft()).y(), height)
+                if height == 672:
+                    self.assertEqual(hidden, 0)
 
 
 if __name__ == "__main__":

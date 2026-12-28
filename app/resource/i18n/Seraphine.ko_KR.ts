@@ -76,7 +76,7 @@
     </message>
     <message>
         <source>Filling in the login page...</source>
-        <translation>로그인 화면을 입력하는 중...</translation>
+        <translation>로그인 화면에 입력하는 중...</translation>
     </message>
     <message>
         <source>Signing in...</source>
@@ -135,8 +135,16 @@
         <translation>이 로그인 정보의 계정은 이미 목록에 있습니다.</translation>
     </message>
     <message>
-        <source>You are signed in, but League did not open. Press Play in the Riot Client.</source>
-        <translation>로그인했지만 LoL이 실행되지 않았습니다. Riot Client에서 &apos;플레이&apos;를 누르세요.</translation>
+        <source>The League client does not answer, so it could be in champion select. Close it yourself and try again.</source>
+        <translation>LoL 클라이언트가 응답하지 않습니다. 챔피언 선택 중일 수 있습니다. 직접 닫은 뒤 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>The account list cannot be read or saved. Try again in a moment.</source>
+        <translation>계정 목록을 읽거나 저장할 수 없습니다. 잠시 후 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>You are signed in, but League has not opened yet. It may still be updating; otherwise press Play in the Riot Client.</source>
+        <translation>로그인했지만 LoL이 아직 실행되지 않았습니다. 업데이트 중일 수 있습니다. 아니라면 Riot Client에서 &apos;플레이&apos;를 누르세요.</translation>
     </message>
     <message>
         <source>The list is full.</source>
@@ -177,6 +185,10 @@
     <message>
         <source>Could not save the account</source>
         <translation>계정을 저장하지 못했습니다</translation>
+    </message>
+    <message>
+        <source>Could not remove the account</source>
+        <translation>계정을 제거하지 못했습니다</translation>
     </message>
     <message>
         <source>Remove this account from the list?</source>

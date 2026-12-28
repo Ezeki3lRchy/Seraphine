@@ -135,8 +135,16 @@
         <translation>このログイン情報のアカウントは既にリストにあります。</translation>
     </message>
     <message>
-        <source>You are signed in, but League did not open. Press Play in the Riot Client.</source>
-        <translation>ログインしましたが、LoL が起動しませんでした。Riot Client で「プレイ」を押してください。</translation>
+        <source>The League client does not answer, so it could be in champion select. Close it yourself and try again.</source>
+        <translation>LoL クライアントが応答しません。チャンピオン選択中の可能性があります。手動で終了してからもう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>The account list cannot be read or saved. Try again in a moment.</source>
+        <translation>アカウントのリストを読み書きできません。しばらくしてからもう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>You are signed in, but League has not opened yet. It may still be updating; otherwise press Play in the Riot Client.</source>
+        <translation>ログインしましたが、LoL はまだ起動していません。更新中の可能性があります。更新中でなければ、Riot Client で「プレイ」を押してください。</translation>
     </message>
     <message>
         <source>The list is full.</source>
@@ -177,6 +185,10 @@
     <message>
         <source>Could not save the account</source>
         <translation>アカウントを保存できませんでした</translation>
+    </message>
+    <message>
+        <source>Could not remove the account</source>
+        <translation>アカウントを削除できませんでした</translation>
     </message>
     <message>
         <source>Remove this account from the list?</source>

@@ -43,12 +43,14 @@ SIGNED_OUT = "signed out"
 REQUEST_TIMEOUT = 3
 QUIT_TIMEOUT = 10   # the client writes its renewed tokens while it closes
 KILL_TIMEOUT = 5
+LEAGUE_ANSWERS = 3  # requests to a League client that does not answer
 FILE_TIMEOUT = 2    # another program (a virus scan) can hold the file for a moment
 
 
 class RiotClientError(Exception):
-    """`code`: "missing" (not installed), "close" (it does not close), "file" (its sign-in file
-    cannot be read or written), "start" (Windows does not start it)"""
+    """`code`: "missing" (not installed), "silent" (League does not say whether it may be closed),
+    "close" (it does not close), "file" (its sign-in file cannot be read or written), "start"
+    (Windows does not start it)"""
 
     def __init__(self, code):
         super().__init__(code)
@@ -206,21 +208,30 @@ class RiotClient:
         return bool(running(("LeagueClient.exe",)))
 
     def _askLeague(self, method, path):
+        """The answer of every League client that runs"""
+        answers = []
         for process in running(("LeagueClientUx.exe",)):
             try:
                 port, token, _ = getPortTokenServerByPidViaPsutil(process.pid)
             except psutil.Error:
                 continue
             if port and token:
-                return _request(int(port), "riot", token, method, path)
-        return None
+                answers.append(_request(int(port), "riot", token, method, path))
+        return answers
 
-    def isBusy(self):
-        """A game runs, or the League client is in a phase that must not be left."""
+    def isBusy(self, wait):
+        """A game runs, or a League client is in a phase that must not be left. `wait` as in
+        close()."""
         if self.isGameRunning():
             return True
-        answer = self._askLeague("GET", "/lol-gameflow/v1/gameflow-phase")
-        return answer is not None and answer[1] in BUSY_PHASES
+        for _ in range(LEAGUE_ANSWERS):
+            answers = self._askLeague("GET", "/lol-gameflow/v1/gameflow-phase")
+            if any(answer and answer[1] in BUSY_PHASES for answer in answers):
+                return True
+            if None not in answers:
+                return False
+            wait(1)
+        raise RiotClientError("silent")
 
     def close(self, wait):
         """Close League and the Riot Client; returns when no process of theirs is left.
@@ -234,15 +245,17 @@ class RiotClient:
         while running(names) and time.monotonic() < deadline:
             wait(0.25)
         deadline = time.monotonic() + KILL_TIMEOUT
+        reason = None
         while left := running(names):
             if time.monotonic() >= deadline:
+                logger.warning(f"processes not ended: {reason}", TAG)
                 raise RiotClientError("close")
             for process in left:
                 try:
                     process.terminate()
                 except psutil.Error as e:
-                    logger.warning(f"process not ended: {type(e).__name__}", TAG)
-            psutil.wait_procs(left, timeout=1)
+                    reason = type(e).__name__
+            wait(0.25)
 
     def start(self, exe):
         try:
@@ -260,10 +273,11 @@ class RiotClient:
     def windows(self, exe):
         """The windows of the installed Riot Client: a program elsewhere on the disk that only has
         the same name is left out, because a password is about to be written into one."""
+        folder = exe.parent.resolve()  # Windows names a process without junctions
         pids = set()
         for process in running(CLIENT_WINDOWS):
             try:
-                if Path(process.exe()).is_relative_to(exe.parent):
+                if Path(process.exe()).is_relative_to(folder):
                     pids.add(process.pid)
             except psutil.Error:
                 continue

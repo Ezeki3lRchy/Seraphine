@@ -135,8 +135,16 @@
         <translation>这个账号已经在列表里。</translation>
     </message>
     <message>
-        <source>You are signed in, but League did not open. Press Play in the Riot Client.</source>
-        <translation>账号已登录，但英雄联盟没有打开。请在 Riot Client 里点“开始游戏”。</translation>
+        <source>The League client does not answer, so it could be in champion select. Close it yourself and try again.</source>
+        <translation>英雄联盟客户端没有回应，可能正在选英雄。请手动关闭后再试。</translation>
+    </message>
+    <message>
+        <source>The account list cannot be read or saved. Try again in a moment.</source>
+        <translation>无法读取或保存账号列表，请稍后再试。</translation>
+    </message>
+    <message>
+        <source>You are signed in, but League has not opened yet. It may still be updating; otherwise press Play in the Riot Client.</source>
+        <translation>账号已登录，但英雄联盟还没有打开。它可能正在更新；如果没有，请在 Riot Client 里点“开始游戏”。</translation>
     </message>
     <message>
         <source>The list is full.</source>
@@ -177,6 +185,10 @@
     <message>
         <source>Could not save the account</source>
         <translation>保存账号失败</translation>
+    </message>
+    <message>
+        <source>Could not remove the account</source>
+        <translation>移除账号失败</translation>
     </message>
     <message>
         <source>Remove this account from the list?</source>

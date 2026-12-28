@@ -78,7 +78,7 @@ class StartInterface(SeraphineInterface):
         # shown only while no client is connected
         self.offlineLabel = QLabel()
         self.pushButton = PushButton()
-        self.accountPanel = AccountPanel()
+        self.accountPanel = AccountPanel(parent=self)
 
         self.vBoxLayout = QVBoxLayout(self)
 
@@ -101,7 +101,7 @@ class StartInterface(SeraphineInterface):
 
         self.vBoxLayout.addWidget(self.processBar)
         self.vBoxLayout.addItem(
-            QSpacerItem(20, 20, QSizePolicy.Minimum, QSizePolicy.Expanding))
+            QSpacerItem(20, 0, QSizePolicy.Minimum, QSizePolicy.Expanding))
         self.vBoxLayout.addWidget(self.label1)
         self.vBoxLayout.addSpacing(20)
         self.vBoxLayout.addWidget(self.pushButton, alignment=Qt.AlignCenter)
@@ -111,7 +111,7 @@ class StartInterface(SeraphineInterface):
         self.vBoxLayout.addWidget(self.offlineLabel)
         self.vBoxLayout.addWidget(self.accountPanel, alignment=Qt.AlignHCenter)
         self.vBoxLayout.addItem(
-            QSpacerItem(20, 20, QSizePolicy.Minimum, QSizePolicy.Expanding))
+            QSpacerItem(20, 0, QSizePolicy.Minimum, QSizePolicy.Expanding))
 
     def __initWidget(self):
         self.pushButton.setSizePolicy(
