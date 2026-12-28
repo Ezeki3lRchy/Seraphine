@@ -17,8 +17,7 @@ from app.common.config import cfg
 from app.common.qfluentwidgets import BodyLabel, MessageBoxBase, PushButton
 from app.common.signals import SignalBus, signalBus
 from app.lol import obs_setup
-from app.view.obs_settings import ObsSettingsCard
-from app.view.setting_interface import SettingInterface
+from app.view.obs_settings import ObsPage, ObsSettingsCard
 
 
 class ObsSettingsTest(unittest.TestCase):
@@ -96,12 +95,12 @@ class ObsSettingsTest(unittest.TestCase):
                     self.assertIs(cfg.get(item), value is True)
 
     def test_consent_is_required_before_accessing_obs(self):
-        page = SettingInterface()
+        page = ObsPage()
         self.addCleanup(page.deleteLater)
         self.addCleanup(page.close)
         self.assertCardFits(page)
         with patch.object(obs_setup, 'enable_server') as enable:
-            page.obsCard.setupButton.click()
+            page.card.setupButton.click()
             QTest.qWait(230)
             dialog = page.findChild(MessageBoxBase)
             self.assertTrue(dialog.isVisible())
@@ -170,7 +169,7 @@ class ObsSettingsTest(unittest.TestCase):
         self.assertFalse(cfg.get(cfg.obsUseLocalSettings))
         self.assertFalse(self.changes)
 
-    def test_automatic_control_warnings_are_visible_outside_settings(self):
+    def test_automatic_control_warnings_are_visible_outside_their_page(self):
         # Other settings pages can still be awaiting Qt's deferred deletion in a full run.
         bus = SignalBus()
         with patch('app.view.obs_settings.signalBus', bus), patch('app.view.obs_settings.InfoBar.warning') as warning:
@@ -200,12 +199,12 @@ class ObsSettingsTest(unittest.TestCase):
         QTest.qWait(130)
 
     def test_connecting_reminds_until_the_player_opens_the_recording_tips(self):
-        page = SettingInterface()
+        page = ObsPage()
         self.addCleanup(page.deleteLater)
         self.addCleanup(page.close)
         page.resize(1000, 800)
         page.show()
-        card = page.obsCard
+        card = page.card
         for state in ('connecting', 'waitObs', 'disconnected', 'auth'):
             card._showStatus(state, '')
         self.assertIsNone(card._tipsBar)
@@ -291,8 +290,8 @@ class ObsSettingsTest(unittest.TestCase):
             self.assertEqual(self.changes, ['secret', ''])
             self.assertEqual(card.password.text(), '')
 
-    def test_expanded_card_fits_settings_layout(self):
-        page = SettingInterface()
+    def test_expanded_card_fits_its_page(self):
+        page = ObsPage()
         self.addCleanup(page.deleteLater)
         self.addCleanup(page.close)
         self.assertCardFits(page)
@@ -301,7 +300,7 @@ class ObsSettingsTest(unittest.TestCase):
         page.resize(1000, 800)
         page.show()
         self.app.processEvents()
-        card = page.obsCard
+        card = page.card
         card.setExpand(True)
         card.expandAni.setCurrentTime(card.expandAni.duration())
         self.app.processEvents()
@@ -320,15 +319,15 @@ class ObsSettingsTest(unittest.TestCase):
                 topLeft = widget.mapTo(card.viewport(), widget.rect().topLeft())
                 self.assertTrue(card.viewport().rect().contains(widget.rect().translated(topLeft)))
 
-    def test_translated_card_in_settings_page(self):
+    def test_translated_card_on_its_page(self):
         translator = QTranslator()
         self.assertTrue(translator.load('Seraphine.zh_CN', './app/resource/i18n'))
         self.app.installTranslator(translator)
         self.addCleanup(self.app.removeTranslator, translator)
-        page = SettingInterface()
+        page = ObsPage()
         self.addCleanup(page.deleteLater)
         self.addCleanup(page.close)
-        card = page.obsCard
+        card = page.card
         self.assertCardFits(page)
         self.assertEqual(card.card.titleLabel.text(), 'OBS 录像')
         self.assertEqual(card.setupButton.text(), '一键配置 OBS')

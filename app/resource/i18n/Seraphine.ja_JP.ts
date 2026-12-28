@@ -376,50 +376,14 @@ If champions set by lane are not available, default settings will be used.</sour
     </message>
 </context>
 <context>
-    <name>AuxiliaryInterface</name>
+    <name>AutomationInterface</name>
     <message>
-        <source>Auxiliary Functions</source>
-        <translation>便利機能</translation>
+        <source>Automation</source>
+        <translation>自動化</translation>
     </message>
     <message>
-        <source>Profile</source>
-        <translation>プロフィール</translation>
-    </message>
-    <message>
-        <source>Game</source>
-        <translation>ゲーム</translation>
-    </message>
-    <message>
-        <source>Ban / Pick</source>
-        <translation>チャンピオン選択</translation>
-    </message>
-    <message>
-        <source>Ready check and champion select</source>
-        <translation>マッチの承諾とチャンピオン選択</translation>
-    </message>
-    <message>
-        <source>Matchmaking and post-game</source>
-        <translation>マッチ検索と試合後の操作</translation>
-    </message>
-    <message>
-        <source>Overlays</source>
-        <translation>オーバーレイ</translation>
-    </message>
-    <message>
-        <source>In-game panels</source>
-        <translation>ゲーム内パネル</translation>
-    </message>
-    <message>
-        <source>Profile and chat</source>
-        <translation>プロフィールとチャット</translation>
-    </message>
-    <message>
-        <source>Client</source>
-        <translation>クライアント</translation>
-    </message>
-    <message>
-        <source>Client tools</source>
-        <translation>クライアントツール</translation>
+        <source>Auto accept</source>
+        <translation>マッチの自動承諾</translation>
     </message>
     <message>
         <source>Accept a match after the delay you choose</source>
@@ -434,12 +398,32 @@ If champions set by lane are not available, default settings will be used.</sour
         <translation>チャンピオン選択時にピック順やチャンピオンの交換を承諾します</translation>
     </message>
     <message>
+        <source>Auto select champion</source>
+        <translation>チャンピオンの自動仮選択</translation>
+    </message>
+    <message>
         <source>Pick your preferred champion when your turn starts</source>
         <translation>自分の番になったら希望のチャンピオンを選択します</translation>
     </message>
     <message>
+        <source>Auto ban champion</source>
+        <translation>チャンピオンの自動BAN</translation>
+    </message>
+    <message>
         <source>Ban your preferred champion when the ban phase starts</source>
         <translation>BANフェーズが始まったら指定したチャンピオンをBANします</translation>
+    </message>
+    <message>
+        <source>Ready check and champion select</source>
+        <translation>マッチの承諾とチャンピオン選択</translation>
+    </message>
+    <message>
+        <source>Auto reconnect</source>
+        <translation>自動再接続</translation>
+    </message>
+    <message>
+        <source>Automatically reconnect when disconnected</source>
+        <translation>切断されたときに自動で再接続します</translation>
     </message>
     <message>
         <source>Auto honor</source>
@@ -458,150 +442,19 @@ If champions set by lane are not available, default settings will be used.</sour
         <translation>試合後にロビーに戻ります。名誉投票がある場合は自動投票が必要なことがあります。</translation>
     </message>
     <message>
-        <source>Item value overlay</source>
-        <translation>アイテム価値オーバーレイ</translation>
+        <source>Matchmaking and post-game</source>
+        <translation>マッチ検索と試合後の操作</translation>
     </message>
     <message>
-        <source>In game, a small window over the game shows the item value difference (total cost of held items); borderless or windowed mode only</source>
-        <translation type="vanished">試合中に所持アイテムの合計価格の差を小さなウィンドウで表示します。ボーダーレスまたはウィンドウモードでのみ使用できます</translation>
+        <source>Chat</source>
+        <translation>チャット</translation>
     </message>
+</context>
+<context>
+    <name>BackToLobbyCard</name>
     <message>
-        <source>Item value overlay opacity</source>
-        <translation>オーバーレイの不透明度</translation>
-    </message>
-    <message>
-        <source>Opacity of the item value overlay, in percent</source>
-        <translation>アイテム価値オーバーレイの不透明度（%）</translation>
-    </message>
-    <message>
-        <source>Lock item value overlay</source>
-        <translation>オーバーレイの位置を固定</translation>
-    </message>
-    <message>
-        <source>Lock the overlay&apos;s position and let clicks pass through it to the game</source>
-        <translation>位置を固定し、オーバーレイ越しにゲームをクリックできるようにします</translation>
-    </message>
-    <message>
-        <source>Cooldown ledger</source>
-        <translation>クールダウン管理</translation>
-    </message>
-    <message>
-        <source>On Summoner&apos;s Rift, shows one row per enemy. Click an ability, summoner spell or item you see used to time its usual cooldown.
-You start every timer yourself; nothing is detected. Times are approximate: they use the level and items you last saw.</source>
-        <translation>サモナーズリフトで敵ごとに1行表示。使用されたスキル、サモナースペル、アイテムをクリックして計測します。
-自動検出はなく、タイマーは手動です。通常のクールダウンは最後に見たレベルとアイテムから推定します。</translation>
-    </message>
-    <message>
-        <source>Cooldown ledger size</source>
-        <translation>クールダウン管理のサイズ</translation>
-    </message>
-    <message>
-        <source>Size of the cooldown ledger panel, in percent of its normal size</source>
-        <translation>クールダウン管理パネルのサイズを標準サイズに対する割合で指定します</translation>
-    </message>
-    <message>
-        <source>Online status</source>
-        <translation>ステータスメッセージ</translation>
-    </message>
-    <message>
-        <source>Set your profile online status</source>
-        <translation>プロフィールのステータスメッセージを変更します</translation>
-    </message>
-    <message>
-        <source>Profile background</source>
-        <translation>プロフィール背景</translation>
-    </message>
-    <message>
-        <source>Set your profile background skin</source>
-        <translation>プロフィールの背景に使うスキンを選びます</translation>
-    </message>
-    <message>
-        <source>Profile tier</source>
-        <translation>表示ランク</translation>
-    </message>
-    <message>
-        <source>Set your tier showed in your profile card</source>
-        <translation>プロフィールカードに表示するランクを設定します</translation>
-    </message>
-    <message>
-        <source>Online Availability</source>
-        <translation>オンライン状態</translation>
-    </message>
-    <message>
-        <source>Set your online Availability</source>
-        <translation>オンライン状態を変更します</translation>
-    </message>
-    <message>
-        <source>Remove challenge tokens</source>
-        <translation>チャレンジトークンを外す</translation>
-    </message>
-    <message>
-        <source>Remove all challenge tokens from your profile</source>
-        <translation>プロフィールのチャレンジトークンをすべて外します</translation>
-    </message>
-    <message>
-        <source>Remove prestige crest</source>
-        <translation>アイコンの枠を外す</translation>
-    </message>
-    <message>
-        <source>Remove prestige crest from your profile icon (need your summoner level &gt;= 525)</source>
-        <translation>サモナーアイコンの枠を外します（サモナーレベル525以上）</translation>
-    </message>
-    <message>
-        <source>Show the team lead over time and rank all players by item value in borderless or windowed mode</source>
-        <translation>ボーダーレスまたはウィンドウモードで、両チームの差の推移と全員のアイテム価値ランキングを表示します</translation>
-    </message>
-    <message>
-        <source>Fix client window</source>
-        <translation>ウィンドウサイズを修復</translation>
-    </message>
-    <message>
-        <source>Fix incorrect client window size caused by DirectX 9 (need UAC)</source>
-        <translation>DirectX 9 によるウィンドウサイズの不具合を修復します（管理者権限が必要）</translation>
-    </message>
-    <message>
-        <source>Restart client</source>
-        <translation>クライアントを再起動</translation>
-    </message>
-    <message>
-        <source>Restart the LOL client without re queuing</source>
-        <translation>待ち列に並び直さずに LoL クライアントを再起動します</translation>
-    </message>
-    <message>
-        <source>Create 5v5 practice lobby</source>
-        <translation>5対5の練習ロビーを作成</translation>
-    </message>
-    <message>
-        <source>Only bots can be added to the lobby</source>
-        <translation>ロビーにはボットのみ追加できます</translation>
-    </message>
-    <message>
-        <source>Auto reconnect</source>
-        <translation>自動再接続</translation>
-    </message>
-    <message>
-        <source>Automatically reconnect when disconnected</source>
-        <translation>切断されたときに自動で再接続します</translation>
-    </message>
-    <message>
-        <source>Spectate</source>
-        <translation>観戦</translation>
-    </message>
-    <message>
-        <source>Spectate live game of summoner in the same environment</source>
-        <translation>同じサーバーのプレイヤーの試合を観戦します</translation>
-    </message>
-    <message>
-        <source>Auto accept</source>
-        <translation>マッチの自動承諾</translation>
-    </message>
-    <message>
-        <source>Auto select champion</source>
-        <translation>チャンピオンの自動仮選択</translation>
-    </message>
-    <message>
-        <source>Auto ban champion</source>
-        <translation>チャンピオンの自動BAN</translation>
+        <source>Back</source>
+        <translation>戻る</translation>
     </message>
 </context>
 <context>
@@ -1438,6 +1291,113 @@ OP.GGには中国サーバーのデータがありません。</translation>
     <message>
         <source>Search</source>
         <translation>検索</translation>
+    </message>
+</context>
+<context>
+    <name>ClientToolsInterface</name>
+    <message>
+        <source>Client tools</source>
+        <translation>クライアントツール</translation>
+    </message>
+    <message>
+        <source>Online Availability</source>
+        <translation>オンライン状態</translation>
+    </message>
+    <message>
+        <source>Set your online Availability</source>
+        <translation>オンライン状態を変更します</translation>
+    </message>
+    <message>
+        <source>Profile background</source>
+        <translation>プロフィール背景</translation>
+    </message>
+    <message>
+        <source>Set your profile background skin</source>
+        <translation>プロフィールの背景に使うスキンを選びます</translation>
+    </message>
+    <message>
+        <source>Profile tier</source>
+        <translation>表示ランク</translation>
+    </message>
+    <message>
+        <source>Set your tier showed in your profile card</source>
+        <translation>プロフィールカードに表示するランクを設定します</translation>
+    </message>
+    <message>
+        <source>Remove challenge tokens</source>
+        <translation>チャレンジトークンを外す</translation>
+    </message>
+    <message>
+        <source>Remove all challenge tokens from your profile</source>
+        <translation>プロフィールのチャレンジトークンをすべて外します</translation>
+    </message>
+    <message>
+        <source>Remove prestige crest</source>
+        <translation>アイコンの枠を外す</translation>
+    </message>
+    <message>
+        <source>Remove prestige crest from your profile icon (need your summoner level &gt;= 525)</source>
+        <translation>サモナーアイコンの枠を外します（サモナーレベル525以上）</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>プロフィール</translation>
+    </message>
+    <message>
+        <source>Create 5v5 practice lobby</source>
+        <translation>5対5の練習ロビーを作成</translation>
+    </message>
+    <message>
+        <source>Only bots can be added to the lobby</source>
+        <translation>ロビーにはボットのみ追加できます</translation>
+    </message>
+    <message>
+        <source>Spectate</source>
+        <translation>観戦</translation>
+    </message>
+    <message>
+        <source>Spectate live game of summoner in the same environment</source>
+        <translation>同じサーバーのプレイヤーの試合を観戦します</translation>
+    </message>
+    <message>
+        <source>Lobby and spectating</source>
+        <translation>ロビーと観戦</translation>
+    </message>
+    <message>
+        <source>Back to Lobby</source>
+        <translation>ロビーに戻る</translation>
+    </message>
+    <message>
+        <source>Leave a post-game screen that never finishes loading</source>
+        <translation>読み込みが終わらない試合後の画面を閉じます</translation>
+    </message>
+    <message>
+        <source>Fix client window</source>
+        <translation>ウィンドウサイズを修復</translation>
+    </message>
+    <message>
+        <source>Fix incorrect client window size caused by DirectX 9 (need UAC)</source>
+        <translation>DirectX 9 によるウィンドウサイズの不具合を修復します（管理者権限が必要）</translation>
+    </message>
+    <message>
+        <source>Restart client</source>
+        <translation>クライアントを再起動</translation>
+    </message>
+    <message>
+        <source>Restart the LOL client without re queuing</source>
+        <translation>待ち列に並び直さずに LoL クライアントを再起動します</translation>
+    </message>
+    <message>
+        <source>Client problems</source>
+        <translation>クライアントの不具合</translation>
+    </message>
+    <message>
+        <source>Online status</source>
+        <translation>ステータスメッセージ</translation>
+    </message>
+    <message>
+        <source>Set your profile online status</source>
+        <translation>プロフィールのステータスメッセージを変更します</translation>
     </message>
 </context>
 <context>
@@ -3384,14 +3344,6 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <translation>試合情報</translation>
     </message>
     <message>
-        <source>Auxiliary Functions</source>
-        <translation>便利機能</translation>
-    </message>
-    <message>
-        <source>Back to Lobby</source>
-        <translation>ロビーに戻る</translation>
-    </message>
-    <message>
         <source>Notice</source>
         <translation>お知らせ</translation>
     </message>
@@ -3639,6 +3591,18 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <source>Media library</source>
         <translation>メディアライブラリ</translation>
     </message>
+    <message>
+        <source>Automation</source>
+        <translation>自動化</translation>
+    </message>
+    <message>
+        <source>Overlays</source>
+        <translation>オーバーレイ</translation>
+    </message>
+    <message>
+        <source>Client tools</source>
+        <translation>クライアントツール</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -3746,6 +3710,17 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     <message>
         <source>Ok</source>
         <translation>了解</translation>
+    </message>
+</context>
+<context>
+    <name>ObsPage</name>
+    <message>
+        <source>Back to library</source>
+        <translation>ライブラリに戻る</translation>
+    </message>
+    <message>
+        <source>OBS recordings</source>
+        <translation>OBS 録画</translation>
     </message>
 </context>
 <context>
@@ -3937,6 +3912,75 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     <message>
         <source>Games</source>
         <translation>試合数</translation>
+    </message>
+</context>
+<context>
+    <name>OverlaysInterface</name>
+    <message>
+        <source>Overlays</source>
+        <translation>オーバーレイ</translation>
+    </message>
+    <message>
+        <source>Item value overlay</source>
+        <translation>アイテム価値オーバーレイ</translation>
+    </message>
+    <message>
+        <source>Show the team lead over time and rank all players by item value in borderless or windowed mode</source>
+        <translation>ボーダーレスまたはウィンドウモードで、両チームの差の推移と全員のアイテム価値ランキングを表示します</translation>
+    </message>
+    <message>
+        <source>Item value overlay opacity</source>
+        <translation>オーバーレイの不透明度</translation>
+    </message>
+    <message>
+        <source>Opacity of the item value overlay, in percent</source>
+        <translation>アイテム価値オーバーレイの不透明度（%）</translation>
+    </message>
+    <message>
+        <source>Lock item value overlay</source>
+        <translation>オーバーレイの位置を固定</translation>
+    </message>
+    <message>
+        <source>Lock the overlay&apos;s position and let clicks pass through it to the game</source>
+        <translation>位置を固定し、オーバーレイ越しにゲームをクリックできるようにします</translation>
+    </message>
+    <message>
+        <source>Cooldown ledger</source>
+        <translation>クールダウン管理</translation>
+    </message>
+    <message>
+        <source>On Summoner&apos;s Rift, shows one row per enemy. Click an ability, summoner spell or item you see used to time its usual cooldown.
+You start every timer yourself; nothing is detected. Times are approximate: they use the level and items you last saw.</source>
+        <translation>サモナーズリフトで敵ごとに1行表示。使用されたスキル、サモナースペル、アイテムをクリックして計測します。
+自動検出はなく、タイマーは手動です。通常のクールダウンは最後に見たレベルとアイテムから推定します。</translation>
+    </message>
+    <message>
+        <source>Cooldown ledger size</source>
+        <translation>クールダウン管理のサイズ</translation>
+    </message>
+    <message>
+        <source>Size of the cooldown ledger panel, in percent of its normal size</source>
+        <translation>クールダウン管理パネルのサイズを標準サイズに対する割合で指定します</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window automatically</source>
+        <translation>OP.GGを自動表示</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window automatically when champion selection starts</source>
+        <translation>チャンピオン選択開始時にOP.GGを自動で表示します</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window on top</source>
+        <translation>OP.GGを最前面に表示</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window in front of other windows while selecting champions</source>
+        <translation>チャンピオン選択中はOP.GGを他のウィンドウの手前に表示します</translation>
+    </message>
+    <message>
+        <source>OP.GG window</source>
+        <translation>OP.GGウィンドウ</translation>
     </message>
 </context>
 <context>
@@ -5174,10 +5218,6 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <translation>設定</translation>
     </message>
     <message>
-        <source>Functions</source>
-        <translation>機能</translation>
-    </message>
-    <message>
         <source>LCU API concurrency number</source>
         <translation>LCU APIの同時リクエスト数</translation>
     </message>
@@ -5210,40 +5250,12 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <translation>試合情報には現在のモードの履歴のみ表示します（ソロ／デュオ、フレックス、ARAMなど）</translation>
     </message>
     <message>
-        <source>Show tier in game information</source>
-        <translation>試合情報にランクを表示</translation>
-    </message>
-    <message>
-        <source>Show tier icon in game information interface. Enabling this option affects APP&apos;s performance</source>
-        <translation>試合情報にランクアイコンを表示します。読み込みが遅くなる場合があります</translation>
-    </message>
-    <message>
         <source>Reserve Game Information interface</source>
         <translation>試合情報を保持</translation>
     </message>
     <message>
         <source>Reserve Game Information interface until the next champion selection starts</source>
         <translation>次のチャンピオン選択開始まで前の試合情報を保持します</translation>
-    </message>
-    <message>
-        <source>OP.GG</source>
-        <translation>OP.GG</translation>
-    </message>
-    <message>
-        <source>Show OP.GG window automatically</source>
-        <translation>OP.GGを自動表示</translation>
-    </message>
-    <message>
-        <source>Show OP.GG window automatically when champion selection starts</source>
-        <translation>チャンピオン選択開始時にOP.GGを自動で表示します</translation>
-    </message>
-    <message>
-        <source>Show OP.GG window on top</source>
-        <translation>OP.GGを最前面に表示</translation>
-    </message>
-    <message>
-        <source>Show OP.GG window in front of other windows while selecting champions</source>
-        <translation>チャンピオン選択中はOP.GGを他のウィンドウの手前に表示します</translation>
     </message>
     <message>
         <source>General</source>
@@ -5268,10 +5280,6 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     <message>
         <source>Show Seraphine window minimized when it starts</source>
         <translation>Seraphineの起動時にウィンドウを最小化します</translation>
-    </message>
-    <message>
-        <source>Log</source>
-        <translation>ログ</translation>
     </message>
     <message>
         <source>Log Level</source>
@@ -5510,6 +5518,22 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Confirm delete</source>
         <translation>削除する</translation>
+    </message>
+    <message>
+        <source>Match history</source>
+        <translation>戦績</translation>
+    </message>
+    <message>
+        <source>Career</source>
+        <translation>戦績</translation>
+    </message>
+    <message>
+        <source>Game Information</source>
+        <translation>試合情報</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>詳細設定</translation>
     </message>
 </context>
 <context>
@@ -7015,12 +7039,20 @@ Mac：Apple</translation>
         <translation>録画はここに表示されます</translation>
     </message>
     <message>
-        <source>Link OBS in Settings or add an existing video. You can review it without the game client.</source>
-        <translation>設定で OBS に接続するか、既存の動画を追加してください。ゲームクライアントなしで振り返ることができます。</translation>
-    </message>
-    <message>
         <source>Delete</source>
         <translation>削除</translation>
+    </message>
+    <message>
+        <source>OBS recordings</source>
+        <translation>OBS 録画</translation>
+    </message>
+    <message>
+        <source>Set up OBS</source>
+        <translation>OBS を自動設定</translation>
+    </message>
+    <message>
+        <source>Record your matches with OBS or add an existing video. You can review it without the game client.</source>
+        <translation>OBS で試合を録画するか、既存の動画を追加してください。ゲームクライアントなしで振り返ることができます。</translation>
     </message>
 </context>
 <context>

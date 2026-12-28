@@ -7,7 +7,8 @@ from PySide6.QtWidgets import QSpinBox, QStyle, QStyleOptionButton
 
 from app.components.multi_lol_path_setting import PathDraggableWidget
 from app.lol.recording_review import Games, Profile
-from app.view.auxiliary_interface import AuxiliaryInterface
+from app.view.automation_interface import AutomationInterface
+from app.view.obs_settings import ObsPage
 from app.view.review_catalog import ReviewCatalog
 from app.view.setting_interface import SettingInterface
 from app.view.start_interface import StartInterface
@@ -50,15 +51,17 @@ class SettingsMediaLayoutTest(LayoutTestCase):
         self.assertIn("Live2", row.label.toolTip())
 
     def test_numeric_values_fit_after_expansion_and_restyling(self):
-        settings, auxiliary = SettingInterface(), AuxiliaryInterface()
-        self.show(settings, PAGE_WIDTH)
-        self.show(auxiliary, PAGE_WIDTH)
+        settings, automation, obs = SettingInterface(), AutomationInterface(), ObsPage()
+        for page in (settings, automation, obs):
+            self.show(page, PAGE_WIDTH)
         for page, section, names, count in (
-            (settings, "functions", ("apiConcurrencyCount", "careerGamesCount", "obsCard"), 3),
-            (auxiliary, "bp", ("autoAcceptMatchingCard", "autoBanChampionsCard"), 2),
-            (auxiliary, "game", ("autoMatchmakingCard",), 3),
+            (settings, "general", ("apiConcurrencyCount",), 1),
+            (settings, "history", ("careerGamesCount",), 1),
+            (automation, "", ("autoAcceptMatchingCard", "autoBanChampionsCard", "autoMatchmakingCard"), 5),
+            (obs, "", ("card",), 1),
         ):
-            page.tabs.setCurrentItem(section)
+            if section:
+                page.tabs.setCurrentItem(section)
             self.app.processEvents()
             boxes = []
             for name in names:
@@ -80,7 +83,7 @@ class SettingsMediaLayoutTest(LayoutTestCase):
                         self.assertTrue(box.rect().contains(edit.geometry()))
                         self.assertFalse(edit.geometry().intersects(box.upButton.geometry()))
                         self.assertFalse(edit.geometry().intersects(box.downButton.geometry()))
-            if section == "functions":
+            if section == "general":
                 box = settings.apiConcurrencyCount.lineEdit
                 box.selectAll()
                 QTest.keyClicks(box, "17")

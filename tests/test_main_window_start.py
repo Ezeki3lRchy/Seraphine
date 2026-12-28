@@ -60,18 +60,32 @@ with patch.object(main.WindowFitter, 'fit') as fit:
 fit.assert_called_once_with()
 assert cfg.get(cfg.windowSize) == WINDOW_SIZES[0], cfg.get(cfg.windowSize)
 print('size chosen', flush=True)
+
+# every page is in the sidebar, in this order, and opens
+items = window.navigationInterface.panel.items
+scroll = window.navigationInterface.panel.scrollLayout
+texts = [w.text() for i in range(scroll.count()) if hasattr(w := scroll.itemAt(i).widget(), 'text')]
+assert texts == ['Start', 'Career', 'Search', 'Saved players', 'Game Information', 'Media library',
+                 'Automation', 'Overlays', 'Game settings', 'Client tools'], texts
+for name in ('automation', 'overlays', 'clientTools'):
+    page = getattr(window, f'{name}Interface')
+    assert not page.groups, name
+    items[f'{name}Interface'].widget.clicked.emit(True)
+    app.processEvents()
+    assert window.stackedWidget.currentWidget() is page and page.groups[0].isVisible(), name
+print('pages opened', flush=True)
 os._exit(0)
 """
 
 
 class MainWindowStartTest(unittest.TestCase):
-    def test_the_main_window_starts_and_takes_a_size_from_the_settings(self):
+    def test_the_main_window_starts_and_takes_a_size_and_opens_its_pages(self):
         with tempfile.TemporaryDirectory() as home:
             env = dict(os.environ, QT_QPA_PLATFORM='offscreen', SERAPHINE_CONFIG_DIR=home, APPDATA=home,
                        HOME=home, USERPROFILE=home, PYTHONIOENCODING='utf-8')
             r = subprocess.run([sys.executable, '-X', 'faulthandler', '-c', START], cwd=ROOT, env=env,
                                capture_output=True, encoding='utf-8', errors='replace', timeout=120)
-        self.assertEqual(r.stdout.splitlines()[-2:], ['started', 'size chosen'], r.stdout[-2000:] + r.stderr[-4000:])
+        self.assertEqual(r.stdout.splitlines()[-3:], ['started', 'size chosen', 'pages opened'], r.stdout[-2000:] + r.stderr[-4000:])
         self.assertEqual(r.returncode, 0, r.stderr[-4000:])
 
 

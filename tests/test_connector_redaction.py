@@ -67,7 +67,7 @@ class RedactionTest(unittest.TestCase):
         call = PastRequest("getSomething", {}, {})
         call.response = LeakyError()
         fake = SimpleNamespace(searchInterface='s', gameInfoInterface='g', careerInterface='c',
-                               auxiliaryFuncInterface='a', settingInterface='t')
+                               automationInterface='a', settingInterface='t')
         with mock.patch.object(connector, 'callStack', [call]):
             mw.MainWindow._MainWindow__logExceptionDiagnostics(fake, "Traceback ...")
         self.assertTrue(any('getSomething' in r for r in LOG_RECORDS))

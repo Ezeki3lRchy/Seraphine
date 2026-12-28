@@ -364,7 +364,7 @@ class CardRowTest(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def card(self, hideItem):
-        from app.view.auxiliary_interface import AutoAcceptMatchingCard
+        from app.view.automation_interface import AutoAcceptMatchingCard
         card = AutoAcceptMatchingCard(
             "Auto accept", "", cfg.enableAutoAcceptMatching,
             cfg.autoAcceptMatchingDelay, hideConfigItem=hideItem)
@@ -379,7 +379,7 @@ class CardRowTest(unittest.TestCase):
 
         card = self.card(cfg.hideClientOnReadyCheck)
         self.assertFalse(card.hideSwitch.isChecked())
-        with mock.patch('app.view.auxiliary_interface.qconfig.set') as setter:
+        with mock.patch('app.view.automation_interface.qconfig.set') as setter:
             card.hideSwitch.setChecked(True)
         setter.assert_called_once_with(cfg.hideClientOnReadyCheck, True)
 
@@ -390,8 +390,8 @@ class CardRowTest(unittest.TestCase):
 
     def test_page_has_the_row_on_windows_only(self):
         import inspect
-        from app.view import auxiliary_interface as ai
-        source = inspect.getsource(ai.AuxiliaryInterface)
+        from app.view import automation_interface as ai
+        source = inspect.getsource(ai.AutomationInterface)
         self.assertIn(
             "hideConfigItem=cfg.hideClientOnReadyCheck if platform.IS_WINDOWS else None",
             source)

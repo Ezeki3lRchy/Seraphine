@@ -376,50 +376,14 @@ If champions set by lane are not available, default settings will be used.</sour
     </message>
 </context>
 <context>
-    <name>AuxiliaryInterface</name>
+    <name>AutomationInterface</name>
     <message>
-        <source>Auxiliary Functions</source>
-        <translation>편의 기능</translation>
+        <source>Automation</source>
+        <translation>자동화</translation>
     </message>
     <message>
-        <source>Profile</source>
-        <translation>프로필</translation>
-    </message>
-    <message>
-        <source>Game</source>
-        <translation>게임</translation>
-    </message>
-    <message>
-        <source>Ban / Pick</source>
-        <translation>챔피언 선택</translation>
-    </message>
-    <message>
-        <source>Ready check and champion select</source>
-        <translation>대전 수락 및 챔피언 선택</translation>
-    </message>
-    <message>
-        <source>Matchmaking and post-game</source>
-        <translation>대전 검색 및 게임 종료 후 동작</translation>
-    </message>
-    <message>
-        <source>Overlays</source>
-        <translation>오버레이</translation>
-    </message>
-    <message>
-        <source>In-game panels</source>
-        <translation>게임 내 패널</translation>
-    </message>
-    <message>
-        <source>Profile and chat</source>
-        <translation>프로필 및 채팅</translation>
-    </message>
-    <message>
-        <source>Client</source>
-        <translation>클라이언트</translation>
-    </message>
-    <message>
-        <source>Client tools</source>
-        <translation>클라이언트 도구</translation>
+        <source>Auto accept</source>
+        <translation>대전 자동 수락</translation>
     </message>
     <message>
         <source>Accept a match after the delay you choose</source>
@@ -434,12 +398,32 @@ If champions set by lane are not available, default settings will be used.</sour
         <translation>챔피언 선택 중 선택 순서 또는 챔피언 교환을 수락합니다</translation>
     </message>
     <message>
+        <source>Auto select champion</source>
+        <translation>챔피언 자동 사전 선택</translation>
+    </message>
+    <message>
         <source>Pick your preferred champion when your turn starts</source>
         <translation>내 차례가 되면 원하는 챔피언을 선택합니다</translation>
     </message>
     <message>
+        <source>Auto ban champion</source>
+        <translation>챔피언 자동 금지</translation>
+    </message>
+    <message>
         <source>Ban your preferred champion when the ban phase starts</source>
         <translation>금지 단계가 시작되면 지정한 챔피언을 금지합니다</translation>
+    </message>
+    <message>
+        <source>Ready check and champion select</source>
+        <translation>대전 수락 및 챔피언 선택</translation>
+    </message>
+    <message>
+        <source>Auto reconnect</source>
+        <translation>자동 재접속</translation>
+    </message>
+    <message>
+        <source>Automatically reconnect when disconnected</source>
+        <translation>연결이 끊기면 자동으로 다시 접속합니다</translation>
     </message>
     <message>
         <source>Auto honor</source>
@@ -458,150 +442,19 @@ If champions set by lane are not available, default settings will be used.</sour
         <translation>게임 종료 후 로비로 돌아갑니다. 명예 투표가 있으면 자동 명예 투표를 켜야 할 수 있습니다.</translation>
     </message>
     <message>
-        <source>Item value overlay</source>
-        <translation>아이템 가치 오버레이</translation>
+        <source>Matchmaking and post-game</source>
+        <translation>대전 검색 및 게임 종료 후 동작</translation>
     </message>
     <message>
-        <source>In game, a small window over the game shows the item value difference (total cost of held items); borderless or windowed mode only</source>
-        <translation type="vanished">게임 중 보유 아이템 총가격 차이를 작은 창에 표시합니다. 테두리 없음 또는 창 모드에서만 사용할 수 있습니다</translation>
+        <source>Chat</source>
+        <translation>채팅</translation>
     </message>
+</context>
+<context>
+    <name>BackToLobbyCard</name>
     <message>
-        <source>Item value overlay opacity</source>
-        <translation>아이템 가치 오버레이 불투명도</translation>
-    </message>
-    <message>
-        <source>Opacity of the item value overlay, in percent</source>
-        <translation>아이템 가치 오버레이의 불투명도(%)</translation>
-    </message>
-    <message>
-        <source>Lock item value overlay</source>
-        <translation>아이템 가치 오버레이 잠금</translation>
-    </message>
-    <message>
-        <source>Lock the overlay&apos;s position and let clicks pass through it to the game</source>
-        <translation>위치를 고정하고 클릭이 오버레이를 통과해 게임에 전달되도록 합니다</translation>
-    </message>
-    <message>
-        <source>Cooldown ledger</source>
-        <translation>재사용 대기시간</translation>
-    </message>
-    <message>
-        <source>On Summoner&apos;s Rift, shows one row per enemy. Click an ability, summoner spell or item you see used to time its usual cooldown.
-You start every timer yourself; nothing is detected. Times are approximate: they use the level and items you last saw.</source>
-        <translation>소환사의 협곡에서 적마다 한 줄씩 표시합니다. 사용한 스킬, 소환사 주문, 아이템을 클릭해 재사용 대기시간을 잽니다.
-자동 감지 없이 직접 타이머를 시작합니다. 시간은 마지막으로 확인한 레벨과 아이템에 따른 추정치입니다.</translation>
-    </message>
-    <message>
-        <source>Cooldown ledger size</source>
-        <translation>재사용 대기시간 패널 크기</translation>
-    </message>
-    <message>
-        <source>Size of the cooldown ledger panel, in percent of its normal size</source>
-        <translation>기본 크기 대비 재사용 대기시간 패널의 크기를 백분율로 설정합니다</translation>
-    </message>
-    <message>
-        <source>Online status</source>
-        <translation>상태 메시지</translation>
-    </message>
-    <message>
-        <source>Set your profile online status</source>
-        <translation>프로필에 표시할 상태 메시지를 설정합니다</translation>
-    </message>
-    <message>
-        <source>Profile background</source>
-        <translation>프로필 배경</translation>
-    </message>
-    <message>
-        <source>Set your profile background skin</source>
-        <translation>프로필 배경으로 사용할 스킨을 선택합니다</translation>
-    </message>
-    <message>
-        <source>Profile tier</source>
-        <translation>프로필 티어</translation>
-    </message>
-    <message>
-        <source>Set your tier showed in your profile card</source>
-        <translation>프로필 카드에 표시할 티어를 설정합니다</translation>
-    </message>
-    <message>
-        <source>Online Availability</source>
-        <translation>접속 상태</translation>
-    </message>
-    <message>
-        <source>Set your online Availability</source>
-        <translation>접속 상태를 변경합니다</translation>
-    </message>
-    <message>
-        <source>Remove challenge tokens</source>
-        <translation>도전과제 토큰 해제</translation>
-    </message>
-    <message>
-        <source>Remove all challenge tokens from your profile</source>
-        <translation>프로필에서 모든 도전과제 토큰을 해제합니다</translation>
-    </message>
-    <message>
-        <source>Remove prestige crest</source>
-        <translation>아이콘 테두리 해제</translation>
-    </message>
-    <message>
-        <source>Remove prestige crest from your profile icon (need your summoner level &gt;= 525)</source>
-        <translation>소환사 아이콘 테두리를 해제합니다(소환사 레벨 525 이상)</translation>
-    </message>
-    <message>
-        <source>Show the team lead over time and rank all players by item value in borderless or windowed mode</source>
-        <translation>테두리 없음 또는 창 모드에서 팀 간 골드 차이 추이와 전체 플레이어의 아이템 가치 순위를 표시합니다</translation>
-    </message>
-    <message>
-        <source>Fix client window</source>
-        <translation>클라이언트 창 복구</translation>
-    </message>
-    <message>
-        <source>Fix incorrect client window size caused by DirectX 9 (need UAC)</source>
-        <translation>DirectX 9로 인한 창 크기 오류를 수정합니다(관리자 권한 필요)</translation>
-    </message>
-    <message>
-        <source>Restart client</source>
-        <translation>클라이언트 재시작</translation>
-    </message>
-    <message>
-        <source>Restart the LOL client without re queuing</source>
-        <translation>대기열에 다시 들어가지 않고 LoL 클라이언트를 재시작합니다</translation>
-    </message>
-    <message>
-        <source>Create 5v5 practice lobby</source>
-        <translation>5대5 연습 로비 만들기</translation>
-    </message>
-    <message>
-        <source>Only bots can be added to the lobby</source>
-        <translation>로비에는 봇만 추가할 수 있습니다</translation>
-    </message>
-    <message>
-        <source>Auto reconnect</source>
-        <translation>자동 재접속</translation>
-    </message>
-    <message>
-        <source>Automatically reconnect when disconnected</source>
-        <translation>연결이 끊기면 자동으로 다시 접속합니다</translation>
-    </message>
-    <message>
-        <source>Spectate</source>
-        <translation>관전</translation>
-    </message>
-    <message>
-        <source>Spectate live game of summoner in the same environment</source>
-        <translation>같은 서버에서 진행 중인 소환사의 게임을 관전합니다</translation>
-    </message>
-    <message>
-        <source>Auto accept</source>
-        <translation>대전 자동 수락</translation>
-    </message>
-    <message>
-        <source>Auto select champion</source>
-        <translation>챔피언 자동 사전 선택</translation>
-    </message>
-    <message>
-        <source>Auto ban champion</source>
-        <translation>챔피언 자동 금지</translation>
+        <source>Back</source>
+        <translation>돌아가기</translation>
     </message>
 </context>
 <context>
@@ -1438,6 +1291,113 @@ OP.GG에는 중국 서버의 데이터가 없습니다.</translation>
     <message>
         <source>Search</source>
         <translation>검색</translation>
+    </message>
+</context>
+<context>
+    <name>ClientToolsInterface</name>
+    <message>
+        <source>Client tools</source>
+        <translation>클라이언트 도구</translation>
+    </message>
+    <message>
+        <source>Online Availability</source>
+        <translation>접속 상태</translation>
+    </message>
+    <message>
+        <source>Set your online Availability</source>
+        <translation>접속 상태를 변경합니다</translation>
+    </message>
+    <message>
+        <source>Profile background</source>
+        <translation>프로필 배경</translation>
+    </message>
+    <message>
+        <source>Set your profile background skin</source>
+        <translation>프로필 배경으로 사용할 스킨을 선택합니다</translation>
+    </message>
+    <message>
+        <source>Profile tier</source>
+        <translation>프로필 티어</translation>
+    </message>
+    <message>
+        <source>Set your tier showed in your profile card</source>
+        <translation>프로필 카드에 표시할 티어를 설정합니다</translation>
+    </message>
+    <message>
+        <source>Remove challenge tokens</source>
+        <translation>도전과제 토큰 해제</translation>
+    </message>
+    <message>
+        <source>Remove all challenge tokens from your profile</source>
+        <translation>프로필에서 모든 도전과제 토큰을 해제합니다</translation>
+    </message>
+    <message>
+        <source>Remove prestige crest</source>
+        <translation>아이콘 테두리 해제</translation>
+    </message>
+    <message>
+        <source>Remove prestige crest from your profile icon (need your summoner level &gt;= 525)</source>
+        <translation>소환사 아이콘 테두리를 해제합니다(소환사 레벨 525 이상)</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>프로필</translation>
+    </message>
+    <message>
+        <source>Create 5v5 practice lobby</source>
+        <translation>5대5 연습 로비 만들기</translation>
+    </message>
+    <message>
+        <source>Only bots can be added to the lobby</source>
+        <translation>로비에는 봇만 추가할 수 있습니다</translation>
+    </message>
+    <message>
+        <source>Spectate</source>
+        <translation>관전</translation>
+    </message>
+    <message>
+        <source>Spectate live game of summoner in the same environment</source>
+        <translation>같은 서버에서 진행 중인 소환사의 게임을 관전합니다</translation>
+    </message>
+    <message>
+        <source>Lobby and spectating</source>
+        <translation>로비 및 관전</translation>
+    </message>
+    <message>
+        <source>Back to Lobby</source>
+        <translation>로비로 돌아가기</translation>
+    </message>
+    <message>
+        <source>Leave a post-game screen that never finishes loading</source>
+        <translation>로딩이 끝나지 않는 게임 종료 화면에서 나갑니다</translation>
+    </message>
+    <message>
+        <source>Fix client window</source>
+        <translation>클라이언트 창 복구</translation>
+    </message>
+    <message>
+        <source>Fix incorrect client window size caused by DirectX 9 (need UAC)</source>
+        <translation>DirectX 9로 인한 창 크기 오류를 수정합니다(관리자 권한 필요)</translation>
+    </message>
+    <message>
+        <source>Restart client</source>
+        <translation>클라이언트 재시작</translation>
+    </message>
+    <message>
+        <source>Restart the LOL client without re queuing</source>
+        <translation>대기열에 다시 들어가지 않고 LoL 클라이언트를 재시작합니다</translation>
+    </message>
+    <message>
+        <source>Client problems</source>
+        <translation>클라이언트 문제</translation>
+    </message>
+    <message>
+        <source>Online status</source>
+        <translation>상태 메시지</translation>
+    </message>
+    <message>
+        <source>Set your profile online status</source>
+        <translation>프로필에 표시할 상태 메시지를 설정합니다</translation>
     </message>
 </context>
 <context>
@@ -3384,14 +3344,6 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <translation>게임 정보</translation>
     </message>
     <message>
-        <source>Auxiliary Functions</source>
-        <translation>편의 기능</translation>
-    </message>
-    <message>
-        <source>Back to Lobby</source>
-        <translation>로비로 돌아가기</translation>
-    </message>
-    <message>
         <source>Notice</source>
         <translation>공지사항</translation>
     </message>
@@ -3639,6 +3591,18 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <source>Media library</source>
         <translation>미디어 라이브러리</translation>
     </message>
+    <message>
+        <source>Automation</source>
+        <translation>자동화</translation>
+    </message>
+    <message>
+        <source>Overlays</source>
+        <translation>오버레이</translation>
+    </message>
+    <message>
+        <source>Client tools</source>
+        <translation>클라이언트 도구</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -3746,6 +3710,17 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     <message>
         <source>Ok</source>
         <translation>확인</translation>
+    </message>
+</context>
+<context>
+    <name>ObsPage</name>
+    <message>
+        <source>Back to library</source>
+        <translation>라이브러리로 돌아가기</translation>
+    </message>
+    <message>
+        <source>OBS recordings</source>
+        <translation>OBS 녹화</translation>
     </message>
 </context>
 <context>
@@ -3937,6 +3912,75 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     <message>
         <source>Games</source>
         <translation>게임 수</translation>
+    </message>
+</context>
+<context>
+    <name>OverlaysInterface</name>
+    <message>
+        <source>Overlays</source>
+        <translation>오버레이</translation>
+    </message>
+    <message>
+        <source>Item value overlay</source>
+        <translation>아이템 가치 오버레이</translation>
+    </message>
+    <message>
+        <source>Show the team lead over time and rank all players by item value in borderless or windowed mode</source>
+        <translation>테두리 없음 또는 창 모드에서 팀 간 골드 차이 추이와 전체 플레이어의 아이템 가치 순위를 표시합니다</translation>
+    </message>
+    <message>
+        <source>Item value overlay opacity</source>
+        <translation>아이템 가치 오버레이 불투명도</translation>
+    </message>
+    <message>
+        <source>Opacity of the item value overlay, in percent</source>
+        <translation>아이템 가치 오버레이의 불투명도(%)</translation>
+    </message>
+    <message>
+        <source>Lock item value overlay</source>
+        <translation>아이템 가치 오버레이 잠금</translation>
+    </message>
+    <message>
+        <source>Lock the overlay&apos;s position and let clicks pass through it to the game</source>
+        <translation>위치를 고정하고 클릭이 오버레이를 통과해 게임에 전달되도록 합니다</translation>
+    </message>
+    <message>
+        <source>Cooldown ledger</source>
+        <translation>재사용 대기시간</translation>
+    </message>
+    <message>
+        <source>On Summoner&apos;s Rift, shows one row per enemy. Click an ability, summoner spell or item you see used to time its usual cooldown.
+You start every timer yourself; nothing is detected. Times are approximate: they use the level and items you last saw.</source>
+        <translation>소환사의 협곡에서 적마다 한 줄씩 표시합니다. 사용한 스킬, 소환사 주문, 아이템을 클릭해 재사용 대기시간을 잽니다.
+자동 감지 없이 직접 타이머를 시작합니다. 시간은 마지막으로 확인한 레벨과 아이템에 따른 추정치입니다.</translation>
+    </message>
+    <message>
+        <source>Cooldown ledger size</source>
+        <translation>재사용 대기시간 패널 크기</translation>
+    </message>
+    <message>
+        <source>Size of the cooldown ledger panel, in percent of its normal size</source>
+        <translation>기본 크기 대비 재사용 대기시간 패널의 크기를 백분율로 설정합니다</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window automatically</source>
+        <translation>OP.GG 창 자동 표시</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window automatically when champion selection starts</source>
+        <translation>챔피언 선택이 시작되면 OP.GG 창을 자동으로 표시합니다</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window on top</source>
+        <translation>OP.GG 창을 항상 위에 표시</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window in front of other windows while selecting champions</source>
+        <translation>챔피언 선택 중 OP.GG 창을 다른 창보다 위에 표시합니다</translation>
+    </message>
+    <message>
+        <source>OP.GG window</source>
+        <translation>OP.GG 창</translation>
     </message>
 </context>
 <context>
@@ -5174,10 +5218,6 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <translation>설정</translation>
     </message>
     <message>
-        <source>Functions</source>
-        <translation>기능</translation>
-    </message>
-    <message>
         <source>LCU API concurrency number</source>
         <translation>LCU API 동시 요청 수</translation>
     </message>
@@ -5210,40 +5250,12 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <translation>게임 정보에 현재 모드의 전적만 표시합니다(솔로/듀오, 자유 랭크, 칼바람 나락 등)</translation>
     </message>
     <message>
-        <source>Show tier in game information</source>
-        <translation>게임 정보에 티어 표시</translation>
-    </message>
-    <message>
-        <source>Show tier icon in game information interface. Enabling this option affects APP&apos;s performance</source>
-        <translation>게임 정보에 티어 아이콘을 표시합니다. 로딩 속도가 느려질 수 있습니다</translation>
-    </message>
-    <message>
         <source>Reserve Game Information interface</source>
         <translation>게임 정보 유지</translation>
     </message>
     <message>
         <source>Reserve Game Information interface until the next champion selection starts</source>
         <translation>다음 챔피언 선택이 시작될 때까지 이전 게임 정보를 유지합니다</translation>
-    </message>
-    <message>
-        <source>OP.GG</source>
-        <translation>OP.GG</translation>
-    </message>
-    <message>
-        <source>Show OP.GG window automatically</source>
-        <translation>OP.GG 창 자동 표시</translation>
-    </message>
-    <message>
-        <source>Show OP.GG window automatically when champion selection starts</source>
-        <translation>챔피언 선택이 시작되면 OP.GG 창을 자동으로 표시합니다</translation>
-    </message>
-    <message>
-        <source>Show OP.GG window on top</source>
-        <translation>OP.GG 창을 항상 위에 표시</translation>
-    </message>
-    <message>
-        <source>Show OP.GG window in front of other windows while selecting champions</source>
-        <translation>챔피언 선택 중 OP.GG 창을 다른 창보다 위에 표시합니다</translation>
     </message>
     <message>
         <source>General</source>
@@ -5268,10 +5280,6 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     <message>
         <source>Show Seraphine window minimized when it starts</source>
         <translation>Seraphine 시작 시 창을 최소화합니다</translation>
-    </message>
-    <message>
-        <source>Log</source>
-        <translation>로그</translation>
     </message>
     <message>
         <source>Log Level</source>
@@ -5510,6 +5518,22 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Confirm delete</source>
         <translation>삭제 확인</translation>
+    </message>
+    <message>
+        <source>Match history</source>
+        <translation>전적</translation>
+    </message>
+    <message>
+        <source>Career</source>
+        <translation>전적</translation>
+    </message>
+    <message>
+        <source>Game Information</source>
+        <translation>게임 정보</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>고급</translation>
     </message>
 </context>
 <context>
@@ -7015,12 +7039,20 @@ Mac: Apple</translation>
         <translation>녹화 영상이 여기에 표시됩니다</translation>
     </message>
     <message>
-        <source>Link OBS in Settings or add an existing video. You can review it without the game client.</source>
-        <translation>설정에서 OBS를 연결하거나 기존 동영상을 추가하세요. 게임 클라이언트 없이도 복기할 수 있습니다.</translation>
-    </message>
-    <message>
         <source>Delete</source>
         <translation>삭제</translation>
+    </message>
+    <message>
+        <source>OBS recordings</source>
+        <translation>OBS 녹화</translation>
+    </message>
+    <message>
+        <source>Set up OBS</source>
+        <translation>OBS 자동 설정</translation>
+    </message>
+    <message>
+        <source>Record your matches with OBS or add an existing video. You can review it without the game client.</source>
+        <translation>OBS로 게임을 녹화하거나 기존 동영상을 추가하세요. 게임 클라이언트 없이도 복기할 수 있습니다.</translation>
     </message>
 </context>
 <context>

@@ -54,7 +54,8 @@ def _configured():
 
 
 class MediaInterface(SeraphineInterface):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, obs=None):
+        """obs: the page with the OBS settings, None where nothing records."""
         super().__init__(parent)
         # A click beside the player leaves it the keys
         self.setFocusPolicy(Qt.NoFocus)
@@ -80,6 +81,12 @@ class MediaInterface(SeraphineInterface):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(28, 30, 28, 20)
         layout.addWidget(self.stack)
+        self.obs = obs
+        if obs is not None:
+            # in the window from the start, on the stack once it is opened
+            obs.setParent(self)
+            obs.hide()
+            obs.goBack.connect(self._closeOBS)
         self._theme()
         qconfig.themeChangedFinished.connect(self._theme)
         signalBus.recordingOwnerChanged.connect(self._ownerChanged)
@@ -96,7 +103,7 @@ class MediaInterface(SeraphineInterface):
     def _create(self):
         if self.catalog is not None:
             return
-        self.catalog = ReviewCatalog()
+        self.catalog = ReviewCatalog(offersOBS=self.obs is not None)
         self.stack.addWidget(self.catalog)
         self.catalog.reload.connect(self.reload)
         self.catalog.rescan.connect(self._noResult.clear)
@@ -108,6 +115,17 @@ class MediaInterface(SeraphineInterface):
         self.catalog.exportData.connect(self._backup)
         self.catalog.importData.connect(self._restore)
         self.catalog.setLocation(self.folder)
+        self.catalog.openOBS.connect(self._openOBS)
+
+    def _openOBS(self):
+        if self.stack.indexOf(self.obs) < 0:
+            self.stack.addWidget(self.obs)
+        self.stack.setCurrentWidget(self.obs)
+
+    def _closeOBS(self):
+        self.stack.setCurrentWidget(self.catalog)
+        if self._dirty:
+            self.reload()
 
     def _createPlayer(self):
         if self.player is None:
@@ -137,7 +155,7 @@ class MediaInterface(SeraphineInterface):
         # interrupt a write, close a picker or discard a player's unsaved note.
         previous, self._obsFolder = self._obsFolder, _configured()
         if (self._closed or self._busy or self.dialog or self.folder != previous
-                or previous == self._obsFolder or self.stack.currentWidget() is not self.catalog):
+                or previous == self._obsFolder or self.player and self.stack.currentWidget() is self.player):
             return
         self._reset(self._obsFolder)
 
@@ -168,7 +186,9 @@ class MediaInterface(SeraphineInterface):
         if self.player:
             self.player.release()
         if self.catalog:
-            self.stack.setCurrentWidget(self.catalog)
+            # Saving the OBS settings leaves their page open, so that it can show the connection
+            if match or self.stack.currentWidget() is not self.obs:
+                self.stack.setCurrentWidget(self.catalog)
             self.catalog.reset(match)
             self.catalog.setLocation(folder)
             if self.isVisible():

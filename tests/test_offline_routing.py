@@ -94,7 +94,8 @@ class Window:
         self.careerInterface = CareerPage()
         self.searchInterface = searchBar or mock.Mock()
         self.savedPlayersInterface = savedPage or mock.Mock()
-        self.auxiliaryFuncInterface = mock.Mock()
+        self.automationInterface = mock.Mock()
+        self.clientToolsInterface = mock.Mock()
         self.gameSettingsInterface = mock.Mock()
         self.startInterface = mock.Mock()
         self.checkAndSwitchTo = mock.Mock()
@@ -162,14 +163,16 @@ class LockTest(RoutingCase):
         window.lock()
         window.searchInterface.setClientConnected.assert_called_once_with(False)
         window.searchInterface.setEnabled.assert_not_called()
-        window.auxiliaryFuncInterface.setClientConnected.assert_called_once_with(False)
+        window.automationInterface.setClientConnected.assert_called_once_with(False)
+        window.clientToolsInterface.setClientConnected.assert_called_once_with(False)
         window.savedPlayersInterface.setClientConnected.assert_called_once_with(False)
         self.assertEqual(self.page.calls, ['showOfflineHome'])
 
         window.unlock()
         window.searchInterface.setClientConnected.assert_called_with(True)
         window.searchInterface.setEnabled.assert_not_called()
-        window.auxiliaryFuncInterface.setClientConnected.assert_called_with(True)
+        window.automationInterface.setClientConnected.assert_called_with(True)
+        window.clientToolsInterface.setClientConnected.assert_called_with(True)
         window.savedPlayersInterface.setClientConnected.assert_called_with(True)
         # the offline home is shown by the lock only
         self.assertEqual(self.page.calls, ['showOfflineHome'])
@@ -821,7 +824,8 @@ class SequenceTest(RoutingCase):
             window.startInterface.showLoadingPage.assert_called_once_with()
             window.checkAndSwitchTo.assert_called_once_with(window.startInterface)
             window.savedPlayersInterface.setClientConnected.assert_called_once_with(False)
-            window.auxiliaryFuncInterface.setClientConnected.assert_called_once_with(False)
+            window.automationInterface.setClientConnected.assert_called_once_with(False)
+            window.clientToolsInterface.setClientConnected.assert_called_once_with(False)
             # the search bar is offline, emptied, on the account's region; the late
             # answer of the client search opened nothing
             self.assertFalse(self.searchBar.clientConnected)

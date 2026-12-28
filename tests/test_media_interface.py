@@ -20,6 +20,7 @@ from app.common.window_size import WINDOW_SIZES
 from app.lol import recording_library as lib
 from app.lol.recording_review import LOCAL, Note, ReviewLibrary
 from app.view import media_interface as ui, review_catalog as ui_catalog
+from app.view.obs_settings import ObsPage
 from app.view.review_widgets import clock_text, clock_value
 from tests.test_recording_review import MATCH, PROFILE, result, track
 
@@ -730,6 +731,60 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
             await self.drain()
         self.assertIsNone(self.view.player)
         self.assertFalse(self.view.catalog.list.count())
+
+    async def test_obs_settings_open_on_their_own_page_and_lead_back(self):
+        self.view = view = ui.MediaInterface(obs=ObsPage())
+        view.resize(884, 737)
+        self.addCleanup(self.app.sendPostedEvents, view, QEvent.DeferredDelete)
+        self.addCleanup(view.deleteLater)
+        self.addCleanup(view.close)
+        self.addAsyncCleanup(view.aclose)
+        self.assertIs(view.obs.card.window(), view)  # its messages reach the window before a visit
+        signalBus.recordingOwnerChanged.emit({'puuid': 'reviewer'})
+        view.show()
+        await self.drain()
+        catalog = view.catalog
+        self.assertFalse(view.obs.isVisible())
+        self.assertTrue(catalog.empty.isVisible())
+        for button in (catalog.setup, catalog.obs):
+            self.assertTrue(button.isVisible())
+            button.click()
+            self.app.processEvents()
+            self.assertIs(view.stack.currentWidget(), view.obs)
+            self.assertTrue(view.obs.card.isVisible() and view.obs.card.isExpand)
+            view.obs.back.click()
+            await self.drain()
+            self.assertIs(view.stack.currentWidget(), catalog)
+
+        # saving another folder keeps the page, which shows the connection; the library follows
+        other = self.root / 'new'
+        other.mkdir()
+        (other / 'game.mkv').write_bytes(b'video data')
+        ReviewLibrary(other).add_local(other / 'game.mkv')
+        catalog.obs.click()
+        view.obs.card.folder.setText(str(other))
+        view.obs.card.applyButton.click()
+        await self.drain()
+        self.assertEqual(view.folder, other)
+        self.assertIs(view.stack.currentWidget(), view.obs)
+        view.obs.back.click()
+        await self.drain()
+        self.assertEqual(catalog.list.count(), 1)
+        self.assertFalse(catalog.setup.isVisible())
+        self.assertTrue(catalog.obs.isVisible())
+
+        # a match opened from another page is shown even while the settings are open
+        catalog.obs.click()
+        self.assertTrue(view.openMatch(MATCH))
+        await self.drain()
+        self.assertIs(view.stack.currentWidget(), catalog)
+
+    async def test_no_obs_settings_in_the_offline_review(self):
+        self.view.show()
+        await self.drain()
+        self.assertTrue(self.view.catalog.empty.isVisible())
+        self.assertFalse(self.view.catalog.obs.isVisible())
+        self.assertFalse(self.view.catalog.setup.isVisible())
 
     async def test_offline_manual_video_and_real_chinese_messages(self):
         tr = QTranslator()

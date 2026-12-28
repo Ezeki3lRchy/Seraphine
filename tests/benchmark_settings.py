@@ -10,7 +10,9 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 from PySide6.QtCore import QCoreApplication, QEvent
 from PySide6.QtWidgets import QApplication
 from app.view.setting_interface import SettingInterface
-from app.view.auxiliary_interface import AuxiliaryInterface
+from app.view.automation_interface import AutomationInterface
+from app.view.client_tools_interface import ClientToolsInterface
+from app.view.overlays_interface import OverlaysInterface
 from app.view.career_interface import CareerInterface
 from app.view.search_interface import GameDetailView
 
@@ -45,7 +47,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     app = QApplication([])
     print("median ms                 create   paint    total   repeat")
-    for view in (SettingInterface, AuxiliaryInterface, CareerInterface, GameDetailView):
+    for view in (SettingInterface, AutomationInterface, OverlaysInterface, ClientToolsInterface,
+                 CareerInterface, GameDetailView):
         sample(view)
         samples = [sample(view) for _ in range(args.runs)]
         print(f"{view.__name__:24}", *(f"{median(values):7.2f}" for values in zip(*samples)), flush=True)
@@ -54,8 +57,7 @@ if __name__ == "__main__":
             profiler.runcall(sample, view)
             pstats.Stats(profiler).strip_dirs().sort_stats("tottime").print_stats(12)
 
-    for view, keys in ((SettingInterface, ("general", "appearance", "update", "functions")),
-                       (AuxiliaryInterface, ("game", "panels", "profile", "client", "bp"))):
+    for view, keys in ((SettingInterface, ("history", "appearance", "update", "general")),):
         page = view()
         page.resize(1024, 720)
         page.show()

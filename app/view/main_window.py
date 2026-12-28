@@ -25,8 +25,11 @@ from app.view.star_invitation import StarInvitation
 from app.view.saved_players_interface import SavedPlayersInterface
 from app.view.media_interface import MediaInterface
 from app.view.game_info_interface import GameInfoInterface
-from app.view.auxiliary_interface import AuxiliaryInterface
+from app.view.automation_interface import AutomationInterface
+from app.view.overlays_interface import OverlaysInterface
 from app.view.game_settings_interface import GameSettingsInterface
+from app.view.client_tools_interface import ClientToolsInterface
+from app.view.obs_settings import ObsPage
 from app.view.opgg_window import OpggWindow
 from app.common.client_launch import find_riot_league
 from app.common.util import github, getLoLPathByRegistry, getLoLPathByScan, checkUpdateOutcome
@@ -126,10 +129,12 @@ class MainWindow(FluentWindow):
         self.careerInterface = CareerInterface(self)
         self.searchInterface = self.careerInterface.searchBar
         self.savedPlayersInterface = SavedPlayersInterface(self)
-        self.mediaInterface = MediaInterface(self)
+        self.mediaInterface = MediaInterface(self, ObsPage())
         self.gameInfoInterface = GameInfoInterface(self)
-        self.auxiliaryFuncInterface = AuxiliaryInterface(self)
+        self.automationInterface = AutomationInterface(self)
+        self.overlaysInterface = OverlaysInterface(self)
         self.gameSettingsInterface = GameSettingsInterface(self)
+        self.clientToolsInterface = ClientToolsInterface(self)
         self.settingInterface = SettingInterface(self)
 
         logger.critical("Seraphine interfaces initialized", TAG)
@@ -316,8 +321,10 @@ class MainWindow(FluentWindow):
         self.savedPlayersInterface.setObjectName("savedPlayersInterface")
         self.mediaInterface.setObjectName("mediaInterface")
         self.gameInfoInterface.setObjectName("gameInfoInterface")
-        self.auxiliaryFuncInterface.setObjectName("auxiliaryFuncInterface")
+        self.automationInterface.setObjectName("automationInterface")
+        self.overlaysInterface.setObjectName("overlaysInterface")
         self.gameSettingsInterface.setObjectName("gameSettingsInterface")
+        self.clientToolsInterface.setObjectName("clientToolsInterface")
         self.settingInterface.setObjectName("settingInterface")
 
     def __initNavigation(self):
@@ -335,15 +342,21 @@ class MainWindow(FluentWindow):
         self.addSubInterface(
             self.savedPlayersInterface, Icon.STAR, self.tr("Saved players"), pos)
         self.addSubInterface(
-            self.mediaInterface, FluentIcon.LIBRARY, self.tr("Media library"), pos)
-        self.addSubInterface(
             self.gameInfoInterface, Icon.GAME, self.tr("Game Information"), pos)
         self.addSubInterface(
-            self.auxiliaryFuncInterface, Icon.WRENCH,
-            self.tr("Auxiliary Functions"), pos)
+            self.mediaInterface, FluentIcon.LIBRARY, self.tr("Media library"), pos)
+
+        self.navigationInterface.addSeparator(pos)
+
+        self.addSubInterface(
+            self.automationInterface, FluentIcon.ROBOT, self.tr("Automation"), pos)
+        self.addSubInterface(
+            self.overlaysInterface, Icon.DUALSCREEN, self.tr("Overlays"), pos)
         self.addSubInterface(
             self.gameSettingsInterface, Icon.SLIDERS,
             self.tr("Game settings"), pos)
+        self.addSubInterface(
+            self.clientToolsInterface, Icon.WRENCH, self.tr("Client tools"), pos)
 
         pos = NavigationItemPosition.BOTTOM
 
@@ -358,16 +371,6 @@ class MainWindow(FluentWindow):
         )
 
         self.navigationInterface.addItem(
-            routeKey='Fix',
-            icon=Icon.ARROWCIRCLE,
-            text=self.tr("Back to Lobby"),
-            onClick=self.__onFixLCUButtonClicked,
-            selectable=False,
-            position=pos,
-            tooltip=self.tr("Back to Lobby"),
-        )
-
-        self.navigationInterface.addItem(
             routeKey='Notice',
             icon=Icon.ALERT,
             text=self.tr("Notice"),
@@ -379,7 +382,7 @@ class MainWindow(FluentWindow):
         )
 
         self.navigationInterface.insertSeparator(
-            3, NavigationItemPosition.BOTTOM)
+            2, NavigationItemPosition.BOTTOM)
 
         self.avatarWidget = NavigationAvatarWidget(
             avatar="app/resource/images/game.png", name=self.tr("Start LOL"))
@@ -479,7 +482,7 @@ class MainWindow(FluentWindow):
         signalBus.toCareerInterface.connect(self.__switchToCareerInterface)
 
         # From setting_interface
-        self.settingInterface.careerGamesCount.applied.connect(
+        self.settingInterface.careerGamesApplied.connect(
             self.__refreshCareerInterface)
         self.settingInterface.micaChanged.connect(
             self.__cascadeSetMicaEffect)
@@ -1349,7 +1352,7 @@ class MainWindow(FluentWindow):
 
         self.__setLolInstallFolder(folder)
 
-        asyncio.create_task(self.auxiliaryFuncInterface.initChampionList())
+        asyncio.create_task(self.__initChampionList())
 
         # the connected client's own folder: cfg.lolFolder[0] may be another install
         self.gameSettingsInterface.setClient(folder)
@@ -1535,7 +1538,8 @@ class MainWindow(FluentWindow):
 
     def __unlockInterface(self):
         self.searchInterface.setClientConnected(True)
-        self.auxiliaryFuncInterface.setClientConnected(True)
+        self.automationInterface.setClientConnected(True)
+        self.clientToolsInterface.setClientConnected(True)
         self.savedPlayersInterface.setClientConnected(True)
 
     def __lockInterface(self):
@@ -1543,7 +1547,8 @@ class MainWindow(FluentWindow):
         # its offline home. Neither makes a request here
         self.searchInterface.setClientConnected(False)
         self.careerInterface.showOfflineHome()
-        self.auxiliaryFuncInterface.setClientConnected(False)
+        self.automationInterface.setClientConnected(False)
+        self.clientToolsInterface.setClientConnected(False)
         self.gameSettingsInterface.setClient("")
         self.savedPlayersInterface.setClientConnected(False)
 
@@ -2327,10 +2332,9 @@ class MainWindow(FluentWindow):
         self.setMicaEffectEnabled(isMicaEnabled)
         self.opggWindow.setMicaEffectEnabled(isMicaEnabled)
 
-    @asyncSlot()
-    async def __onFixLCUButtonClicked(self):
-        if self.isClientProcessRunning:
-            await connector.playAgain()
+    async def __initChampionList(self):
+        champions = await self.automationInterface.initChampionList()
+        await self.clientToolsInterface.initChampionList(champions)
 
     def exceptHook(self, ty, value, tb):
         # What happens is decided by error_policy (fatal only before start-up finished)
@@ -2372,7 +2376,7 @@ class MainWindow(FluentWindow):
         logger.error(str(self.searchInterface), "Crash")
         logger.error(str(self.gameInfoInterface), "Crash")
         logger.error(str(self.careerInterface), "Crash")
-        logger.error(str(self.auxiliaryFuncInterface), "Crash")
+        logger.error(str(self.automationInterface), "Crash")
         logger.error(str(self.settingInterface), "Crash")
 
     def __onShowExceptionNotice(self, action, reason, content):

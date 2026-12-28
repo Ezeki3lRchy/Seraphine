@@ -17,7 +17,7 @@ class StyleSheet(StyleSheetBase, Enum):
     START_INTERFACE = 'start_interface'
     SEARCH_INTERFACE = 'search_interface'
     GAME_INFO_INTERFACE = 'game_info_interface'
-    AUXILIARY_INTERFACE = 'auxiliary_interface'
+    CARD_PAGE = 'card_page'
     SAVED_PLAYERS_INTERFACE = 'saved_players_interface'
     GAME_SETTINGS_INTERFACE = 'game_settings_interface'
 

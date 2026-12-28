@@ -300,7 +300,7 @@ class NoticeSlotTest(unittest.TestCase):
             tr=lambda text: text,
             errorPolicy=ep.ErrorPolicy(),
             searchInterface='search', gameInfoInterface='gameinfo',
-            careerInterface='career', auxiliaryFuncInterface='aux',
+            careerInterface='career', automationInterface='automation',
             settingInterface='settings')
         self.fake._MainWindow__logExceptionDiagnostics = \
             lambda content: mw.MainWindow._MainWindow__logExceptionDiagnostics(self.fake, content)

@@ -24,13 +24,13 @@ from app.components.setting_cards import (LineEditSettingCard, GameTabColorSetti
                                           DeathsNumberColorSettingCard, ThemeColorSettingCard,
                                           WindowSizeSettingCard)
 from app.components.message_box import MultiPathSettingMsgBox
-from app.view.obs_settings import ObsSettingsCard
 
 
 class SettingInterface(SeraphineInterface):
     """ Setting interface """
 
     micaChanged = Signal(bool)
+    careerGamesApplied = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -46,13 +46,13 @@ class SettingInterface(SeraphineInterface):
             self.tr("Window size"),
             self.tr("Every size keeps the 16:9 shape; greyed-out sizes do not fit your screen"))
         self._builders = {
-            "functions": self._buildFunctions,
             "general": self._buildGeneral,
+            "history": self._buildHistory,
             "appearance": self._buildAppearance,
             "update": self._buildUpdate,
         }
-        self.tabs.addItem("functions", self.tr("Functions"))
         self.tabs.addItem("general", self.tr("General"))
+        self.tabs.addItem("history", self.tr("Match history"))
         self.tabs.addItem("appearance", self.tr("Personalization"))
         self.tabs.addItem("update", self.tr("Update"))
         self.resize(1000, 800)
@@ -74,14 +74,20 @@ class SettingInterface(SeraphineInterface):
         signalBus.checkUpdateFinished.connect(self.__onCheckUpdateFinished)
         signalBus.updateProgressChanged.connect(self.__onUpdateProgressChanged)
         self.tabs.currentItemChanged.connect(self._selectSection)
-        self.tabs.setCurrentItem("functions")
+        self.tabs.setCurrentItem("general")
         if not self._groups:
-            self._selectSection("functions")
+            self._selectSection("general")
 
     def _selectSection(self, key):
         if key not in self._groups:
-            groups = self._builders[key]()
-            self._groups[key] = groups
+            groups = self._groups[key] = []
+            for group in self._builders[key]():
+                if groups:
+                    # the layout's own spacing also counts the hidden sections
+                    gap = QWidget(self.scrollWidget)
+                    gap.setFixedHeight(24)
+                    groups.append(gap)
+                groups.append(group)
             for group in groups:
                 self.expandLayout.addWidget(group)
             if key == "update" and self._pendingUpdate is not None:
@@ -96,18 +102,11 @@ class SettingInterface(SeraphineInterface):
         self.scrollWidget.updateGeometry()
         self.verticalScrollBar().setValue(0)
 
-    def _buildFunctions(self):
-        self.functionGroup = SettingCardGroup(self.tr("Functions"),
+    def _buildHistory(self):
+        self.careerGroup = SettingCardGroup(self.tr("Career"),
+                                            self.scrollWidget)
+        self.gameInfoGroup = SettingCardGroup(self.tr("Game Information"),
                                               self.scrollWidget)
-
-        self.apiConcurrencyCount = LineEditSettingCard(
-            cfg.apiConcurrencyNumber,
-            self.tr("LCU API concurrency number"),
-            self.tr("Number of concurrency:"),
-            1, 1, 20,
-            Icon.APPLIST,
-            self.tr("Setting the maximum number of API concurrency."),
-            self.functionGroup)
 
         self.careerGamesCount = LineEditSettingCard(
             cfg.careerGamesNumber,
@@ -117,7 +116,7 @@ class SettingInterface(SeraphineInterface):
             Icon.SLIDESEARCH,
             self.tr(
                 "Setting the maximum number of games shows in the career interface"),
-            self.functionGroup)
+            self.careerGroup)
 
         self.gameInfoFilterCard = SwitchSettingCard(
             Icon.FILTER, self.tr("Filter history by mode"),
@@ -126,12 +125,6 @@ class SettingInterface(SeraphineInterface):
             cfg.gameInfoFilter
         )
 
-        self.gameInfoShowTierCard = SwitchSettingCard(
-            Icon.TROPHY, self.tr("Show tier in game information"),
-            self.tr(
-                "Show tier icon in game information interface. Enabling this option affects APP's performance"),
-            cfg.showTierInGameInfo)
-
         self.autoClearGameinfoCard = SwitchSettingCard(
             Icon.ATTACHTEXT, self.tr("Reserve Game Information interface"),
             self.tr(
@@ -139,33 +132,14 @@ class SettingInterface(SeraphineInterface):
             cfg.enableReserveGameinfo
         )
 
-        self.opggGroup = SettingCardGroup(self.tr("OP.GG"),
-                                          self.scrollWidget)
+        self.careerGroup.addSettingCard(self.careerGamesCount)
+        self.gameInfoGroup.addSettingCard(self.gameInfoFilterCard)
+        self.gameInfoGroup.addSettingCard(self.autoClearGameinfoCard)
 
-        self.autoShowOpggCard = SwitchSettingCard(
-            Icon.WINDOW, self.tr("Show OP.GG window automatically"),
-            self.tr("Show OP.GG window automatically when champion selection starts"),
-            cfg.autoShowOpgg)
-        self.opggOnTopCard = SwitchSettingCard(
-            Icon.PADDINGTOP, self.tr(
-                "Show OP.GG window on top"),
-            self.tr(
-                "Show OP.GG window in front of other windows while selecting champions"),
-            cfg.enableOpggOnTop)
-
-        self.functionGroup.addSettingCard(self.apiConcurrencyCount)
-        self.functionGroup.addSettingCard(self.careerGamesCount)
-        self.functionGroup.addSettingCard(self.gameInfoFilterCard)
-        self.functionGroup.addSettingCard(self.autoClearGameinfoCard)
-        self.functionGroup.addSettingCard(self.gameInfoShowTierCard)
-        self.obsCard = ObsSettingsCard(self.functionGroup)
-        self.functionGroup.addSettingCard(self.obsCard)
-
-        self.opggGroup.addSettingCard(self.autoShowOpggCard)
-        self.opggGroup.addSettingCard(self.opggOnTopCard)
+        self.careerGamesCount.applied.connect(self.careerGamesApplied)
         self.careerGamesCount.applied.connect(
             self.__showUpdatedSuccessfullyToolTip)
-        return self.functionGroup, self.opggGroup
+        return self.careerGroup, self.gameInfoGroup
 
     def _buildGeneral(self):
         self.generalGroup = SettingCardGroup(self.tr("General"),
@@ -195,7 +169,16 @@ class SettingInterface(SeraphineInterface):
             parent=self.generalGroup)
         self._autostartSyncing = False
 
-        self.logGroup = SettingCardGroup(self.tr("Log"), self.scrollWidget)
+        self.advancedGroup = SettingCardGroup(self.tr("Advanced"), self.scrollWidget)
+
+        self.apiConcurrencyCount = LineEditSettingCard(
+            cfg.apiConcurrencyNumber,
+            self.tr("LCU API concurrency number"),
+            self.tr("Number of concurrency:"),
+            1, 1, 20,
+            Icon.APPLIST,
+            self.tr("Setting the maximum number of API concurrency."),
+            self.advancedGroup)
 
         self.logLevelCard = ComboBoxSettingCard(
             cfg.logLevel,
@@ -203,12 +186,12 @@ class SettingInterface(SeraphineInterface):
             self.tr('Log Level'),
             self.tr('The level of logging for Seraphine (take effect after restart)'),
             texts=["Debug", "Info", "Warning", "Error"],
-            parent=self.logGroup)
+            parent=self.advancedGroup)
         self.viewLogCard = PushSettingCard(
             self.tr("Open"), Icon.DOCUMENT, self.tr("Log file"),
             self.
             tr("Open log directory"),
-            self.logGroup)
+            self.advancedGroup)
         self.viewLogCard.button.setMinimumWidth(100)
 
         # 这玩意左右 padding 大的离谱，手动给它改了
@@ -250,8 +233,9 @@ class SettingInterface(SeraphineInterface):
         self.generalGroup.addSettingCard(self.silentCard)
         self.generalGroup.addSettingCard(self.autostartCard)
 
-        self.logGroup.addSettingCard(self.logLevelCard)
-        self.logGroup.addSettingCard(self.viewLogCard)
+        self.advancedGroup.addSettingCard(self.apiConcurrencyCount)
+        self.advancedGroup.addSettingCard(self.logLevelCard)
+        self.advancedGroup.addSettingCard(self.viewLogCard)
         self.lolFolderCard.clicked.connect(self.__onLolFolderCardClicked)
         self.deleteResourceCard.clicked.connect(self.__showFlyout)
         self.autostartCard.checkedChanged.connect(self.__onAutostartChanged)
@@ -259,7 +243,7 @@ class SettingInterface(SeraphineInterface):
             lambda: QDesktopServices.openUrl(
                 QUrl.fromLocalFile(os.path.join(os.getcwd(), 'log')))
         )
-        return self.generalGroup, self.logGroup
+        return self.generalGroup, self.advancedGroup
 
     def _buildAppearance(self):
         self.personalizationGroup = SettingCardGroup(

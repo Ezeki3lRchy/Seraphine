@@ -3,17 +3,54 @@ import asyncio
 from html import escape
 from pathlib import Path
 
-from PySide6.QtCore import QDir, Qt
-from PySide6.QtWidgets import QFileDialog, QGridLayout, QHBoxLayout, QLineEdit, QWidget
+from PySide6.QtCore import QDir, Qt, Signal
+from PySide6.QtWidgets import QFileDialog, QGridLayout, QHBoxLayout, QLineEdit, QVBoxLayout, QWidget
 
 from app.common.config import cfg
 from app.common.logger import logger
 from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, CheckBox, ExpandGroupSettingCard,
                                        FluentIcon, InfoBar, InfoBarIcon, InfoBarPosition, LineEdit,
-                                       MessageBoxBase, PrimaryPushButton, PushButton, SubtitleLabel)
+                                       MessageBoxBase, PrimaryPushButton, PushButton, SmoothScrollArea, SubtitleLabel,
+                                       TitleLabel)
 from app.common.signals import signalBus
 from app.components.setting_cards import SettingSpinBox
 from app.lol import obs_setup
+from app.view.review_widgets import tool
+
+
+class ObsPage(QWidget):
+    """The OBS card on a page of the media library. The card is there from the start: it also shows
+    the messages about a recording while another page is open."""
+    goBack = Signal()
+
+    def __init__(self):
+        super().__init__()
+        self.card = ObsSettingsCard()
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(16)
+        header = QHBoxLayout()
+        self.back = tool(FluentIcon.LEFT_ARROW, self.tr("Back to library"), self.goBack.emit)
+        header.addWidget(self.back)
+        header.addWidget(TitleLabel(self.tr("OBS recordings")), 1)
+        layout.addLayout(header)
+
+        area = SmoothScrollArea()
+        area.setStyleSheet("QScrollArea, #obsView {border: none; background: transparent}")
+        area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        area.setWidgetResizable(True)
+        content = QWidget()
+        content.setObjectName("obsView")
+        cards = QVBoxLayout(content)
+        cards.setContentsMargins(0, 0, 16, 0)
+        cards.addWidget(self.card)
+        cards.addStretch(1)
+        area.setWidget(content)
+        layout.addWidget(area, 1)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.card.setExpand(True)
 
 
 class ObsSettingsCard(ExpandGroupSettingCard):
@@ -117,6 +154,11 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         signalBus.obsStatusChanged.connect(self._showStatus)
         signalBus.obsDirectoryChanged.connect(self._syncFields)
         self._showStatus('connecting' if cfg.get(cfg.obsEnabled) else 'off', '')
+
+    def _adjustViewSize(self):
+        super()._adjustViewSize()
+        # the card is as tall as this hint, the form with its wrapped lines is often lower
+        self.view.setMinimumHeight(self.viewLayout.sizeHint().height())
 
     def _setMode(self, local):
         self._local = local

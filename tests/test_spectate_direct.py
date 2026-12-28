@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, Mock, patch
 from app.common import platform
 from app.lol import connector as api
 from app.lol.exceptions import SummonerNotFound, SummonerNotInGame
-from app.view import auxiliary_interface as view
+from app.view import client_tools_interface as view
 
 
 class SpectateTest(unittest.IsolatedAsyncioTestCase):

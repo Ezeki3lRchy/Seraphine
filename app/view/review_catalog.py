@@ -45,8 +45,9 @@ class ReviewCatalog(QWidget):
     importVideo = Signal()
     exportData = Signal()
     importData = Signal()
+    openOBS = Signal()
 
-    def __init__(self):
+    def __init__(self, offersOBS=False):
         super().__init__()
         self.profiles = ()
         self.entries = ()
@@ -58,6 +59,7 @@ class ReviewCatalog(QWidget):
         self._listed = Games()
         self._moved = True  # by the user to other entries: the next ones start at the top
         self._reviewed = 0
+        self._offersOBS = offersOBS
         self._searchTimer = QTimer(self)
         self._searchTimer.setSingleShot(True)
         self._searchTimer.setInterval(220)
@@ -106,7 +108,11 @@ class ReviewCatalog(QWidget):
         self.tabs.currentItemChanged.connect(self._tab)
         filters.addWidget(self.tabs)
         filters.addStretch(1)
+        self.obs = PushButton(FluentIcon.VIDEO, self.tr("OBS recordings"))
+        self.obs.clicked.connect(self.openOBS.emit)
+        filters.addWidget(self.obs)
         layout.addLayout(filters)
+        self.obs.setVisible(self._offersOBS)
 
         find = QHBoxLayout()
         find.setSpacing(8)
@@ -151,9 +157,17 @@ class ReviewCatalog(QWidget):
             label.setTextFormat(Qt.PlainText)
             label.setAlignment(Qt.AlignCenter)
             center.addWidget(label)
+        actions = QHBoxLayout()
+        actions.setSpacing(8)
+        actions.addStretch(1)
+        self.setup = PushButton(FluentIcon.VIDEO, self.tr("Set up OBS"))
+        self.setup.clicked.connect(self.openOBS.emit)
+        actions.addWidget(self.setup)
         self.pick = PushButton(FluentIcon.FOLDER, self.tr("Choose folder"))
         self.pick.clicked.connect(self.chooseFolder.emit)
-        center.addWidget(self.pick, 0, Qt.AlignHCenter)
+        actions.addWidget(self.pick)
+        actions.addStretch(1)
+        center.addLayout(actions)
         center.addStretch(1)
         layout.addWidget(self.empty, 1)
 
@@ -381,6 +395,7 @@ class ReviewCatalog(QWidget):
         else:
             self.count.clear()
             self.pick.setVisible(not self.profile)
+            self.setup.hide()
             if self.search.text() or self.tag or self.match or filtered:
                 text = self.tr("No matches found"), self.tr("Try a different filter or folder.")
             elif self.mode == 'patterns':
@@ -389,6 +404,7 @@ class ReviewCatalog(QWidget):
                 text = self.tr("Nothing saved here yet"), self.tr("Open a recording to save clips and favorite frames.")
             else:
                 text = self.tr("Your recordings will appear here"), self.tr(
-                    "Link OBS in Settings or add an existing video. You can review it without the game client.")
+                    "Record your matches with OBS or add an existing video. You can review it without the game client.")
+                self.setup.setVisible(self._offersOBS)
             self.emptyTitle.setText(text[0])
             self.emptyText.setText(text[1])

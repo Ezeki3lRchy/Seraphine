@@ -15,7 +15,9 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 from PySide6.QtWidgets import QApplication
 from app.lol import live_client, opgg, season_stats, tools
 from app.lol.ledger_data import LedgerDatabase
-from app.view.auxiliary_interface import AuxiliaryInterface
+from app.view.automation_interface import AutomationInterface
+from app.view.client_tools_interface import ClientToolsInterface
+from app.view.overlays_interface import OverlaysInterface
 from app.view.career_interface import CareerInterface, CareerGameRow
 from app.view.game_info_interface import GameInfoInterface
 from app.view.opgg_build_interface import BuildInterface
@@ -111,7 +113,7 @@ async def run(args):
     await measure("selftest subprocess", lambda: subprocess.run(
         [sys.executable, "main.py", "--selftest"], check=True, stdout=subprocess.DEVNULL))
     for view in (StartInterface, CareerInterface, SearchInterface, GameInfoInterface,
-                 AuxiliaryInterface, SettingInterface):
+                 AutomationInterface, OverlaysInterface, ClientToolsInterface, SettingInterface):
         await measure(view.__name__, view)
 
     async def team(fetch):
@@ -136,19 +138,19 @@ async def run(args):
     for view in (SavedPlayersInterface, TierInterface, BuildInterface):
         await measure(view.__name__, view)
     await measure("ledger data", lambda: LedgerDatabase().load())
-    page = AuxiliaryInterface()
+    page = SettingInterface()
     page.resize(1024, 720)
     page.show()
     QApplication.processEvents()
 
     def cycle():
-        for section in ("game", "panels", "profile", "client", "bp"):
+        for section in ("history", "appearance", "update", "general"):
             page.tabs.setCurrentItem(section)
             QApplication.processEvents()
             page.grab()
 
-    await measure("first 5 tabs + paint", cycle, 1)
-    await measure("repeat 5 tabs + paint", cycle)
+    await measure("first 4 tabs + paint", cycle, 1)
+    await measure("repeat 4 tabs + paint", cycle)
     page.close()
 
 

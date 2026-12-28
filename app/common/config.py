@@ -141,8 +141,6 @@ class Config(QConfig):
     gameInfoFilter = ConfigItem(
         "Functions", "GameInfoFilter", False, BoolValidator())
 
-    showTierInGameInfo = ConfigItem("Functions", "ShowTierInGameInfo", False,
-                                    BoolValidator())
     autoShowOpgg = ConfigItem("Functions", "AutoShowOpgg", True,
                               BoolValidator())
     enableOpggOnTop = ConfigItem(

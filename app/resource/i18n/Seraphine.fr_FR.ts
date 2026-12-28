@@ -376,50 +376,14 @@ Ils seront utilisés si les champions de votre poste sont indisponibles.</transl
     </message>
 </context>
 <context>
-    <name>AuxiliaryInterface</name>
+    <name>AutomationInterface</name>
     <message>
-        <source>Auxiliary Functions</source>
-        <translation>Outils</translation>
+        <source>Automation</source>
+        <translation>Automatisation</translation>
     </message>
     <message>
-        <source>Profile</source>
-        <translation>Profil</translation>
-    </message>
-    <message>
-        <source>Game</source>
-        <translation>Jeu</translation>
-    </message>
-    <message>
-        <source>Ban / Pick</source>
-        <translation>Sélection des champions</translation>
-    </message>
-    <message>
-        <source>Ready check and champion select</source>
-        <translation>Acceptation et sélection des champions</translation>
-    </message>
-    <message>
-        <source>Matchmaking and post-game</source>
-        <translation>Recherche et fin de partie</translation>
-    </message>
-    <message>
-        <source>Overlays</source>
-        <translation>Superpositions</translation>
-    </message>
-    <message>
-        <source>In-game panels</source>
-        <translation>Panneaux en jeu</translation>
-    </message>
-    <message>
-        <source>Profile and chat</source>
-        <translation>Profil et messagerie</translation>
-    </message>
-    <message>
-        <source>Client</source>
-        <translation>Client</translation>
-    </message>
-    <message>
-        <source>Client tools</source>
-        <translation>Outils du client</translation>
+        <source>Auto accept</source>
+        <translation>Acceptation auto</translation>
     </message>
     <message>
         <source>Accept a match after the delay you choose</source>
@@ -434,12 +398,32 @@ Ils seront utilisés si les champions de votre poste sont indisponibles.</transl
         <translation>Accepter les échanges d’ordre de sélection ou de champions pendant la sélection</translation>
     </message>
     <message>
+        <source>Auto select champion</source>
+        <translation>Présélection automatique</translation>
+    </message>
+    <message>
         <source>Pick your preferred champion when your turn starts</source>
         <translation>Choisir votre champion préféré dès votre tour</translation>
     </message>
     <message>
+        <source>Auto ban champion</source>
+        <translation>Bannissement automatique</translation>
+    </message>
+    <message>
         <source>Ban your preferred champion when the ban phase starts</source>
         <translation>Bannir le champion choisi dès le début de la phase de bannissement</translation>
+    </message>
+    <message>
+        <source>Ready check and champion select</source>
+        <translation>Acceptation et sélection des champions</translation>
+    </message>
+    <message>
+        <source>Auto reconnect</source>
+        <translation>Reconnexion auto</translation>
+    </message>
+    <message>
+        <source>Automatically reconnect when disconnected</source>
+        <translation>Se reconnecter en cas de déconnexion</translation>
     </message>
     <message>
         <source>Auto honor</source>
@@ -458,150 +442,19 @@ Ils seront utilisés si les champions de votre poste sont indisponibles.</transl
         <translation>Revenir au salon après la partie. Il peut être nécessaire d’activer les honneurs automatiques.</translation>
     </message>
     <message>
-        <source>Item value overlay</source>
-        <translation>Valeur des objets en jeu</translation>
+        <source>Matchmaking and post-game</source>
+        <translation>Recherche et fin de partie</translation>
     </message>
     <message>
-        <source>In game, a small window over the game shows the item value difference (total cost of held items); borderless or windowed mode only</source>
-        <translation type="vanished">Afficher en jeu l’écart de valeur totale des objets possédés dans une petite fenêtre. Mode fenêtré ou sans bordures uniquement.</translation>
+        <source>Chat</source>
+        <translation>Messagerie</translation>
     </message>
+</context>
+<context>
+    <name>BackToLobbyCard</name>
     <message>
-        <source>Item value overlay opacity</source>
-        <translation>Opacité de la fenêtre en jeu</translation>
-    </message>
-    <message>
-        <source>Opacity of the item value overlay, in percent</source>
-        <translation>Opacité de la fenêtre de valeur des objets en pourcentage</translation>
-    </message>
-    <message>
-        <source>Lock item value overlay</source>
-        <translation>Verrouiller la fenêtre en jeu</translation>
-    </message>
-    <message>
-        <source>Lock the overlay&apos;s position and let clicks pass through it to the game</source>
-        <translation>Fixer la fenêtre et transmettre les clics au jeu</translation>
-    </message>
-    <message>
-        <source>Cooldown ledger</source>
-        <translation>Délais de récupération</translation>
-    </message>
-    <message>
-        <source>On Summoner&apos;s Rift, shows one row per enemy. Click an ability, summoner spell or item you see used to time its usual cooldown.
-You start every timer yourself; nothing is detected. Times are approximate: they use the level and items you last saw.</source>
-        <translation>Sur la Faille, une ligne par ennemi. Cliquez sur la compétence, le sort ou l’objet utilisé pour suivre sa récupération.
-Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et les derniers objets observés.</translation>
-    </message>
-    <message>
-        <source>Cooldown ledger size</source>
-        <translation>Taille du panneau des délais</translation>
-    </message>
-    <message>
-        <source>Size of the cooldown ledger panel, in percent of its normal size</source>
-        <translation>Taille du panneau des délais de récupération en pourcentage de sa taille normale</translation>
-    </message>
-    <message>
-        <source>Online status</source>
-        <translation>Message de statut</translation>
-    </message>
-    <message>
-        <source>Set your profile online status</source>
-        <translation>Modifier le message affiché sur votre profil</translation>
-    </message>
-    <message>
-        <source>Profile background</source>
-        <translation>Arrière-plan du profil</translation>
-    </message>
-    <message>
-        <source>Set your profile background skin</source>
-        <translation>Choisir un skin comme arrière-plan</translation>
-    </message>
-    <message>
-        <source>Profile tier</source>
-        <translation>Rang affiché</translation>
-    </message>
-    <message>
-        <source>Set your tier showed in your profile card</source>
-        <translation>Choisir le rang affiché sur votre profil</translation>
-    </message>
-    <message>
-        <source>Online Availability</source>
-        <translation>Disponibilité</translation>
-    </message>
-    <message>
-        <source>Set your online Availability</source>
-        <translation>Changer votre statut de connexion</translation>
-    </message>
-    <message>
-        <source>Remove challenge tokens</source>
-        <translation>Retirer les jetons de défi</translation>
-    </message>
-    <message>
-        <source>Remove all challenge tokens from your profile</source>
-        <translation>Retirer tous les jetons de défi de votre profil</translation>
-    </message>
-    <message>
-        <source>Remove prestige crest</source>
-        <translation>Retirer la bordure de prestige</translation>
-    </message>
-    <message>
-        <source>Remove prestige crest from your profile icon (need your summoner level &gt;= 525)</source>
-        <translation>Retirer la bordure de l’icône d’invocateur (niveau 525 minimum)</translation>
-    </message>
-    <message>
-        <source>Show the team lead over time and rank all players by item value in borderless or windowed mode</source>
-        <translation>Afficher l’évolution de l’écart et le classement par valeur des objets en mode fenêtré ou sans bordures</translation>
-    </message>
-    <message>
-        <source>Fix client window</source>
-        <translation>Restaurer la fenêtre</translation>
-    </message>
-    <message>
-        <source>Fix incorrect client window size caused by DirectX 9 (need UAC)</source>
-        <translation>Corriger la taille de la fenêtre après utilisation de DirectX 9 (droits administrateur requis)</translation>
-    </message>
-    <message>
-        <source>Restart client</source>
-        <translation>Redémarrer le client</translation>
-    </message>
-    <message>
-        <source>Restart the LOL client without re queuing</source>
-        <translation>Redémarrer le client LoL sans perdre votre place dans la file</translation>
-    </message>
-    <message>
-        <source>Create 5v5 practice lobby</source>
-        <translation>Créer un salon d’entraînement 5c5</translation>
-    </message>
-    <message>
-        <source>Only bots can be added to the lobby</source>
-        <translation>Seuls des bots peuvent être ajoutés au salon</translation>
-    </message>
-    <message>
-        <source>Auto reconnect</source>
-        <translation>Reconnexion auto</translation>
-    </message>
-    <message>
-        <source>Automatically reconnect when disconnected</source>
-        <translation>Se reconnecter en cas de déconnexion</translation>
-    </message>
-    <message>
-        <source>Spectate</source>
-        <translation>Observer</translation>
-    </message>
-    <message>
-        <source>Spectate live game of summoner in the same environment</source>
-        <translation>Observer une partie en cours sur le même serveur</translation>
-    </message>
-    <message>
-        <source>Auto accept</source>
-        <translation>Acceptation auto</translation>
-    </message>
-    <message>
-        <source>Auto select champion</source>
-        <translation>Présélection automatique</translation>
-    </message>
-    <message>
-        <source>Auto ban champion</source>
-        <translation>Bannissement automatique</translation>
+        <source>Back</source>
+        <translation>Revenir</translation>
     </message>
 </context>
 <context>
@@ -1438,6 +1291,113 @@ OP.GG n’a pas de données pour les serveurs chinois.</translation>
     <message>
         <source>Search</source>
         <translation>Rechercher</translation>
+    </message>
+</context>
+<context>
+    <name>ClientToolsInterface</name>
+    <message>
+        <source>Client tools</source>
+        <translation>Outils du client</translation>
+    </message>
+    <message>
+        <source>Online Availability</source>
+        <translation>Disponibilité</translation>
+    </message>
+    <message>
+        <source>Set your online Availability</source>
+        <translation>Changer votre statut de connexion</translation>
+    </message>
+    <message>
+        <source>Profile background</source>
+        <translation>Arrière-plan du profil</translation>
+    </message>
+    <message>
+        <source>Set your profile background skin</source>
+        <translation>Choisir un skin comme arrière-plan</translation>
+    </message>
+    <message>
+        <source>Profile tier</source>
+        <translation>Rang affiché</translation>
+    </message>
+    <message>
+        <source>Set your tier showed in your profile card</source>
+        <translation>Choisir le rang affiché sur votre profil</translation>
+    </message>
+    <message>
+        <source>Remove challenge tokens</source>
+        <translation>Retirer les jetons de défi</translation>
+    </message>
+    <message>
+        <source>Remove all challenge tokens from your profile</source>
+        <translation>Retirer tous les jetons de défi de votre profil</translation>
+    </message>
+    <message>
+        <source>Remove prestige crest</source>
+        <translation>Retirer la bordure de prestige</translation>
+    </message>
+    <message>
+        <source>Remove prestige crest from your profile icon (need your summoner level &gt;= 525)</source>
+        <translation>Retirer la bordure de l’icône d’invocateur (niveau 525 minimum)</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
+        <source>Create 5v5 practice lobby</source>
+        <translation>Créer un salon d’entraînement 5c5</translation>
+    </message>
+    <message>
+        <source>Only bots can be added to the lobby</source>
+        <translation>Seuls des bots peuvent être ajoutés au salon</translation>
+    </message>
+    <message>
+        <source>Spectate</source>
+        <translation>Observer</translation>
+    </message>
+    <message>
+        <source>Spectate live game of summoner in the same environment</source>
+        <translation>Observer une partie en cours sur le même serveur</translation>
+    </message>
+    <message>
+        <source>Lobby and spectating</source>
+        <translation>Salon et mode spectateur</translation>
+    </message>
+    <message>
+        <source>Back to Lobby</source>
+        <translation>Retour au salon</translation>
+    </message>
+    <message>
+        <source>Leave a post-game screen that never finishes loading</source>
+        <translation>Quitter un écran de fin de partie qui ne finit pas de charger</translation>
+    </message>
+    <message>
+        <source>Fix client window</source>
+        <translation>Restaurer la fenêtre</translation>
+    </message>
+    <message>
+        <source>Fix incorrect client window size caused by DirectX 9 (need UAC)</source>
+        <translation>Corriger la taille de la fenêtre après utilisation de DirectX 9 (droits administrateur requis)</translation>
+    </message>
+    <message>
+        <source>Restart client</source>
+        <translation>Redémarrer le client</translation>
+    </message>
+    <message>
+        <source>Restart the LOL client without re queuing</source>
+        <translation>Redémarrer le client LoL sans perdre votre place dans la file</translation>
+    </message>
+    <message>
+        <source>Client problems</source>
+        <translation>Problèmes du client</translation>
+    </message>
+    <message>
+        <source>Online status</source>
+        <translation>Message de statut</translation>
+    </message>
+    <message>
+        <source>Set your profile online status</source>
+        <translation>Modifier le message affiché sur votre profil</translation>
     </message>
 </context>
 <context>
@@ -3384,14 +3344,6 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <translation>Partie en cours</translation>
     </message>
     <message>
-        <source>Auxiliary Functions</source>
-        <translation>Outils</translation>
-    </message>
-    <message>
-        <source>Back to Lobby</source>
-        <translation>Retour au salon</translation>
-    </message>
-    <message>
         <source>Notice</source>
         <translation>Annonces</translation>
     </message>
@@ -3639,6 +3591,18 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <source>Media library</source>
         <translation>Médiathèque</translation>
     </message>
+    <message>
+        <source>Automation</source>
+        <translation>Automatisation</translation>
+    </message>
+    <message>
+        <source>Overlays</source>
+        <translation>Superpositions</translation>
+    </message>
+    <message>
+        <source>Client tools</source>
+        <translation>Outils du client</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -3746,6 +3710,17 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     <message>
         <source>Ok</source>
         <translation>Compris</translation>
+    </message>
+</context>
+<context>
+    <name>ObsPage</name>
+    <message>
+        <source>Back to library</source>
+        <translation>Retour à la médiathèque</translation>
+    </message>
+    <message>
+        <source>OBS recordings</source>
+        <translation>Vidéos OBS</translation>
     </message>
 </context>
 <context>
@@ -3937,6 +3912,75 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     <message>
         <source>Games</source>
         <translation>Parties</translation>
+    </message>
+</context>
+<context>
+    <name>OverlaysInterface</name>
+    <message>
+        <source>Overlays</source>
+        <translation>Superpositions</translation>
+    </message>
+    <message>
+        <source>Item value overlay</source>
+        <translation>Valeur des objets en jeu</translation>
+    </message>
+    <message>
+        <source>Show the team lead over time and rank all players by item value in borderless or windowed mode</source>
+        <translation>Afficher l’évolution de l’écart et le classement par valeur des objets en mode fenêtré ou sans bordures</translation>
+    </message>
+    <message>
+        <source>Item value overlay opacity</source>
+        <translation>Opacité de la fenêtre en jeu</translation>
+    </message>
+    <message>
+        <source>Opacity of the item value overlay, in percent</source>
+        <translation>Opacité de la fenêtre de valeur des objets en pourcentage</translation>
+    </message>
+    <message>
+        <source>Lock item value overlay</source>
+        <translation>Verrouiller la fenêtre en jeu</translation>
+    </message>
+    <message>
+        <source>Lock the overlay&apos;s position and let clicks pass through it to the game</source>
+        <translation>Fixer la fenêtre et transmettre les clics au jeu</translation>
+    </message>
+    <message>
+        <source>Cooldown ledger</source>
+        <translation>Délais de récupération</translation>
+    </message>
+    <message>
+        <source>On Summoner&apos;s Rift, shows one row per enemy. Click an ability, summoner spell or item you see used to time its usual cooldown.
+You start every timer yourself; nothing is detected. Times are approximate: they use the level and items you last saw.</source>
+        <translation>Sur la Faille, une ligne par ennemi. Cliquez sur la compétence, le sort ou l’objet utilisé pour suivre sa récupération.
+Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et les derniers objets observés.</translation>
+    </message>
+    <message>
+        <source>Cooldown ledger size</source>
+        <translation>Taille du panneau des délais</translation>
+    </message>
+    <message>
+        <source>Size of the cooldown ledger panel, in percent of its normal size</source>
+        <translation>Taille du panneau des délais de récupération en pourcentage de sa taille normale</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window automatically</source>
+        <translation>Ouverture auto d’OP.GG</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window automatically when champion selection starts</source>
+        <translation>Ouvrir OP.GG au début de la sélection des champions</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window on top</source>
+        <translation>Garder OP.GG au premier plan</translation>
+    </message>
+    <message>
+        <source>Show OP.GG window in front of other windows while selecting champions</source>
+        <translation>Garder OP.GG au premier plan pendant la sélection des champions</translation>
+    </message>
+    <message>
+        <source>OP.GG window</source>
+        <translation>Fenêtre OP.GG</translation>
     </message>
 </context>
 <context>
@@ -5174,10 +5218,6 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <translation>Paramètres</translation>
     </message>
     <message>
-        <source>Functions</source>
-        <translation>Fonctionnalités</translation>
-    </message>
-    <message>
         <source>LCU API concurrency number</source>
         <translation>Requêtes LCU simultanées</translation>
     </message>
@@ -5210,40 +5250,12 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <translation>Afficher uniquement les parties du mode en cours (Solo/Duo, Flex, ARAM…)</translation>
     </message>
     <message>
-        <source>Show tier in game information</source>
-        <translation>Afficher les rangs en partie</translation>
-    </message>
-    <message>
-        <source>Show tier icon in game information interface. Enabling this option affects APP&apos;s performance</source>
-        <translation>Afficher les icônes de rang. Le chargement peut être plus lent</translation>
-    </message>
-    <message>
         <source>Reserve Game Information interface</source>
         <translation>Conserver les infos de partie</translation>
     </message>
     <message>
         <source>Reserve Game Information interface until the next champion selection starts</source>
         <translation>Conserver la partie jusqu’à la prochaine sélection des champions</translation>
-    </message>
-    <message>
-        <source>OP.GG</source>
-        <translation>OP.GG</translation>
-    </message>
-    <message>
-        <source>Show OP.GG window automatically</source>
-        <translation>Ouverture auto d’OP.GG</translation>
-    </message>
-    <message>
-        <source>Show OP.GG window automatically when champion selection starts</source>
-        <translation>Ouvrir OP.GG au début de la sélection des champions</translation>
-    </message>
-    <message>
-        <source>Show OP.GG window on top</source>
-        <translation>Garder OP.GG au premier plan</translation>
-    </message>
-    <message>
-        <source>Show OP.GG window in front of other windows while selecting champions</source>
-        <translation>Garder OP.GG au premier plan pendant la sélection des champions</translation>
     </message>
     <message>
         <source>General</source>
@@ -5268,10 +5280,6 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     <message>
         <source>Show Seraphine window minimized when it starts</source>
         <translation>Réduire la fenêtre au démarrage de Seraphine</translation>
-    </message>
-    <message>
-        <source>Log</source>
-        <translation>Journal</translation>
     </message>
     <message>
         <source>Log Level</source>
@@ -5510,6 +5518,22 @@ Le chargement pourra prendre plus de temps.</translation>
     <message>
         <source>Confirm delete</source>
         <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Match history</source>
+        <translation>Historique</translation>
+    </message>
+    <message>
+        <source>Career</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
+        <source>Game Information</source>
+        <translation>Partie en cours</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Avancé</translation>
     </message>
 </context>
 <context>
@@ -7015,12 +7039,20 @@ Mac : Apple</translation>
         <translation>Vos vidéos apparaîtront ici</translation>
     </message>
     <message>
-        <source>Link OBS in Settings or add an existing video. You can review it without the game client.</source>
-        <translation>Connectez OBS dans les paramètres ou ajoutez une vidéo existante. Le client du jeu est facultatif.</translation>
-    </message>
-    <message>
         <source>Delete</source>
         <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>OBS recordings</source>
+        <translation>Vidéos OBS</translation>
+    </message>
+    <message>
+        <source>Set up OBS</source>
+        <translation>Configurer OBS</translation>
+    </message>
+    <message>
+        <source>Record your matches with OBS or add an existing video. You can review it without the game client.</source>
+        <translation>Enregistrez vos parties avec OBS ou ajoutez une vidéo existante. Le client du jeu est facultatif.</translation>
     </message>
 </context>
 <context>

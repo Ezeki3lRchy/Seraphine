@@ -62,7 +62,8 @@ class Window:
         self.careerInterface = page
         self.searchInterface = page.searchBar
         self.savedPlayersInterface = mock.Mock()
-        self.auxiliaryFuncInterface = mock.Mock()
+        self.automationInterface = mock.Mock()
+        self.clientToolsInterface = mock.Mock()
         self.gameSettingsInterface = mock.Mock()
         self.startInterface = mock.Mock()
         self.backgroundUpdater = mock.Mock()
@@ -291,7 +292,7 @@ class ClientStartTest(IntegrationCase):
         window._MainWindow__updateAvatarIconName = nothing
         window._MainWindow__syncUpdaterGameStatus = mock.Mock()
         window._MainWindow__setLolInstallFolder = mock.Mock()
-        window.auxiliaryFuncInterface.initChampionList = nothing
+        window._MainWindow__initChampionList = nothing
         window.opggWindow.initWindow = nothing
         client = types.SimpleNamespace(getInstallFolder=mock.AsyncMock(return_value='C:/LoL'),
                                        getGameStatus=mock.AsyncMock(return_value='None'))

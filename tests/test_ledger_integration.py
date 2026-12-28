@@ -35,7 +35,7 @@ from app.components.gold_overlay import GoldOverlay
 from app.lol import ledger_data as D
 from app.lol.ledger_model import championEntry
 from app.view import main_window as mw
-from app.view.auxiliary_interface import AuxiliaryInterface
+from app.view.overlays_interface import OverlaysInterface
 from app.view.setting_interface import SettingInterface
 from tests import test_ledger_panel as LP  # the module only: its tests are not collected here
 
@@ -315,9 +315,8 @@ class LedgerSettingsTest(unittest.TestCase):
             translators = [FluentTranslator(locale), seraphine]
         for t in translators:
             self.app.installTranslator(t)
-        page = AuxiliaryInterface()
-        for key in ("client", "profile", "game", "panels"):
-            page.tabs.setCurrentItem(key)
+        page = OverlaysInterface()
+        page.build()
         for t in translators:
             self.app.removeTranslator(t)
         page.resize(1000, 800)  # narrower than the main window's minimum width allows
@@ -338,15 +337,16 @@ class LedgerSettingsTest(unittest.TestCase):
         card = page.cooldownLedgerCard
         self.assertIs(card.configItem, cfg.enableCooldownLedger)
         self.assertEqual(card.titleLabel.text(), "Cooldown ledger")
-        # Overlays have their own tab.
-        group = page.panelGroup
-        order = [w for w in sorted((w for w in group.findChildren(QWidget)
-                                    if w.parent() is group and w.isVisibleTo(group)
-                                    and hasattr(w, 'titleLabel')), key=lambda w: w.y())]
-        self.assertEqual(order[-5:], [page.goldOverlayCard, page.goldOverlayOpacityCard,
-                                      page.goldOverlayLockCard, card, page.cooldownLedgerScaleCard])
-        self.assertEqual(len(order), 5)
-        self.assertGreaterEqual(card.y(), page.goldOverlayLockCard.geometry().bottom())
+        # each window has its own group
+        groups = {group: [w for w in sorted((w for w in group.findChildren(QWidget)
+                                             if w.parent() is group and w.isVisibleTo(group)
+                                             and hasattr(w, 'iconLabel')), key=lambda w: w.y())]
+                  for group in page.groups}
+        self.assertEqual(groups, {
+            page.goldGroup: [page.goldOverlayCard, page.goldOverlayOpacityCard, page.goldOverlayLockCard],
+            page.ledgerGroup: [card, page.cooldownLedgerScaleCard],
+            page.opggGroup: [page.autoShowOpggCard, page.opggOnTopCard]})
+        self.assertGreaterEqual(page.ledgerGroup.y(), page.goldGroup.geometry().bottom())
         self.assertIs(page.goldOverlayCard.configItem, cfg.enableGoldOverlay)
         self.assertIs(page.goldOverlayOpacityCard.configItem, cfg.goldOverlayOpacity)
         self.assertIs(page.goldOverlayLockCard.configItem, cfg.goldOverlayLocked)
@@ -360,37 +360,34 @@ class LedgerSettingsTest(unittest.TestCase):
     def test_settings_page_no_longer_has_the_overlay_cards(self):
         page = SettingInterface()
         self.addCleanup(page.deleteLater)
-        for name in ('goldOverlayCard', 'goldOverlayOpacityCard', 'goldOverlayLockCard',
-                     'cooldownLedgerCard', 'cooldownLedgerScaleCard'):
-            self.assertFalse(hasattr(page, name), name)
-        for card in page.functionGroup.findChildren(QWidget):
-            if hasattr(card, 'configItem'):
-                self.assertNotIn(card.configItem, (cfg.enableGoldOverlay, cfg.goldOverlayOpacity,
-                                                   cfg.goldOverlayLocked, cfg.enableCooldownLedger))
+        for key in ("general", "history", "appearance", "update"):
+            page.tabs.setCurrentItem(key)
+        items = [card.configItem for card in page.findChildren(QWidget) if hasattr(card, 'configItem')]
+        self.assertIn(cfg.careerGamesNumber, items)
+        for item in (cfg.enableGoldOverlay, cfg.goldOverlayOpacity, cfg.goldOverlayLocked,
+                     cfg.enableCooldownLedger, cfg.cooldownLedgerScale, cfg.autoShowOpgg, cfg.enableOpggOnTop):
+            self.assertNotIn(item, items)
 
     def test_panel_cards_stay_usable_without_a_client(self):
+        # the main window tells only the other two pages about the client
         page = self.buildPage()
-        panelCards = {page.goldOverlayCard, page.goldOverlayOpacityCard, page.goldOverlayLockCard,
-                      page.cooldownLedgerCard, page.cooldownLedgerScaleCard}
-        cards = [w for w in page.findChildren(QWidget) if hasattr(w, 'titleLabel') and hasattr(w, 'iconLabel')]
-        self.assertTrue(panelCards <= set(cards))
-        for connected in (False, True, False):
-            page.setClientConnected(connected)
-            for card in cards:
-                with self.subTest(connected=connected, card=card.titleLabel.text()):
-                    self.assertEqual(card.isEnabled(), connected or card in panelCards)
+        for group in page.groups:
+            with self.subTest(group=group.titleLabel.text()):
+                self.assertTrue(group.isEnabled())
 
     def test_main_window_locks_through_set_client_connected(self):
-        fake = types.SimpleNamespace(searchInterface=mock.Mock(), auxiliaryFuncInterface=mock.Mock(),
+        fake = types.SimpleNamespace(searchInterface=mock.Mock(), automationInterface=mock.Mock(),
+                                     clientToolsInterface=mock.Mock(),
                                      savedPlayersInterface=mock.Mock(), careerInterface=mock.Mock(),
                                      gameSettingsInterface=mock.Mock())
         mw.MainWindow._MainWindow__lockInterface(fake)
-        fake.auxiliaryFuncInterface.setClientConnected.assert_called_once_with(False)
-        fake.auxiliaryFuncInterface.setEnabled.assert_not_called()
+        pages = fake.automationInterface, fake.clientToolsInterface
+        for page in pages:
+            page.setClientConnected.assert_called_once_with(False)
         fake.gameSettingsInterface.setClient.assert_called_once_with("")
         mw.MainWindow._MainWindow__unlockInterface(fake)
-        fake.auxiliaryFuncInterface.setClientConnected.assert_called_with(True)
-        fake.auxiliaryFuncInterface.setEnabled.assert_not_called()
+        for page in pages:
+            page.setClientConnected.assert_called_with(True)
 
     def test_size_card_sets_the_panel_size(self):
         saved = cfg.cooldownLedgerScale.value
