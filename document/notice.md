@@ -6,6 +6,14 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.48
+- Only one Seraphine runs at a time.
+  When you start it again, the window that is already open comes to the front, also when it was minimized or, on Windows, in the tray.
+- If the running Seraphine does not answer, a message tells you so, and no second one opens.
+- **Quit** in the menu of the tray icon now ends Seraphine also when its window is in the tray.
+  Before, Seraphine kept running in that case, and the next start opened another one.
+- If you see more than one Seraphine icon in the tray, restart the computer before you update to this version, because a leftover Seraphine can block the update.
+
 ### v1.4.47
 - The cooldown ledger uses less CPU during a game. Its timer redraws the panel only when a displayed time changes or a cooldown ends.
 - The ledger now reads skill priorities from OP.GG without loading build icons. If one champion's data is missing, the others can still update.
