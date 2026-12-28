@@ -107,28 +107,48 @@ print('pages opened', flush=True)
 os._exit(0)
 """
 
-# main.py itself, and Quit in the tray menu while the window is in the tray
+# main.py itself, and Quit in the tray menu; `case` says what is on the screen
 QUIT = NATIVE + """
 import main as program
 """ + QUIET + """
 from PySide6.QtCore import QTimer
 from app.common.config import cfg
-cfg.set(cfg.enableCloseToTray, True)
+from app.view import client_tools_interface as tools
 
 class Window(main.MainWindow):
     def __init__(self):
         super().__init__()
         self.closing.connect(lambda: print('closing', flush=True))
-        QTimer.singleShot(500, self.leave)
+        QTimer.singleShot(500, getattr(self, case))
 
-    def leave(self):
-        assert QApplication.platformName() == 'offscreen'
-        self.close()
-        print('visible:', self.isVisible(), flush=True)
+    def quit(self):
         self.trayMenu.actions()[-1].trigger()
+
+    def tray(self):
+        assert QApplication.platformName() == 'offscreen'
+        cfg.set(cfg.enableCloseToTray, True)
+        self.close()
+        assert not self.isVisible()
+        self.quit()
+
+    def tray_and_never_asked(self):
+        self.hide()
+        self.quit()
+
+    def question_open(self):
+        QTimer.singleShot(300, self.quit)
+        self.close()
+
+    def signed_skin(self):
+        card = tools.ProfileBackgroundCard('', '', parent=self.clientToolsInterface)
+        card.chosenSkinId = 1
+        QTimer.singleShot(300, self.quit)
+        with patch.object(tools.connector, 'manager', Mock()):
+            card._ProfileBackgroundCard__onApplyButtonClicked()
 
 main.MainWindow = Window
 program.main()
+print('answer:', cfg.get(cfg.enableCloseToTray))
 print('ended', flush=True)
 os._exit(0)
 """
@@ -147,8 +167,10 @@ class MainWindowStartTest(unittest.TestCase):
     def test_the_main_window_starts_and_takes_a_size_and_opens_its_pages(self):
         self.run_it(START, 'started', 'size chosen', 'pages opened')
 
-    def test_quit_ends_a_seraphine_that_is_in_the_tray(self):
-        self.run_it(QUIT, 'visible: False', 'closing', 'ended')
+    def test_quit_in_the_tray_menu_ends_seraphine(self):
+        for case, answer in (('tray', True), ('tray_and_never_asked', None), ('question_open', None), ('signed_skin', None)):
+            with self.subTest(case=case):
+                self.run_it(f'case = {case!r}\n' + QUIT, 'closing', f'answer: {answer}', 'ended')
 
 
 if __name__ == '__main__':

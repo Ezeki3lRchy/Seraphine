@@ -2,7 +2,7 @@ import asyncio
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QVBoxLayout, QWidget
-from qasync import asyncSlot
+from qasync import asyncSlot, asyncWrap
 
 from app.common.icons import Icon
 from app.common.logger import logger
@@ -282,7 +282,8 @@ class ProfileBackgroundCard(DeferredEditorCard):
         msg.yesButton.setText(self.tr("Signed Version"))
         msg.cancelButton.setText(self.tr("Unsigned Version"))
 
-        msg.exec()
+        # inside this task no other one could run, not even the end of Seraphine
+        await asyncWrap(msg.exec)
 
         InfoBar.success(title=self.tr("Apply"), content=self.tr("Successfully"),
                         orient=Qt.Vertical, isClosable=True,

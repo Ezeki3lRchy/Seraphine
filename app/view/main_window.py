@@ -1642,7 +1642,7 @@ class MainWindow(FluentWindow):
     @asyncClose
     async def closeEvent(self, a0) -> None:
         # 首次点击 关闭 按钮
-        if cfg.get(cfg.enableCloseToTray) is None:
+        if cfg.get(cfg.enableCloseToTray) is None and not self.isTrayExit:
             msgBox = MessageBox(
                 self.tr("Do you wish to exit?"),
                 self.tr(
@@ -1654,7 +1654,9 @@ class MainWindow(FluentWindow):
             msgBox.cancelButton.setText(self.tr('Exit'))
             self.update()
 
-            cfg.set(cfg.enableCloseToTray, msgBox.exec())
+            answer = msgBox.exec()
+            if not self.isTrayExit:  # Quit ends the question too
+                cfg.set(cfg.enableCloseToTray, answer)
 
         if not cfg.get(cfg.enableCloseToTray) or self.isTrayExit:
             self.closing.emit()
