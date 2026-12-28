@@ -1,19 +1,22 @@
 """
 Embedded review player, constructed only after a local video is selected.
 
-The keys and mouse actions are PotPlayer's defaults (README, "Playback controls").
+See the README's "Playback controls" for the keys and mouse actions.
 """
-from PySide6.QtCore import QEvent, Qt, QTimer, QUrl, Signal
+from dataclasses import replace
+
+from PySide6.QtCore import QCoreApplication, QEvent, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget
 
 from app.common.config import cfg
 from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, ComboBox, FluentIcon, PlainTextEdit, PrimaryPushButton,
-                                       PushButton, Slider, StrongBodyLabel, SubtitleLabel, TransparentPushButton)
+                                       PushButton, Slider, StrongBodyLabel, SubtitleLabel, TransparentPushButton,
+                                       setCustomStyleSheet)
 from app.components.elided_text import ElidedText
 from app.lol.recording_events import Marker
 from app.lol.recording_review import MAX_MS, Note
-from app.view.review_editor import NoteEditor
+from app.view.review_editor import NoteEditor, delete_question, validated_note
 from app.view.review_screen import FullScreen
 from app.view.review_widgets import ReviewList, ReviewScrubber, Row, clock_text, hint, tool
 
@@ -107,11 +110,11 @@ class ReviewPlayer(QWidget):
         self._setVolume(cfg.get(cfg.reviewVolume))
 
     def _keys(self, widget, context):
-        """PotPlayer's default keys"""
+        """Playback shortcuts for the player and full screen."""
         second, minute = 1000, 60000
         table = [
             ('Space', self.toggle, False),
-            ('Left', lambda: self.hop(-5 * second), True), ('Right', lambda: self.hop(5 * second), True),
+            ('Left', lambda: self.hop(-second), True), ('Right', lambda: self.hop(second), True),
             ('Ctrl+Left', lambda: self.hop(-30 * second), True), ('Ctrl+Right', lambda: self.hop(30 * second), True),
             ('Shift+Left', lambda: self.hop(-minute), True), ('Shift+Right', lambda: self.hop(minute), True),
             ('Ctrl+Alt+Left', lambda: self.hop(-5 * minute), True),
@@ -177,13 +180,19 @@ class ReviewPlayer(QWidget):
         self.scrubber.holding.connect(self._hold)
         inside.addWidget(self.scrubber)
         transport = QHBoxLayout()
-        transport.setSpacing(4)
+        transport.setSpacing(3)
         self.play = tool(FluentIcon.PLAY_SOLID, self.tr("Play or pause (Space)"), self.toggle)
         self.rewind = TransparentPushButton("−5 s")
+        self.rewindOne = TransparentPushButton("−1 s")
+        self.forwardOne = TransparentPushButton("+1 s")
         self.forward = TransparentPushButton("+5 s")
-        for button, amount, label in ((self.rewind, -5000, self.tr("Back 5 seconds (←)")),
-                                      (self.forward, 5000, self.tr("Forward 5 seconds (→)"))):
-            button.setMinimumWidth(50)
+        stepStyle = "TransparentPushButton[hasIcon=false] { padding: 5px 3px 6px; }"
+        for button, amount, label in ((self.rewind, -5000, self.tr("Back 5 seconds")),
+                                      (self.rewindOne, -1000, self.tr("Back 1 second (←)")),
+                                      (self.forwardOne, 1000, self.tr("Forward 1 second (→)")),
+                                      (self.forward, 5000, self.tr("Forward 5 seconds"))):
+            setCustomStyleSheet(button, stepStyle, stepStyle)
+            button.setMinimumWidth(40)
             button.setAccessibleName(label)
             hint(button, label)
             button.clicked.connect(lambda checked=False, step=amount: self.hop(step))
@@ -192,7 +201,8 @@ class ReviewPlayer(QWidget):
         self.sound = tool(FluentIcon.VOLUME, self.tr("Mute or unmute (M)"), self._mute)
         self.volume = Slider(Qt.Horizontal)
         self.volume.setRange(0, 100)
-        self.volume.setFixedWidth(80)
+        self.volume.setMinimumWidth(38)
+        self.volume.setMaximumWidth(80)
         self.volume.setFocusPolicy(Qt.NoFocus)
         self.volume.setAccessibleName(self.tr("Volume"))
         hint(self.volume, '')
@@ -205,8 +215,8 @@ class ReviewPlayer(QWidget):
         hint(self.speed, self.tr("Playback speed: slower (X), faster (C), normal (Z)"))
         self.speed.currentIndexChanged.connect(self._rate)
         self.whole = tool(FluentIcon.FULL_SCREEN, self.tr("Full screen (Enter)"), self.fullScreen)
-        for control in (self.play, self.rewind, self.forward, self.elapsed, self.sound, self.volume, self.speed,
-                        self.whole):
+        for control in (self.play, self.rewind, self.rewindOne, self.forwardOne, self.forward, self.elapsed,
+                        self.sound, self.volume, self.speed, self.whole):
             transport.addWidget(control, int(control is self.elapsed))
         inside.addLayout(transport)
         left.addWidget(self.controls)
@@ -220,7 +230,6 @@ class ReviewPlayer(QWidget):
         action.addWidget(self.add, 1)
         action.addWidget(self.cut, 1)
         action.addWidget(self.star)
-        left.addLayout(action)
         self.sync = QWidget()
         calibration = QHBoxLayout(self.sync)
         calibration.setContentsMargins(0, 4, 0, 0)
@@ -234,6 +243,7 @@ class ReviewPlayer(QWidget):
             calibration.addWidget(button)
         calibration.addWidget(tool(FluentIcon.ROTATE, self.tr("Reset event timing"), lambda: self.shift.emit(0)))
         left.addWidget(self.sync)
+        left.addLayout(action)
         columns.addLayout(left, 1)
 
         self.panels = QStackedWidget()
@@ -250,7 +260,7 @@ class ReviewPlayer(QWidget):
                               self.tr("Favorites"), self.tr("Mistakes")])
         self.filter.setFixedWidth(134)
         self.filter.setAccessibleName(self.tr("Timeline filter"))
-        self.filter.currentIndexChanged.connect(self._fill)
+        self.filter.currentIndexChanged.connect(lambda: self._fill())
         row.addWidget(self.filter)
         right.addLayout(row)
         self.list = ReviewList(compact=True)
@@ -262,20 +272,7 @@ class ReviewPlayer(QWidget):
         self.empty.setWordWrap(True)
         right.addWidget(self.list, 1)
         right.addWidget(self.empty, 1)
-        self.detail = PlainTextEdit()
-        self.detail.setReadOnly(True)
-        self.detail.setMaximumHeight(90)
-        self.detail.hide()
-        self.detail.textChanged.connect(lambda: self.detail.setVisible(not self.detail.document().isEmpty()))
-        right.addWidget(self.detail)
-        actions = QHBoxLayout()
-        self.editButton = PushButton(FluentIcon.EDIT, self.tr("Edit"))
-        self.editButton.clicked.connect(lambda: self.edit(self.activeNote))
-        self.reel = PushButton(FluentIcon.PLAY, self.tr("Play clips"))
-        self.reel.clicked.connect(self.playClips)
-        actions.addWidget(self.editButton)
-        actions.addWidget(self.reel, 1)
-        right.addLayout(actions)
+        self._noteControls(right)
         self.editor = NoteEditor(self._place)
         self.editor.cancelled.connect(self._cancelEdit)
         self.editor.changed.connect(self.changeNote.emit)
@@ -283,6 +280,50 @@ class ReviewPlayer(QWidget):
         self.panels.addWidget(self.editor)
         columns.addWidget(self.panels)
         layout.addLayout(columns, 1)
+
+    def _noteControls(self, right):
+        self.noteHeader = QWidget()
+        heading = QHBoxLayout(self.noteHeader)
+        heading.setContentsMargins(0, 0, 0, 0)
+        heading.setSpacing(4)
+        title = StrongBodyLabel()
+        self.noteTitle = ElidedText(title, mode=Qt.ElideRight)
+        heading.addWidget(title, 1)
+        self.editButton = TransparentPushButton(FluentIcon.EDIT, self.tr("Edit"))
+        self.editButton.clicked.connect(lambda: self.edit(self.activeNote))
+        self.deleteNote = tool(FluentIcon.DELETE, QCoreApplication.translate("NoteEditor", "Delete this note"),
+                               lambda: self._deleting(True))
+        heading.addWidget(self.editButton)
+        heading.addWidget(self.deleteNote)
+        right.addWidget(self.noteHeader)
+        self.detail = PlainTextEdit()
+        self.detail.setMaximumHeight(90)
+        self.detail.setAccessibleName(QCoreApplication.translate("NoteEditor", "Review note"))
+        self.detail.setPlaceholderText(QCoreApplication.translate("NoteEditor", "What happened? What will you try next time?"))
+        self.detail.setTabChangesFocus(True)
+        self.detail.installEventFilter(self)
+        self.detail.textChanged.connect(self._draftChanged)
+        right.addWidget(self.detail)
+        self.noteHint = CaptionLabel()
+        self.noteHint.setWordWrap(True)
+        self.noteHint.setTextFormat(Qt.PlainText)
+        right.addWidget(self.noteHint)
+        actions = QHBoxLayout()
+        self.saveNote = PrimaryPushButton(FluentIcon.SAVE, QCoreApplication.translate("NoteEditor", "Save"))
+        self.saveNote.clicked.connect(self._saveText)
+        self.reel = PushButton(FluentIcon.PLAY, self.tr("Play clips"))
+        self.reel.clicked.connect(self.playClips)
+        self.cancelDelete = PushButton(QCoreApplication.translate("NoteEditor", "Cancel"))
+        self.cancelDelete.clicked.connect(lambda: self._deleting(False))
+        self.confirmDelete = PushButton(FluentIcon.DELETE, QCoreApplication.translate("NoteEditor", "Delete"))
+        self.confirmDelete.clicked.connect(self._removeNote)
+        for button in (self.saveNote, self.reel, self.cancelDelete, self.confirmDelete):
+            actions.addWidget(button, 1)
+        for button in (self.editButton, self.deleteNote, self.saveNote, self.cancelDelete, self.confirmDelete):
+            button.setFocusPolicy(Qt.TabFocus)
+            button.installEventFilter(self)
+        right.addLayout(actions)
+        self._showNote(None)
 
     def open(self, review, selected=None, advance=False):
         # The catalogue revalidates each range. Keep the active decoder for adjacent cuts
@@ -368,13 +409,14 @@ class ReviewPlayer(QWidget):
         idle = self.ready and not self._saving and reading
         # A click on the video leaves the cursor in the note that is being written
         self.setFocusPolicy(Qt.StrongFocus if reading else Qt.NoFocus)
-        for widget in (self.play, self.forward, self.rewind, self.scrubber, self.speed, self.sound, self.volume):
+        for widget in (self.play, self.rewind, self.rewindOne, self.forwardOne, self.forward, self.scrubber,
+                       self.speed, self.sound, self.volume):
             widget.setEnabled(self.ready)
         for widget in (self.add, self.cut, self.star, self.whole):
             widget.setEnabled(idle)
         for widget in (self.back, self.sync, self.outside, self.chapters):
             widget.setEnabled(not self._saving and reading)
-        self.editButton.setEnabled(self.ready and self.activeNote is not None and not self._saving)
+        self.feed.setEnabled(idle)
         for shortcut in self._shortcuts:
             shortcut.setEnabled(idle)
 
@@ -418,7 +460,15 @@ class ReviewPlayer(QWidget):
         self.speed.setCurrentIndex(self._lastSpeed if self.speed.currentIndex() == NORMAL else NORMAL)
 
     def eventFilter(self, obj, event):
-        if obj is self.surface:
+        if obj is self.detail:
+            if event.type() == QEvent.ShortcutOverride and not obj.isReadOnly():
+                # Arrows, Space and letter keys belong to the text until focus leaves it.
+                event.accept()
+                return True
+            if event.type() == QEvent.FocusIn and self.playingReel:
+                # A second recording must not replace a note while the user is typing.
+                self.playingReel = False
+        elif obj is self.surface:
             if event.type() == QEvent.MouseButtonPress and event.button() == Qt.LeftButton:
                 self._double = False
                 self._rest = self._place() if self._ended else None
@@ -443,6 +493,17 @@ class ReviewPlayer(QWidget):
                 if notches and self.ready:
                     self._louder(5 * notches)
                     self._reveal()
+                return True
+        elif (event.type() in (QEvent.ShortcutOverride, QEvent.KeyPress)
+              and event.key() in (Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter)
+              and not event.modifiers() & ~Qt.KeypadModifier):
+            # A focused note button takes precedence over play/pause and full screen.
+            if event.type() == QEvent.ShortcutOverride:
+                event.accept()
+                return True
+            if event.key() != Qt.Key_Space:
+                if not event.isAutoRepeat():
+                    obj.click()
                 return True
         return super().eventFilter(obj, event)
 
@@ -782,23 +843,82 @@ class ReviewPlayer(QWidget):
                 self._playClip(self.queue.pop(0))
 
     def jump(self, entry, *, autoplay=True):
-        if not self.ready:
+        if not self.ready or self._saving:
             return
         self._resetQueue()
-        self.activeNote = entry if isinstance(entry, Note) else None
+        if self.detail.hasFocus():
+            self.setFocus()
+        self._highlight(entry)
+        self._showNote(entry if isinstance(entry, Note) else None)
         if self.activeNote:
-            self.detail.setPlainText(entry.note or entry.tag)
             if entry.end_ms is not None and entry.end_ms <= self.duration:
                 self._playClip(entry, autoplay=autoplay)
             else:
                 self.media.pause()
                 self.seek(entry.position_ms)
         elif isinstance(entry, Marker):
-            self.detail.setPlainText(self.tr("Starting 4 seconds before the event."))
+            self.noteHint.setText(self.tr("Starting 4 seconds before the event."))
+            self.noteHint.show()
             self.seek(entry.video_ms - LEAD)
             if autoplay:
                 self.media.play()
         self._controls()
+
+    def _highlight(self, entry):
+        """A marker reached by a shortcut can be outside the current filter."""
+        current = self.list.currentItem()
+        if current is not None and current.data(Qt.UserRole).data == entry:
+            return
+        index = next((i for i in range(self.list.count()) if self.list.item(i).data(Qt.UserRole).data == entry), -1)
+        self.list.setCurrentRow(index)
+
+    def _showNote(self, note):
+        self._deleting(False)
+        if note is None or note != self.activeNote:
+            self.activeNote = note
+            self.detail.setPlainText(note.note if note else "")
+        self.noteHeader.setVisible(note is not None)
+        self.detail.setVisible(note is not None)
+        self.noteTitle.setText(clock_text(note.position_ms) + "  ·  " + (note.tag or self.tr("Note")) if note else "")
+        self._draftChanged()
+
+    def _draftChanged(self):
+        self.noteHint.hide()
+        self.saveNote.setEnabled(self._hasDraft())
+
+    def _hasDraft(self):
+        return self.activeNote is not None and self.detail.toPlainText() != self.activeNote.note
+
+    def editingNote(self):
+        return (self.panels.currentWidget() is self.editor or self.detail.hasFocus()
+                or self._hasDraft() or not self.confirmDelete.isHidden())
+
+    def _saveText(self):
+        if self._saving or self.activeNote is None:
+            return
+        draft = replace(self.activeNote, note=self.detail.toPlainText())
+        updated = validated_note(draft, self.duration, self.noteHint)
+        if updated is not None:
+            self.changeNote.emit(self.activeNote, updated)
+
+    def _deleting(self, confirm):
+        if confirm:
+            self._resetQueue()
+            if self.media.isPlaying():
+                self._pause()
+            self.noteHint.setText(delete_question(self.activeNote))
+        self.noteHint.setVisible(confirm)
+        self.detail.setReadOnly(confirm)
+        self.editButton.setEnabled(not confirm)
+        self.deleteNote.setEnabled(not confirm)
+        self.saveNote.setVisible(not confirm)
+        self.reel.setVisible(not confirm)
+        self.cancelDelete.setVisible(confirm)
+        self.confirmDelete.setVisible(confirm)
+
+    def _removeNote(self):
+        if self.activeNote is not None and not self._saving and not self.confirmDelete.isHidden():
+            self.changeNote.emit(self.activeNote, None)
 
     def edit(self, previous=None, clip=False):
         if not self.ready or self._saving:
@@ -809,6 +929,9 @@ class ReviewPlayer(QWidget):
             self._pause()
         self.panels.setCurrentWidget(self.editor)
         self.editor.begin(self.duration, previous, clip)
+        if previous is not None and previous == self.activeNote:
+            # The original stays intact for the database's stale-edit check.
+            self.editor.note.setPlainText(self.detail.toPlainText())
         self._controls()
 
     def _favorite(self):
@@ -827,22 +950,22 @@ class ReviewPlayer(QWidget):
             # Switching the pressed button off took the focus, which the keys need
             self.setFocus()
 
-    def refresh(self, review):
+    def refresh(self, review, saved=None):
         self.review = review
-        self.activeNote = None
-        self.detail.clear()
         self.saving(False)
         self._cancelEdit()
         self.sync.setVisible(bool(review.track.events))
         self.syncText.setText(self.tr("Estimated event timing  %1 s").replace('%1', f'{review.shift_ms / 1000:+g}'))
-        self._fill()
+        selected = self.activeNote
+        if saved is not None and (not self._hasDraft() or saved.id == self.activeNote.id):
+            # Read back normalized text on Save, but keep a draft when adding a separate favorite.
+            selected = saved
+            self.activeNote = None
+        self._fill(selected)
 
-    def _fill(self, *_):
+    def _fill(self, selected=None):
         if not self.review:
             return
-        self.activeNote = None
-        self.editButton.setEnabled(False)
-        self.detail.clear()
         mode = self.filter.currentIndex()
         rows, points = [], []
         for e in self.review.markers(self.duration if self.ready else MAX_MS):
@@ -871,7 +994,13 @@ class ReviewPlayer(QWidget):
                 rows.append((n.position_ms, Row(title, desc, n, clock_text(n.position_ms), kind)))
         self.scrubber.points = tuple(points)
         self.scrubber.update()
-        self.list.fill(row for _, row in sorted(rows, key=lambda pair: pair[0]))
+        rows.sort(key=lambda pair: pair[0])
+        self.list.fill(row for _, row in rows)
+        if selected is not None and selected in self.review.notes:
+            self._highlight(selected)
+            self._showNote(selected)
+        else:
+            self._showNote(None)
         self.list.setVisible(bool(rows))
         self.empty.setVisible(not rows)
         self.reel.setEnabled(self.ready and hasClips)
@@ -917,9 +1046,9 @@ class ReviewPlayer(QWidget):
         self.scrubber.points = ()
         self._tick(0)
         self._titleText.setText("")
-        self.detail.clear()
+        self._showNote(None)
         self.editor.note.clear()
         self.editor.tag.clear()
-        self.editor.previous = self.activeNote = self._selected = None
+        self.editor.previous = self._selected = None
         self.panels.setCurrentWidget(self.feed)
         self.saving(False)

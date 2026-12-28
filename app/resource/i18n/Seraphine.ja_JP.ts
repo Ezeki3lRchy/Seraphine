@@ -6826,12 +6826,20 @@ Mac：Apple</translation>
         <translation>再生／一時停止（スペース）</translation>
     </message>
     <message>
-        <source>Back 5 seconds (←)</source>
-        <translation>5 秒戻る（←）</translation>
+        <source>Back 5 seconds</source>
+        <translation>5 秒戻る</translation>
     </message>
     <message>
-        <source>Forward 5 seconds (→)</source>
-        <translation>5 秒進む（→）</translation>
+        <source>Back 1 second (←)</source>
+        <translation>1 秒戻る（←）</translation>
+    </message>
+    <message>
+        <source>Forward 1 second (→)</source>
+        <translation>1 秒進む（→）</translation>
+    </message>
+    <message>
+        <source>Forward 5 seconds</source>
+        <translation>5 秒進む</translation>
     </message>
     <message>
         <source>Mute or unmute (M)</source>
@@ -7039,6 +7047,10 @@ Mac：Apple</translation>
     <message>
         <source>Delete</source>
         <translation>削除</translation>
+    </message>
+    <message>
+        <source>Delete this note?</source>
+        <translation>このメモを削除しますか？</translation>
     </message>
     <message>
         <source>Delete this note and its clip? The video will stay on disk.</source>

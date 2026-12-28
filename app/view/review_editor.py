@@ -1,13 +1,35 @@
 """An inline note editor. Time fields are always relative to the source video."""
 from dataclasses import replace
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QCoreApplication, Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from app.common.qfluentwidgets import (CaptionLabel, CheckBox, FluentIcon, LineEdit, PlainTextEdit,
                                        PrimaryPushButton, PushButton, StrongBodyLabel)
 from app.lol.recording_review import Note, check_note
 from app.view.review_widgets import clock_text, clock_value, tool
+
+
+def delete_question(note):
+    if note.end_ms is None:
+        return QCoreApplication.translate("NoteEditor", "Delete this note?")
+    return QCoreApplication.translate("NoteEditor", "Delete this note and its clip? The video will stay on disk.")
+
+
+def validated_note(data, duration, hint):
+    """Both the timeline and the full editor keep the draft and explain invalid input."""
+    try:
+        return check_note(data, duration)
+    except ValueError:
+        if data.mistake and not data.tag.strip():
+            message = QCoreApplication.translate("NoteEditor", "Add a tag so this mistake can be counted.")
+        elif len(data.note) > 4000:
+            message = QCoreApplication.translate("NoteEditor", "Notes can contain up to 4,000 characters.")
+        else:
+            message = QCoreApplication.translate("NoteEditor", "Add a note, tag, favorite or clip.")
+        hint.setText(message)
+        hint.show()
+        return None
 
 
 class NoteEditor(QWidget):
@@ -107,7 +129,7 @@ class NoteEditor(QWidget):
     def _delete(self):
         self.deleting = True
         self.save.setText(self.tr("Delete"))
-        self.hint.setText(self.tr("Delete this note and its clip? The video will stay on disk."))
+        self.hint.setText(delete_question(self.previous))
 
     def _cancel(self):
         if self.deleting:
@@ -132,12 +154,6 @@ class NoteEditor(QWidget):
         data = replace(self.previous or Note(0), position_ms=start, end_ms=end,
                        tag=self.tag.text(), note=self.note.toPlainText(),
                        mistake=self.mistake.isChecked(), favorite=self.favorite.isChecked())
-        try:
-            self.changed.emit(self.previous, check_note(data, self.duration))
-        except ValueError:
-            if data.mistake and not data.tag.strip():
-                self.hint.setText(self.tr("Add a tag so this mistake can be counted."))
-            elif len(data.note) > 4000:
-                self.hint.setText(self.tr("Notes can contain up to 4,000 characters."))
-            else:
-                self.hint.setText(self.tr("Add a note, tag, favorite or clip."))
+        updated = validated_note(data, self.duration, self.hint)
+        if updated is not None:
+            self.changed.emit(self.previous, updated)

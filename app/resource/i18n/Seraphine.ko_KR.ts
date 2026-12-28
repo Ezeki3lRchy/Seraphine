@@ -6826,12 +6826,20 @@ Mac: Apple</translation>
         <translation>재생 또는 일시 정지(스페이스바)</translation>
     </message>
     <message>
-        <source>Back 5 seconds (←)</source>
-        <translation>5초 뒤로(←)</translation>
+        <source>Back 5 seconds</source>
+        <translation>5초 뒤로</translation>
     </message>
     <message>
-        <source>Forward 5 seconds (→)</source>
-        <translation>5초 앞으로(→)</translation>
+        <source>Back 1 second (←)</source>
+        <translation>1초 뒤로(←)</translation>
+    </message>
+    <message>
+        <source>Forward 1 second (→)</source>
+        <translation>1초 앞으로(→)</translation>
+    </message>
+    <message>
+        <source>Forward 5 seconds</source>
+        <translation>5초 앞으로</translation>
     </message>
     <message>
         <source>Mute or unmute (M)</source>
@@ -7039,6 +7047,10 @@ Mac: Apple</translation>
     <message>
         <source>Delete</source>
         <translation>삭제</translation>
+    </message>
+    <message>
+        <source>Delete this note?</source>
+        <translation>이 메모를 삭제할까요?</translation>
     </message>
     <message>
         <source>Delete this note and its clip? The video will stay on disk.</source>

@@ -202,7 +202,7 @@ class MediaInterface(SeraphineInterface):
         if (not cfg.get(cfg.obsEnabled) or not folder or self.owner != Profile(match.account, match.server)
                 or self._closed):
             return False
-        if self._busy or self.player and self.player.panels.currentWidget() is self.player.editor:
+        if self._busy or self.player and self.player.editingNote():
             self._notice(self.tr("Finish editing your note before opening another recording."))
             return True
         self._create()
@@ -504,6 +504,10 @@ class MediaInterface(SeraphineInterface):
             if (not self.isVisible() or self.stack.currentWidget() is self.obs
                     or revision != self._playRevision):
                 return
+            # An edit can begin while the next clip is being checked on disk.
+            if advance and self.player and self.player.editingNote():
+                self._reel.clear()
+                return
             self._createPlayer()
             self.stack.setCurrentWidget(self.player)
             self.player.open(review, moment.note if moment else None, advance)
@@ -546,9 +550,10 @@ class MediaInterface(SeraphineInterface):
             notes = [note for note in review.notes if note != previous]
             if saved:
                 notes.append(saved)
-            return replace(review, notes=tuple(sorted(notes, key=lambda n: (n.position_ms, n.id))))
+            return replace(review, notes=tuple(sorted(notes, key=lambda n: (n.position_ms, n.id)))), saved
 
-        self._run(save, self.player.refresh, self.tr("Could not save the note. Check the file and try again."), busy=True)
+        self._run(save, lambda result: self.player.refresh(*result),
+                  self.tr("Could not save the note. Check the file and try again."), busy=True)
 
     def _adjust(self, offset):
         library = ReviewLibrary(self.folder)
