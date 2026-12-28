@@ -225,10 +225,10 @@ def windows_of(pids):
 def restore_window(hwnd):
     """Windows: bring back a minimized window, without waiting for its program."""
     if IS_WINDOWS:
-        import win32con
-        import win32gui
-        if win32gui.IsIconic(hwnd):
-            win32gui.ShowWindowAsync(hwnd, win32con.SW_RESTORE)
+        import ctypes
+        user32 = ctypes.WinDLL("user32")  # pywin32 has no ShowWindowAsync
+        if user32.IsIconic(ctypes.c_void_p(hwnd)):
+            user32.ShowWindowAsync(ctypes.c_void_p(hwnd), 9)  # SW_RESTORE
 
 
 def bring_to_front(hwnd):

@@ -233,6 +233,12 @@ class AccountSwitchTests(unittest.TestCase):
         self.switch(self.one)
         self.assertIsNone(self.store.find(self.one)["puuid"])
 
+    def test_league_that_opens_by_itself_is_not_asked_for(self):
+        self.after[4] = lambda: setattr(self.client, "league", True)
+        self.switch(self.one)
+        self.assertEqual(self.stages[-1], flow.LEAGUE)
+        self.assertEqual(self.client.log, ["close", "start"])
+
     def test_league_that_does_not_open(self):
         self.client.leagueOpens = False
         self.fails("league", self.one)

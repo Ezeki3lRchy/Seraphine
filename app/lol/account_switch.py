@@ -34,6 +34,8 @@ REFUSED_AFTER = 3      # seconds signed out until a saved sign-in counts as refu
 SIGNING_TIMEOUT = 15   # then the text asks the user to look at the client
 SIGN_IN_TIMEOUT = 300
 IDENTITY_TIMEOUT = 10  # the client can name the account a moment after the sign-in
+LEAGUE_SETTLE = 4      # the client was started to open League and does so by itself; right after a
+                       # sign-in it can ignore a request
 LEAGUE_ATTEMPTS = 3
 LEAGUE_TIMEOUT = 15
 
@@ -98,7 +100,7 @@ class AccountSwitch:
             self._signIn(exe, entry_id, restored)
             self._identify(entry_id, account["puuid"])
         self._store.used(entry_id)
-        self._openLeague(exe)
+        self._openLeague(exe, settle=0 if already else LEAGUE_SETTLE)
         return already
 
     def _exchangeSignIn(self, account):
@@ -191,15 +193,22 @@ class AccountSwitch:
         except AccountError:
             raise SwitchError("same-account") from None
 
-    def _openLeague(self, exe):
+    def _leagueOpens(self, timeout):
+        begin = self._clock()
+        while not self._client.isLeagueRunning():
+            if self._clock() - begin >= timeout:
+                return False
+            self._wait(POLL)
+        return True
+
+    def _openLeague(self, exe, settle):
         if self._client.isLeagueRunning():
             return
         self._report(LEAGUE)
+        if self._leagueOpens(settle):
+            return
         for _ in range(LEAGUE_ATTEMPTS):
             self._client.openLeague(exe)
-            begin = self._clock()
-            while self._clock() - begin < LEAGUE_TIMEOUT:
-                self._wait(POLL)
-                if self._client.isLeagueRunning():
-                    return
+            if self._leagueOpens(LEAGUE_TIMEOUT):
+                return
         raise SwitchError("league")
