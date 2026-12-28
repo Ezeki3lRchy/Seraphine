@@ -1,7 +1,7 @@
 """tools/prev_release.py (C8): the previous release with a Windows package, from gh output.
 
-gh is replaced by a fake that answers the two read-only calls the tool makes, so the
-test needs no network. The tool is loaded by file path, like CI runs it.
+gh is replaced by a fake that returns two release pages without using the network.
+The tool is loaded by file path, like CI runs it.
 """
 import contextlib
 import importlib.util
@@ -47,20 +47,12 @@ class FakeGh:
 
     def __call__(self, args):
         self.calls.append(args)
-        if self.fail and args[:2] == self.fail:
-            raise pr.GhError('gh %s failed (exit 1)' % ' '.join(args[:2]))
-        if args[:2] == ['release', 'list']:
-            assertReadOnly(args)
-            return json.dumps([{'tagName': t, 'isDraft': d, 'isPrerelease': p}
-                               for t, (d, p, _) in self.releases.items()])
-        if args[:2] == ['release', 'view']:
-            assertReadOnly(args)
-            return json.dumps({'assets': [{'name': n} for n in self.releases[args[2]][2]]})
-        raise AssertionError('unexpected gh call %r' % (args,))
-
-
-def assertReadOnly(args):
-    assert args[0] == 'release' and args[1] in ('list', 'view'), args
+        if self.fail:
+            raise pr.GhError('gh api failed (exit 1)')
+        releases = [{'tag_name': t, 'draft': d, 'prerelease': p,
+                     'assets': [{'name': n} for n in assets]}
+                    for t, (d, p, assets) in self.releases.items()]
+        return json.dumps([releases[:3], releases[3:]] if len(releases) > 3 else [releases])
 
 
 def run(argv, gh=None):
@@ -94,11 +86,9 @@ class PrevReleaseTest(unittest.TestCase):
                 self.assertIn('no release below', err)
 
     def test_gh_failure_and_bad_input_exit_1(self):
-        for fail in (['release', 'list'], ['release', 'view']):
-            with self.subTest(fail=fail):
-                rc, out, err = run(['--version', '1.4.11'], gh=FakeGh(fail=fail))
-                self.assertEqual((rc, out), (1, ''))
-                self.assertIn('failed', err)
+        rc, out, err = run(['--version', '1.4.11'], gh=FakeGh(fail=True))
+        self.assertEqual((rc, out), (1, ''))
+        self.assertIn('failed', err)
         rc, out, err = run(['--version', '1.4'])
         self.assertEqual((rc, out), (1, ''))
         self.assertIn('not an X.Y.Z version', err)
@@ -119,12 +109,63 @@ class PrevReleaseTest(unittest.TestCase):
 
     def test_only_reads(self):
         gh = FakeGh()
-        run(['--version', '1.4.11', '--all-self-updating'], gh=gh)
-        self.assertTrue(gh.calls)
-        for args in gh.calls:
-            self.assertIn(args[:2], (['release', 'list'], ['release', 'view']))
-            self.assertIn('--repo', args)
-            self.assertEqual(args[args.index('--repo') + 1], 'Ezeki3lRchy/Seraphine')
+        rc, _, _ = run(['--repo', 'some-owner/some_repo', '--version', '1.4.11',
+                        '--all-self-updating'], gh=gh)
+        self.assertEqual(rc, 0)
+        self.assertEqual(gh.calls, [['api', '--method', 'GET', '--paginate', '--slurp',
+                                    'repos/some-owner/some_repo/releases?per_page=100']])
+
+    def test_candidates_past_the_old_1000_release_limit_are_considered(self):
+        releases = {f'v2.0.{i}': (False, False, ['Seraphine.dmg']) for i in range(1000)}
+        releases['v1.4.48'] = (False, False, ['Seraphine.7z'])
+        gh = FakeGh(releases)
+        self.assertEqual(run(['--version', '2.1.0'], gh=gh), (0, '1.4.48\n', ''))
+        self.assertEqual(len(gh.calls), 1)
+
+    def test_incorrect_asset_names_do_not_count(self):
+        gh = FakeGh(releases={'v1.4.9': (False, False, ['Seraphine.7z']),
+                             'v1.4.10': (False, False, ['Seraphine.dmg', 'Other.7z',
+                                                         'seraphine.7z', 'Seraphine-1.4.9-to-1.4.10.delta'])})
+        self.assertEqual(run(['--version', '1.4.11'], gh=gh), (0, '1.4.9\n', ''))
+
+    def test_malformed_later_pages_fail_without_printing_an_earlier_candidate(self):
+        first = json.loads(FakeGh()([]))[0]
+        release = first[0]
+        for malformed in ({'message': 'sensitive output'}, [None], [dict(release, draft='false')],
+                          [dict(release, assets=[{}])], [dict(release, assets=None)],
+                          [{k: v for k, v in release.items() if k != 'assets'}]):
+            with self.subTest(malformed=malformed):
+                rc, out, err = run(['--version', '1.4.11'], gh=lambda args: json.dumps([first, malformed]))
+                self.assertEqual((rc, out), (1, ''))
+                self.assertIn('unexpected gh output', err)
+                self.assertNotIn('sensitive output', err)
+
+    def test_nonzero_gh_discards_partial_output_and_keeps_stderr_private(self):
+        from unittest.mock import patch
+        from subprocess import CompletedProcess
+
+        partial = FakeGh()([])
+        with patch.object(pr.subprocess, 'run', return_value=CompletedProcess(
+                ['gh'], 1, stdout=partial, stderr='sensitive output')):
+            rc, out, err = run(['--version', '1.4.11'], gh=pr._gh)
+        self.assertEqual((rc, out), (1, ''))
+        self.assertIn('exit 1', err)
+        self.assertNotIn('sensitive output', err)
+
+    def test_gh_errors_give_a_safe_reason(self):
+        from unittest.mock import patch
+        from subprocess import CompletedProcess
+
+        for message, hint in (('unknown flag: --slurp', 'upgrade gh'),
+                              ('API rate limit exceeded', 'rate limit'),
+                              ('HTTP 401', 'authentication')):
+            with self.subTest(hint=hint), patch.object(
+                    pr.subprocess, 'run', return_value=CompletedProcess(
+                        ['gh'], 1, stdout='', stderr=message + ' sensitive text')):
+                rc, out, err = run(['--version', '1.4.11'], gh=pr._gh)
+                self.assertEqual((rc, out), (1, ''))
+                self.assertIn(hint, err)
+                self.assertNotIn('sensitive text', err)
 
 
 if __name__ == '__main__':

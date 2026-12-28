@@ -7,7 +7,8 @@ name: verify-update-windows
 #   leg full:  the new Seraphine.7z applied by the updater script of every
 #              self-updating version in the field (git show v<x>:app/common/update.py
 #              of each tag from tools/prev_release.py --all-self-updating; hence
-#              fetch-depth: 0) and by this commit's script;
+#              fetch-depth: 0) and by this commit's script, across three install
+#              variant jobs (normal, no manifest, mismatching manifest);
 #   leg delta: the delta applied by this commit's script (and by the previous
 #              version's script when it carries `# seraphine-updater: manifest 1`).
 # Each run must end with result.json "ok" and the install equal to the new package
@@ -30,12 +31,17 @@ permissions:
 
 jobs:
   verify:
-    name: update test (${{ inputs.leg }})
+    name: update test (${{ inputs.leg }}, ${{ matrix.install_variant }})
     runs-on: windows-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        install_variant: ${{ fromJSON(inputs.leg == 'full' && '["normal","missing","mismatching"]' || '["all"]') }}
     env:
       TARGET_VERSION: ${{ inputs.version }}
       LEG: ${{ inputs.leg }}
+      INSTALL_VARIANT: ${{ matrix.install_variant }}
     steps:
       # Full history with tags: every self-updating version's updater script comes
       # from `git show v<x>:app/common/update.py`. Nothing pushes.
@@ -90,6 +96,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $versions = @(Get-Content (Join-Path $env:RUNNER_TEMP 'self-updating.txt') | Where-Object { $_ })
+          if ($versions.Count -eq 0) { throw "the self-updating version list is empty" }
           $e2eArgs = @('--prev-package', (Join-Path $env:RUNNER_TEMP 'prev\Seraphine.7z'),
                        '--new-package', (Join-Path $env:RUNNER_TEMP 'new\Seraphine.7z'),
                        '--versions', ($versions -join ','), '--version', $env:TARGET_VERSION,
@@ -97,14 +104,15 @@ jobs:
           if ($env:LEG -eq 'delta') {
             $deltas = @(Get-ChildItem -Path (Join-Path $env:RUNNER_TEMP 'delta') -Filter '*.delta' -File)
             if ($deltas.Count -ne 1) { throw "expected one .delta in the artifact, found $($deltas.Count)" }
-            # the artifact itself, again: previous + delta == the new package
-            python tools/make_delta.py --check (Join-Path $env:RUNNER_TEMP 'prev\Seraphine.7z') (Join-Path $env:RUNNER_TEMP 'new\Seraphine.7z') $deltas[0].FullName
-            if ($LASTEXITCODE -ne 0) { throw "the delta artifact does not rebuild the new package" }
             $e2eArgs += @('--delta', $deltas[0].FullName)
             "### Update test (delta): $($deltas[0].Name), $($deltas[0].Length) B" >> $env:GITHUB_STEP_SUMMARY
           }
           else {
-            "### Update test (full): Seraphine.7z over v$($versions[-1])" >> $env:GITHUB_STEP_SUMMARY
+            if ($env:INSTALL_VARIANT -notin @('normal', 'missing', 'mismatching')) { throw "unexpected full install variant '$env:INSTALL_VARIANT'" }
+            $e2eArgs += @('--install-variant', $env:INSTALL_VARIANT)
+            "### Update test (full, $env:INSTALL_VARIANT): Seraphine.7z over v$($versions[-1])" >> $env:GITHUB_STEP_SUMMARY
           }
-          python tools/update_e2e.py @e2eArgs
+          # --verify-artifacts uses the app decoder and runs make_delta.py --check
+          # on the same extracted full trees before installing the delta.
+          python tools/update_e2e.py --verify-artifacts @e2eArgs
           if ($LASTEXITCODE -ne 0) { throw "the $env:LEG leg failed: this release must not ship it" }

@@ -1,9 +1,10 @@
 """Check the release graph of .github/workflows/release.yml (needs PyYAML).
 
-Usage: python tools/check_release_graph.py [--release PATH] [--build-windows PATH] [--self-test]
+Usage: python tools/check_release_graph.py [--release PATH] [--build-windows PATH]
+            [--verify-windows PATH] [--self-test]
 
---self-test runs the check's reverse cases (SELF_TEST_CASES below): every broken
-copy of release.yml must fail and the real one must pass. The lint job runs both.
+--self-test runs the check's reverse cases: every broken workflow copy must fail
+and the real workflows must pass. The lint job runs both.
 
 Runs in test.yml's lint job, i.e. on every push and pull request (the way a
 release.yml change reaches main); it does not run inside the release itself.
@@ -25,7 +26,9 @@ release.yml change reaches main); it does not run inside the release itself.
    and delta unless `release_gates.py --check-first-packages` accepts them (the
    first .7z is Seraphine.7z, the first .dmg Seraphine.dmg);
    build_windows.yml turns its no_manifest input into -NoManifest for the pack
-   and --no-manifest for the archive check.
+   and --no-manifest for the archive check. The reusable Windows verification
+   workflow runs all three required full-package install variants in parallel
+   and keeps every delta install variant in one required job.
 2. Simulation: every combination of the check result, need_win / need_mac, the
    noManifest flag, whether a previous release exists, the ref (main or not),
    whether a hand release attached Seraphine.7z meanwhile, whether the run was
@@ -58,6 +61,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 WORKFLOWS = os.path.join(ROOT, '.github', 'workflows')
+VERIFY_WINDOWS = os.path.join(WORKFLOWS, 'verify_update_windows.yml')
 
 PUBLISH_NEEDS = ('check', 'test-win', 'build-win', 'verify-full-win', 'delta-win',
                  'verify-delta-win', 'test-mac', 'build-mac')
@@ -313,6 +317,10 @@ GUARD_LINES = [
 GUARD_IF = "always() && steps.extra.outcome != '' && steps.extra.outcome != 'skipped'"
 
 NOT_CANCELLED_JOBS = ('verify-full-win', 'delta-win', 'verify-delta-win', 'publish')
+INSTALL_VARIANTS = """fromJSON(inputs.leg == 'full' && '["normal","missing","mismatching"]' || '["all"]')"""
+INSTALL_VARIANT_ARG = "$e2eArgs += @('--install-variant', $env:INSTALL_VARIANT)"
+RUN_UPDATE_E2E = 'python tools/update_e2e.py --verify-artifacts @e2eArgs'
+FAIL_UPDATE_E2E = 'if ($LASTEXITCODE -ne 0) { throw "the $env:LEG leg failed: this release must not ship it" }'
 
 
 def startsNotCancelled(expr):
@@ -342,6 +350,8 @@ def structure(rel, win):
             problems.append('%s does not call verify_update_windows.yml' % job)
         if str((j.get('with') or {}).get('leg')) != leg:
             problems.append('%s does not run leg %s' % (job, leg))
+        if j.get('continue-on-error', False) is not False:
+            problems.append('%s must fail when its verification workflow fails' % job)
     check = jobs['check']
     if 'steps.flags.outputs.no_manifest' not in str((check.get('outputs') or {}).get('no_manifest')):
         problems.append('the check job has no no_manifest output from its flags step')
@@ -438,6 +448,47 @@ def structure(rel, win):
     if not any("$env:NO_MANIFEST -eq 'true'" in r and '--no-manifest' in r and 'check_archive.py' in r
                for r in runs):
         problems.append('build_windows.yml archive check does not pass --no-manifest from NO_MANIFEST')
+    return problems
+
+
+def verifyWindowsStructure(workflow):
+    """Check the fixed matrix and the script handoff without interpreting PowerShell."""
+    problems = []
+    jobs = workflow.get('jobs') or {}
+    job = jobs.get('verify') or {}
+    if set(jobs) != {'verify'} or not job:
+        return ['verify_update_windows.yml must have one verify matrix job']
+    strategy = job.get('strategy') or {}
+    matrix = strategy.get('matrix') or {}
+    variant = matrix.get('install_variant') if isinstance(matrix, dict) else None
+    if (not isinstance(variant, str) or set(matrix) != {'install_variant'}
+            or not variant.startswith('${{') or not variant.endswith('}}')
+            or tokens(unwrap(variant)) != tokens(INSTALL_VARIANTS)):
+        problems.append('the verify matrix must include normal, missing and mismatching for full, and all for delta')
+    if strategy.get('fail-fast') is not False:
+        problems.append('the verify matrix must finish every shard even when one fails')
+    steps = job.get('steps') or []
+    if job.get('if') is not None or any(
+            item.get('continue-on-error', False) is not False for item in [job, *steps]):
+        problems.append('the verify shards and steps must be required and a failure must fail the job')
+    env = job.get('env') or {}
+    expected = {'LEG': '${{ inputs.leg }}', 'INSTALL_VARIANT': '${{ matrix.install_variant }}'}
+    if (any(env.get(key) != value for key, value in expected.items())
+            or any(expected.keys() & (step.get('env') or {}).keys() for step in steps)):
+        problems.append('the verify job must use the requested LEG and matrix INSTALL_VARIANT without overrides')
+
+    installs = [s for s in steps if 'tools/update_e2e.py' in stepRun(s)]
+    if len(installs) != 1 or installs[0].get('if') is not None:
+        problems.append('each verify shard must run the install step')
+        return problems
+    lines = runLines(installs[0])
+    required = ["if ($env:LEG -eq 'delta') {", "$e2eArgs += @('--delta', $deltas[0].FullName)",
+                '}', 'else {', INSTALL_VARIANT_ARG, '}', RUN_UPDATE_E2E, FAIL_UPDATE_E2E]
+    if (missingInOrder(lines, required)
+            or [line for line in lines if '--install-variant' in line] != [INSTALL_VARIANT_ARG]
+            or not any("'--leg', $env:LEG)" in line for line in lines)
+            or lines[-2:] != [RUN_UPDATE_E2E, FAIL_UPDATE_E2E]):
+        problems.append('the verify install must pass the variant only in the full leg and fail on a nonzero exit')
     return problems
 
 
@@ -672,12 +723,14 @@ def scenarios():
         yield dict(zip(keys, values))
 
 
-def check(releasePath, buildWindowsPath):
+def check(releasePath, buildWindowsPath, verifyWindowsPath=VERIFY_WINDOWS):
     with open(releasePath, encoding='utf-8') as f:
         rel = yaml.safe_load(f)
     with open(buildWindowsPath, encoding='utf-8') as f:
         win = yaml.safe_load(f)
-    problems = structure(rel, win)
+    with open(verifyWindowsPath, encoding='utf-8') as f:
+        verify = yaml.safe_load(f)
+    problems = structure(rel, win) + verifyWindowsStructure(verify)
     if any(p.startswith('release.yml has no job') for p in problems):
         return problems, 0
     count = 0
@@ -784,33 +837,58 @@ SELF_TEST_CASES = {
 }
 
 
-def selfTest(releasePath, buildWindowsPath):
+VERIFY_SELF_TEST_CASES = {
+    'V1': (INSTALL_VARIANTS, INSTALL_VARIANTS.replace(',"mismatching"', ''),
+           'the verify matrix must include'),
+    'V2': (INSTALL_VARIANTS, INSTALL_VARIANTS.replace('["all"]', '["normal"]'),
+           'the verify matrix must include'),
+    'V3': ('    fail-fast: false', '    fail-fast: true', 'must finish every shard'),
+    'V4': ('    timeout-minutes: 60', '    timeout-minutes: 60\n    continue-on-error: true',
+           'the verify shards and steps must be required'),
+    'V5': (INSTALL_VARIANT_ARG, "$e2eArgs += @('--install-variant', 'normal')",
+           'must pass the variant only in the full leg'),
+    'V6': (FAIL_UPDATE_E2E, 'exit 0', 'fail on a nonzero exit'),
+    'V7': (RUN_UPDATE_E2E, 'python tools/update_e2e.py @e2eArgs', 'fail on a nonzero exit'),
+}
+
+
+def selfTest(releasePath, buildWindowsPath, verifyWindowsPath=VERIFY_WINDOWS):
     """Problems of the reverse cases (empty when every break is caught)."""
     import tempfile
-    with open(releasePath, encoding='utf-8') as f:
-        text = f.read()
-    problems, count = check(releasePath, buildWindowsPath)
+    problems, _ = check(releasePath, buildWindowsPath, verifyWindowsPath)
     if problems:
-        return ['the unmodified release.yml fails: %s' % problems[0]]
+        return ['the unmodified workflows fail: %s' % problems[0]]
     out = []
+
+    def verifyCopy(path):
+        with open(path, encoding='utf-8') as f:
+            return verifyWindowsStructure(yaml.safe_load(f))
+
+    specs = (
+        (releasePath, SELF_TEST_CASES, lambda path: check(path, buildWindowsPath, verifyWindowsPath)[0]),
+        (verifyWindowsPath, VERIFY_SELF_TEST_CASES, verifyCopy),
+    )
     with tempfile.TemporaryDirectory() as d:
-        for name, (old, new, why) in SELF_TEST_CASES.items():
-            if text.count(old) != 1:
-                out.append('case %s no longer applies to release.yml (update SELF_TEST_CASES)' % name)
-                continue
-            path = os.path.join(d, 'release_%s.yml' % name)
-            with open(path, 'w', encoding='utf-8') as f:
-                f.write(text.replace(old, new))
-            try:
-                found, _ = check(path, buildWindowsPath)
-            except (GraphError, yaml.YAMLError) as e:
-                found = ['%s: %s' % (type(e).__name__, e)]
-            if not found:
-                out.append('case %s: the broken copy PASSED the check' % name)
-            elif not any(why in prob for prob in found):
-                out.append('case %s: caught, but not as %r (got %r)' % (name, why, found[0][:160]))
-            else:
-                print('check_release_graph: self-test case %s caught: %s' % (name, found[0][:110]))
+        for workflow, cases, test in specs:
+            with open(workflow, encoding='utf-8') as f:
+                text = f.read()
+            for name, (old, new, why) in cases.items():
+                if text.count(old) != 1:
+                    out.append('case %s no longer applies to %s' % (name, os.path.basename(workflow)))
+                    continue
+                path = os.path.join(d, 'workflow_%s.yml' % name)
+                with open(path, 'w', encoding='utf-8') as f:
+                    f.write(text.replace(old, new))
+                try:
+                    found = test(path)
+                except (GraphError, yaml.YAMLError) as e:
+                    found = ['%s: %s' % (type(e).__name__, e)]
+                if not found:
+                    out.append('case %s: the broken copy PASSED the check' % name)
+                elif not any(why in prob for prob in found):
+                    out.append('case %s: caught, but not as %r (got %r)' % (name, why, found[0][:160]))
+                else:
+                    print('check_release_graph: self-test case %s caught: %s' % (name, found[0][:110]))
     return out
 
 
@@ -818,12 +896,13 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--release', default=os.path.join(WORKFLOWS, 'release.yml'))
     p.add_argument('--build-windows', default=os.path.join(WORKFLOWS, 'build_windows.yml'))
+    p.add_argument('--verify-windows', default=VERIFY_WINDOWS)
     p.add_argument('--self-test', action='store_true',
-                   help='run the reverse cases: every broken copy of release.yml must fail')
+                   help='run the reverse cases: every broken workflow copy must fail')
     a = p.parse_args(argv)
     if a.self_test:
         try:
-            bad = selfTest(a.release, a.build_windows)
+            bad = selfTest(a.release, a.build_windows, a.verify_windows)
         except (GraphError, OSError, yaml.YAMLError) as e:
             bad = ['%s: %s' % (type(e).__name__, e)]
         for prob in bad:
@@ -831,11 +910,11 @@ def main(argv=None):
         if bad:
             print('check_release_graph: self-test FAILED', file=sys.stderr)
             return 1
-        print('check_release_graph: self-test OK: all %d broken copies of release.yml fail, the real one passes'
-              % len(SELF_TEST_CASES))
+        print('check_release_graph: self-test OK: all %d broken copies fail, the real workflows pass'
+              % (len(SELF_TEST_CASES) + len(VERIFY_SELF_TEST_CASES)))
         return 0
     try:
-        problems, count = check(a.release, a.build_windows)
+        problems, count = check(a.release, a.build_windows, a.verify_windows)
     except (GraphError, OSError, yaml.YAMLError) as e:
         print('check_release_graph: FAILED: %s' % e, file=sys.stderr)
         return 1

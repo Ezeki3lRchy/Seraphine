@@ -3,6 +3,7 @@
 Usage:
   python tools/update_e2e.py --prev-package <prev> --new-package <new> [--new-tree <tree>]
       [--delta <delta>] [--leg full|delta|all]
+      [--install-variant all|normal|missing|mismatching] [--verify-artifacts]
       [--versions 1.4.6,1.4.7,...] [--all-self-updating --version X.Y.Z]
       [--script LABEL=update.py ...] [--new-script app/common/update.py]
 
@@ -16,7 +17,10 @@ same sha256; a root filemanifest.txt is ignored when it equals the new or the
 previous one (the new script never merges it, older scripts copy it). With a
 filemanifest.txt in the applied package, every entry must also match the install.
 When <prev> has a root filemanifest.txt, every run is repeated on a copy of the
-install without it and on one with a manifest that matches nothing.
+install without it and on one with a manifest that matches nothing. The full leg
+can select one install variant for parallel jobs. If the previous package has
+no root manifest, the normal variant still runs and either extra shard reports
+that it is inapplicable. The default is all applicable variants.
 
 - full leg: <new> applied by every distinct script of the self-updating versions
   (--versions, or --all-self-updating through tools/prev_release.py; each from
@@ -28,7 +32,9 @@ install without it and on one with a manifest that matches nothing.
   last version / --script given) when it carries the C6 line
   `# seraphine-updater: manifest 1`.
 --leg defaults to "all" with --delta, else "full". Exit 0 when every run passes,
-else 1. Scripts are read with ast, the app is never imported. When
+else 1. Scripts are read with ast. --verify-artifacts uses the standalone
+updater decoder for the candidate archives and runs make_delta.py --check on
+the already extracted trees before any delta install. No Qt or config import. When
 GITHUB_STEP_SUMMARY is set, a table of the runs is appended to it.
 """
 import argparse
@@ -65,6 +71,17 @@ MANIFEST = make_delta.MANIFEST
 
 class E2eError(Exception):
     pass
+
+
+def extractCandidate(path, scratch):
+    """Use the decoder that will ship. Stock py7zr checks still run for every field pin."""
+    reader = _load('update_archive', os.path.join(ROOT, 'app', 'common', 'update_archive.py'))
+    try:
+        reader.extractPackage(path, scratch)
+    except Exception as e:
+        raise E2eError('app decoder cannot unpack %s (%s)' % (os.path.basename(path), type(e).__name__)) from None
+    print('update_e2e: app decoder unpacked %s' % os.path.basename(path))
+    return scratch
 
 
 def updaterScript(source, what):
@@ -209,32 +226,39 @@ def applyOnce(script, prevTree, packageTree, newTree, version, work):
     return True, 'result ok, %d files' % len(make_delta.treeFiles(install)), seconds
 
 
-def installVariants(prevTree, scratch):
+def installVariants(prevTree, scratch, selected='all'):
     """[(label suffix, install tree)]: the previous install as given and, when it has
     a root filemanifest.txt (a manual install from a package with one), also a copy
     without it (a self-updated install has none: the updater never merges it) and
-    one whose manifest matches nothing (a stale or foreign file)."""
-    out = [('', prevTree)]
+    one whose manifest matches nothing (a stale or foreign file). An explicit
+    extra variant yields no runs only when the base has no root manifest."""
+    out = [('', prevTree)] if selected in ('all', 'normal') else []
     if not os.path.isfile(os.path.join(prevTree, MANIFEST)):
         return out
-    without = os.path.join(scratch, 'prev without manifest')
-    shutil.copytree(prevTree, without)
-    os.remove(os.path.join(without, MANIFEST))
-    other = os.path.join(scratch, 'prev other manifest')
-    shutil.copytree(prevTree, other)
-    with open(os.path.join(other, MANIFEST), 'wb') as f:
-        f.write(('%s\r\n%s\t0\tSeraphine.exe\r\n' % (check_archive.HEADER, '0' * 64)).encode('utf-8-sig'))
-    return out + [(' [install without filemanifest.txt]', without),
-                  (' [install with a mismatching filemanifest.txt]', other)]
+    if selected in ('all', 'missing'):
+        without = os.path.join(scratch, 'prev without manifest')
+        shutil.copytree(prevTree, without)
+        os.remove(os.path.join(without, MANIFEST))
+        out.append((' [install without filemanifest.txt]', without))
+    if selected in ('all', 'mismatching'):
+        other = os.path.join(scratch, 'prev other manifest')
+        shutil.copytree(prevTree, other)
+        with open(os.path.join(other, MANIFEST), 'wb') as f:
+            f.write(('%s\r\n%s\t0\tSeraphine.exe\r\n' % (check_archive.HEADER, '0' * 64)).encode('utf-8-sig'))
+        out.append((' [install with a mismatching filemanifest.txt]', other))
+    return out
 
 
-def _summary(rows):
+def _summary(rows, note=None):
     path = os.environ.get('GITHUB_STEP_SUMMARY')
     if not path:
         return
-    lines = ['', '| leg | script | result | seconds |', '|---|---|---|---|']
-    lines += ['| %s | %s | %s | %.1f |' % (leg, label, ('OK: ' if ok else 'FAILED: ') + detail.replace('|', '/'), s)
-              for leg, label, ok, detail, s in rows]
+    if note:
+        lines = ['', note]
+    else:
+        lines = ['', '| leg | script | result | seconds |', '|---|---|---|---|']
+        lines += ['| %s | %s | %s | %.1f |' % (leg, label, ('OK: ' if ok else 'FAILED: ') + detail.replace('|', '/'), s)
+                  for leg, label, ok, detail, s in rows]
     try:
         with open(path, 'a', encoding='utf-8') as f:
             f.write('\n'.join(lines) + '\n')
@@ -249,6 +273,10 @@ def main(argv=None):
     p.add_argument('--new-tree')
     p.add_argument('--delta')
     p.add_argument('--leg', choices=('full', 'delta', 'all'))
+    p.add_argument('--install-variant', choices=('all', 'normal', 'missing', 'mismatching'), default='all',
+                   help='select one previous-install manifest variant for the full leg')
+    p.add_argument('--verify-artifacts', action='store_true',
+                   help='use the app decoder and verify delta equivalence before installing')
     p.add_argument('--versions', default='', help='comma-separated X.Y.Z of the self-updating releases')
     p.add_argument('--all-self-updating', action='store_true')
     p.add_argument('--version', help='the new release X.Y.Z (TargetVersion; --all-self-updating looks below it)')
@@ -258,15 +286,20 @@ def main(argv=None):
     a = p.parse_args(argv)
     leg = a.leg or ('all' if a.delta else 'full')
     legs = ['full', 'delta'] if leg == 'all' else [leg]
+    if a.install_variant != 'all' and leg != 'full':
+        p.error('selecting an individual --install-variant requires the full leg')
     if 'delta' in legs and not a.delta:
         p.error('the delta leg needs --delta')
     if 'full' in legs and not a.new_package:
         p.error('the full leg needs --new-package')
     if not (a.new_tree or a.new_package):
         p.error('give --new-package or --new-tree')
+    if a.verify_artifacts and (not a.new_package or a.new_tree):
+        p.error('--verify-artifacts needs --new-package without a separate --new-tree')
 
     scratch = tempfile.mkdtemp(prefix='seraphine_e2e_')
     rows = []
+    note = None
     try:
         legacy = []
         versions = [v.strip() for v in a.versions.split(',') if v.strip()]
@@ -293,16 +326,33 @@ def main(argv=None):
             raise E2eError('the new script lacks the line %r' % MARKER)
 
         prevTree = make_delta.loadTree(a.prev_package, os.path.join(scratch, 'prev'))
-        newPackage = make_delta.loadTree(a.new_package, os.path.join(scratch, 'new')) if a.new_package else None
+        variants = installVariants(prevTree, scratch, a.install_variant)
+        if not variants:
+            note = ('SKIPPED: %s is inapplicable because the previous install has no root %s. '
+                    'The normal shard verifies this install.' % (a.install_variant, MANIFEST))
+            print('update_e2e: ' + note)
+            return 0
+        unpack = extractCandidate if a.verify_artifacts else make_delta.loadTree
+        newPackage = unpack(a.new_package, os.path.join(scratch, 'new')) if a.new_package else None
         newTree = make_delta.loadTree(a.new_tree, os.path.join(scratch, 'tree')) if a.new_tree else newPackage
         target = a.version or '0.0.0'
 
         plan = []
         if 'full' in legs:
+            if a.verify_artifacts and a.install_variant in ('all', 'normal'):
+                # Compare the app decoder to a separate stock extraction in one
+                # required shard. Even an intentional no-manifest build must
+                # match every byte. The build job enforces manifest presence.
+                result = check_archive.check(a.new_package, newTree, requireManifest=False)
+                print('update_e2e: app and stock extraction match: ' + result)
             for label, script in distinct(legacy + [('new', newScript)]):
                 plan.append(('full', label, script, newPackage))
         if 'delta' in legs:
-            delta = make_delta.loadTree(a.delta, os.path.join(scratch, 'delta'))
+            # The independent stock decoder checks the downloaded delta against
+            # both trees. The real installer then uses the app decoder's output.
+            if a.verify_artifacts and make_delta.main(['--check', prevTree, newTree, a.delta]) != 0:
+                raise E2eError('the delta artifact does not rebuild the new package')
+            delta = unpack(a.delta, os.path.join(scratch, 'delta'))
             scripts = [('new', newScript)]
             if legacy and MARKER in legacy[-1][1].splitlines():
                 scripts.append(legacy[-1])
@@ -313,7 +363,6 @@ def main(argv=None):
                 plan.append(('delta', label, script, delta))
 
         failed = 0
-        variants = installVariants(prevTree, scratch)
         runs = [(legName, label + suffix, script, package, prev)
                 for legName, label, script, package in plan for suffix, prev in variants]
         for i, (legName, label, script, package, prev) in enumerate(runs):
@@ -333,7 +382,7 @@ def main(argv=None):
         print('update_e2e: FAILED: %s' % e, file=sys.stderr)
         return 1
     finally:
-        _summary(rows)
+        _summary(rows, note)
         shutil.rmtree(scratch, ignore_errors=True)
 
 

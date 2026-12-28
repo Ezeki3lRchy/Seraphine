@@ -10,7 +10,7 @@ that are not vX.Y.Z are ignored. Prints nothing to stdout and exits 1 when there
 is no such release, VERSION / --version is not X.Y.Z, or gh fails; a usage error
 (unknown option) exits 2 (argparse).
 
-Only reads: `gh release list` and `gh release view --json assets`. Never imports
+Reads the paginated GitHub Releases API through one `gh api` process. Never imports
 the app (app/common/release_names.py and tools/read_version.py are loaded by path).
 """
 import argparse
@@ -26,6 +26,7 @@ ROOT = os.path.dirname(HERE)
 REPO = 'Ezeki3lRchy/Seraphine'
 FIRST_SELF_UPDATING = (1, 4, 6)
 TAG_RE = re.compile(r'v(\d+)\.(\d+)\.(\d+)', re.ASCII)
+REPO_RE = re.compile(r'[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+')
 
 
 def _load(name, path):
@@ -46,13 +47,20 @@ def _gh(args):
     """stdout of `gh <args>`; GhError on a missing gh or a non-zero exit."""
     try:
         r = subprocess.run(['gh'] + args, capture_output=True, text=True,
-                           encoding='utf-8', errors='replace', timeout=120)
+                           encoding='utf-8', timeout=120)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise GhError('gh %s: %s' % (args[0], type(e).__name__)) from None
     if r.returncode != 0:
-        first = (r.stderr or '').strip().splitlines()[:1]
-        raise GhError('gh %s failed (exit %d)%s' % (
-            ' '.join(args[:2]), r.returncode, (': ' + first[0]) if first else ''))
+        # Only fixed hints are safe to forward to a public build log.
+        error = (r.stderr or '').lower()
+        hint = ''
+        if 'unknown flag' in error and '--slurp' in error:
+            hint = ', upgrade gh to a version supporting --slurp'
+        elif 'rate limit' in error:
+            hint = ', GitHub API rate limit reached'
+        elif 'http 401' in error or 'gh auth login' in error or 'bad credentials' in error:
+            hint = ', check GitHub authentication'
+        raise GhError('gh %s failed (exit %d%s)' % (args[0], r.returncode, hint))
     return r.stdout
 
 
@@ -61,33 +69,30 @@ def parseVersion(text):
     return tuple(int(x) for x in m.groups()) if m else None
 
 
-def candidates(releases, below):
-    """[(version tuple, tag)] of the published vX.Y.Z releases below `below`, highest first."""
-    out = []
-    for r in releases:
-        if r.get('isDraft') or r.get('isPrerelease'):
-            continue
-        m = TAG_RE.fullmatch(r.get('tagName') or '')
-        if not m:
-            continue
-        v = tuple(int(x) for x in m.groups())
-        if v < below:
-            out.append((v, r['tagName']))
-    return sorted(set(out), reverse=True)
-
-
-def previous(releases, below, hasFull):
-    """X.Y.Z of the highest candidate with a full Windows package, else None."""
-    for v, tag in candidates(releases, below):
-        if hasFull(tag):
-            return '%d.%d.%d' % v
-    return None
-
-
-def allSelfUpdating(releases, below, hasFull):
-    """Every candidate >= 1.4.6 with a full Windows package, lowest first."""
-    return ['%d.%d.%d' % v for v, tag in reversed(candidates(releases, below))
-            if v >= FIRST_SELF_UPDATING and hasFull(tag)]
+def windowsReleases(pages, below):
+    """Validate all pages before returning sorted version tuples with full Windows packages."""
+    if not isinstance(pages, list) or not pages:
+        raise ValueError('missing release pages')
+    out = set()
+    for page in pages:
+        if not isinstance(page, list):
+            raise ValueError('invalid release page')
+        for release in page:
+            tag, draft, prerelease, assets = (release[k] for k in
+                                              ('tag_name', 'draft', 'prerelease', 'assets'))
+            if not isinstance(tag, str) or type(draft) is not bool or type(prerelease) is not bool:
+                raise ValueError('invalid release')
+            if not isinstance(assets, list):
+                raise ValueError('invalid assets')
+            names = [asset['name'] for asset in assets]
+            if any(not isinstance(name, str) for name in names):
+                raise ValueError('invalid asset name')
+            match = TAG_RE.fullmatch(tag)
+            if match and not draft and not prerelease and release_names.FULL_WIN in names:
+                version = tuple(int(x) for x in match.groups())
+                if version < below:
+                    out.add(version)
+    return sorted(out)
 
 
 def main(argv=None, gh=_gh):
@@ -96,6 +101,8 @@ def main(argv=None, gh=_gh):
     p.add_argument('--repo', default=REPO)
     p.add_argument('--all-self-updating', action='store_true')
     a = p.parse_args(argv)
+    if not REPO_RE.fullmatch(a.repo) or a.repo.split('/')[1] in ('.', '..'):
+        p.error('--repo must be OWNER/NAME')
 
     version = a.version
     if version is None:
@@ -111,18 +118,13 @@ def main(argv=None, gh=_gh):
         return 1
 
     try:
-        releases = json.loads(gh(['release', 'list', '--repo', a.repo, '--limit', '1000',
-                                  '--exclude-drafts', '--json', 'tagName,isDraft,isPrerelease']))
-
-        def hasFull(tag):
-            view = json.loads(gh(['release', 'view', tag, '--repo', a.repo, '--json', 'assets']))
-            return any(x.get('name') == release_names.FULL_WIN for x in view.get('assets') or [])
-
+        pages = json.loads(gh(['api', '--method', 'GET', '--paginate', '--slurp',
+                               'repos/%s/releases?per_page=100' % a.repo]))
+        versions = windowsReleases(pages, below)
         if a.all_self_updating:
-            found = allSelfUpdating(releases, below, hasFull)
+            found = [v for v in versions if v >= FIRST_SELF_UPDATING]
         else:
-            one = previous(releases, below, hasFull)
-            found = [one] if one else []
+            found = versions[-1:]
     except GhError as e:
         print('prev_release: %s' % e, file=sys.stderr)
         return 1
@@ -135,7 +137,7 @@ def main(argv=None, gh=_gh):
               % (version, release_names.FULL_WIN, a.repo), file=sys.stderr)
         return 1
     for v in found:
-        print(v)
+        print('%d.%d.%d' % v)
     return 0
 
 
