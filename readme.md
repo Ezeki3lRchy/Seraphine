@@ -201,7 +201,7 @@ If the page says that the files were not found, choose the client's folder in **
 ## Link OBS recordings to your matches
 
 1. If OBS has never run, open it once and exit completely.
-2. In Seraphine, open **Media library** and choose **OBS recordings**.
+2. In Seraphine, open **Media library** and choose **OBS settings**.
    Select **Auto-record matches** for automatic start and stop, or leave it off to use your usual hotkeys.
    If the WebSocket server is off, close OBS before setup.
    Choose **Set up OBS** and confirm.

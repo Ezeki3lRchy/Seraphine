@@ -73,6 +73,11 @@ for name in ('automation', 'overlays', 'clientTools'):
     items[f'{name}Interface'].widget.clicked.emit(True)
     app.processEvents()
     assert window.stackedWidget.currentWidget() is page and page.groups[0].isVisible(), name
+window.setFixedSize(1280, 672)  # a 1280 x 720 screen with a taskbar
+for _ in range(3):
+    app.processEvents()
+hidden = window.navigationInterface.panel.scrollArea.verticalScrollBar().maximum()
+assert hidden == 0, hidden
 print('pages opened', flush=True)
 os._exit(0)
 """

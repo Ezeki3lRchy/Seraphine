@@ -3719,8 +3719,8 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <translation>ライブラリに戻る</translation>
     </message>
     <message>
-        <source>OBS recordings</source>
-        <translation>OBS 録画</translation>
+        <source>OBS settings</source>
+        <translation>OBS の設定</translation>
     </message>
 </context>
 <context>
@@ -7043,8 +7043,8 @@ Mac：Apple</translation>
         <translation>削除</translation>
     </message>
     <message>
-        <source>OBS recordings</source>
-        <translation>OBS 録画</translation>
+        <source>OBS settings</source>
+        <translation>OBS の設定</translation>
     </message>
     <message>
         <source>Set up OBS</source>

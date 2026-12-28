@@ -223,6 +223,8 @@ class MediaInterface(SeraphineInterface):
         if not self._busy and self.job is not None and not self.job.done():
             self.job.cancel()
             self._dirty = True
+        if not event.spontaneous() and self.obs is not None and self.stack.currentWidget() is self.obs:
+            self.stack.setCurrentWidget(self.catalog)  # the sidebar opens the recordings again
         super().hideEvent(event)
 
     def _invalidate(self):
@@ -495,7 +497,8 @@ class MediaInterface(SeraphineInterface):
             return review
 
         def show(review):
-            if not self.isVisible() or revision != self._playRevision:
+            if (not self.isVisible() or self.stack.currentWidget() is self.obs
+                    or revision != self._playRevision):
                 return
             self._createPlayer()
             self.stack.setCurrentWidget(self.player)

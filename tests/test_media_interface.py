@@ -733,6 +733,7 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.view.catalog.list.count())
 
     async def test_obs_settings_open_on_their_own_page_and_lead_back(self):
+        cfg.set(cfg.obsEnabled, False, save=False)
         self.view = view = ui.MediaInterface(obs=ObsPage())
         view.resize(884, 737)
         self.addCleanup(self.app.sendPostedEvents, view, QEvent.DeferredDelete)
@@ -756,6 +757,13 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
             await self.drain()
             self.assertIs(view.stack.currentWidget(), catalog)
 
+        # after another page the sidebar opens the recordings
+        catalog.obs.click()
+        view.hide()
+        view.show()
+        await self.drain()
+        self.assertIs(view.stack.currentWidget(), catalog)
+
         # saving another folder keeps the page, which shows the connection; the library follows
         other = self.root / 'new'
         other.mkdir()
@@ -770,6 +778,25 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
         view.obs.back.click()
         await self.drain()
         self.assertEqual(catalog.list.count(), 1)
+        self.assertFalse(catalog.setup.isVisible())
+
+        # a recording that is still being checked does not replace the page opened after it
+        view.openItem(ReviewLibrary(other).items(LOCAL)[0])
+        catalog.obs.click()
+        await self.drain()
+        self.assertIs(view.stack.currentWidget(), view.obs)
+        view.obs.back.click()
+        await self.drain()
+
+        # nothing is left to set up while OBS is on
+        empty = self.root / 'empty'
+        empty.mkdir()
+        catalog.obs.click()
+        view.obs.card.folder.setText(str(empty))
+        view.obs.card.applyButton.click()
+        view.obs.back.click()
+        await self.drain()
+        self.assertTrue(catalog.empty.isVisible())
         self.assertFalse(catalog.setup.isVisible())
         self.assertTrue(catalog.obs.isVisible())
 

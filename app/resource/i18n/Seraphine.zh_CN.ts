@@ -1752,7 +1752,7 @@ OP.GG 没有国服的数据。</translation>
     </message>
     <message>
         <source>Set your profile online status</source>
-        <translation>修改你个人卡片的的签名</translation>
+        <translation>修改你个人卡片的签名</translation>
     </message>
 </context>
 <context>
@@ -4015,8 +4015,8 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation>返回媒体库</translation>
     </message>
     <message>
-        <source>OBS recordings</source>
-        <translation>OBS 录像</translation>
+        <source>OBS settings</source>
+        <translation>OBS 设置</translation>
     </message>
 </context>
 <context>
@@ -8244,8 +8244,8 @@ when they are used by Seraphine, which will cost more time</source>
         <translation>删除</translation>
     </message>
     <message>
-        <source>OBS recordings</source>
-        <translation>OBS 录像</translation>
+        <source>OBS settings</source>
+        <translation>OBS 设置</translation>
     </message>
     <message>
         <source>Set up OBS</source>

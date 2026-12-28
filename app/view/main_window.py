@@ -405,6 +405,11 @@ class MainWindow(FluentWindow):
         if self.width() >= expandedWidth:
             self.navigationInterface.expand(useAni=False)
 
+        # every item is in sight on a 1280 x 720 screen with a taskbar
+        panel = self.navigationInterface.panel
+        for layout in (panel.topLayout, panel.scrollLayout, panel.bottomLayout):
+            layout.setSpacing(1)
+
     def __conncetSignalToSlot(self):
         # From listener:
         signalBus.tasklistNotFound.connect(self.__showWaitingMessageBox)

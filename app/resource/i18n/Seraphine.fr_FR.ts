@@ -3719,8 +3719,8 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <translation>Retour à la médiathèque</translation>
     </message>
     <message>
-        <source>OBS recordings</source>
-        <translation>Vidéos OBS</translation>
+        <source>OBS settings</source>
+        <translation>Réglages OBS</translation>
     </message>
 </context>
 <context>
@@ -7043,8 +7043,8 @@ Mac : Apple</translation>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <source>OBS recordings</source>
-        <translation>Vidéos OBS</translation>
+        <source>OBS settings</source>
+        <translation>Réglages OBS</translation>
     </message>
     <message>
         <source>Set up OBS</source>

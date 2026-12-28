@@ -5,6 +5,7 @@ from PySide6.QtCore import QCoreApplication, QSignalBlocker, Qt, QTimer, Signal
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 from shiboken6 import isValid
 
+from app.common.config import cfg
 from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, ComboBox, FluentIcon, IconWidget,
                                        LineEdit, Pivot, PrimaryPushButton, PushButton, TitleLabel,
                                        TransparentPushButton)
@@ -108,7 +109,7 @@ class ReviewCatalog(QWidget):
         self.tabs.currentItemChanged.connect(self._tab)
         filters.addWidget(self.tabs)
         filters.addStretch(1)
-        self.obs = PushButton(FluentIcon.VIDEO, self.tr("OBS recordings"))
+        self.obs = PushButton(FluentIcon.SETTING, self.tr("OBS settings"))
         self.obs.clicked.connect(self.openOBS.emit)
         filters.addWidget(self.obs)
         layout.addLayout(filters)
@@ -405,6 +406,6 @@ class ReviewCatalog(QWidget):
             else:
                 text = self.tr("Your recordings will appear here"), self.tr(
                     "Record your matches with OBS or add an existing video. You can review it without the game client.")
-                self.setup.setVisible(self._offersOBS)
+                self.setup.setVisible(self._offersOBS and not cfg.get(cfg.obsEnabled))
             self.emptyTitle.setText(text[0])
             self.emptyText.setText(text[1])

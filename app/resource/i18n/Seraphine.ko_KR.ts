@@ -3719,8 +3719,8 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <translation>라이브러리로 돌아가기</translation>
     </message>
     <message>
-        <source>OBS recordings</source>
-        <translation>OBS 녹화</translation>
+        <source>OBS settings</source>
+        <translation>OBS 설정</translation>
     </message>
 </context>
 <context>
@@ -7043,8 +7043,8 @@ Mac: Apple</translation>
         <translation>삭제</translation>
     </message>
     <message>
-        <source>OBS recordings</source>
-        <translation>OBS 녹화</translation>
+        <source>OBS settings</source>
+        <translation>OBS 설정</translation>
     </message>
     <message>
         <source>Set up OBS</source>

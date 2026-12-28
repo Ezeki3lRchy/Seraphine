@@ -1,6 +1,7 @@
 """Offscreen checks for post-game and chat settings on the Automation page."""
 import asyncio
 import os
+import time
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -77,11 +78,12 @@ class AutomationSettingsTest(unittest.TestCase):
         overlays.show()
         accept = self.page.autoAcceptMatchingCard
         accept.setExpand(True)
+        accept.expandAni.setCurrentTime(accept.expandAni.duration())
         for page, name in ((overlays, "goldOverlayOpacityCard"), (overlays, "cooldownLedgerScaleCard"),
                            (self.page, "autoAcceptMatchingCard")):
             with self.subTest(name):
                 page.resize(1000, 400)
-                QTest.qWait(300)  # the card opens
+                self.app.processEvents()
                 control = getattr(page, name)
                 control = control.lineEdit if control is accept else control.slider
                 value, bar = control.value(), page.verticalScrollBar()
@@ -89,7 +91,9 @@ class AutomationSettingsTest(unittest.TestCase):
                 before = bar.value()
                 QTest.wheelEvent(page.windowHandle(), QPointF(control.mapTo(page, control.rect().center())),
                                  QPoint(0, -120))
-                QTest.qWait(300)  # the page glides
+                end = time.monotonic() + 20
+                while bar.value() <= before and time.monotonic() < end:  # the page glides
+                    QTest.qWait(5)
                 self.assertGreater(bar.value(), before)
                 self.assertEqual(control.value(), value)
 

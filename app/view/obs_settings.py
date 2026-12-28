@@ -32,7 +32,7 @@ class ObsPage(QWidget):
         header = QHBoxLayout()
         self.back = tool(FluentIcon.LEFT_ARROW, self.tr("Back to library"), self.goBack.emit)
         header.addWidget(self.back)
-        header.addWidget(TitleLabel(self.tr("OBS recordings")), 1)
+        header.addWidget(TitleLabel(self.tr("OBS settings")), 1)
         layout.addLayout(header)
 
         area = SmoothScrollArea()
@@ -42,7 +42,8 @@ class ObsPage(QWidget):
         content = QWidget()
         content.setObjectName("obsView")
         cards = QVBoxLayout(content)
-        cards.setContentsMargins(0, 0, 16, 0)
+        # a message at the bottom of the window covers no button once the page is scrolled
+        cards.setContentsMargins(0, 0, 16, 140)
         cards.addWidget(self.card)
         cards.addStretch(1)
         area.setWidget(content)
