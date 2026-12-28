@@ -7,7 +7,7 @@ from pathlib import Path
 import pyperclip
 
 import asyncio
-from qasync import asyncClose, asyncSlot
+from qasync import asyncClose, asyncSlot, asyncWrap
 from PySide6.QtCore import Qt, Signal, QSize, QTimer, QRect
 from PySide6.QtGui import QIcon, QImage, QGuiApplication
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QWidget, QHBoxLayout
@@ -1654,7 +1654,8 @@ class MainWindow(FluentWindow):
             msgBox.cancelButton.setText(self.tr('Exit'))
             self.update()
 
-            answer = msgBox.exec()
+            # inside this task the other ones would stop, and the end below waits for them
+            answer = await asyncWrap(msgBox.exec)
             if not self.isTrayExit:  # Quit ends the question too
                 cfg.set(cfg.enableCloseToTray, answer)
 

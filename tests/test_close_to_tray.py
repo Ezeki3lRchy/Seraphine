@@ -59,7 +59,12 @@ class CloseToTrayTest(unittest.TestCase):
             _MainWindow__terminateListeners=mock.Mock(side_effect=ShutdownStarted))
         dialog = mock.Mock()
         dialog.exec.return_value = answer
-        with mock.patch.object(main_window, "MessageBox", return_value=dialog) as box:
+
+        async def asyncWrap(function):  # the real one needs the Qt event loop
+            return function()
+
+        with mock.patch.object(main_window, "MessageBox", return_value=dialog) as box, \
+                mock.patch.object(main_window, "asyncWrap", asyncWrap):
             asyncio.run(main_window.MainWindow.closeEvent.__wrapped__(window, mock.Mock()))
         return box.call_count
 

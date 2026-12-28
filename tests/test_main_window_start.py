@@ -135,16 +135,36 @@ class Window(main.MainWindow):
         self.hide()
         self.quit()
 
-    def question_open(self):
-        QTimer.singleShot(300, self.quit)
+    def dialog(self):
+        box, = self.findChildren(main.MessageBox)
+        assert box.isVisible()
+        return box
+
+    def quit_dialog(self):
+        assert self.dialog()
+        self.quit()
+
+    def question(self, then):
+        async def work():
+            for _ in range(20):
+                await asyncio.sleep(0.05)
+        job = asyncio.ensure_future(work())
+        main.liveClientPoller.aclose = lambda: job  # the end waits for work that goes on meanwhile
+        QTimer.singleShot(300, then)
         self.close()
+
+    def question_open(self):
+        self.question(self.quit_dialog)
+
+    def question_exit(self):
+        self.question(lambda: self.dialog().cancelButton.click())
 
     def signed_skin(self):
         card = tools.ProfileBackgroundCard('', '', parent=self.clientToolsInterface)
         card.chosenSkinId = 1
-        QTimer.singleShot(300, self.quit)
-        with patch.object(tools.connector, 'manager', Mock()):
-            card._ProfileBackgroundCard__onApplyButtonClicked()
+        QTimer.singleShot(300, self.quit_dialog)
+        tools.connector.manager = Mock()
+        card._ProfileBackgroundCard__onApplyButtonClicked()
 
 main.MainWindow = Window
 program.main()
@@ -168,7 +188,8 @@ class MainWindowStartTest(unittest.TestCase):
         self.run_it(START, 'started', 'size chosen', 'pages opened')
 
     def test_quit_in_the_tray_menu_ends_seraphine(self):
-        for case, answer in (('tray', True), ('tray_and_never_asked', None), ('question_open', None), ('signed_skin', None)):
+        for case, answer in (('tray', True), ('tray_and_never_asked', None), ('question_open', None),
+                             ('question_exit', False), ('signed_skin', None)):
             with self.subTest(case=case):
                 self.run_it(f'case = {case!r}\n' + QUIT, 'closing', f'answer: {answer}', 'ended')
 
