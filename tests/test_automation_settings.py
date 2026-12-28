@@ -1,15 +1,22 @@
 """Offscreen checks for post-game and chat settings on the Automation page."""
+import asyncio
 import os
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QFocusEvent
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from app.common.config import cfg
 from app.view.automation_interface import AutomationInterface
+from app.view.client_tools_interface import ClientToolsInterface
+from app.view.main_window import MainWindow
+from app.view.overlays_interface import OverlaysInterface
 
 
 class AutomationSettingsTest(unittest.TestCase):
@@ -62,6 +69,46 @@ class AutomationSettingsTest(unittest.TestCase):
         self.assertFalse(page.groups)
         page.show()
         self.assertFalse(page.autoAcceptMatchingCard.isEnabled())
+
+    def test_the_wheel_scrolls_the_page_and_leaves_the_values(self):
+        overlays = OverlaysInterface()
+        self.addCleanup(overlays.deleteLater)
+        self.addCleanup(overlays.close)
+        overlays.show()
+        accept = self.page.autoAcceptMatchingCard
+        accept.setExpand(True)
+        for page, name in ((overlays, "goldOverlayOpacityCard"), (overlays, "cooldownLedgerScaleCard"),
+                           (self.page, "autoAcceptMatchingCard")):
+            with self.subTest(name):
+                page.resize(1000, 400)
+                QTest.qWait(300)  # the card opens
+                control = getattr(page, name)
+                control = control.lineEdit if control is accept else control.slider
+                value, bar = control.value(), page.verticalScrollBar()
+                page.ensureWidgetVisible(control)
+                before = bar.value()
+                QTest.wheelEvent(page.windowHandle(), QPointF(control.mapTo(page, control.rect().center())),
+                                 QPoint(0, -120))
+                QTest.qWait(300)  # the page glides
+                self.assertGreater(bar.value(), before)
+                self.assertEqual(control.value(), value)
+
+    def test_the_champions_reach_both_pages_before_their_first_visit(self):
+        automation, tools = AutomationInterface(), ClientToolsInterface()
+        self.addCleanup(automation.deleteLater)
+        self.addCleanup(tools.deleteLater)
+        names = {-1: "None", 1: "Annie", 103: "Ahri"}
+        with mock.patch("app.view.automation_interface.connector", SimpleNamespace(
+                manager=SimpleNamespace(getChampions=lambda: names),
+                getChampionIcon=mock.AsyncMock(side_effect="{}.png".format))):
+            asyncio.run(MainWindow._MainWindow__initChampionList(
+                SimpleNamespace(automationInterface=automation, clientToolsInterface=tools)))
+        champions = {1: ["Annie", "1.png"], 103: ["Ahri", "103.png"]}
+        self.assertEqual(automation.autoSelectChampionCard.champions, champions)
+        self.assertEqual(automation.autoBanChampionsCard.champions, champions)
+        self.assertFalse(tools.groups)
+        tools.build()
+        self.assertEqual(tools.profileBackgroundCard.champions, champions)
 
     def test_defaults_and_independent_switches(self):
         for item, default in self.defaults.items():

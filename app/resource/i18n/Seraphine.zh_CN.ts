@@ -8249,7 +8249,7 @@ when they are used by Seraphine, which will cost more time</source>
     </message>
     <message>
         <source>Set up OBS</source>
-        <translation>一键配置 OBS</translation>
+        <translation>设置 OBS</translation>
     </message>
     <message>
         <source>Record your matches with OBS or add an existing video. You can review it without the game client.</source>

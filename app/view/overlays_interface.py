@@ -1,7 +1,8 @@
 from app.common.config import cfg
 from app.common.icons import Icon
-from app.common.qfluentwidgets import FluentIcon, RangeSettingCard, SwitchSettingCard
+from app.common.qfluentwidgets import FluentIcon, SwitchSettingCard
 from app.components.card_page import CardPage
+from app.components.setting_cards import SliderSettingCard
 
 
 class OverlaysInterface(CardPage):
@@ -17,7 +18,7 @@ class OverlaysInterface(CardPage):
             self.tr("Show the team lead over time and rank all players by item value "
                     "in borderless or windowed mode"),
             cfg.enableGoldOverlay)
-        self.goldOverlayOpacityCard = RangeSettingCard(
+        self.goldOverlayOpacityCard = SliderSettingCard(
             cfg.goldOverlayOpacity, Icon.BLUR, self.tr("Item value overlay opacity"),
             self.tr("Opacity of the item value overlay, in percent"))
         self.goldOverlayLockCard = SwitchSettingCard(
@@ -41,7 +42,7 @@ class OverlaysInterface(CardPage):
         ledgerText.ensurePolished()
         self.cooldownLedgerCard.setFixedHeight(
             self.cooldownLedgerCard.height() + ledgerText.fontMetrics().lineSpacing())
-        self.cooldownLedgerScaleCard = RangeSettingCard(
+        self.cooldownLedgerScaleCard = SliderSettingCard(
             cfg.cooldownLedgerScale, FluentIcon.ZOOM, self.tr("Cooldown ledger size"),
             self.tr("Size of the cooldown ledger panel, in percent of its normal size"))
         self.ledgerGroup = self.addGroup(

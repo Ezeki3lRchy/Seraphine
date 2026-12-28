@@ -5,7 +5,8 @@ from app.common.qfluentwidgets import (FluentIcon, FluentIconBase, ExpandGroupSe
                                        ComboBoxSettingCard,
                                        ConfigItem, qconfig, PushButton, SpinBox, BodyLabel,
                                        ColorDialog, LineEdit, SwitchButton,
-                                       IndicatorPosition, SwitchSettingCard, setThemeColor)
+                                       IndicatorPosition, SwitchSettingCard, setThemeColor,
+                                       RangeSettingCard)
 from PySide6.QtCore import QEvent, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QIcon, QColor
 from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QGridLayout)
@@ -17,8 +18,26 @@ from app.common.window_size import WINDOW_SIZES, fits
 from app.components.animation_frame import ColorAnimationFrame
 
 
+class SliderSettingCard(RangeSettingCard):
+    """The page scrolls when the wheel turns over the slider; its value stays."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.slider.installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Wheel:
+            event.ignore()
+            return True
+        return super().eventFilter(obj, event)
+
+
 class SettingSpinBox(SpinBox):
-    """Keep the value visible when a card expands or the theme changes."""
+    """Keep the value visible when a card expands or the theme changes. The page scrolls
+    when the wheel turns over the box; its value stays."""
+
+    def wheelEvent(self, event):
+        event.ignore()
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

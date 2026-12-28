@@ -7048,7 +7048,7 @@ Mac：Apple</translation>
     </message>
     <message>
         <source>Set up OBS</source>
-        <translation>OBS を自動設定</translation>
+        <translation>OBS を設定</translation>
     </message>
     <message>
         <source>Record your matches with OBS or add an existing video. You can review it without the game client.</source>

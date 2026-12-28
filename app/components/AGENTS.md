@@ -19,7 +19,7 @@ etc.) with no top-level window logic of its own.
 | `summoner_name_button.py` | Clickable summoner-name button (jumps to career) |
 | `multi_lol_path_setting.py` | Multi-client LoL install-path setting |
 | `card_page.py` | `CardPage`, the base of the Automation, Overlays and Client tools pages: a title and groups of setting cards one below the other. A subclass adds its groups in `_build`, which runs when the page is first shown (or at `build()`); `setClientConnected` disables the groups, also when it was called before |
-| `setting_cards.py` | Fluent setting cards for the settings interface. `WindowSizeSettingCard` greys out the window sizes that the window's screen cannot hold and shows the size the window has (`refresh()` on every show and after `window_fitter.py` fitted the window) |
+| `setting_cards.py` | Fluent setting cards of the pages. The wheel over a slider (`SliderSettingCard`) or a number box (`SettingSpinBox`) scrolls the page and leaves the value. `WindowSizeSettingCard` greys out the window sizes that the window's screen cannot hold and shows the size the window has (`refresh()` on every show and after `window_fitter.py` fitted the window) |
 | `window_fitter.py` | `WindowFitter(window, card)`: gives the shown main window the size of `cfg.windowSize`, or the largest smaller one its screen holds, around the same centre and inside the screen's area: `fit()` when a size is picked on the settings card (also the one it shows; the pick is saved first), and 400 ms after the last move once the window reached another screen or a screen's available area changed; `tests/test_window_size.py` |
 | `search_line_edit.py` | Search input with completion |
 | `message_box.py` | Modal dialogs |
