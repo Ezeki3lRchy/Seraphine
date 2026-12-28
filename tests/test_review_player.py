@@ -18,6 +18,7 @@ from app.lol.recording_review import Note
 from app.view import review_screen
 from app.view.review_player import LEAD
 from tests import test_media_interface as media
+from tests.layout_case import LayoutTestCase
 
 
 def send_mouse(widget, kind, x, y=29, button=Qt.LeftButton, buttons=Qt.LeftButton):
@@ -31,7 +32,7 @@ def turn_wheel(widget, amount):
                                                Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False))
 
 
-class PlayerTests(media.MediaTests):
+class PlayerTests(LayoutTestCase, media.MediaTests):
     """Uses the media library's setup: a 120 s recording with one death, whose marker plays from 0"""
 
     async def asyncSetUp(self):
@@ -74,7 +75,7 @@ class PlayerTests(media.MediaTests):
     async def test_jump_keys(self):
         self.assertIs(self.app.focusWidget(), self.p)
         for key, modifiers, expected in (
-                (Qt.Key_Right, Qt.NoModifier, 65000), (Qt.Key_Left, Qt.NoModifier, 55000),
+                (Qt.Key_Right, Qt.NoModifier, 61000), (Qt.Key_Left, Qt.NoModifier, 59000),
                 (Qt.Key_Right, Qt.ControlModifier, 90000), (Qt.Key_Left, Qt.ControlModifier, 30000),
                 (Qt.Key_Right, Qt.ShiftModifier, 120000), (Qt.Key_Left, Qt.ShiftModifier, 0),
                 (Qt.Key_Right, Qt.ControlModifier | Qt.AltModifier, 120000),
@@ -83,6 +84,42 @@ class PlayerTests(media.MediaTests):
                 self.at(60000)
                 self.press(key, modifiers)
                 self.assertEqual(self.p.media.position(), expected)
+
+    async def test_jump_buttons_in_the_player_and_full_screen(self):
+        p = self.p
+        for full in (False, True):
+            if full:
+                p.fullScreen()
+                self.assertTrue(QTest.qWaitForWindowActive(p.full))
+            for button, label, hint, position in (
+                    (p.rewind, '−5 s', 'Back 5 seconds', 55000),
+                    (p.rewindOne, '−1 s', 'Back 1 second (←)', 59000),
+                    (p.forwardOne, '+1 s', 'Forward 1 second (→)', 61000),
+                    (p.forward, '+5 s', 'Forward 5 seconds', 65000)):
+                with self.subTest(full=full, button=label):
+                    self.assertTrue(button.isVisible())
+                    self.assertEqual((button.text(), button.toolTip(), button.accessibleName()), (label, hint, hint))
+                    self.at(60000)
+                    QTest.mouseClick(button, Qt.LeftButton)
+                    self.assertEqual(p.media.position(), position)
+
+    async def test_jump_controls_fit_the_offline_player_and_long_recordings(self):
+        p = self.p
+        cases = ((QSize(880, 620), 120000, 10000, '00:10 / 02:00'),
+                 (QSize(1030, 672), 7320000, 3670000, '1:01:10 / 2:02:00'))
+        for size, duration, position, elapsed in cases:
+            with self.subTest(size=size):
+                p.duration = duration
+                self.at(position)
+                self.view.resize(size)
+                self.app.processEvents()
+                self.assertEqual(self.view.size(), size)
+                self.assertEqual(p.elapsed.text(), elapsed)
+                self.assertGreaterEqual(p.elapsed.width(), p.elapsed.sizeHint().width())
+                for button in (p.rewind, p.rewindOne, p.forwardOne, p.forward):
+                    self.assertTrue(button.isVisible())
+                    self.assertTrue(p.controls.rect().contains(button.geometry()))
+                    self.assertGreaterEqual(button.width(), button.minimumSizeHint().width())
 
     async def test_space_and_speed_keys(self):
         p = self.p
@@ -125,17 +162,17 @@ class PlayerTests(media.MediaTests):
         with patch.object(p.media, 'setPosition', wraps=p.media.setPosition) as moves:
             for _ in range(4):
                 self.press(Qt.Key_Right)
-            self.assertEqual([c.args[0] for c in moves.call_args_list], [65000])
-            self.assertEqual(p.scrubber.position, 80000)
-            self.assertIn('01:20', p.elapsed.text())
+            self.assertEqual([c.args[0] for c in moves.call_args_list], [61000])
+            self.assertEqual(p.scrubber.position, 64000)
+            self.assertIn('01:04', p.elapsed.text())
             # Playback going on does not move the bar back
-            p.media.positionChanged.emit(65040)
-            self.assertEqual(p.scrubber.position, 80000)
+            p.media.positionChanged.emit(61040)
+            self.assertEqual(p.scrubber.position, 64000)
             self.show(60000)  # a picture from before the jump
             self.assertEqual(moves.call_count, 1)
-            self.show(65000)
-            self.assertEqual([c.args[0] for c in moves.call_args_list], [65000, 80000])
-            self.show(80000)
+            self.show(61000)
+            self.assertEqual([c.args[0] for c in moves.call_args_list], [61000, 64000])
+            self.show(64000)
             self.assertEqual(moves.call_count, 2)
 
     async def test_a_lost_picture_does_not_hold_the_keys(self):
@@ -144,7 +181,7 @@ class PlayerTests(media.MediaTests):
         self.at(60000)
         self.press(Qt.Key_Right)
         self.press(Qt.Key_Right)
-        self.until(lambda: p.media.position() == 70000)
+        self.until(lambda: p.media.position() == 62000)
 
     async def test_dragging_the_bar(self):
         p, bar = self.p, self.p.scrubber
@@ -201,16 +238,16 @@ class PlayerTests(media.MediaTests):
         self.show(60070)
         self.press(Qt.Key_Right)
         self.press(Qt.Key_F)
-        self.assertEqual(p.media.position(), 65070)
-        self.show(65070)
-        self.assertEqual(p.media.position(), 65084)
-        self.show(65084)
+        self.assertEqual(p.media.position(), 61070)
+        self.show(61070)
+        self.assertEqual(p.media.position(), 61084)
+        self.show(61084)
         self.press(Qt.Key_Right)
         self.press(Qt.Key_Right)
         self.press(Qt.Key_F)
-        self.show(70084)
-        self.show(75084)
-        self.assertEqual(p.media.position(), 75104)
+        self.show(62084)
+        self.show(63084)
+        self.assertEqual(p.media.position(), 63104)
         self.at(20)
         self.press(Qt.Key_D)
         self.press(Qt.Key_D)
@@ -332,8 +369,8 @@ class PlayerTests(media.MediaTests):
         """The next picture is shown there, but each jump starts at the asked place"""
         p = self.p
         p._landing.setInterval(1)
-        for place in (55000, 50000, 45000):
-            p.seek(place + 5000)
+        for place in (59000, 58000, 57000):
+            p.seek(place + 1000)
             self.show(63000)
             self.until(lambda: p._picture == (63000, 63020))
             self.press(Qt.Key_Left)
@@ -346,9 +383,9 @@ class PlayerTests(media.MediaTests):
         self.press(Qt.Key_Right)
         with patch.object(p.media, 'setPosition', wraps=p.media.setPosition) as moves:
             self.press(Qt.Key_Space)
-            self.assertEqual([c.args[0] for c in moves.call_args_list], [65000])
+            self.assertEqual([c.args[0] for c in moves.call_args_list], [61000])
             self.assertFalse(p.media.isPlaying())
-            self.show(65000)
+            self.show(61000)
             self.press(Qt.Key_Space)
             self.press(Qt.Key_Space)
             self.assertEqual(moves.call_count, 1)
@@ -445,8 +482,8 @@ class PlayerTests(media.MediaTests):
         self.press(Qt.Key_Right, Qt.ShiftModifier)
         self.press(Qt.Key_Left)
         self.show(-1)
-        self.assertEqual((p.media.position(), p.media.isPlaying()), (115000, False))
-        self.show(115000)
+        self.assertEqual((p.media.position(), p.media.isPlaying()), (119000, False))
+        self.show(119000)
         p.media.play()
         self.press(Qt.Key_Right)
         self.press(Qt.Key_Left, Qt.ControlModifier)
@@ -459,7 +496,7 @@ class PlayerTests(media.MediaTests):
                               (Qt.Key_Left, Qt.NoModifier)):
             self.press(key, modifier)
         p.media.end()
-        self.assertEqual((p.media.position(), p.media.isPlaying()), (115000, False))
+        self.assertEqual((p.media.position(), p.media.isPlaying()), (119000, False))
 
     async def test_an_empty_picture_does_not_black_the_video(self):
         p, sink = self.p, self.p.surface.sink
@@ -511,11 +548,11 @@ class PlayerTests(media.MediaTests):
         self.at(20000)
         for _ in range(4):
             self.press(Qt.Key_Right)
-        self.assertEqual((p.media.position(), p.scrubber.position), (25000, 40000))
+        self.assertEqual((p.media.position(), p.scrubber.position), (21000, 24000))
         self.press(Qt.Key_P)
-        self.assertEqual(made, [40000])
+        self.assertEqual(made, [24000])
         p.add.click()
-        self.assertEqual(p.editor.start.text(), '00:40.000')
+        self.assertEqual(p.editor.start.text(), '00:24.000')
 
     async def test_a_favorite_after_a_pause_is_the_shown_picture(self):
         p = self.p
@@ -684,17 +721,17 @@ class PlayerTests(media.MediaTests):
         self.assertEqual(p.media.position(), 119800)
         self.show(119800)
         self.press(Qt.Key_Left)
-        self.assertEqual(p.media.position(), 114800)
+        self.assertEqual(p.media.position(), 118800)
         self.press(Qt.Key_Space)
-        self.assertEqual((p.media.position(), p.media.isPlaying()), (114800, True))
-        self.show(114800)
+        self.assertEqual((p.media.position(), p.media.isPlaying()), (118800, True))
+        self.show(118800)
         # The same before the picture at the end arrived
         p.media.end()
         self.press(Qt.Key_Left)
         self.press(Qt.Key_Space)
         self.show(119800)
-        self.assertEqual((p.media.position(), p.media.isPlaying()), (114800, True))
-        self.show(114800)
+        self.assertEqual((p.media.position(), p.media.isPlaying()), (118800, True))
+        self.show(118800)
         p.media.pause()
         self.press(Qt.Key_Right, Qt.ShiftModifier)
         self.assertEqual(p.media.position(), 120000)
@@ -764,7 +801,10 @@ class PlayerTests(media.MediaTests):
                 self.assertTrue(full.bar.isVisible())
                 self.at(60000)
                 self.press(Qt.Key_Right, widget=full)
-                self.assertEqual(p.media.position(), 65000)
+                self.assertEqual(p.media.position(), 61000)
+                self.show(61000)
+                self.press(Qt.Key_Left, widget=full)
+                self.assertEqual(p.media.position(), 60000)
                 leave(full)
                 self.assertIsNone(p.full)
                 self.assertFalse(full.isVisible())

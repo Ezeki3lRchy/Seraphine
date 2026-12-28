@@ -298,14 +298,13 @@ The filters leave out recordings whose game the client no longer returns, and ot
 ### Playback controls
 
 A video opened from **Recordings** starts paused.
-Once it loads, the keys and the mouse work as in PotPlayer with its default settings.
 Click the progress bar under the video to jump to a place, or drag along it to look through the recording.
 The marks above the bar are game events, the ones below it are your notes and clips.
 
 | Action | Control |
 | --- | --- |
 | Play or pause | **Space**, or click the video. |
-| Jump back or forward | **Left** / **Right**: 5 seconds. With **Ctrl**: 30 seconds. With **Shift**: 1 minute. With **Ctrl+Alt**: 5 minutes. **Backspace** goes to the start. |
+| Jump back or forward | **Left** / **Right** move 1 second. The buttons next to Play move 1 or 5 seconds, including in full screen. Hold **Ctrl** for 30 seconds, **Shift** for 1 minute, or **Ctrl+Alt** for 5 minutes. **Backspace** goes to the start. |
 | Go one picture back or forward | **D** / **F**. |
 | Change the volume | **Up** / **Down**, the mouse wheel over the video, or the slider. **M** mutes. Seraphine remembers the volume. |
 | Change playback speed | **X** slower, **C** faster, **Z** back to 1× and again to the last speed. The list offers **0.25×**, **0.5×**, **0.75×**, **1×**, **1.5×** and **2×**. |
@@ -313,7 +312,7 @@ The marks above the bar are game events, the ones below it are your notes and cl
 | Repeat a part | **[** sets its start and **]** its end. **\\** turns the repeat off and on. |
 | Go to the previous or next event, note or clip | **Shift+Page Up** / **Shift+Page Down**. |
 | Add this picture to the favorites | **P**. |
-| Adjust automatic event markers | When events are available, **−1 s** and **+1 s** shift their timing for this game and recording. Playback stays at the same position. |
+| Adjust automatic event markers | The **−1 s** and **+1 s** buttons in the **Estimated event timing** row shift only this game's markers. Playback stays at the same position. |
 
 On macOS, press **Command** in place of **Ctrl** and **Option** in place of **Alt**.
 On a Mac keyboard, Backspace is the **Delete** key, and **Fn+Up** / **Fn+Down** are Page Up / Page Down.
@@ -333,7 +332,12 @@ Manually added videos and recordings made before event tracking can still use no
 - Select an event to start playback up to four seconds before it happened.
   Use **Reset event timing** to undo marker adjustments.
 - Use **Add note** to record a decision, or **Save clip** to set its start and end.
-  Select a note on the timeline and scroll its preview to read the full text.
+  Select a note on the timeline and type directly in the text box below the list.
+  Click **Save** to keep your changes.
+  Use **Edit** to change the tag, time, **Mistake**, **Favorite** or clip range.
+  To delete the selected note and any clip attached to it, click the trash icon beside **Edit** and confirm.
+  The original recording stays on disk.
+  **Play clips** plays clips from this recording.
   **Play these clips** plays the current page in order using the original files.
   Clips store time ranges and do not render a new video.
 - Check **Mistake** and reuse a tag to compare the last ten annotated games with the preceding ten.

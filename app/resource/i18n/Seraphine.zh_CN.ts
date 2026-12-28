@@ -8293,12 +8293,20 @@ when they are used by Seraphine, which will cost more time</source>
         <translation>播放或暂停（空格键）</translation>
     </message>
     <message>
-        <source>Back 5 seconds (←)</source>
-        <translation>后退 5 秒（←）</translation>
+        <source>Back 5 seconds</source>
+        <translation>后退 5 秒</translation>
     </message>
     <message>
-        <source>Forward 5 seconds (→)</source>
-        <translation>前进 5 秒（→）</translation>
+        <source>Back 1 second (←)</source>
+        <translation>后退 1 秒（←）</translation>
+    </message>
+    <message>
+        <source>Forward 1 second (→)</source>
+        <translation>前进 1 秒（→）</translation>
+    </message>
+    <message>
+        <source>Forward 5 seconds</source>
+        <translation>前进 5 秒</translation>
     </message>
     <message>
         <source>Mute or unmute (M)</source>
@@ -8506,6 +8514,10 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Delete</source>
         <translation>删除</translation>
+    </message>
+    <message>
+        <source>Delete this note?</source>
+        <translation>删除这条笔记？</translation>
     </message>
     <message>
         <source>Delete this note and its clip? The video will stay on disk.</source>

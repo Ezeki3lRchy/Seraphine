@@ -7121,12 +7121,20 @@ Mac : Apple</translation>
         <translation>Lecture ou pause (Espace)</translation>
     </message>
     <message>
-        <source>Back 5 seconds (←)</source>
-        <translation>Reculer de 5 secondes (←)</translation>
+        <source>Back 5 seconds</source>
+        <translation>Reculer de 5 secondes</translation>
     </message>
     <message>
-        <source>Forward 5 seconds (→)</source>
-        <translation>Avancer de 5 secondes (→)</translation>
+        <source>Back 1 second (←)</source>
+        <translation>Reculer de 1 seconde (←)</translation>
+    </message>
+    <message>
+        <source>Forward 1 second (→)</source>
+        <translation>Avancer de 1 seconde (→)</translation>
+    </message>
+    <message>
+        <source>Forward 5 seconds</source>
+        <translation>Avancer de 5 secondes</translation>
     </message>
     <message>
         <source>Mute or unmute (M)</source>
@@ -7334,6 +7342,10 @@ Mac : Apple</translation>
     <message>
         <source>Delete</source>
         <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Delete this note?</source>
+        <translation>Supprimer cette note ?</translation>
     </message>
     <message>
         <source>Delete this note and its clip? The video will stay on disk.</source>
