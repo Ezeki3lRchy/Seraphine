@@ -6,6 +6,19 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.45
+- Seraphine's pages are sorted anew, so that each function is on the page where you use it.
+  Your settings stay as they are.
+- **Auxiliary Functions** is now three pages in the sidebar.
+  **Automation** has everything Seraphine does by itself: accept, select, ban, matchmaking, reconnect, honor, play again and auto reply.
+  **Overlays** has the item value overlay, the cooldown ledger and the options of the OP.GG window.
+  **Client tools** has your profile, the practice lobby, spectating and the repairs of the League client.
+- OBS is now in **Media library**: choose **OBS settings** there to connect OBS and to record matches automatically.
+- **Back to Lobby** moved from the sidebar to **Client tools**.
+- **Settings** has the options of Seraphine itself.
+  The number of games and **Filter history by mode** are under **Match history**, and the log and the LCU API option are under **General**.
+- The switch **Show tier in game information** is gone, because it had no effect.
+
 ### v1.4.44
 - The recording player in **Media library** now has a progress bar and works as in PotPlayer with its default settings.
   Click the bar under the video to jump to a place, or drag along it to look through the recording.
