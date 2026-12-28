@@ -6,6 +6,13 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.47
+- The cooldown ledger uses less CPU during a game. Its timer redraws the panel only when a displayed time changes or a cooldown ends.
+- The ledger now reads skill priorities from OP.GG without loading build icons. If one champion's data is missing, the others can still update.
+- Seraphine shares one team lookup across the loading screen and the start of a match. If the first roster is incomplete, it checks again when the game begins.
+- The Career page keeps up to 20 recently drawn match rows in its image cache and frees those images when you leave the page. Your match history and filters stay available.
+- ARAM and Arena builds now load without waiting for the ranked position list.
+
 ### v1.4.46
 - New on Windows: switch between your own Riot accounts with one click, under **Start → My accounts**.
   Add an account once with its user name and password, then click **Log in**.
