@@ -6,6 +6,14 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.50
+- In **Media library**, select a note on the timeline, type directly below the list and click **Save** beside **Play clips**.
+  Use **Edit** to change its tag, time, mistake, favorite or clip settings.
+- Click the trash icon beside **Edit** to delete the selected note and its clip after confirmation.
+  The recording stays on disk.
+- **Left** and **Right** jump one second.
+  The buttons beside Play jump one or five seconds in either direction, including in full screen.
+
 ### v1.4.49
 - Starting with this version, the background updater pauses verification and Windows unpacking when champion select or a game begins. After the game, it reuses the downloaded data and verifies it again.
 - On Windows, the updater unpacks large files in smaller chunks to reduce peak memory use. It waits for the unpacker to stop before cleaning up temporary files in the background.
