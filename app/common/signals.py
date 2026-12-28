@@ -36,6 +36,9 @@ class SignalBus(QObject):
     # Editing a note must not rebuild the list that owns the editor.
     savedPlayerNoteChanged = Signal()
 
+    # own accounts (app/lol/accounts.py): the cached name, icon or rank of one changed
+    accountsChanged = Signal()
+
     # style:
     customColorChanged = Signal(str)
 

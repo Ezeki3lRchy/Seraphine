@@ -8,17 +8,33 @@ import subprocess
 from app.common import platform
 
 
-def _riot_installs():
-    """Riot may be on a different drive from League. Ignore unrelated products."""
+def _riot_records():
+    """Riot's list of what is installed ({} when there is none: local launchers work without)."""
     program_data = os.getenv("PROGRAMDATA")
     if not program_data or not Path(program_data).is_absolute():
-        return
+        return {}
     source = Path(program_data) / "Riot Games" / "RiotClientInstalls.json"
     try:
         data = json.loads(source.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
-        return  # Optional Riot metadata. Local launchers still work without it.
-    clients = data.get("associated_client") if isinstance(data, dict) else None
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def find_riot_client():
+    """The path of the installed RiotClientServices.exe, or None."""
+    records = _riot_records()
+    for key in ("rc_default", "rc_live"):
+        path = Path(records[key]) if isinstance(records.get(key), str) else None
+        if (path and path.is_absolute() and path.name.lower() == "riotclientservices.exe"
+                and path.is_file()):
+            return path
+    return None
+
+
+def _riot_installs():
+    """Riot may be on a different drive from League. Ignore unrelated products."""
+    clients = _riot_records().get("associated_client")
     if not isinstance(clients, dict):
         return
     for directory, executable in clients.items():
@@ -28,6 +44,15 @@ def _riot_installs():
         if (game.is_absolute() and launcher.is_absolute()
                 and launcher.name.lower() == "riotclientservices.exe"):
             yield game, launcher
+
+
+def riot_arguments(patchline="live"):
+    return f"--launch-product=league_of_legends --launch-patchline={patchline}"
+
+
+def start_riot_client(exe):
+    """Start the Riot Client and have it open League once an account is signed in."""
+    os.startfile(str(exe), "open", arguments=riot_arguments(), cwd=str(exe.parent))
 
 
 def find_riot_league():
@@ -67,7 +92,7 @@ def _windows_client(folder):
     for client in candidates:
         if client.is_file():
             patchline = "pbe" if "pbe" in game.name.lower() else "live"
-            return client, "riot", f"--launch-product=league_of_legends --launch-patchline={patchline}"
+            return client, "riot", riot_arguments(patchline)
 
     if league.is_file():
         return league, "league", ""

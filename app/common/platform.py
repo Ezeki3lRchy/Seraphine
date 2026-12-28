@@ -171,6 +171,78 @@ def config_dir():
     return os.path.expanduser('~/.config/Seraphine')
 
 
+def protect(data, purpose):
+    """Windows: `data` (bytes) encrypted for the current Windows user (DPAPI). Only the same
+    user on the same PC, giving the same `purpose` (str), can decrypt it. Raises OSError on
+    failure, also on a non-Windows host.
+    """
+    return _data_protection("CryptProtectData", data, purpose)
+
+
+def unprotect(data, purpose):
+    """Windows: the bytes `protect` was given. Raises OSError when this user cannot decrypt
+    them, also on a non-Windows host.
+    """
+    return _data_protection("CryptUnprotectData", data, purpose)
+
+
+def _data_protection(name, data, purpose):
+    if not IS_WINDOWS:
+        raise OSError("Windows data protection is only available on Windows")
+
+    import pywintypes
+    import win32crypt
+
+    entropy = f"Seraphine {purpose}".encode("utf-8")
+    no_window = 0x1  # CRYPTPROTECT_UI_FORBIDDEN
+    try:
+        if name == "CryptProtectData":
+            return win32crypt.CryptProtectData(data, None, entropy, None, None, no_window)
+        return win32crypt.CryptUnprotectData(data, entropy, None, None, no_window)[1]
+    except pywintypes.error as e:
+        raise OSError(e.winerror, "Windows data protection failed") from None
+
+
+def windows_of(pids):
+    """Windows: the visible top-level windows of these processes. Non-Windows: []."""
+    if not IS_WINDOWS:
+        return []
+
+    import win32gui
+    import win32process
+
+    found = []
+
+    def visit(hwnd, _):
+        if win32gui.IsWindowVisible(hwnd) and win32process.GetWindowThreadProcessId(hwnd)[1] in pids:
+            found.append(hwnd)
+        return True
+
+    win32gui.EnumWindows(visit, None)
+    return found
+
+
+def restore_window(hwnd):
+    """Windows: bring back a minimized window, without waiting for its program."""
+    if IS_WINDOWS:
+        import win32con
+        import win32gui
+        if win32gui.IsIconic(hwnd):
+            win32gui.ShowWindowAsync(hwnd, win32con.SW_RESTORE)
+
+
+def bring_to_front(hwnd):
+    """Windows: ask for the window to come to the front; Windows may refuse, which is fine."""
+    if IS_WINDOWS:
+        import pywintypes
+        import win32gui
+        restore_window(hwnd)
+        try:
+            win32gui.SetForegroundWindow(hwnd)
+        except pywintypes.error:
+            pass
+
+
 def install_dir():
     """Install root of a packaged (PyInstaller-frozen) build, or None from source.
 

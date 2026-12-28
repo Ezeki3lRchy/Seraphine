@@ -2,6 +2,223 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="fr_FR" sourcelanguage="en_US">
 <context>
+    <name>AccountBox</name>
+    <message>
+        <source>Edit account</source>
+        <translation>Modifier le compte</translation>
+    </message>
+    <message>
+        <source>Add account</source>
+        <translation>Ajouter un compte</translation>
+    </message>
+    <message>
+        <source>Riot user name (not the name shown in the game)</source>
+        <translation>Nom d&apos;utilisateur Riot (pas le nom affiché en jeu)</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Mot de passe</translation>
+    </message>
+    <message>
+        <source>Leave empty to keep the saved one</source>
+        <translation>Laissez vide pour garder celui enregistré</translation>
+    </message>
+    <message>
+        <source>Both are encrypted for your Windows user on this PC and go nowhere but the login page of the Riot Client.</source>
+        <translation>Les deux sont chiffrés pour votre utilisateur Windows sur ce PC et ne vont que dans la page de connexion du Riot Client.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+</context>
+<context>
+    <name>AccountPanel</name>
+    <message>
+        <source>My accounts</source>
+        <translation>Mes comptes</translation>
+    </message>
+    <message>
+        <source>Add account</source>
+        <translation>Ajouter un compte</translation>
+    </message>
+    <message>
+        <source>Save your Riot accounts here, then one click signs in and opens League.</source>
+        <translation>Enregistrez vos comptes Riot ici : un clic suffit ensuite pour se connecter et lancer LoL.</translation>
+    </message>
+    <message>
+        <source>Lock the in-game settings to use the same ones on every account</source>
+        <translation>Verrouiller les paramètres du jeu pour avoir les mêmes sur chaque compte</translation>
+    </message>
+    <message>
+        <source>Signed in now</source>
+        <translation>Connecté en ce moment</translation>
+    </message>
+    <message>
+        <source>Not used yet</source>
+        <translation>Pas encore utilisé</translation>
+    </message>
+    <message>
+        <source>Last used: {0}</source>
+        <translation>Dernière utilisation : {0}</translation>
+    </message>
+    <message>
+        <source>Closing the client...</source>
+        <translation>Fermeture du client...</translation>
+    </message>
+    <message>
+        <source>Starting the Riot Client...</source>
+        <translation>Démarrage du Riot Client...</translation>
+    </message>
+    <message>
+        <source>Filling in the login page...</source>
+        <translation>Remplissage de la page de connexion...</translation>
+    </message>
+    <message>
+        <source>Signing in...</source>
+        <translation>Connexion...</translation>
+    </message>
+    <message>
+        <source>Continue in the Riot Client: a question, or a wrong password</source>
+        <translation>Voir le Riot Client : une question, ou mot de passe erroné</translation>
+    </message>
+    <message>
+        <source>Sign in yourself in the Riot Client and tick &quot;Stay signed in&quot;</source>
+        <translation>Connectez-vous dans le Riot Client et cochez « Rester connecté »</translation>
+    </message>
+    <message>
+        <source>Opening League...</source>
+        <translation>Lancement de LoL...</translation>
+    </message>
+    <message>
+        <source>This account is no longer in the list.</source>
+        <translation>Ce compte n&apos;est plus dans la liste.</translation>
+    </message>
+    <message>
+        <source>A game or champion select is running. Switch after it.</source>
+        <translation>Une partie ou une sélection des champions est en cours. Changez de compte après.</translation>
+    </message>
+    <message>
+        <source>The Riot Client is not installed on this PC.</source>
+        <translation>Le Riot Client n&apos;est pas installé sur ce PC.</translation>
+    </message>
+    <message>
+        <source>The Riot Client does not close. Close it yourself and try again.</source>
+        <translation>Le Riot Client ne se ferme pas. Fermez-le vous-même puis réessayez.</translation>
+    </message>
+    <message>
+        <source>The Riot Client&apos;s sign-in file cannot be read or written.</source>
+        <translation>Le fichier de connexion du Riot Client ne peut être ni lu ni écrit.</translation>
+    </message>
+    <message>
+        <source>Windows did not start the Riot Client.</source>
+        <translation>Windows n&apos;a pas démarré le Riot Client.</translation>
+    </message>
+    <message>
+        <source>The Riot Client did not get ready. It may be updating itself.</source>
+        <translation>Le Riot Client n&apos;est pas prêt. Il est peut-être en cours de mise à jour.</translation>
+    </message>
+    <message>
+        <source>Nobody signed in. Try again.</source>
+        <translation>Personne ne s&apos;est connecté. Réessayez.</translation>
+    </message>
+    <message>
+        <source>The Riot Client is signed in to another account than the chosen one.</source>
+        <translation>Le Riot Client est connecté à un autre compte que celui choisi.</translation>
+    </message>
+    <message>
+        <source>This login belongs to an account that is already in the list.</source>
+        <translation>Ces identifiants sont ceux d&apos;un compte déjà présent dans la liste.</translation>
+    </message>
+    <message>
+        <source>You are signed in, but League did not open. Press Play in the Riot Client.</source>
+        <translation>Vous êtes connecté, mais LoL ne s&apos;est pas lancé. Cliquez sur Jouer dans le Riot Client.</translation>
+    </message>
+    <message>
+        <source>The list is full.</source>
+        <translation>La liste est pleine.</translation>
+    </message>
+    <message>
+        <source>This user name is already in the list.</source>
+        <translation>Ce nom d&apos;utilisateur est déjà dans la liste.</translation>
+    </message>
+    <message>
+        <source>Could not switch the account</source>
+        <translation>Impossible de changer de compte</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Connecté</translation>
+    </message>
+    <message>
+        <source>Enter user name and password</source>
+        <translation>Saisir le nom d&apos;utilisateur et le mot de passe</translation>
+    </message>
+    <message>
+        <source>Take the account that is signed in now</source>
+        <translation>Prendre le compte connecté en ce moment</translation>
+    </message>
+    <message>
+        <source>Change user name or password</source>
+        <translation>Changer le nom d&apos;utilisateur ou le mot de passe</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Retirer de la liste</translation>
+    </message>
+    <message>
+        <source>Could not add the account</source>
+        <translation>Impossible d&apos;ajouter le compte</translation>
+    </message>
+    <message>
+        <source>Could not save the account</source>
+        <translation>Impossible d&apos;enregistrer le compte</translation>
+    </message>
+    <message>
+        <source>Remove this account from the list?</source>
+        <translation>Retirer ce compte de la liste ?</translation>
+    </message>
+    <message>
+        <source>Seraphine deletes its saved user name, password and sign-in. The Riot account itself stays as it is.</source>
+        <translation>Seraphine supprime le nom d&apos;utilisateur, le mot de passe et la connexion enregistrés. Le compte Riot lui-même ne change pas.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>No account is signed in</source>
+        <translation>Aucun compte n&apos;est connecté</translation>
+    </message>
+    <message>
+        <source>Sign in in the Riot Client, with &quot;Stay signed in&quot; ticked, then try again.</source>
+        <translation>Connectez-vous dans le Riot Client en cochant « Rester connecté », puis réessayez.</translation>
+    </message>
+</context>
+<context>
+    <name>AccountRow</name>
+    <message>
+        <source>Log in</source>
+        <translation>Connexion</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Edit or remove</source>
+        <translation>Modifier ou retirer</translation>
+    </message>
+</context>
+<context>
     <name>AramFlyoutView</name>
     <message>
         <source>Damage Dealt: </source>

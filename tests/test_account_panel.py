@@ -1,0 +1,245 @@
+"""The account list on the Start page: real widgets, made-up accounts, no client and no switch."""
+import asyncio
+import os
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from PySide6.QtCore import QEvent
+from PySide6.QtWidgets import QApplication, QWidget
+
+from app.common.signals import signalBus
+from app.lol import account_switch, accounts
+from app.lol.account_switch import SwitchError, SwitchStopped
+from app.lol.accounts import AccountStore, Login
+from app.view import account_panel as view
+from tests.layout_case import LOCALES, PAGE_WIDTH, LayoutTestCase
+from tests.test_accounts import FIRST, SECOND, fakeProtection
+
+
+class FakeSwitch:
+    """Blocks in its worker thread until the test lets it end."""
+    last = None
+
+    def __init__(self, store, client, report):
+        self.report, self.stopped = report, False
+        self.go, self.outcome, self.entry = threading.Event(), None, None
+        FakeSwitch.last = self
+
+    def run(self, entry):
+        self.entry = entry
+        self.report(account_switch.SIGNING)
+        if not self.go.wait(10):
+            raise RuntimeError("never let go")
+        if self.stopped:
+            raise SwitchStopped()
+        if self.outcome:
+            raise self.outcome
+
+    def stop(self):
+        self.stopped = True
+        self.go.set()
+
+
+async def until(check):
+    async with asyncio.timeout(10):
+        while not check():
+            await asyncio.sleep(0.01)
+
+
+class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+        if cls.app.platformName() != "offscreen":
+            raise RuntimeError("run with QT_QPA_PLATFORM=offscreen")
+
+    def setUp(self):
+        self.protection = fakeProtection(self)
+        self.store = AccountStore(self.enterContext(tempfile.TemporaryDirectory()))
+        self.one = self.store.add(Login("one", "secret"))
+        self.two = self.store.add(puuid=SECOND, name="Second", tag="NA1")
+        self.enterContext(patch.object(account_switch, "AccountSwitch", FakeSwitch))
+        self.bar = self.enterContext(patch.object(view, "InfoBar"))
+        self.logger = self.enterContext(patch.object(view, "logger"))
+        self.window = QWidget()
+        self.panel = view.AccountPanel(self.store, self.window)
+        self.window.resize(900, 700)
+        self.window.show()
+        self.addCleanup(self.app.sendPostedEvents, None, QEvent.DeferredDelete)
+        self.addCleanup(self.window.deleteLater)
+        self.addCleanup(self.window.close)
+
+    def row(self, entry):
+        return next(row for row in self.panel.rows if row.entryId == entry)
+
+    def names(self):
+        return [row.nameText.fullText for row in self.panel.rows]
+
+    async def test_a_switch_shows_its_steps_and_locks_the_rest(self):
+        busy = []
+        self.panel.busyChanged.connect(busy.append)
+        self.row(self.one).button.click()
+        await until(lambda: self.row(self.one).stateText.fullText == "Signing in...")
+        self.assertEqual(FakeSwitch.last.entry, self.one)
+        self.assertTrue(self.row(self.one).stopButton.isVisible())
+        self.assertFalse(self.row(self.one).button.isVisible())
+        self.assertFalse(self.row(self.two).button.isEnabled())
+        self.assertFalse(self.row(self.two).menuButton.isEnabled())
+        self.assertFalse(self.panel.addButton.isEnabled())
+        first = FakeSwitch.last
+        await self.panel.logIn(self.two)  # a second one does not start
+        self.assertIs(FakeSwitch.last, first)
+        # a new name from the client does not rebuild the list under the Cancel button
+        row = self.row(self.one)
+        signalBus.accountsChanged.emit()
+        self.assertIs(self.row(self.one), row)
+        self.store.identify(self.one, FIRST, "First", "EUW")
+        first.go.set()
+        await until(lambda: not self.panel.isBusy())
+        self.assertEqual(self.names(), ["First#EUW", "Second#NA1"])
+        self.assertTrue(self.row(self.two).button.isEnabled() and self.panel.addButton.isEnabled())
+        self.assertEqual(busy, [True, False])
+        self.bar.error.assert_not_called()
+
+    async def test_cancel(self):
+        self.row(self.one).button.click()
+        await until(lambda: self.panel.isBusy() and FakeSwitch.last.entry == self.one)
+        self.row(self.one).stopButton.click()
+        self.assertFalse(self.row(self.one).stopButton.isEnabled())
+        await until(lambda: not self.panel.isBusy())
+        self.assertTrue(FakeSwitch.last.stopped)
+        self.bar.error.assert_not_called()
+
+    async def test_an_error_is_told_and_logged_by_its_code(self):
+        for code in ("busy", "league"):
+            self.bar.reset_mock()
+            self.row(self.one).button.click()
+            await until(lambda: self.panel.isBusy() and FakeSwitch.last.entry == self.one)
+            FakeSwitch.last.outcome = SwitchError(code)
+            FakeSwitch.last.go.set()
+            await until(lambda: not self.panel.isBusy())
+            self.assertEqual(self.bar.error.call_args.kwargs["content"], self.panel.errorText(code))
+        self.assertNotIn(self.one, str(self.logger.mock_calls))
+
+    async def test_who_is_signed_in(self):
+        signalBus.recordingOwnerChanged.emit({"puuid": SECOND})
+        self.assertFalse(self.row(self.two).button.isEnabled())
+        self.assertEqual(self.row(self.two).stateText.fullText, "Signed in now")
+        self.assertTrue(self.row(self.one).button.isEnabled())
+        signalBus.recordingOwnerChanged.emit(None)
+        self.assertTrue(self.row(self.two).button.isEnabled())
+
+    async def test_taking_the_account_that_is_signed_in(self):
+        for account, names in ((None, ["one", "Second#NA1"]),
+                               ((SECOND, "Second", "NA1"), ["one", "Second#NA1"]),
+                               ((FIRST, "First", "EUW"), ["one", "Second#NA1", "First#EUW"])):
+            with patch.object(view, "_signedInAccount", return_value=account):
+                await self.panel.addSignedIn()
+            self.assertEqual(self.names(), names)
+        self.bar.warning.assert_called_once()
+        self.bar.error.assert_called_once()
+        self.assertTrue(self.panel.addButton.isEnabled())
+
+    def answering(self, fill):
+        """Every AccountBox is filled in by `fill` and saved when that is possible"""
+        def answer(box):
+            fill(box)
+            return box.yesButton.isEnabled()
+
+        return patch.object(view.AccountBox, "exec", answer)
+
+    async def test_adding_editing_and_removing(self):
+        with self.answering(lambda box: box.nameEdit.setText(" three ")):
+            self.panel.addLogin()  # no password: Save cannot be pressed
+        self.assertEqual(len(self.panel.rows), 2)
+
+        def new(box):
+            box.nameEdit.setText(" three ")
+            box.passwordEdit.setText(" p ")
+
+        with self.answering(new):
+            self.panel.addLogin()
+            self.assertEqual(self.names(), ["one", "Second#NA1", "three"])
+            self.assertEqual(self.store.login(self.panel.rows[2].entryId).password, " p ")
+            self.panel.addLogin()  # the same name again
+            self.assertEqual(self.bar.error.call_args.kwargs["content"],
+                             self.panel.errorText("same-name"))
+        shown = []
+
+        def rename(box):
+            shown.append((box.nameEdit.text(), box.passwordEdit.text(),
+                          box.passwordEdit.placeholderText()))
+            box.nameEdit.setText("uno")
+
+        with self.answering(rename):
+            self.panel.editLogin(self.one)
+            saved = self.store.login(self.one)
+            self.assertEqual((saved.username, saved.password), ("uno", "secret"))
+            self.assertNotIn("secret", str(shown))
+            # one that this Windows user cannot read has to be entered whole
+            self.protection.user = b"other"
+            self.panel.editLogin(self.one)
+            self.assertEqual(shown[-1], ("", "", ""))
+        with patch.object(view.MessageBox, "exec", return_value=False):
+            self.panel.removeAccount(self.one)
+            self.assertIsNotNone(self.store.find(self.one))
+        with patch.object(view.MessageBox, "exec", return_value=True):
+            self.panel.removeAccount(self.one)
+        self.assertIsNone(self.store.find(self.one))
+        self.assertEqual(len(self.panel.rows), 2)
+
+    async def test_the_password_is_shown_as_dots(self):
+        box = view.AccountBox("one", True, self.window)
+        self.addCleanup(box.deleteLater)
+        self.assertFalse(box.passwordEdit.isPasswordVisible())
+        self.assertTrue(box.yesButton.isEnabled())
+        box.nameEdit.setText(" ")
+        self.assertFalse(box.yesButton.isEnabled())
+
+    async def test_every_code_and_stage_has_a_text(self):
+        for code in ("gone", "busy", "missing", "close", "file", "start", "client", "sign-in",
+                     "other-account", "same-account", "league", "full", "same-name"):
+            self.assertTrue(self.panel.errorText(code))
+        for stage in (account_switch.CLOSING, account_switch.STARTING, account_switch.FILLING,
+                      account_switch.SIGNING, account_switch.CHECK, account_switch.MANUAL,
+                      account_switch.LEAGUE):
+            self.assertTrue(self.panel.stageText(stage))
+
+
+class AccountPanelLayoutTests(LayoutTestCase):
+    def test_every_text_fits_in_every_language(self):
+        fakeProtection(self)
+        store = AccountStore(self.enterContext(tempfile.TemporaryDirectory()))
+        for n in range(accounts.MAX_ACCOUNTS):
+            entry = store.add(Login(f"user{n}", "x"))
+            store.identify(entry, FIRST[:-2] + f"{n:02}", "夜雨 Borealis Aurora", "12345")
+            store.refresh(FIRST[:-2] + f"{n:02}", rank=("GRANDMASTER", "I"))
+        for locale in LOCALES:
+            with self.subTest(locale=locale), self.translated(locale):
+                page = QWidget()
+                page.setMinimumWidth(PAGE_WIDTH)
+                panel = view.AccountPanel(store, page)
+                self.show(page, PAGE_WIDTH)
+                panel.adjustSize()
+                self.app.processEvents()
+                row = panel.rows[0]
+                for stage in (None, account_switch.CLOSING, account_switch.STARTING,
+                              account_switch.FILLING, account_switch.SIGNING, account_switch.CHECK,
+                              account_switch.MANUAL, account_switch.LEAGUE):
+                    panel.switching = row.entryId if stage else None
+                    panel._showStates(stage)
+                    self.app.processEvents()
+                    self.assertEqual(row.stateLabel.text(), row.stateText.fullText)
+                    self.assertGreaterEqual(row.rankLabel.width() if not stage else 999,
+                                            row.rankLabel.sizeHint().width() if not stage else 0)
+                self.assertEqual(panel.scrollArea.height(), 5 * 52 + 4 * 6)
+                self.assertGreaterEqual(panel.settingsLink.width(),
+                                        panel.settingsLink.sizeHint().width())
+
+
+if __name__ == "__main__":
+    unittest.main()

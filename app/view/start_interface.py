@@ -22,6 +22,7 @@ from app.common.icons import Icon
 from app.common.util import getTasklistPath, getLolClientPids, getLolClientPidsSlowly
 from app.common.signals import signalBus
 from app.components.message_box import ChangeClientMessageBox
+from app.view.account_panel import AccountPanel
 
 
 class ConnectionBar(QWidget):
@@ -77,6 +78,7 @@ class StartInterface(SeraphineInterface):
         # shown only while no client is connected
         self.offlineLabel = QLabel()
         self.pushButton = PushButton()
+        self.accountPanel = AccountPanel()
 
         self.vBoxLayout = QVBoxLayout(self)
 
@@ -107,6 +109,7 @@ class StartInterface(SeraphineInterface):
         self.vBoxLayout.addSpacing(20)
         self.vBoxLayout.addLayout(self.pathLayout)
         self.vBoxLayout.addWidget(self.offlineLabel)
+        self.vBoxLayout.addWidget(self.accountPanel, alignment=Qt.AlignHCenter)
         self.vBoxLayout.addItem(
             QSpacerItem(20, 20, QSizePolicy.Minimum, QSizePolicy.Expanding))
 
@@ -122,6 +125,11 @@ class StartInterface(SeraphineInterface):
         self.offlineLabel.setWordWrap(True)
         # its own top margin: a hidden label then leaves the layout as it is without it
         self.offlineLabel.setContentsMargins(0, 20, 0, 0)
+
+        # its own top margin, as above
+        self.accountPanel.layout().setContentsMargins(0, 32, 0, 0)
+        self.accountPanel.setVisible(AccountPanel.isSupported())
+        self.accountPanel.busyChanged.connect(self._syncLaunchButton)
 
         self.pathComboBox.currentTextChanged.connect(self._syncLaunchButton)
         self._setFolders(cfg.get(cfg.lolFolder))
@@ -140,7 +148,8 @@ class StartInterface(SeraphineInterface):
 
     def _syncLaunchButton(self):
         recent = self._retryTimer.isActive() and self.pathComboBox.currentText() == self._requestedFolder
-        self.pushButton.setEnabled(not self.loading or not (self._launching or recent))
+        self.pushButton.setEnabled(not self.accountPanel.isBusy()
+                                   and (not self.loading or not (self._launching or recent)))
 
     def showEvent(self, event):
         super().showEvent(event)

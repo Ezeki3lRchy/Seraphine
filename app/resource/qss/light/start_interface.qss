@@ -14,3 +14,37 @@ QLabel#offlineLabel {
     font: 14px 'Segoe UI', 'Microsoft YaHei';
     color: rgb(131, 131, 131)
 }
+
+#accountPanel,
+#accountScroll,
+#accountList {
+    border: none;
+    background-color: transparent;
+}
+
+#accountRow {
+    border: 1px solid rgba(0, 0, 0, 0.095);
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+QLabel#accountTitle {
+    font: bold 16px 'Segoe UI', 'Microsoft YaHei';
+    color: black;
+}
+
+QLabel#accountName {
+    font: bold 14px 'Segoe UI', 'Microsoft YaHei';
+    color: black;
+}
+
+QLabel#accountRank {
+    font: 13px 'Segoe UI', 'Microsoft YaHei';
+    color: black;
+}
+
+QLabel#accountState,
+QLabel#accountHint {
+    font: 13px 'Segoe UI', 'Microsoft YaHei';
+    color: rgb(96, 96, 96);
+}

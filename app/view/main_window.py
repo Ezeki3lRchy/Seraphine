@@ -317,6 +317,8 @@ class MainWindow(FluentWindow):
         self.__lockInterface()
 
         self.startInterface.setObjectName("startInterface")
+        self.startInterface.accountPanel.gameSettingsRequested.connect(
+            lambda: self.checkAndSwitchTo(self.gameSettingsInterface))
         self.careerInterface.setObjectName("careerInterface")
         self.savedPlayersInterface.setObjectName("savedPlayersInterface")
         self.mediaInterface.setObjectName("mediaInterface")
@@ -1567,6 +1569,7 @@ class MainWindow(FluentWindow):
                 widget.update()
 
     def __terminateListeners(self):
+        self.startInterface.accountPanel.stop()
         self.themeListener.terminate()
         self.processListener.terminate()
         self.checkUpdateThread.terminate()

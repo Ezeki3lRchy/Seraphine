@@ -36,6 +36,7 @@ See the [release notes](document/notice.md) for changes by version.
 - **Career** shows match scores, average ranks where available, play style and champion statistics for the season.
 - **Recording and review** lets you [connect OBS](#link-obs-recordings-to-your-matches) or [review an existing video](#review-a-recording) with notes, favorites and clips.
 - **Game settings** lets you change League's hotkeys, quick cast, camera, interface, sound and video [before a game starts](#change-leagues-in-game-settings), lock them, and keep several sets to switch between.
+- **Account switch** (Windows) signs in to another of your own Riot accounts and opens League [with one click](#switch-between-your-accounts).
 - 🍏 **Native macOS / Apple Silicon**: drag the `.dmg` and go, in-app **Update and Restart**, no Windows environment required.
 
 <p align='center'>
@@ -93,6 +94,26 @@ If Riot Client opens and asks you to start the game, select **Play** there.
 If the launcher is missing or the wrong installation opens, check **Settings → General → Client Path**.
 On macOS, select the `League of Legends.app` bundle.
 
+### Switch between your accounts
+
+On Windows, **Start → My accounts** keeps your own Riot accounts and switches between them with one click.
+It works with the Riot Client, so not with the servers run by Tencent.
+
+1. Click **Add account → Enter user name and password**, or sign in in the Riot Client yourself with **Stay signed in** ticked and choose **Take the account that is signed in now**.
+2. Click **Log in** next to an account.
+   Seraphine closes the client, starts the Riot Client with that account and opens League.
+
+The first time, Seraphine puts the user name and password into the Riot Client's login page and ticks **Stay signed in**.
+After that it brings back the saved sign-in, and needs the password only when Riot has ended that sign-in.
+If the Riot Client shows a picture puzzle or asks for a code, answer it there; Seraphine waits for you.
+Seraphine does not switch during champion select or a game.
+
+User names, passwords and sign-ins are encrypted by Windows for your Windows user on this PC, so a copy of the configuration directory cannot be used on another PC.
+Any program that runs under your Windows user could still decrypt them, as with passwords saved in a browser.
+**Remove from the list** deletes all of them for that account.
+
+The Riot Client gives every account its own in-game settings; [lock the settings](#change-leagues-in-game-settings) to play with the same ones everywhere.
+
 ### Choose the interface language
 
 Seraphine starts in English on a fresh install and keeps your saved language when you update.
@@ -113,7 +134,7 @@ To make text and buttons larger, use **Interface zoom** below it.
 
 ### Uninstalling Seraphine 😑
 Close Seraphine and remove the program folder or app.
-The configuration directory also holds your local recording index, notes and clip ranges.
+The configuration directory also holds your local recording index, notes, clip ranges and saved accounts.
 [Back up your library](#moving-a-library) before deleting that directory if you want to keep your review work.
 
 | Platform | Config directory |

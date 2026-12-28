@@ -28,7 +28,7 @@ from app.components.profile_level_icon_widget import RoundLevelAvatar
 from app.components.summoner_name_button import SummonerName
 from app.components.tier_graph_widget import TierGraphCard
 from app.components.save_star_button import SaveStarButton
-from app.lol import opgg_source, peak_rank, rank_history, saved_players, static_source
+from app.lol import accounts, opgg_source, peak_rank, rank_history, saved_players, static_source
 from app.lol.laning import attachLaningScores
 from app.lol.avg_rank import attachAverageRanks
 from app.components.color_label import ColorLabel
@@ -1034,6 +1034,9 @@ class CareerInterface(SeraphineInterface):
                                   region=opgg_source.parsePlayerId(puuid)[0] if opgg else None)
         if not opgg and saved_players.refresh(puuid, riotId, info['iconId'], rank):
             signalBus.savedPlayersChanged.emit()
+        if not opgg and accounts.store.refresh(puuid, info['name'], info['tagLine'],
+                                               info['iconId'], rank):
+            signalBus.accountsChanged.emit()
         self.tierGraphCard.setPuuid(clientPuuid)
         # the graph draws the rank history stored under a client puuid, and an OP.GG page
         # stores none: without a linked client puuid the card is left out

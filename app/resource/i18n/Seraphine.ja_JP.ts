@@ -2,6 +2,223 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ja_JP" sourcelanguage="en_US">
 <context>
+    <name>AccountBox</name>
+    <message>
+        <source>Edit account</source>
+        <translation>アカウントを編集</translation>
+    </message>
+    <message>
+        <source>Add account</source>
+        <translation>アカウントを追加</translation>
+    </message>
+    <message>
+        <source>Riot user name (not the name shown in the game)</source>
+        <translation>Riot ユーザー名（ゲーム内の名前ではありません）</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>パスワード</translation>
+    </message>
+    <message>
+        <source>Leave empty to keep the saved one</source>
+        <translation>空欄なら保存済みのものを使います</translation>
+    </message>
+    <message>
+        <source>Both are encrypted for your Windows user on this PC and go nowhere but the login page of the Riot Client.</source>
+        <translation>どちらもこの PC のあなたの Windows ユーザー用に暗号化され、Riot Client のログイン画面以外には送られません。</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+</context>
+<context>
+    <name>AccountPanel</name>
+    <message>
+        <source>My accounts</source>
+        <translation>マイアカウント</translation>
+    </message>
+    <message>
+        <source>Add account</source>
+        <translation>アカウントを追加</translation>
+    </message>
+    <message>
+        <source>Save your Riot accounts here, then one click signs in and opens League.</source>
+        <translation>Riot アカウントを保存しておくと、ワンクリックでログインして LoL を起動できます。</translation>
+    </message>
+    <message>
+        <source>Lock the in-game settings to use the same ones on every account</source>
+        <translation>ゲーム設定をロックして、すべてのアカウントで同じ設定を使う</translation>
+    </message>
+    <message>
+        <source>Signed in now</source>
+        <translation>ログイン中</translation>
+    </message>
+    <message>
+        <source>Not used yet</source>
+        <translation>未使用</translation>
+    </message>
+    <message>
+        <source>Last used: {0}</source>
+        <translation>最終使用：{0}</translation>
+    </message>
+    <message>
+        <source>Closing the client...</source>
+        <translation>クライアントを終了しています…</translation>
+    </message>
+    <message>
+        <source>Starting the Riot Client...</source>
+        <translation>Riot Client を起動しています…</translation>
+    </message>
+    <message>
+        <source>Filling in the login page...</source>
+        <translation>ログイン画面に入力しています…</translation>
+    </message>
+    <message>
+        <source>Signing in...</source>
+        <translation>ログインしています…</translation>
+    </message>
+    <message>
+        <source>Continue in the Riot Client: a question, or a wrong password</source>
+        <translation>Riot Client を確認：操作待ち、またはパスワード違いです</translation>
+    </message>
+    <message>
+        <source>Sign in yourself in the Riot Client and tick &quot;Stay signed in&quot;</source>
+        <translation>Riot Client で自分でログインし、「ログインしたままにする」にチェック</translation>
+    </message>
+    <message>
+        <source>Opening League...</source>
+        <translation>LoL を起動しています…</translation>
+    </message>
+    <message>
+        <source>This account is no longer in the list.</source>
+        <translation>このアカウントはもうリストにありません。</translation>
+    </message>
+    <message>
+        <source>A game or champion select is running. Switch after it.</source>
+        <translation>試合またはチャンピオン選択中です。終わってから切り替えてください。</translation>
+    </message>
+    <message>
+        <source>The Riot Client is not installed on this PC.</source>
+        <translation>この PC に Riot Client がインストールされていません。</translation>
+    </message>
+    <message>
+        <source>The Riot Client does not close. Close it yourself and try again.</source>
+        <translation>Riot Client が終了しません。手動で終了してからもう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>The Riot Client&apos;s sign-in file cannot be read or written.</source>
+        <translation>Riot Client のログイン情報ファイルを読み書きできません。</translation>
+    </message>
+    <message>
+        <source>Windows did not start the Riot Client.</source>
+        <translation>Windows が Riot Client を起動できませんでした。</translation>
+    </message>
+    <message>
+        <source>The Riot Client did not get ready. It may be updating itself.</source>
+        <translation>Riot Client の準備ができませんでした。更新中の可能性があります。</translation>
+    </message>
+    <message>
+        <source>Nobody signed in. Try again.</source>
+        <translation>ログインされませんでした。もう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>The Riot Client is signed in to another account than the chosen one.</source>
+        <translation>Riot Client は選択したものとは別のアカウントでログインしています。</translation>
+    </message>
+    <message>
+        <source>This login belongs to an account that is already in the list.</source>
+        <translation>このログイン情報のアカウントは既にリストにあります。</translation>
+    </message>
+    <message>
+        <source>You are signed in, but League did not open. Press Play in the Riot Client.</source>
+        <translation>ログインしましたが、LoL が起動しませんでした。Riot Client で「プレイ」を押してください。</translation>
+    </message>
+    <message>
+        <source>The list is full.</source>
+        <translation>リストがいっぱいです。</translation>
+    </message>
+    <message>
+        <source>This user name is already in the list.</source>
+        <translation>このユーザー名は既にリストにあります。</translation>
+    </message>
+    <message>
+        <source>Could not switch the account</source>
+        <translation>アカウントを切り替えられませんでした</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>ログイン完了</translation>
+    </message>
+    <message>
+        <source>Enter user name and password</source>
+        <translation>ユーザー名とパスワードを入力</translation>
+    </message>
+    <message>
+        <source>Take the account that is signed in now</source>
+        <translation>現在ログイン中のアカウントを追加</translation>
+    </message>
+    <message>
+        <source>Change user name or password</source>
+        <translation>ユーザー名またはパスワードを変更</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>リストから削除</translation>
+    </message>
+    <message>
+        <source>Could not add the account</source>
+        <translation>アカウントを追加できませんでした</translation>
+    </message>
+    <message>
+        <source>Could not save the account</source>
+        <translation>アカウントを保存できませんでした</translation>
+    </message>
+    <message>
+        <source>Remove this account from the list?</source>
+        <translation>このアカウントをリストから削除しますか？</translation>
+    </message>
+    <message>
+        <source>Seraphine deletes its saved user name, password and sign-in. The Riot account itself stays as it is.</source>
+        <translation>保存したユーザー名、パスワード、ログイン情報を Seraphine から削除します。Riot アカウント自体は変わりません。</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>No account is signed in</source>
+        <translation>ログイン中のアカウントがありません</translation>
+    </message>
+    <message>
+        <source>Sign in in the Riot Client, with &quot;Stay signed in&quot; ticked, then try again.</source>
+        <translation>Riot Client で「ログインしたままにする」にチェックしてログインし、もう一度お試しください。</translation>
+    </message>
+</context>
+<context>
+    <name>AccountRow</name>
+    <message>
+        <source>Log in</source>
+        <translation>ログイン</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Edit or remove</source>
+        <translation>編集または削除</translation>
+    </message>
+</context>
+<context>
     <name>AramFlyoutView</name>
     <message>
         <source>Damage Dealt: </source>

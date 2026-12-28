@@ -1,0 +1,162 @@
+"""The saved accounts, with a stand-in for Windows' encryption and made-up logins only."""
+import json
+import logging
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from app.common import platform
+from app.lol import accounts
+from app.lol.accounts import AccountError, AccountStore, Login
+
+FIRST = "11111111-1111-4111-8111-111111111111"
+SECOND = "22222222-2222-4222-8222-222222222222"
+
+
+class FakeProtection:
+    """Reversible and unreadable; refuses another user's data or another purpose, as DPAPI does."""
+
+    def __init__(self):
+        self.user = b"user one"
+
+    def protect(self, data, purpose):
+        return self._turn(self.user + b"|" + purpose.encode() + b"|" + data)
+
+    def unprotect(self, data, purpose):
+        begin = self.user + b"|" + purpose.encode() + b"|"
+        plain = self._turn(data)
+        if not plain.startswith(begin):
+            raise OSError("not yours")
+        return plain[len(begin):]
+
+    @staticmethod
+    def _turn(data):
+        return bytes(b ^ 0x5A for b in data)
+
+
+def fakeProtection(case):
+    fake = FakeProtection()
+    case.enterContext(patch.multiple(platform, protect=fake.protect, unprotect=fake.unprotect))
+    return fake
+
+
+class AccountStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.protection = fakeProtection(self)
+        self.store = AccountStore(self.folder)
+
+    def refused(self, code, action, *args, **kwargs):
+        with self.assertRaises(AccountError) as caught:
+            action(*args, **kwargs)
+        self.assertEqual(caught.exception.code, code)
+
+    def onDisk(self):
+        return b"".join(p.read_bytes() for p in self.folder.rglob("*") if p.is_file())
+
+    def test_a_login_survives_a_restart_and_is_unreadable_on_disk(self):
+        login = Login(" some.user ", "pä ss\"\\ 密码 ")
+        entry = self.store.add(login)
+        saved = AccountStore(self.folder).login(entry)
+        self.assertEqual((saved.username, saved.password), ("some.user", login.password))
+        self.assertNotIn(b"some.user", self.onDisk())
+        self.assertNotIn(b"ss", self.onDisk().replace(b"accounts", b""))
+        self.assertNotIn("some.user", repr(login))
+        self.assertNotIn("ss", repr(Login("", "ss")))
+
+    def test_what_is_refused(self):
+        self.refused("empty", self.store.add)
+        self.refused("empty", self.store.add, Login(" ", "x"))
+        self.refused("empty", self.store.add, Login("x", ""))
+        first = self.store.add(Login("One", "x"), puuid=FIRST)
+        self.refused("same-name", self.store.add, Login("oNE", "y"))
+        self.refused("same-account", self.store.add, puuid=FIRST)
+        second = self.store.add(Login("two", "x"))
+        self.refused("same-name", self.store.setLogin, second, Login("one", "x"))
+        self.refused("same-account", self.store.identify, second, FIRST)
+        self.store.setLogin(first, Login("one", "new"))
+        self.assertEqual(self.store.login(first).password, "new")
+        with patch.object(accounts, "MAX_ACCOUNTS", 2):
+            self.refused("full", self.store.add, Login("three", "x"))
+
+    def test_another_windows_user_can_read_neither_login_nor_sign_in(self):
+        entry = self.store.add(Login("one", "x"))
+        self.store.saveSession(entry, b"token")
+        self.assertEqual(self.store.session(entry), b"token")
+        self.assertNotIn(b"token", self.onDisk())
+        self.protection.user = b"user two"
+        self.refused("locked", self.store.login, entry)
+        self.assertIsNone(self.store.session(entry))
+        # it can be entered again
+        self.store.setLogin(entry, Login("one", "y"))
+        self.assertEqual(self.store.login(entry).password, "y")
+
+    def test_a_login_is_bound_to_its_entry(self):
+        first, second = self.store.add(Login("one", "x")), self.store.add(Login("two", "y"))
+        path = self.folder / "accounts.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["accounts"][1]["login"] = data["accounts"][0]["login"]
+        path.write_text(json.dumps(data), encoding="utf-8")
+        store = AccountStore(self.folder)
+        self.assertEqual(store.login(first).username, "one")
+        self.refused("locked", store.login, second)
+
+    def test_removing_deletes_everything_of_the_account(self):
+        entry, other = self.store.add(Login("one", "x")), self.store.add(Login("two", "x"))
+        self.store.saveSession(entry, b"token")
+        self.store.remove(entry)
+        self.assertEqual([a["id"] for a in self.store.entries()], [other])
+        self.assertEqual(list((self.folder / "accounts").iterdir()), [])
+        self.store.saveSession(entry, b"late")  # a switch that ends after it
+        self.assertFalse(self.store.hasSession(entry))
+
+    def test_refresh_keeps_what_is_not_known(self):
+        entry = self.store.add(puuid=FIRST, name="Name", tag="NA1")
+        self.assertTrue(self.store.refresh(FIRST, icon=7, rank=("GOLD", "II")))
+        self.assertFalse(self.store.refresh(FIRST, icon=7, rank=("GOLD", "II")))
+        self.assertFalse(self.store.refresh(SECOND, icon=9))
+        self.assertTrue(self.store.refresh(FIRST, name="New", tag="EUW", rank=()))
+        account = AccountStore(self.folder).find(entry)
+        self.assertEqual([account[k] for k in ("name", "tag", "icon", "rank")],
+                         ["New", "EUW", 7, []])
+
+    def test_a_damaged_file_is_kept_aside(self):
+        (self.folder / "accounts.json").write_text("{", encoding="utf-8")
+        self.assertEqual(self.store.entries(), [])
+        self.assertEqual(len(list(self.folder.glob("accounts.json.*.bak"))), 1)
+        (self.folder / "accounts.json").write_text(
+            json.dumps({"accounts": [1, {"id": "../../x"}, {"id": "a" * 32}]}), encoding="utf-8")
+        self.assertEqual([a["id"] for a in AccountStore(self.folder).entries()], ["a" * 32])
+
+    def test_a_failed_write_changes_nothing(self):
+        self.store.add(Login("one", "x"))
+        with patch.object(accounts.os, "replace", side_effect=PermissionError), \
+                self.assertRaises(PermissionError):
+            self.store.add(Login("two", "x"))
+        self.assertEqual(len(self.store.entries()), 1)
+
+
+class ProtectionTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "win32", "Windows' own encryption")
+    def test_windows_encrypts_for_one_purpose(self):
+        sealed = platform.protect("pässword".encode(), "one")
+        self.assertNotIn(b"ssword", sealed)
+        self.assertEqual(platform.unprotect(sealed, "one"), "pässword".encode())
+        for data, purpose in ((sealed, "two"), (sealed[:-4] + b"abcd", "one"), (b"", "one")):
+            with self.assertRaises(OSError):
+                platform.unprotect(data, purpose)
+
+    @unittest.skipIf(sys.platform == "win32", "elsewhere there is none")
+    def test_nothing_is_saved_in_the_clear_elsewhere(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(OSError):
+                AccountStore(folder).add(Login("one", "x"))
+            self.assertEqual(os.listdir(folder), [])
+
+
+if __name__ == "__main__":
+    logging.disable()
+    unittest.main()

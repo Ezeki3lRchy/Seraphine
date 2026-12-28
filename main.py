@@ -36,7 +36,7 @@ def _selftest():
         #   qfluentwidgets smooth_scroll/scroll_bar: smooth_scroll.install()
         #   py7zr: update_stage._extract, used only for the Windows .7z update
         #       (macOS updates via .dmg and never imports it)
-        #   win32api/win32gui/win32con/winreg: app.common.platform (Windows only,
+        #   win32*/pywintypes/winreg: app.common.platform (Windows only,
         #       pywin32 is installed only on win32)
         # Left out: PySide6.QtGui / os / pathlib (already loaded or stdlib).
         import importlib
@@ -45,7 +45,8 @@ def _selftest():
                 'PySide6.QtMultimedia', 'PySide6.QtMultimediaWidgets',
                 'app.view.review_player', 'app.lol.recording_transfer']
         if platform.IS_WINDOWS:
-            lazy += ['py7zr', 'win32api', 'win32gui', 'win32con', 'winreg']
+            lazy += ['py7zr', 'win32api', 'win32gui', 'win32con', 'win32crypt', 'win32process',
+                     'pywintypes', 'winreg']
         for name in lazy:
             importlib.import_module(name)
 

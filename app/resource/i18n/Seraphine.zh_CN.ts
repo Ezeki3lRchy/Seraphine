@@ -2,6 +2,223 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN" sourcelanguage="en_US">
 <context>
+    <name>AccountBox</name>
+    <message>
+        <source>Edit account</source>
+        <translation>编辑账号</translation>
+    </message>
+    <message>
+        <source>Add account</source>
+        <translation>添加账号</translation>
+    </message>
+    <message>
+        <source>Riot user name (not the name shown in the game)</source>
+        <translation>Riot 登录账号（不是游戏里显示的名字）</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>密码</translation>
+    </message>
+    <message>
+        <source>Leave empty to keep the saved one</source>
+        <translation>留空则继续用已保存的密码</translation>
+    </message>
+    <message>
+        <source>Both are encrypted for your Windows user on this PC and go nowhere but the login page of the Riot Client.</source>
+        <translation>两项都由 Windows 加密保存，只有这台电脑上你的 Windows 用户能解开，也只会填进 Riot Client 的登录页。</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
+<context>
+    <name>AccountPanel</name>
+    <message>
+        <source>My accounts</source>
+        <translation>我的账号</translation>
+    </message>
+    <message>
+        <source>Add account</source>
+        <translation>添加账号</translation>
+    </message>
+    <message>
+        <source>Save your Riot accounts here, then one click signs in and opens League.</source>
+        <translation>把你的 Riot 账号存在这里，以后点一下就能登录并打开英雄联盟。</translation>
+    </message>
+    <message>
+        <source>Lock the in-game settings to use the same ones on every account</source>
+        <translation>锁定游戏设置，让所有账号使用同一套</translation>
+    </message>
+    <message>
+        <source>Signed in now</source>
+        <translation>当前已登录</translation>
+    </message>
+    <message>
+        <source>Not used yet</source>
+        <translation>还没有用过</translation>
+    </message>
+    <message>
+        <source>Last used: {0}</source>
+        <translation>上次使用：{0}</translation>
+    </message>
+    <message>
+        <source>Closing the client...</source>
+        <translation>正在关闭客户端…</translation>
+    </message>
+    <message>
+        <source>Starting the Riot Client...</source>
+        <translation>正在启动 Riot Client…</translation>
+    </message>
+    <message>
+        <source>Filling in the login page...</source>
+        <translation>正在填写登录页…</translation>
+    </message>
+    <message>
+        <source>Signing in...</source>
+        <translation>正在登录…</translation>
+    </message>
+    <message>
+        <source>Continue in the Riot Client: a question, or a wrong password</source>
+        <translation>请看 Riot Client：它在等你操作，或者密码不对</translation>
+    </message>
+    <message>
+        <source>Sign in yourself in the Riot Client and tick &quot;Stay signed in&quot;</source>
+        <translation>请在 Riot Client 里自己登录，并勾选“保持登录状态”</translation>
+    </message>
+    <message>
+        <source>Opening League...</source>
+        <translation>正在打开英雄联盟…</translation>
+    </message>
+    <message>
+        <source>This account is no longer in the list.</source>
+        <translation>这个账号已经不在列表里。</translation>
+    </message>
+    <message>
+        <source>A game or champion select is running. Switch after it.</source>
+        <translation>正在对局或选英雄，请结束后再切换。</translation>
+    </message>
+    <message>
+        <source>The Riot Client is not installed on this PC.</source>
+        <translation>这台电脑没有安装 Riot Client。</translation>
+    </message>
+    <message>
+        <source>The Riot Client does not close. Close it yourself and try again.</source>
+        <translation>Riot Client 关不掉。请手动关闭后再试。</translation>
+    </message>
+    <message>
+        <source>The Riot Client&apos;s sign-in file cannot be read or written.</source>
+        <translation>无法读写 Riot Client 的登录文件。</translation>
+    </message>
+    <message>
+        <source>Windows did not start the Riot Client.</source>
+        <translation>Windows 没能启动 Riot Client。</translation>
+    </message>
+    <message>
+        <source>The Riot Client did not get ready. It may be updating itself.</source>
+        <translation>Riot Client 一直没有准备好，可能正在更新。</translation>
+    </message>
+    <message>
+        <source>Nobody signed in. Try again.</source>
+        <translation>一直没有登录成功，请再试一次。</translation>
+    </message>
+    <message>
+        <source>The Riot Client is signed in to another account than the chosen one.</source>
+        <translation>Riot Client 登录的不是你选的账号。</translation>
+    </message>
+    <message>
+        <source>This login belongs to an account that is already in the list.</source>
+        <translation>这个账号已经在列表里。</translation>
+    </message>
+    <message>
+        <source>You are signed in, but League did not open. Press Play in the Riot Client.</source>
+        <translation>账号已登录，但英雄联盟没有打开。请在 Riot Client 里点“开始游戏”。</translation>
+    </message>
+    <message>
+        <source>The list is full.</source>
+        <translation>列表已满。</translation>
+    </message>
+    <message>
+        <source>This user name is already in the list.</source>
+        <translation>这个登录账号已经在列表里。</translation>
+    </message>
+    <message>
+        <source>Could not switch the account</source>
+        <translation>切换账号失败</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>已登录</translation>
+    </message>
+    <message>
+        <source>Enter user name and password</source>
+        <translation>输入账号和密码</translation>
+    </message>
+    <message>
+        <source>Take the account that is signed in now</source>
+        <translation>添加当前已登录的账号</translation>
+    </message>
+    <message>
+        <source>Change user name or password</source>
+        <translation>修改账号或密码</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>从列表中移除</translation>
+    </message>
+    <message>
+        <source>Could not add the account</source>
+        <translation>添加账号失败</translation>
+    </message>
+    <message>
+        <source>Could not save the account</source>
+        <translation>保存账号失败</translation>
+    </message>
+    <message>
+        <source>Remove this account from the list?</source>
+        <translation>要从列表中移除这个账号吗？</translation>
+    </message>
+    <message>
+        <source>Seraphine deletes its saved user name, password and sign-in. The Riot account itself stays as it is.</source>
+        <translation>Seraphine 会删除保存的账号、密码和登录状态。Riot 账号本身不受影响。</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>No account is signed in</source>
+        <translation>当前没有登录账号</translation>
+    </message>
+    <message>
+        <source>Sign in in the Riot Client, with &quot;Stay signed in&quot; ticked, then try again.</source>
+        <translation>请先在 Riot Client 里登录并勾选“保持登录状态”，然后再试。</translation>
+    </message>
+</context>
+<context>
+    <name>AccountRow</name>
+    <message>
+        <source>Log in</source>
+        <translation>登录</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Edit or remove</source>
+        <translation>编辑或移除</translation>
+    </message>
+</context>
+<context>
     <name>AramFlyout</name>
     <message>
         <source>Damage Dealt: </source>
