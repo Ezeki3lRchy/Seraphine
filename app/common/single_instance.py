@@ -12,7 +12,7 @@ import os
 import sys
 import time
 
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QObject, Qt
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
 from app.common import platform
@@ -104,8 +104,8 @@ class Listener(QObject):
         while (socket := self._server.nextPendingConnection()) is not None:
             socket.disconnected.connect(socket.deleteLater)
             window = self._window
-            if window.isHidden() or window.isMinimized():
-                window.showNormal()
+            window.setWindowState(window.windowState() & ~Qt.WindowMinimized)
+            window.show()
             window.raise_()
             window.activateWindow()
             socket.write(SHOWN)

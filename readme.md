@@ -119,7 +119,8 @@ The Riot Client gives every account its own in-game settings; [lock the settings
 ### Choose the interface language
 
 Seraphine starts in English on a fresh install and keeps your saved language when you update.
-Open **Settings → Personalization → Language**, choose **English**, **简体中文**, **日本語**, **한국어** or **Français**, then restart Seraphine.
+Open **Settings → Personalization → Language**, choose **English**, **简体中文**, **日本語**, **한국어** or **Français**, then quit Seraphine and start it again.
+If the close button only hides the window, choose **Quit** in the menu of the tray icon.
 **Use system setting** follows your system language and falls back to English if it is unsupported.
 
 Champion names and other text supplied by the League client may stay in the client’s language.
@@ -282,7 +283,7 @@ Local profiles share the current operating system user's configuration.
 
 For offline review, run `.\Seraphine.exe --review` from the Windows installation folder, `/Applications/Seraphine.app/Contents/MacOS/Seraphine --review` on macOS or `python main.py --review` from source.
 This opens the library without starting the League, OBS or update listeners.
-Close Seraphine first; while it runs, the command only shows its window.
+Quit Seraphine first (**Quit** in the menu of the tray icon if the close button only hides the window); while it runs, the command only shows its window.
 
 ### Find a recording
 
@@ -414,7 +415,8 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
 - **Game settings page**: change League's in-game settings before a game, lock them, and [keep, export and import several sets](#change-leagues-in-game-settings).
   The League client replaces the game's settings with each account's own copy when you log in, and the lock stops that.
   Settings that Seraphine does not know stay in the files as they are.
-- **One Seraphine at a time**: starting Seraphine again shows the window that is already open, also when it was minimized or in the tray.
+- **One Seraphine at a time**: starting Seraphine again shows the window that is already open, also when it was minimized or, on Windows, in the tray.
+  On a Mac, open a window that is in the tray from the menu of the tray icon.
 - **Launch at startup**: a switch in *Settings → General*, off by default. When on, Seraphine starts when you log in to the computer (Windows: a per-user entry under the registry's `Run` key, no admin rights; macOS: a per-user LaunchAgent). It works in the packaged app only; from source the switch shows "Not available". Turn on *Silently start* as well to have it start in the tray.
 - **Quiet ready check** (Windows, off by default): the League client brings its own window to the front when a match is found, and no outside program can stop that. With the switch on the *Auto accept* card (on the *Automation* page) turned on, Seraphine minimizes the client right after, so the window you were using gets the focus back; you still see the client for a moment. The client comes back when champion select starts, or if the match could not be accepted automatically, and a client you were already looking at is left alone.
 - **Redesigned tooltips**: hover tips (items, runes, scores, charts) use a themed card that follows light / dark mode instead of the plain native tooltip.

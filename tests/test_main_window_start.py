@@ -11,17 +11,13 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-START = """
+NATIVE = """
 import asyncio, os, sys
 from unittest.mock import Mock, patch
 os.environ['QT_API'] = 'pyside6'
 from qasync import QApplication, QEventLoop
 import qframelesswindow
 from qframelesswindow.titlebar import TitleBar
-
-app = QApplication([])
-assert app.platformName() == 'offscreen'
-asyncio.set_event_loop(QEventLoop(app))
 
 def frameless(window):
     window.windowEffect = Mock()
@@ -37,14 +33,27 @@ if sys.platform == 'win32':
     # asked at every change of the window state, with a handle Windows does not know
     from qframelesswindow.utils import win32_utils
     win32_utils.isMaximized = lambda handle: False
+"""
 
+QUIET = """
+from app.view import main_window as main
+quiet = (patch.object(main.MainWindow, '_MainWindow__initListener'), patch.object(main, 'SystemThemeListener'),
+         patch.object(main.autostart, 'repair'), patch.object(main, 'getLoLPathByScan', return_value=''),
+         patch.object(main, 'getLoLPathByRegistry', return_value=''), patch.object(main, 'find_riot_league', return_value=''))
+for p in quiet:
+    p.start()
+"""
+
+START = NATIVE + """
+app = QApplication([])
+assert app.platformName() == 'offscreen'
+asyncio.set_event_loop(QEventLoop(app))
+""" + QUIET + """
 from app.common.config import cfg
 from app.common.window_size import WINDOW_SIZES
-from app.view import main_window as main
-with (patch.object(main.MainWindow, '_MainWindow__initListener'), patch.object(main, 'SystemThemeListener'),
-      patch.object(main.autostart, 'repair'), patch.object(main, 'getLoLPathByScan', return_value=''),
-      patch.object(main, 'getLoLPathByRegistry', return_value=''), patch.object(main, 'find_riot_league', return_value='')):
-    window = main.MainWindow()
+window = main.MainWindow()
+for p in quiet:
+    p.stop()
 sys.excepthook = sys.__excepthook__
 print('started')
 
@@ -98,16 +107,48 @@ print('pages opened', flush=True)
 os._exit(0)
 """
 
+# main.py itself, and Quit in the tray menu while the window is in the tray
+QUIT = NATIVE + """
+import main as program
+""" + QUIET + """
+from PySide6.QtCore import QTimer
+from app.common.config import cfg
+cfg.set(cfg.enableCloseToTray, True)
+
+class Window(main.MainWindow):
+    def __init__(self):
+        super().__init__()
+        self.closing.connect(lambda: print('closing', flush=True))
+        QTimer.singleShot(500, self.leave)
+
+    def leave(self):
+        assert QApplication.platformName() == 'offscreen'
+        self.close()
+        print('visible:', self.isVisible(), flush=True)
+        self.trayMenu.actions()[-1].trigger()
+
+main.MainWindow = Window
+program.main()
+print('ended', flush=True)
+os._exit(0)
+"""
+
 
 class MainWindowStartTest(unittest.TestCase):
-    def test_the_main_window_starts_and_takes_a_size_and_opens_its_pages(self):
+    def run_it(self, code, *lines):
         with tempfile.TemporaryDirectory() as home:
             env = dict(os.environ, QT_QPA_PLATFORM='offscreen', SERAPHINE_CONFIG_DIR=home, APPDATA=home,
                        HOME=home, USERPROFILE=home, PYTHONIOENCODING='utf-8')
-            r = subprocess.run([sys.executable, '-X', 'faulthandler', '-c', START], cwd=ROOT, env=env,
+            r = subprocess.run([sys.executable, '-X', 'faulthandler', '-c', code], cwd=ROOT, env=env,
                                capture_output=True, encoding='utf-8', errors='replace', timeout=120)
-        self.assertEqual(r.stdout.splitlines()[-3:], ['started', 'size chosen', 'pages opened'], r.stdout[-2000:] + r.stderr[-4000:])
+        self.assertEqual(r.stdout.splitlines()[-3:], list(lines), r.stdout[-2000:] + r.stderr[-4000:])
         self.assertEqual(r.returncode, 0, r.stderr[-4000:])
+
+    def test_the_main_window_starts_and_takes_a_size_and_opens_its_pages(self):
+        self.run_it(START, 'started', 'size chosen', 'pages opened')
+
+    def test_quit_ends_a_seraphine_that_is_in_the_tray(self):
+        self.run_it(QUIT, 'visible: False', 'closing', 'ended')
 
 
 if __name__ == '__main__':

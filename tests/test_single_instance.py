@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QCoreApplication, QEvent
+from PySide6.QtCore import QCoreApplication, QEvent, Qt
 from PySide6.QtWidgets import QApplication, QWidget
 
 from app.common import platform, single_instance
@@ -62,13 +62,14 @@ class SingleInstanceTests(unittest.TestCase):
     def test_another_start_shows_the_window_and_ends(self):
         self.assertTrue(single_instance.claim())
         self.listen()
-        for hide in (self.window.hide, self.window.showMinimized, self.window.showMaximized):
+        for hide in (self.window.hide, self.window.showMinimized, self.window.showMaximized, self.window.showMinimized,
+                     lambda: self.window.setWindowState(Qt.WindowMinimized | Qt.WindowMaximized)):
             hide()
             processes = [self.start("-c", START), self.start("-c", START)]
             self.assertEqual([self.ended(p) for p in processes], ["False", "False"])
             self.assertTrue(self.window.isVisible())
             self.assertFalse(self.window.isMinimized())
-        self.assertTrue(self.window.isMaximized())  # an open window keeps its size
+        self.assertTrue(self.window.isMaximized())  # the size it had before
         QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
 
     def test_the_running_one_is_still_starting(self):
@@ -151,6 +152,24 @@ class SingleInstanceTests(unittest.TestCase):
         second = self.start("main.py", "--review")
         self.assertEqual((self.ended(second, 60), second.returncode), ("", 0))
         self.assertIsNone(first.poll())
+
+    def test_main_answers_until_the_window_closes(self):
+        first = self.start("-c", START + (
+            "import main\n"
+            "from PySide6.QtCore import QTimer, Signal; from PySide6.QtWidgets import QWidget\n"
+            "from app.view import main_window\n"
+            "class Window(QWidget):\n"
+            "    closing = Signal()\n"
+            "    def raise_(self): QTimer.singleShot(0, self.closing.emit)\n"
+            "main_window.MainWindow = Window\n"
+            "main.main()"))
+        self.assertEqual(first.stdout.readline().strip(), "True")
+        self.assertEqual(self.ended(self.start("-c", START)), "False")
+        later = self.start("-c", START)
+        with self.assertRaises(subprocess.TimeoutExpired):
+            later.wait(1.5)
+        first.kill()
+        self.assertEqual(self.ended(later), "True")
 
 
 if __name__ == "__main__":

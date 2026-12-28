@@ -1220,6 +1220,8 @@ class MainWindow(FluentWindow):
         def quit():
             self.isTrayExit = True
             self.close()
+            # Qt ends the app with its last visible window, and this one may be in the tray
+            QApplication.exit()
 
         careerAction.triggered.connect(
             lambda: showAndSwitch(self.careerInterface))
