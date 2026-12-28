@@ -423,6 +423,7 @@ class HotkeyTest(RecordingFixture):
         from app.view import main_window as mw
 
         window = self._window()
+        window._gameEntry = mw._GameEntry()
         await self._connect()
         self._game()
         before = window._gameStatusSeq

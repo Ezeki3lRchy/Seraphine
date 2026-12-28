@@ -54,7 +54,7 @@ class CloseToTrayTest(unittest.TestCase):
     def closeWindow(self, answer):
         """Click the close button and give the first-close dialog `answer`."""
         window = types.SimpleNamespace(
-            tr=str, update=mock.Mock(), hide=mock.Mock(), isTrayExit=False,
+            tr=str, update=mock.Mock(), hide=mock.Mock(), isTrayExit=False, _gameEntry=main_window._GameEntry(),
             _MainWindow__terminateListeners=mock.Mock(side_effect=ShutdownStarted))
         dialog = mock.Mock()
         dialog.exec.return_value = answer

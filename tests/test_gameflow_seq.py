@@ -61,7 +61,7 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
             tr=lambda text: text,
             isGaming=False,
             currentSummoner={'summonerId': 1, 'puuid': 'p'},
-            _gameStatus=None, _gameStatusSeq=0,
+            _gameStatus=None, _gameStatusSeq=0, _gameEntry=mw._GameEntry(),
             _champSelectEpoch=0, _champSelectReady=False, _champSelectQueueId=None,
             _allyGameInfoCache={}, _revealParticipantCount=0, _lastRevealRefresh=0.0,
             _enemyGameInfoCache={}, _enemyKey=None, _lobbyGameInfoCache={'stale': 1},
@@ -188,7 +188,204 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.title(), 'Seraphine - Home')
         self.poller.start.assert_not_called()
 
+    def fullSession(self):
+        players = [{'summonerId': i, 'puuid': f'p{i}', 'championId': i} for i in range(1, 11)]
+        return {'gameData': {'gameId': 41, 'queue': {'id': 420},
+                             'teamOne': players[:5], 'teamTwo': players[5:]}}
+
+    async def test_consecutive_playing_phases_share_the_pending_session_and_rosters(self):
+        gate = asyncio.Event()
+        calls = []
+        session = self.fullSession()
+
+        async def fetch():
+            await gate.wait()
+            return session
+
+        async def parse(session, summonerId, side, useSGP, onPartial):
+            calls.append(side)
+            return {'summoners': []}
+
+        self.conn.getGameflowSession = mock.AsyncMock(side_effect=fetch)
+        with (mock.patch.object(self.mw, 'parseGameInfoByGameflowSession', parse),
+              mock.patch.object(self.mw, 'snapshotGame', new_callable=mock.AsyncMock) as snapshot,
+              mock.patch.object(self.mw, 'signalBus') as bus):
+            start = self.event('GameStart')
+            await self.settle()
+            playing = self.event('InProgress')
+            await self.settle()
+            self.assertEqual(self.fake._MainWindow__syncUpdaterGameStatus.call_args_list,
+                             [mock.call('GameStart'), mock.call('InProgress')])
+            self.assertEqual(bus.recordingContext.emit.call_args_list,
+                             [mock.call('GameStart', None), mock.call('InProgress', None)])
+            gate.set()
+            await asyncio.gather(start, playing)
+            await self.settle()
+            self.conn.getGameflowSession.assert_awaited_once()
+            self.assertEqual(calls, ['ally', 'enemy'])
+            snapshot.assert_awaited_once_with(session)
+            self.poller.start.assert_called_once()
+            self.fake.checkAndSwitchTo.assert_called_once_with(self.fake.gameInfoInterface)
+            bus.recordingContext.emit.assert_called_with('InProgress', session)
+            self.assertTrue(self.fake.isGaming)
+            self.assertEqual(self.title(), 'Seraphine - Gaming')
+
+    async def test_in_progress_joins_a_slow_enemy_load_and_preserves_the_result(self):
+        self.conn.getGameflowSession = mock.AsyncMock(return_value=self.fullSession())
+        self.fake.gameInfoInterface.allyChampions = dict.fromkeys(range(5))
+        gate = asyncio.Event()
+        entered = asyncio.Event()
+        info = {'summoners': [{'puuid': 'p6'}]}
+
+        async def parse(*args, **kwargs):
+            entered.set()
+            await gate.wait()
+            kwargs['onPartial'](info)
+            return info
+
+        with mock.patch.object(self.mw, 'parseGameInfoByGameflowSession', side_effect=parse) as load:
+            start = self.event('GameStart')
+            await asyncio.wait_for(entered.wait(), 20)
+            playing = self.event('InProgress')
+            await self.settle()
+            gate.set()
+            await asyncio.gather(start, playing)
+            load.assert_awaited_once()
+            self.fake.gameInfoInterface.updateEnemySummoners.assert_called_with(info)
+            self.fake.checkAndSwitchTo.assert_called_once()
+            self.assertTrue(self.fake.isGaming)
+
+    async def test_repeated_phases_and_reconnect(self):
+        self.conn.getGameflowSession = mock.AsyncMock(return_value=self.fullSession())
+        for phase in ('GameStart', 'GameStart', 'InProgress', 'InProgress'):
+            await self.event(phase)
+        self.conn.getGameflowSession.assert_awaited_once()
+        await self.event('Reconnect')
+        self.assertFalse(self.fake.isGaming)
+        await self.event('InProgress')
+        self.assertEqual(self.conn.getGameflowSession.await_count, 2)
+        await self.event('GameStart')
+        self.assertEqual(self.conn.getGameflowSession.await_count, 3)
+
+    async def test_initial_incomplete_session_is_checked_again_on_in_progress(self):
+        early = self.fullSession()
+        early['gameData']['teamOne'] = []
+        self.conn.getGameflowSession = mock.AsyncMock(side_effect=[early, self.fullSession()])
+        with mock.patch.object(self.mw, 'parseGameInfoByGameflowSession', new_callable=mock.AsyncMock) as parse:
+            await self.event('GameStart')
+            parse.assert_not_awaited()
+        await self.event('InProgress')
+        await self.event('InProgress')
+        self.assertEqual(self.conn.getGameflowSession.await_count, 2)
+        self.assertEqual(len(self.fake.gameInfoInterface.resetPlayerTags.call_args.args[0]), 5)
+
+    async def test_a_small_custom_lobby_does_not_need_five_players_on_each_team(self):
+        session = self.fullSession()
+        session['gameData'].update(queue={'id': 3120}, teamOne=session['gameData']['teamOne'][:2],
+                                   teamTwo=session['gameData']['teamTwo'][:1])
+        self.conn.getGameflowSession = mock.AsyncMock(return_value=session)
+        await self.event('GameStart')
+        await self.event('InProgress')
+        self.conn.getGameflowSession.assert_awaited_once()
+        self.fake.checkAndSwitchTo.assert_called_once()
+
+    async def test_cancel_one_notification_does_not_cancel_the_other_waiter(self):
+        gate = asyncio.Event()
+
+        async def fetch():
+            await gate.wait()
+            return self.fullSession()
+
+        self.conn.getGameflowSession = mock.AsyncMock(side_effect=fetch)
+        start = self.event('GameStart')
+        await self.settle()
+        playing = self.event('InProgress')
+        await self.settle()
+        start.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await start
+        gate.set()
+        await playing
+        self.conn.getGameflowSession.assert_awaited_once()
+        self.poller.start.assert_called_once()
+        self.assertTrue(self.fake.isGaming)
+
+    async def test_failed_start_does_not_block_the_next_phase(self):
+        self.conn.getGameflowSession = mock.AsyncMock(side_effect=[TimeoutError(), self.fullSession()])
+        with self.assertRaises(TimeoutError):
+            await self.mw.MainWindow._MainWindow__onGameStatusChanged.__wrapped__(self.fake, 'GameStart')
+        await self.event('InProgress')
+        self.assertTrue(self.fake.isGaming)
+        self.assertEqual(self.conn.getGameflowSession.await_count, 2)
+        self.poller.start.assert_called_once()
+
+    async def test_in_progress_recovers_a_partial_or_failed_pending_start_once(self):
+        few = self.fullSession()
+        few['gameData']['teamTwo'] = few['gameData']['teamTwo'][:1]
+        missing_id = self.fullSession()
+        del missing_id['gameData']['gameId']
+        unknown = self.fullSession()
+        unknown['gameData']['teamTwo'][0] = {}
+        for initial in (few, missing_id, unknown, TimeoutError(), self.mw.RetryMaximumAttempts()):
+            with self.subTest(initial=initial):
+                await self.event('None')
+                gate = asyncio.Event()
+                complete = self.fullSession()
+                first = True
+
+                async def fetch():
+                    nonlocal first
+                    if first:
+                        first = False
+                        await gate.wait()
+                        if isinstance(initial, BaseException):
+                            raise initial
+                        return initial
+                    return complete
+
+                self.conn.getGameflowSession = mock.AsyncMock(side_effect=fetch)
+                with mock.patch.object(self.mw, 'snapshotGame', new_callable=mock.AsyncMock) as snapshot:
+                    handler = self.mw.MainWindow._MainWindow__onGameStatusChanged.__wrapped__
+                    start = asyncio.create_task(handler(self.fake, 'GameStart'))
+                    await self.settle()
+                    playing = asyncio.create_task(handler(self.fake, 'InProgress'))
+                    await self.settle()
+                    gate.set()
+                    await asyncio.gather(start, playing)
+                    await self.event('InProgress')
+                    self.assertEqual(self.conn.getGameflowSession.await_count, 2)
+                    snapshot.assert_awaited_once_with(complete)
+                    self.assertTrue(self.fake.isGaming)
+
+    async def test_leaving_during_a_shared_load_cancels_the_fetch_and_allows_reentry(self):
+        gate = asyncio.Event()
+        cancelled = asyncio.Event()
+
+        async def fetch():
+            try:
+                await gate.wait()
+            except asyncio.CancelledError:
+                cancelled.set()
+                raise
+            return self.fullSession()
+
+        self.conn.getGameflowSession = mock.AsyncMock(side_effect=fetch)
+        start = self.event('GameStart')
+        await self.settle()
+        playing = self.event('InProgress')
+        await self.settle()
+        await self.event('Reconnect')
+        await self.settle()
+        self.assertTrue(cancelled.is_set())
+        await asyncio.gather(start, playing)
+        self.poller.start.assert_not_called()
+        gate.set()
+        await self.event('InProgress')
+        self.assertTrue(self.fake.isGaming)
+        self.poller.start.assert_called_once()
+
     async def test_late_roster_cannot_restore_player_tags_after_game_end(self):
+        self.conn.getGameflowSession = mock.AsyncMock(return_value=self.fullSession())
         for delayed in ('ally', 'enemy'):
             with self.subTest(delayed=delayed):
                 gate = asyncio.Event()
@@ -274,7 +471,7 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
         fake = SimpleNamespace(
             _gameStatusSeq=0, _clientStartFailures={},
             # read by the real __onGameStatusChanged (test_failing_status_replay_...)
-            tr=lambda text: text, _gameStatus=None,
+            tr=lambda text: text, _gameStatus=None, _gameEntry=mw._GameEntry(),
             _champSelectReady=False, _champSelectEpoch=0, championSelection=mock.Mock(),
             CLIENT_START_RETRIES=MW.CLIENT_START_RETRIES, CLIENT_START_RETRY_DELAY=0,
             backgroundUpdater=mock.Mock(),

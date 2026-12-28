@@ -88,6 +88,7 @@ class Window:
 
     def __init__(self, searchBar=None, savedPage=None):
         self.isClientProcessRunning = False
+        self._gameEntry = mw._GameEntry()
         self._offlineOpenSeq = 0
         self._accountLookup = None
         self.currentSummoner = None

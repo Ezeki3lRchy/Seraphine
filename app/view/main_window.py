@@ -83,6 +83,56 @@ TAG = "MainWindow"
 # Gameflow phases in which the lobby page may be (re)painted: the party is still the
 # lobby while queueing; from champ select on its own flows own the game info page
 LOBBY_REFRESH_STATUSES = ('Lobby', 'Matchmaking', 'ReadyCheck')
+PLAYING_PHASES = ('GameStart', 'InProgress')
+FIVE_PLAYER_QUEUES = (400, 420, 430, 440, 450, 490)
+
+
+class _GameEntry:
+    """Share one roster load across the two notifications for entering a game."""
+
+    def __init__(self):
+        self.task = None
+        self.phase = None
+
+    def reset(self):
+        task, self.task = self.task, None
+        if task is not None and not task.done():
+            task.cancel()
+
+    async def load(self, start, phase, current):
+        async def begin():
+            owner = asyncio.current_task()
+            try:
+                return await start(lambda: self.task is owner)
+            except BaseException:
+                if self.task is owner:
+                    self.task = None  # the next notification can retry
+                raise
+
+        # Only an InProgress that joined an early GameStart can retry. The
+        # replacement belongs to InProgress, so it can never retry itself.
+        while True:
+            if self.task is None:
+                self.phase = phase
+                self.task = asyncio.create_task(begin())
+            task = self.task
+            joinedEarlyStart = self.phase == 'GameStart' and phase == 'InProgress'
+            try:
+                incomplete = await asyncio.shield(task)
+            except asyncio.CancelledError:
+                if current() or not task.cancelled():
+                    raise
+                return
+            except (Exception, RetryMaximumAttempts, SummonerNotFound, SummonerNotInGame,
+                    SummonerGamesNotFound, SummonerRankInfoNotFound):
+                if not current():
+                    return
+                if not joinedEarlyStart:
+                    raise
+                incomplete = True
+            if not (incomplete and joinedEarlyStart and current()):
+                return
+            self.reset()
 
 
 def itemFullPrice(itemId):
@@ -447,6 +497,7 @@ class MainWindow(FluentWindow):
         # Bumped by every __onGameStatusChanged: events run as concurrent tasks, and after
         # an await only the newest may commit isGaming / the title / the champ select start
         self._gameStatusSeq = 0
+        self._gameEntry = _GameEntry()
         # 这次选人的队列, 己方 / 敌方战绩都按它过滤
         self._champSelectQueueId = None
 
@@ -1429,6 +1480,7 @@ class MainWindow(FluentWindow):
 
         # Invalidate all roster callbacks before dropping player tags.
         self._gameStatusSeq += 1
+        self._gameEntry.reset()
         self._champSelectEpoch += 1
         self.championSelection.reset()
         self._lobbyRefreshSeq += 1
@@ -1601,6 +1653,7 @@ class MainWindow(FluentWindow):
             cfg.set(cfg.enableCloseToTray, msgBox.exec())
 
         if not cfg.get(cfg.enableCloseToTray) or self.isTrayExit:
+            self._gameEntry.reset()
             self.__terminateListeners()
             self.opggWindow.close()
             signalBus.obsSettingsChanged.disconnect(self.recordings.configure)
@@ -1720,6 +1773,7 @@ class MainWindow(FluentWindow):
         # After an await only the newest event may commit state (see current()).
         self._gameStatusSeq += 1
         seq = self._gameStatusSeq
+        previous = self._gameStatus
         self._gameStatus = status
         # Keep the existing idle fallback for game handlers, but don't use it to invite the player.
         if status is None:
@@ -1732,6 +1786,8 @@ class MainWindow(FluentWindow):
         # first, before any await: a starting game must pause the update download
         self.__syncUpdaterGameStatus(status)
         signalBus.recordingContext.emit(status, None)
+        if status not in PLAYING_PHASES or (status == 'GameStart' and previous == 'InProgress'):
+            self._gameEntry.reset()
         title = None
         isGaming = False
 
@@ -1769,16 +1825,9 @@ class MainWindow(FluentWindow):
                 return
 
             await self.__onChampionSelectBegin()
-        elif status == 'GameStart':
+        elif status in PLAYING_PHASES:
             title = self.tr("Gaming")
-            await self.__onGameStart(current)
-            isGaming = True
-        elif status == 'InProgress':
-            title = self.tr("Gaming")
-
-            # 重连或正常进入游戏 (走 GameStart), 不需要更新数据
-            if not self.isGaming:
-                await self.__onGameStart(current)
+            await self._gameEntry.load(self.__onGameStart, status, current)
             isGaming = True
         elif status == 'WaitingForStatus':
             title = self.tr("Waiting for status")
@@ -2183,20 +2232,38 @@ class MainWindow(FluentWindow):
     # 进入游戏后触发
     async def __onGameStart(self, current):
         """
-        @param current: () -> bool, False once a newer gameflow event arrived: it owns the
-            live poller and the game info page from then on
+        The load owns both playing phases until another game or phase takes over.
+        Return True when an early roster needs another look at InProgress.
         """
         # From here the enemy side belongs to the game, not to the lobby
         self._lobbyEnemyShown = False
         session = await connector.getGameflowSession()
         if not current():
             return
-        signalBus.recordingContext.emit(self._gameStatus, session)
 
         # Who jungles: the in-game positions and spells of this session, recorded before any
         # further await, so a newer game start (which makes current() False here) wins
         gameData = session['gameData']
-        ally, enemy = separateTeams(gameData, self.currentSummoner['summonerId'])
+        queueId = gameData['queue']['id']
+        currentSummonerId = self.currentSummoner['summonerId']
+        ally, enemy = separateTeams(gameData, currentSummonerId)
+        # Early gameflow snapshots can precede the ID or the full team list.
+        # Custom lobbies may have fewer than five players per side.
+        incomplete = (not gameData.get('gameId') or not enemy
+                      or not any(p.get('summonerId') == currentSummonerId for p in ally)
+                      or any(not (p.get('summonerId') or p.get('puuid')) for p in ally + enemy)
+                      or (queueId in FIVE_PLAYER_QUEUES and min(len(ally), len(enemy)) < 5))
+        earlyRoster = incomplete and self._gameEntry.phase == 'GameStart'
+        if earlyRoster and self._gameStatus == 'InProgress':
+            return True  # the newer snapshot can already replace this one
+        signalBus.recordingContext.emit(self._gameStatus, session)
+        skipRoster = queueId in (1700, 1090, 1100, 1110, 1130, 1160)  # Arena and TFT
+        if not skipRoster and queueId != 1710:
+            liveClientPoller.start()
+        if earlyRoster:
+            # Do not hold up the InProgress refresh with work on a partial team.
+            return True
+
         self.gameInfoInterface.resetPlayerTags(ally, enemy)
         self.gameInfoInterface.resetJungleRoles()
         self.gameInfoInterface.updateJunglers(self.gameInfoInterface.allyView,
@@ -2205,18 +2272,11 @@ class MainWindow(FluentWindow):
                                               withSessionSpells(gameData, enemy))
 
         # 记下开局时双方的段位 (生涯页的对局平均段位用); 自己吞掉所有失败
-        self._rankSnapshotTask = asyncio.ensure_future(snapshotGame(session))
+        if not incomplete:
+            self._rankSnapshotTask = asyncio.ensure_future(snapshotGame(session))
 
-        currentSummonerId = self.currentSummoner['summonerId']
-
-        queueId = session['gameData']['queue']['id']
-        if queueId in (1700, 1090, 1100, 1110, 1130, 1160):  # 斗魂 云顶匹配 (排位)
+        if skipRoster:
             return
-
-        # Live item value (game info panel + optional overlay); stopped when not gaming.
-        # Not for Arena (1700 returned above, 1710 here): no two teams to compare
-        if queueId != 1710:
-            liveClientPoller.start()
 
         # Late partial and final results must not restore a previous game's
         # cards, notes or groups after a clear or a new session.
@@ -2279,6 +2339,7 @@ class MainWindow(FluentWindow):
         await paintTeamColor()
 
         self.checkAndSwitchTo(self.gameInfoInterface)
+        return incomplete
 
     async def __onGameEnd(self):
         if not cfg.get(cfg.enableReserveGameinfo):

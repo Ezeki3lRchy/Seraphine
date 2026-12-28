@@ -195,7 +195,7 @@ class LobbyDisconnectTest(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(destroy, page)
         data = lobby([member('me', ME), member('p2', 2)], custom=False, queueId=420)
         window = SimpleNamespace(
-            _gameStatus='Lobby', _gameStatusSeq=0, _champSelectEpoch=0, isGaming=False,
+            _gameStatus='Lobby', _gameStatusSeq=0, _gameEntry=mw._GameEntry(), _champSelectEpoch=0, isGaming=False,
             championSelection=mock.Mock(),
             _lobbyRefreshSeq=0, _lobbyRefreshTimer=QTimer(page), _lobbyEnemyShown=False,
             _lobbyQueueFilter=tools.lobbyHistoryQueueFilter(data),
