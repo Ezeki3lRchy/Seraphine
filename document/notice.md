@@ -6,6 +6,21 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.46
+- New on Windows: switch between your own Riot accounts with one click, under **Start → My accounts**.
+  Add an account once with its user name and password, then click **Log in**.
+  Seraphine closes the client, signs in to that account and opens League.
+- The first time, Seraphine fills in the login page of the Riot Client for you and ticks **Stay signed in**.
+  After that it brings back the saved sign-in, and it uses the password again only when Riot has ended that sign-in.
+  If the Riot Client shows a picture puzzle or asks for a code, answer it there; Seraphine waits.
+- User names, passwords and sign-ins are encrypted by Windows for your Windows user on this PC.
+  **Remove from the list** deletes them.
+- Seraphine does not switch during champion select or a game.
+- To play with the same in-game settings on every account, turn on **Lock settings** on the **Game settings** page.
+- This is a first version.
+  If the login page is not filled in, sign in yourself in the Riot Client and Seraphine goes on from there.
+  It does not work with the servers run by Tencent, which do not use the Riot Client.
+
 ### v1.4.45
 - Seraphine's pages are sorted anew, so that each function is on the page where you use it.
   Your settings stay as they are.
