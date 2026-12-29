@@ -30,6 +30,7 @@ from app.view.overlays_interface import OverlaysInterface
 from app.view.game_settings_interface import GameSettingsInterface
 from app.view.client_tools_interface import ClientToolsInterface
 from app.view.obs_settings import ObsPage
+from app.view.obs_launcher import ObsLauncher
 from app.view.opgg_window import OpggWindow
 from app.common.client_launch import find_riot_league
 from app.common.util import github, getLoLPathByRegistry, getLoLPathByScan, checkUpdateOutcome
@@ -181,7 +182,7 @@ class MainWindow(FluentWindow):
         self.careerInterface = CareerInterface(self)
         self.searchInterface = self.careerInterface.searchBar
         self.savedPlayersInterface = SavedPlayersInterface(self)
-        self.mediaInterface = MediaInterface(self, ObsPage())
+        self.mediaInterface = MediaInterface(self, ObsPage(self.startObsAction))
         self.gameInfoInterface = GameInfoInterface(self)
         self.automationInterface = AutomationInterface(self)
         self.overlaysInterface = OverlaysInterface(self)
@@ -414,6 +415,11 @@ class MainWindow(FluentWindow):
 
         pos = NavigationItemPosition.BOTTOM
 
+        startObs = self.navigationInterface.addItem(
+            routeKey='startOBS', icon=FluentIcon.VIDEO, text=self.startObsAction.text(),
+            onClick=self.startObsAction.trigger, selectable=False, position=pos, tooltip=self.startObsAction.text())
+        self.startObsAction.enabledChanged.connect(startObs.setEnabled)
+
         self.navigationInterface.addItem(
             routeKey='Opgg',
             icon=QIcon("app/resource/images/opgg.svg"),
@@ -436,7 +442,7 @@ class MainWindow(FluentWindow):
         )
 
         self.navigationInterface.insertSeparator(
-            2, NavigationItemPosition.BOTTOM)
+            3, NavigationItemPosition.BOTTOM)
 
         self.avatarWidget = NavigationAvatarWidget(
             avatar="app/resource/images/game.png", name=self.tr("Start LOL"))
@@ -462,7 +468,7 @@ class MainWindow(FluentWindow):
         # every item is in sight on a 1280 x 720 screen with a taskbar
         panel = self.navigationInterface.panel
         for layout in (panel.topLayout, panel.scrollLayout, panel.bottomLayout):
-            layout.setSpacing(1)
+            layout.setSpacing(0 if platform.IS_MACOS else 1)
 
     def __conncetSignalToSlot(self):
         # From listener:
@@ -597,8 +603,9 @@ class MainWindow(FluentWindow):
             # The navigation rail's return/menu buttons sit at the very top of the
             # panel (y~5), so the back button collides with the traffic lights too.
             # Push the nav top-section below the title bar (48px) so it clears them.
-            self.navigationInterface.panel.vBoxLayout.setContentsMargins(
-                0, self.titleBar.height(), 0, 5)
+            panel = self.navigationInterface.panel
+            panel.vBoxLayout.setContentsMargins(0, self.titleBar.height(), 0, 1)
+            panel.vBoxLayout.setSpacing(0)
         else:
             self.titleBar.hBoxLayout.insertSpacing(0, 10)
             # Without its maximize style Windows does not snap the window to a screen edge
@@ -1210,6 +1217,8 @@ class MainWindow(FluentWindow):
         careerAction = Action(Icon.PERSON, self.tr("Career"), self)
         searchAction = Action(Icon.SEARCH, self.tr("Search"), self)
         gameInfoAction = Action(Icon.GAME, self.tr("Game Information"), self)
+        self.startObsAction = ObsLauncher(self)
+        self.closing.connect(self.startObsAction.stop)
         settingsAction = Action(Icon.SETTING, self.tr("Settings"), self)
         quitAction = Action(Icon.EXIT, self.tr('Quit'), self)
 
@@ -1240,6 +1249,7 @@ class MainWindow(FluentWindow):
         self.trayMenu.addAction(careerAction)
         self.trayMenu.addAction(searchAction)
         self.trayMenu.addAction(gameInfoAction)
+        self.trayMenu.addAction(self.startObsAction)
         self.trayMenu.addSeparator()
         self.trayMenu.addAction(settingsAction)
         self.trayMenu.addAction(quitAction)

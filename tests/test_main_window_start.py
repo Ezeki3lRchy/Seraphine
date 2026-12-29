@@ -107,6 +107,49 @@ print('pages opened', flush=True)
 os._exit(0)
 """
 
+OBS = NATIVE + """
+app = QApplication([])
+app.setQuitOnLastWindowClosed(False)
+assert app.platformName() == 'offscreen'
+loop = QEventLoop(app)
+asyncio.set_event_loop(loop)
+""" + QUIET + """
+from app.common import obs_launch
+from app.common.config import cfg
+
+async def check():
+    with patch.object(obs_launch, 'launch_obs', return_value='shown') as launch:
+        window = main.MainWindow()
+        window.setFixedSize(1280, 672)
+        window.navigationInterface.expand(useAni=False)
+        app.processEvents()
+        action = window.startObsAction
+        sidebar = window.navigationInterface.widget('startOBS')
+        page = window.stackedWidget.currentWidget()
+        assert action in window.trayMenu.actions() and action.text() == sidebar.text() == 'Start OBS'
+        assert sidebar.isVisible() and sidebar.isEnabled()
+        launch.assert_not_called()
+        sidebar.click()
+        assert not sidebar.isEnabled() and not window.mediaInterface.obs.start.isEnabled()
+        await action._task
+        assert window.stackedWidget.currentWidget() is page
+        assert sidebar.isEnabled() and window.mediaInterface.obs.start.isEnabled()
+        print('sidebar')
+        window.hide()
+        action.trigger()
+        await action._task
+        assert not window.isVisible()
+        assert launch.call_count == 2 and not cfg.get(cfg.obsEnabled)
+        print('tray')
+        window.closing.emit()
+        action.trigger()
+        assert launch.call_count == 2 and action._task is None
+        print('closed', flush=True)
+
+loop.run_until_complete(check())
+os._exit(0)
+"""
+
 # main.py itself, and Quit in the tray menu; `case` says what is on the screen
 QUIT = NATIVE + """
 import main as program
@@ -186,6 +229,9 @@ class MainWindowStartTest(unittest.TestCase):
 
     def test_the_main_window_starts_and_takes_a_size_and_opens_its_pages(self):
         self.run_it(START, 'started', 'size chosen', 'pages opened')
+
+    def test_start_obs_from_the_sidebar_or_tray_without_switching_pages(self):
+        self.run_it(OBS, 'sidebar', 'tray', 'closed')
 
     def test_quit_in_the_tray_menu_ends_seraphine(self):
         for case, answer in (('tray', True), ('tray_and_never_asked', None), ('question_open', None),

@@ -6,6 +6,7 @@ from pathlib import Path
 from PySide6.QtCore import QDir, Qt, Signal
 from PySide6.QtWidgets import QFileDialog, QGridLayout, QHBoxLayout, QLineEdit, QVBoxLayout, QWidget
 
+from app.common import platform
 from app.common.config import cfg
 from app.common.logger import logger
 from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, CheckBox, ExpandGroupSettingCard,
@@ -23,7 +24,7 @@ class ObsPage(QWidget):
     the messages about a recording while another page is open."""
     goBack = Signal()
 
-    def __init__(self):
+    def __init__(self, launcher=None):
         super().__init__()
         self.card = ObsSettingsCard()
         layout = QVBoxLayout(self)
@@ -33,6 +34,16 @@ class ObsPage(QWidget):
         self.back = tool(FluentIcon.LEFT_ARROW, self.tr("Back to library"), self.goBack.emit)
         header.addWidget(self.back)
         header.addWidget(TitleLabel(self.tr("OBS settings")), 1)
+        if launcher is not None:
+            if platform.IS_WINDOWS:
+                self.chooseProgram = PushButton(FluentIcon.FOLDER, self.tr("Choose OBS program"))
+                self.chooseProgram.clicked.connect(launcher.choose)
+                launcher.enabledChanged.connect(self.chooseProgram.setEnabled)
+                header.addWidget(self.chooseProgram)
+            self.start = PrimaryPushButton(FluentIcon.VIDEO, launcher.text())
+            self.start.clicked.connect(launcher.trigger)
+            launcher.enabledChanged.connect(self.start.setEnabled)
+            header.addWidget(self.start)
         layout.addLayout(header)
 
         area = SmoothScrollArea()

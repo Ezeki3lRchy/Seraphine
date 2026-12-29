@@ -10,6 +10,8 @@ from tempfile import NamedTemporaryFile
 
 import psutil
 
+from app.common.obs_launch import obs_processes
+
 
 class SetupError(Exception):
     def __init__(self, code):
@@ -97,9 +99,8 @@ def read_connection():
 
 
 def _require_closed():
-    for process in psutil.process_iter(['name']):
-        if (process.info['name'] or '').lower() in {'obs64.exe', 'obs32.exe', 'obs.exe', 'obs'}:
-            raise SetupError('running')
+    if any(obs_processes()):
+        raise SetupError('running')
 
 
 def _save(directory, suffix, data):

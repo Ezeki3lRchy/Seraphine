@@ -30,7 +30,7 @@ class ObsSettingsTest(unittest.TestCase):
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.config = self.folder / 'config.json'
         self.enterContext(patch.object(cfg, 'file', self.config))
-        for item in (cfg.obsEnabled, cfg.obsPort, cfg.obsFolder, cfg.obsRename, cfg.obsAutoRecord,
+        for item in (cfg.obsExecutable, cfg.obsEnabled, cfg.obsPort, cfg.obsFolder, cfg.obsRename, cfg.obsAutoRecord,
                      cfg.obsUseLocalSettings, cfg.obsTipsSeen):
             self.addCleanup(cfg.set, item, cfg.get(item), save=False)
             cfg.set(item, item.defaultValue, save=False)
@@ -70,7 +70,7 @@ class ObsSettingsTest(unittest.TestCase):
         self.assertNotIn('secret', raw)
         self.assertEqual(json.loads(raw)['OBS'], {
             'Enabled': True, 'Port': 4456, 'Folder': str(self.folder), 'Rename': False, 'AutoRecord': True,
-            'UseLocalSettings': False})
+            'UseLocalSettings': False, 'Executable': ''})
         self.assertTrue(self.buildCard().autoRecord.isChecked())
         self.assertEqual(self.buildCard().password.text(), '')
 

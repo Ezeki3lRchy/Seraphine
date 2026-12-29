@@ -4519,7 +4519,50 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     </message>
 </context>
 <context>
+    <name>ObsLauncher</name>
+    <message>
+        <source>Start OBS</source>
+        <translation>启动 OBS</translation>
+    </message>
+    <message>
+        <source>Select obs64.exe to start OBS</source>
+        <translation>选择 obs64.exe 以启动 OBS</translation>
+    </message>
+    <message>
+        <source>Choose the OBS program</source>
+        <translation>选择 OBS 程序</translation>
+    </message>
+    <message>
+        <source>Choose obs64.exe or obs32.exe from a local OBS installation.</source>
+        <translation>请选择本机 OBS 安装目录中的 obs64.exe 或 obs32.exe。</translation>
+    </message>
+    <message>
+        <source>OBS Studio was not found. Check that it is installed.</source>
+        <translation>找不到 OBS Studio，请确认已安装。</translation>
+    </message>
+    <message>
+        <source>Could not save the OBS program location.</source>
+        <translation>无法保存 OBS 程序位置。</translation>
+    </message>
+    <message>
+        <source>OBS program location saved.</source>
+        <translation>已保存 OBS 程序位置。</translation>
+    </message>
+    <message>
+        <source>OBS is already running. Check its system tray icon.</source>
+        <translation>OBS 已在运行，请查看系统托盘中的 OBS 图标。</translation>
+    </message>
+    <message>
+        <source>Could not start OBS Studio. Check the installation and try again.</source>
+        <translation>无法启动 OBS Studio，请检查安装后重试。</translation>
+    </message>
+</context>
+<context>
     <name>ObsPage</name>
+    <message>
+        <source>Choose OBS program</source>
+        <translation>选择 OBS 程序</translation>
+    </message>
     <message>
         <source>Back to library</source>
         <translation>返回媒体库</translation>

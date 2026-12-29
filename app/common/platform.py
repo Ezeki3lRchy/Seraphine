@@ -294,6 +294,49 @@ def is_packaged_windows_build():
     return bool(root) and os.path.isfile(os.path.join(root, 'Seraphine.exe'))
 
 
+def obs_install_root():
+    """Both OBS installers register the program directory here on Windows."""
+    if not IS_WINDOWS:
+        return None
+    import winreg
+
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\OBS Studio") as key:
+            root, kind = winreg.QueryValueEx(key, "")
+    except FileNotFoundError:
+        return None
+    return root if kind == winreg.REG_SZ else None
+
+
+def is_local_drive(path):
+    """Exclude mapped network drives before looking for a Windows application."""
+    if not IS_WINDOWS:
+        return True
+    import ctypes
+
+    # GetDriveTypeW expects a root with a trailing backslash.
+    return ctypes.windll.kernel32.GetDriveTypeW(path.anchor) in (2, 3, 6)  # removable, fixed, RAM
+
+
+def start_detached(process):
+    """Start an external program without passing it the Windows bundle's DLL directory."""
+    if not IS_WINDOWS or not getattr(sys, 'frozen', False):
+        return process.startDetached()
+
+    import ctypes
+
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    previous = ctypes.create_unicode_buffer(32768)
+    length = kernel.GetDllDirectoryW(len(previous), previous)
+    if length >= len(previous) or not kernel.SetDllDirectoryW(None):
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        return process.startDetached()
+    finally:
+        if not kernel.SetDllDirectoryW(previous.value or None):
+            raise ctypes.WinError(ctypes.get_last_error())
+
+
 def hkcu_get_value(sub_key, name):
     """Windows: ``(value, type)`` of a value under HKEY_CURRENT_USER, or None when the
     key or the value does not exist. Other errors (OSError) reach the caller.

@@ -91,7 +91,8 @@ class _CloseToTray(OptionsValidator):
 
 
 class Config(QConfig):
-    # Only the local OBS endpoint and recording preferences are persisted.
+    # The program path is an explicit Windows choice, separate from the recording folder.
+    obsExecutable = ConfigItem("OBS", "Executable", "")
     obsEnabled = ConfigItem("OBS", "Enabled", False, _ObsFlag())
     obsPort = RangeConfigItem("OBS", "Port", 4455, RangeValidator(1, 65535))
     obsFolder = ConfigItem("OBS", "Folder", "")
@@ -317,7 +318,7 @@ class Config(QConfig):
 
 YEAR = 2023
 AUTHOR = "Ezeki3lRchy"
-VERSION = "1.4.50"
+VERSION = "1.4.51"
 BETA = None
 FEEDBACK_URL = "https://github.com/Ezeki3lRchy/Seraphine/issues?q=is%3Aissue"
 GITHUB_URL = "https://github.com/Ezeki3lRchy/Seraphine"
