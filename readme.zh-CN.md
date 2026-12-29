@@ -1,11 +1,12 @@
-<p align='center'>
-  <!-- 头图暂用上游 Seraphine logo 横幅（已下载进本仓库，非热链）；建议后续替换为 macOS 实机截图，拍摄清单见 docs/screenshots/README.md。 -->
-  <img src="docs/screenshots/hero.png" alt="Seraphine" width="720">
-</p>
+<h1 align="center">
+  <img src="app/resource/images/logo.png" width="36" align="middle" alt=""> Seraphine
+</h1>
 
-<p align='center'>
-  <b>适用于 Windows 和 macOS 的 Seraphine</b><br>
-  英雄联盟战绩查询 · 英雄选择 · 局内面板 · OBS 录制与复盘
+<p align="center">
+  适用于 Windows 和 macOS 的英雄联盟助手<br>
+  <a href="https://github.com/Ezeki3lRchy/Seraphine/releases/latest"><b>下载安装包</b></a> ·
+  <a href="#直接使用打包好的程序">快速上手</a> ·
+  <a href="readme.md">English</a>
 </p>
 
 <div align="center">
@@ -17,9 +18,29 @@
 
 </div>
 
-<p align='center'>
-  <b>简体中文</b> · <a href="readme.md">English</a>
+<p align="center">
+  <a href="docs/screenshots/hero.zh-CN.png"><img src="docs/screenshots/hero.zh-CN.png" alt="双方经济差走势、十名英雄的装备价值排行和五名队友的近期战绩"></a><br>
+  <b>对局信息</b> · 示例数据 · 点击任意图片可放大
 </p>
+
+<table>
+  <tr>
+    <td width="52%" align="center">
+      <a href="docs/screenshots/match-history.zh-CN.png"><img src="docs/screenshots/match-history.zh-CN.png" alt="生涯页的战绩筛选和近期对局，每局显示击杀、死亡、助攻、出装、评分和双方阵容"></a><br>
+      <b>生涯战绩</b>
+    </td>
+    <td width="48%" align="center" rowspan="2">
+      <a href="docs/screenshots/runes.zh-CN.png"><img src="docs/screenshots/runes.zh-CN.png" alt="英雄对线克制关系、推荐符文页和所选方案的完整符文树"></a><br>
+      <b>OP.GG 符文</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="docs/screenshots/clips.zh-CN.png"><img src="docs/screenshots/clips.zh-CN.png" alt="媒体库中的片段标签和起止时间，可按英雄、胜负和游戏模式筛选"></a><br>
+      <b>录像片段</b>
+    </td>
+  </tr>
+</table>
 
 本项目是 [Zzaphkiel/Seraphine](https://github.com/Zzaphkiel/Seraphine) 的跨平台分支，采用 PySide6，提供 Windows 和 macOS 原生安装包。
 各版本的具体改动见[更新说明](document/notice.md)。
@@ -38,10 +59,6 @@
 - **游戏设置**让你在[开局前修改](#修改游戏内设置)快捷键、快捷施法、镜头、界面、声音和视频，还能锁定设置，或保存多份随时切换。
 - **切换账号**（Windows）[点一下](#切换账号)就能登录你的另一个 Riot 账号并打开英雄联盟。
 - 🍏 **原生 macOS / Apple Silicon**：`.dmg` 拖入即用，应用内一键「更新并重启」，全程无需任何 Windows 环境。
-
-<p align='center'>
-  <a href="https://github.com/Ezeki3lRchy/Seraphine/releases/latest"><b>⬇️ 下载 macOS / Windows 安装包</b></a>
-</p>
 
 ## 快速上手 🤗
 
