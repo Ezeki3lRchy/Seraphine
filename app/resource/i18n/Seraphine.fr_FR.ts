@@ -4246,6 +4246,22 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
 <context>
     <name>ObsLauncher</name>
     <message>
+        <source>Start OBS via Steam</source>
+        <translation>Lancer OBS via Steam</translation>
+    </message>
+    <message>
+        <source>OBS is already running. To launch it through Steam, exit OBS after recording and try again.</source>
+        <translation>OBS est déjà ouvert. Pour le lancer via Steam, quittez OBS après l’enregistrement et réessayez.</translation>
+    </message>
+    <message>
+        <source>Could not open Steam. Check that Steam is installed and try again.</source>
+        <translation>Impossible d’ouvrir Steam. Vérifiez que Steam est installé et réessayez.</translation>
+    </message>
+    <message>
+        <source>Could not check whether OBS is running. Try again.</source>
+        <translation>Impossible de vérifier si OBS est ouvert. Réessayez.</translation>
+    </message>
+    <message>
         <source>Start OBS</source>
         <translation>Lancer OBS</translation>
     </message>
@@ -4286,7 +4302,7 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     <name>ObsPage</name>
     <message>
         <source>Choose OBS program</source>
-        <translation>Choisir le programme OBS</translation>
+        <translation>Choisir OBS…</translation>
     </message>
     <message>
         <source>Back to library</source>

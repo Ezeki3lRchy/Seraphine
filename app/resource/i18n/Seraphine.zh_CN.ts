@@ -4521,6 +4521,22 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>ObsLauncher</name>
     <message>
+        <source>Start OBS via Steam</source>
+        <translation>通过 Steam 启动 OBS</translation>
+    </message>
+    <message>
+        <source>OBS is already running. To launch it through Steam, exit OBS after recording and try again.</source>
+        <translation>OBS 已在运行。如需通过 Steam 启动，请在录制结束后退出 OBS，再试一次。</translation>
+    </message>
+    <message>
+        <source>Could not open Steam. Check that Steam is installed and try again.</source>
+        <translation>无法打开 Steam。请确认已安装 Steam，然后重试。</translation>
+    </message>
+    <message>
+        <source>Could not check whether OBS is running. Try again.</source>
+        <translation>无法确认 OBS 是否正在运行，请重试。</translation>
+    </message>
+    <message>
         <source>Start OBS</source>
         <translation>启动 OBS</translation>
     </message>

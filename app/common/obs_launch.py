@@ -17,6 +17,10 @@ def obs_processes():
     return (p for p in psutil.process_iter(['name']) if (p.info['name'] or '').casefold() in names)
 
 
+def obs_running():
+    return any(obs_processes())
+
+
 def _external_environment(bundle):
     """OBS ships its own Qt. Keep Seraphine's libraries and plugins out of the child."""
     env = QProcessEnvironment.systemEnvironment()

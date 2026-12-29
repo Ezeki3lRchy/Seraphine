@@ -1,10 +1,11 @@
-"""One manual OBS launch action for the sidebar, tray and OBS settings."""
+"""Manual OBS launch actions shared by the sidebar, tray and OBS settings."""
 import asyncio
 from pathlib import Path
 import subprocess
 
 import psutil
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QFileDialog, QSystemTrayIcon
 from shiboken6 import isValid
 
@@ -14,9 +15,14 @@ from app.common.logger import logger
 from app.common.qfluentwidgets import Action, FluentIcon, InfoBar, InfoBarPosition
 
 
+STEAM_OBS_URL = 'steam://run/1905180'
+
+
 class ObsLauncher(Action):
     def __init__(self, window):
         super().__init__(FluentIcon.VIDEO, self.tr("Start OBS"), window)
+        self.viaSteam = Action(FluentIcon.GAME, self.tr("Start OBS via Steam"), self)
+        self.enabledChanged.connect(self.viaSteam.setEnabled)
         self._window = window
         self._task = None
         self._picker = None
@@ -26,12 +32,33 @@ class ObsLauncher(Action):
         self._delay.setSingleShot(True)
         self._delay.setInterval(4000)
         self._delay.timeout.connect(lambda: self.setEnabled(True))
-        self.triggered.connect(self._start)
+        self.triggered.connect(lambda: self._start(steam=False))
+        self.viaSteam.triggered.connect(lambda: self._start(steam=True))
 
-    def _start(self):
+    def _start(self, *, steam):
         if self.isEnabled() and not self._closed:
             self.setEnabled(False)
-            self._task = asyncio.create_task(self._run(cfg.get(cfg.obsExecutable)))
+            operation = self._startSteam() if steam else self._run(cfg.get(cfg.obsExecutable))
+            self._task = asyncio.create_task(operation)
+
+    async def _startSteam(self):
+        try:
+            running = await asyncio.to_thread(obs_launch.obs_running)
+            if not isValid(self) or self._closed:
+                return
+            if running:
+                self._notice(self.tr("OBS is already running. To launch it through Steam, exit OBS after recording and try again."))
+            elif QDesktopServices.openUrl(QUrl(STEAM_OBS_URL)):
+                # Only Steam can confirm the launch and track this session.
+                self._delay.start()
+            else:
+                self._notice(self.tr("Could not open Steam. Check that Steam is installed and try again."), error=True)
+        except (OSError, psutil.Error) as exc:
+            logger.warning(f"OBS process check: {type(exc).__name__}", "OBS")
+            if isValid(self) and not self._closed:
+                self._notice(self.tr("Could not check whether OBS is running. Try again."), error=True)
+        finally:
+            self._finish()
 
     def choose(self):
         """Choose another Windows installation without starting it."""
@@ -99,9 +126,12 @@ class ObsLauncher(Action):
             if isValid(self) and not self._closed:
                 self._notice(self.tr("Could not start OBS Studio. Check the installation and try again."), error=True)
         finally:
-            self._task = None
-            if isValid(self) and not self._closed and self._picker is None and not self._delay.isActive():
-                self.setEnabled(True)
+            self._finish()
+
+    def _finish(self):
+        self._task = None
+        if isValid(self) and not self._closed and self._picker is None and not self._delay.isActive():
+            self.setEnabled(True)
 
     def _notice(self, text, *, error=False):
         window = self._window

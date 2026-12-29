@@ -10,7 +10,7 @@ from tempfile import NamedTemporaryFile
 
 import psutil
 
-from app.common.obs_launch import obs_processes
+from app.common.obs_launch import obs_running
 
 
 class SetupError(Exception):
@@ -99,7 +99,7 @@ def read_connection():
 
 
 def _require_closed():
-    if any(obs_processes()):
+    if obs_running():
         raise SetupError('running')
 
 

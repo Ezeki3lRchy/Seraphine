@@ -6,6 +6,13 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.52
+- Choose **Start OBS via Steam** to open OBS Studio from your Steam library so Steam can track your hours.
+  It sits next to **Start OBS** in the sidebar, tray menu and **Media library → OBS settings**.
+  **Start OBS** still opens OBS directly.
+- If you already opened OBS directly, finish your recording and exit OBS before starting it through Steam.
+  Seraphine leaves your current session running.
+
 ### v1.4.51
 - Choose **Start OBS** from the sidebar, the tray menu or **Media library → OBS settings**.
   On Windows, Seraphine can open OBS Studio directly from a Steam library without starting Steam.

@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
-from PySide6.QtCore import QEvent
+from PySide6.QtCore import QEvent, QPoint
 from PySide6.QtWidgets import QFileDialog, QWidget
 
 from app.common.config import cfg
@@ -43,6 +43,12 @@ class ObsLauncherTests(LayoutTestCase, unittest.IsolatedAsyncioTestCase):
         self.action = ui.ObsLauncher(self.window)
         self.addCleanup(self.action.stop)
 
+    def mockSteam(self):
+        running = self.enterContext(patch.object(ui.obs_launch, 'obs_running', return_value=False))
+        desktop = self.enterContext(patch.object(ui, 'QDesktopServices'))
+        desktop.openUrl.return_value = True
+        return running, desktop.openUrl
+
     def finish_picker(self, selected=None):
         picker = self.action._picker
         self.assertIsNotNone(picker)
@@ -57,6 +63,7 @@ class ObsLauncherTests(LayoutTestCase, unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.action._picker)
 
     async def test_repeated_clicks_wait_for_the_worker_and_then_for_process_startup(self):
+        running, openUrl = self.mockSteam()
         started, resume = threading.Event(), threading.Event()
         thread = threading.get_ident()
 
@@ -71,17 +78,23 @@ class ObsLauncherTests(LayoutTestCase, unittest.IsolatedAsyncioTestCase):
         try:
             self.assertTrue(await asyncio.to_thread(started.wait, 2))
             self.action.trigger()
+            self.action.viaSteam.trigger()
             self.assertFalse(self.action.isEnabled())
+            self.assertFalse(self.action.viaSteam.isEnabled())
         finally:
             resume.set()
         await self.action._task
         self.action.trigger()
+        self.action.viaSteam.trigger()
         self.launch.assert_called_once_with('')
+        running.assert_not_called()
+        openUrl.assert_not_called()
         self.assertTrue(self.action._delay.isActive())
         self.assertFalse(self.action.isEnabled())
         self.action._delay.stop()
         self.action._delay.timeout.emit()
         self.assertTrue(self.action.isEnabled())
+        self.assertTrue(self.action.viaSteam.isEnabled())
         self.assertFalse(self.config.exists())
         self.connect.assert_not_called()
 
@@ -104,9 +117,15 @@ class ObsLauncherTests(LayoutTestCase, unittest.IsolatedAsyncioTestCase):
         self.connect.assert_not_called()
 
     async def test_cancel_is_not_a_launch_and_settings_can_change_the_program_without_starting_it(self):
+        running, openUrl = self.mockSteam()
         self.action.choose()
+        self.assertFalse(self.action.viaSteam.isEnabled())
+        self.action.viaSteam.trigger()
+        running.assert_not_called()
+        openUrl.assert_not_called()
         self.finish_picker()
         self.assertTrue(self.action.isEnabled())
+        self.assertTrue(self.action.viaSteam.isEnabled())
         self.assertFalse(self.config.exists())
         self.action.choose()
         self.finish_picker(self.exe)
@@ -153,22 +172,163 @@ class ObsLauncherTests(LayoutTestCase, unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.action._picker)
         self.launch.assert_not_called()
 
-    async def test_obs_page_controls_share_one_action_in_all_languages(self):
+    async def test_steam_dispatches_exact_obs_url_on_gui_thread_and_leaves_settings_alone(self):
+        running, openUrl = self.mockSteam()
+        blocked = AssertionError('Steam opens OBS from its own library')
+        self.enterContext(patch.object(ui.obs_install, 'find_windows_obs', side_effect=blocked))
+        self.enterContext(patch.object(ui.obs_install, 'resolve_windows_obs', side_effect=blocked))
+        started, resume = threading.Event(), threading.Event()
+        guiThread = threading.get_ident()
+        cfg.set(cfg.obsExecutable, str(self.exe), save=False)
+        cfg.set(cfg.obsEnabled, True, save=False)
+        cfg.set(cfg.obsAutoRecord, True, save=False)
+        cfg.save()
+        original = self.config.read_bytes()
+
+        def check():
+            self.assertNotEqual(threading.get_ident(), guiThread)
+            started.set()
+            self.assertTrue(resume.wait(5))
+            return False
+
+        def openOnGui(url):
+            self.assertEqual(threading.get_ident(), guiThread)
+            self.assertEqual(url.toString(), 'steam://run/1905180')
+            return True
+
+        running.side_effect = check
+        openUrl.side_effect = openOnGui
+        self.action.viaSteam.trigger()
+        pending = self.action._task
+        try:
+            self.assertTrue(await asyncio.to_thread(started.wait, 2))
+            self.assertFalse(self.action.isEnabled() or self.action.viaSteam.isEnabled())
+            self.action.trigger()
+            self.action.viaSteam.trigger()
+            self.action.choose()
+        finally:
+            resume.set()
+        await pending
+        self.action.trigger()
+        self.action.viaSteam.trigger()
+        running.assert_called_once_with()
+        openUrl.assert_called_once()
+        self.launch.assert_not_called()
+        self.assertIsNone(self.action._picker)
+        self.assertEqual(self.config.read_bytes(), original)
+        self.assertEqual(cfg.get(cfg.obsExecutable), str(self.exe))
+        self.assertTrue(cfg.get(cfg.obsEnabled) and cfg.get(cfg.obsAutoRecord))
+        self.connect.assert_not_called()
+
+    async def test_steam_can_open_from_the_tray_without_starting_recording(self):
+        running, openUrl = self.mockSteam()
+        self.window.hide()
+        self.action.viaSteam.trigger()
+        await self.action._task
+        running.assert_called_once_with()
+        openUrl.assert_called_once()
+        self.assertEqual(openUrl.call_args.args[0].toString(), 'steam://run/1905180')
+        self.assertFalse(self.window.isVisible())
+        self.assertFalse(cfg.get(cfg.obsEnabled) or cfg.get(cfg.obsAutoRecord))
+        self.connect.assert_not_called()
+        self.launch.assert_not_called()
+        self.assertFalse(self.config.exists())
+
+    async def test_running_obs_leaves_the_current_session_open_and_explains_how_to_switch(self):
+        running, openUrl = self.mockSteam()
+        running.return_value = True
+        self.action.viaSteam.trigger()
+        await self.action._task
+        running.assert_called_once_with()
+        openUrl.assert_not_called()
+        self.info.info.assert_called_once()
+        self.assertIn('Steam', self.info.info.call_args.args[1])
+        self.info.warning.assert_not_called()
+        self.launch.assert_not_called()
+        self.assertIsNone(self.action._picker)
+        self.assertTrue(self.action.isEnabled() and self.action.viaSteam.isEnabled())
+        self.assertFalse(self.config.exists())
+
+    async def test_failed_steam_dispatch_can_be_retried_without_launching_directly(self):
+        running, openUrl = self.mockSteam()
+        openUrl.return_value = False
+        self.action.viaSteam.trigger()
+        await self.action._task
+        openUrl.assert_called_once()
+        self.info.warning.assert_called_once()
+        self.assertIn('Steam', self.info.warning.call_args.args[1])
+        self.assertTrue(self.action.isEnabled() and self.action.viaSteam.isEnabled())
+
+        running.side_effect = OSError('private process detail')
+        self.action.viaSteam.trigger()
+        await self.action._task
+        openUrl.assert_called_once()
+        self.assertEqual(self.info.warning.call_count, 2)
+        self.assertNotIn('private process detail', str(self.info.warning.mock_calls))
+        self.assertTrue(self.action.isEnabled() and self.action.viaSteam.isEnabled())
+        self.launch.assert_not_called()
+        self.assertIsNone(self.action._picker)
+        self.assertFalse(self.config.exists())
+        self.connect.assert_not_called()
+
+    async def test_shutdown_while_checking_for_obs_prevents_steam_dispatch(self):
+        running, openUrl = self.mockSteam()
+        started, resume = threading.Event(), threading.Event()
+
+        def check():
+            started.set()
+            self.assertTrue(resume.wait(5))
+            return False
+
+        running.side_effect = check
+        self.action.viaSteam.trigger()
+        pending = self.action._task
+        try:
+            self.assertTrue(await asyncio.to_thread(started.wait, 2))
+            self.action.stop()
+        finally:
+            resume.set()
+        await asyncio.gather(pending, return_exceptions=True)
+        self.action.viaSteam.trigger()
+        running.assert_called_once_with()
+        openUrl.assert_not_called()
+        self.launch.assert_not_called()
+        self.assertIsNone(self.action._task)
+        self.assertFalse(self.config.exists())
+
+    async def test_obs_page_controls_offer_both_launch_modes_in_all_languages(self):
+        running, openUrl = self.mockSteam()
+        self.launch.return_value = 'shown'
         for lang in ('en_US', 'zh_CN', 'ja_JP', 'ko_KR', 'fr_FR'):
             with self.subTest(language=lang), self.translated(lang):
                 action = ui.ObsLauncher(self.window)
                 self.addCleanup(action.stop)
                 page = ObsPage(action)
                 self.show(page, 820)
-                self.assertTrue(page.rect().contains(page.start.geometry()))
-                self.assertTrue(page.rect().contains(page.chooseProgram.geometry()))
-                self.assertFalse(page.start.geometry().intersects(page.chooseProgram.geometry()))
+                self.assertEqual(page.width(), 820)
+                buttons = (page.start, page.startViaSteam, page.chooseProgram)
+                geometries = [button.rect().translated(button.mapTo(page, QPoint())) for button in buttons]
+                for button in buttons:
+                    self.assertTrue(button.isVisible())
+                for i, rect in enumerate(geometries):
+                    self.assertTrue(page.rect().contains(rect))
+                    for other in geometries[i + 1:]:
+                        self.assertFalse(rect.intersects(other))
                 self.assertEqual(page.start.text(), action.text())
+                self.assertEqual(page.startViaSteam.text(), action.viaSteam.text())
+                self.assertLessEqual(abs(geometries[0].center().y() - geometries[1].center().y()), 1)
                 if lang != 'en_US':
                     self.assertNotEqual(page.start.text(), 'Start OBS')
+                    self.assertNotEqual(page.startViaSteam.text(), 'Start OBS via Steam')
                     self.assertNotEqual(page.chooseProgram.text(), 'Choose OBS program')
                 page.start.click()
-                self.assertFalse(page.chooseProgram.isEnabled() or page.start.isEnabled())
+                self.assertFalse(any(button.isEnabled() for button in buttons))
+                await action._task
+                self.assertTrue(all(button.isEnabled() for button in buttons))
+                page.startViaSteam.click()
+                self.assertFalse(any(button.isEnabled() for button in buttons))
                 await action._task
                 page.close()
         self.assertEqual(self.launch.call_count, 5)
+        self.assertEqual(running.call_count, 5)
+        self.assertEqual(openUrl.call_count, 5)

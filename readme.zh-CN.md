@@ -241,8 +241,14 @@ Riot Client 会给每个账号换上各自的游戏设置；想让所有账号�
 
 ## 将 OBS 录像关联到对局
 
-在 Seraphine 左侧菜单、托盘菜单或「媒体库 → OBS 设置」中点击「启动 OBS」。
-在 Windows 上，Seraphine 会自动查找并打开 Steam 版或独立安装的 OBS Studio，无需先打开 Steam。
+Seraphine 左侧菜单、托盘菜单和「媒体库 → OBS 设置」中都有两个按钮。
+
+- 「启动 OBS」直接打开 OBS。
+  在 Windows 上，Seraphine 会自动查找 Steam 版和独立安装的 OBS Studio，无需先打开 Steam。
+- 「通过 Steam 启动 OBS」让 Steam 打开库里的 [OBS Studio](https://store.steampowered.com/app/1905180/OBS_Studio/)，方便 Steam 记录使用时长。
+  如果已经直接打开了 OBS，请在录制结束后退出 OBS，再点这个按钮。
+
+Windows 上手动选择的程序位置只用于「启动 OBS」。
 如果弹出选择窗口，请在 OBS 安装目录的 `bin/64bit` 文件夹里选择 `obs64.exe`。
 Seraphine 会在这台电脑上记住你选择的位置。
 更换安装位置后，可以在「OBS 设置」中点击「选择 OBS 程序」。
@@ -255,7 +261,7 @@ Seraphine 会在这台电脑上记住你选择的位置。
    如果 WebSocket 服务尚未开启，请完全退出 OBS。
    点击「一键配置 OBS」并确认。
    已完成配置后，修改自动录制或改名选项需要点击「保存并连接」。
-3. 点击「启动 OBS」，在开始对局前查看 Seraphine 中的连接状态。
+3. 用任一按钮打开 OBS，在开始对局前查看 Seraphine 中的连接状态。
    OBS 就绪后，卡片会显示「已连接，等待开始录制。」
    在赛后战绩返回前，请保持两个应用运行。
 4. 在 OBS 中打开「设置 → 输出」，检查录制用的「视频编码器」。

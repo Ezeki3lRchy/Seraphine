@@ -241,8 +241,14 @@ If the page says that the files were not found, choose the client's folder in **
 
 ## Link OBS recordings to your matches
 
-Choose **Start OBS** in Seraphine’s sidebar, tray menu or **Media library → OBS settings**.
-On Windows, Seraphine looks for OBS Studio in your Steam libraries and in standalone installations, then opens it directly without starting Steam.
+The sidebar, tray menu and **Media library → OBS settings** each offer two ways to open OBS.
+
+- **Start OBS** opens OBS directly.
+  On Windows, Seraphine looks for OBS Studio in your Steam libraries and in standalone installations without starting Steam.
+- **Start OBS via Steam** asks Steam to open [OBS Studio](https://store.steampowered.com/app/1905180/OBS_Studio/) from your library so Steam can track your hours.
+  If you started OBS directly, finish recording and exit OBS before choosing this button.
+
+The Windows program selection applies only to **Start OBS**.
 If prompted, select `obs64.exe` in the OBS installation’s `bin/64bit` folder.
 Seraphine remembers your choice on this computer.
 To switch installations, use **Choose OBS program** in **OBS settings**.
@@ -254,7 +260,7 @@ You can open OBS without linking recordings or enabling automatic recording.
    If the WebSocket server is off, close OBS before setup.
    Choose **Set up OBS** and confirm.
    If you already set up OBS, choose **Save and connect** after changing the automatic recording or renaming options.
-3. Click **Start OBS** and check the status in Seraphine before starting a game.
+3. Open OBS with either button and check the status in Seraphine before starting a game.
    When OBS is ready, the card reads **Connected. Waiting for a recording.**
    Keep both apps running until the match result is available.
 4. In OBS, open **Settings → Output** and check **Video Encoder** for recording.

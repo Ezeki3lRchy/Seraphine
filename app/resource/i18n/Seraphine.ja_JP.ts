@@ -4246,6 +4246,22 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
 <context>
     <name>ObsLauncher</name>
     <message>
+        <source>Start OBS via Steam</source>
+        <translation>Steam で OBS を起動</translation>
+    </message>
+    <message>
+        <source>OBS is already running. To launch it through Steam, exit OBS after recording and try again.</source>
+        <translation>OBS はすでに起動しています。Steam から起動するには、録画が終わってから OBS を終了し、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>Could not open Steam. Check that Steam is installed and try again.</source>
+        <translation>Steam を開けません。インストールされているか確認して、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>Could not check whether OBS is running. Try again.</source>
+        <translation>OBS が起動しているか確認できません。もう一度お試しください。</translation>
+    </message>
+    <message>
         <source>Start OBS</source>
         <translation>OBS を起動</translation>
     </message>

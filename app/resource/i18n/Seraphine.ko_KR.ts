@@ -4246,6 +4246,22 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
 <context>
     <name>ObsLauncher</name>
     <message>
+        <source>Start OBS via Steam</source>
+        <translation>Steam으로 OBS 실행</translation>
+    </message>
+    <message>
+        <source>OBS is already running. To launch it through Steam, exit OBS after recording and try again.</source>
+        <translation>OBS가 이미 실행 중입니다. Steam으로 실행하려면 녹화가 끝난 후 OBS를 종료하고 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>Could not open Steam. Check that Steam is installed and try again.</source>
+        <translation>Steam을 열 수 없습니다. Steam이 설치되어 있는지 확인하고 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>Could not check whether OBS is running. Try again.</source>
+        <translation>OBS가 실행 중인지 확인할 수 없습니다. 다시 시도하세요.</translation>
+    </message>
+    <message>
         <source>Start OBS</source>
         <translation>OBS 실행</translation>
     </message>
