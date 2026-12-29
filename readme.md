@@ -1,11 +1,12 @@
-<p align='center'>
-  <!-- Hero is the upstream Seraphine wordmark, vendored into this repo (not hotlinked). Consider replacing it with a real macOS screenshot later — shot list in docs/screenshots/README.md. -->
-  <img src="docs/screenshots/hero.png" alt="Seraphine" width="720">
-</p>
+<h1 align="center">
+  <img src="app/resource/images/logo.png" width="36" align="middle" alt=""> Seraphine
+</h1>
 
-<p align='center'>
-  <b>Seraphine for Windows and macOS</b><br>
-  League of Legends match history · Champion select · In-game panels · OBS recording and review
+<p align="center">
+  League of Legends companion for Windows and macOS<br>
+  <a href="https://github.com/Ezeki3lRchy/Seraphine/releases/latest"><b>Download</b></a> ·
+  <a href="#use-a-prebuilt-package">Quick start</a> ·
+  <a href="readme.zh-CN.md">简体中文</a>
 </p>
 
 <div align="center">
@@ -17,9 +18,29 @@
 
 </div>
 
-<p align='center'>
-  <b>English</b> · <a href="readme.zh-CN.md">简体中文</a>
+<p align="center">
+  <a href="docs/screenshots/hero.png"><img src="docs/screenshots/hero.png" alt="Team gold difference, all ten champions ranked by item value and five teammates’ recent games"></a><br>
+  <b>Game Information</b> · Sample data · Click any image to enlarge
 </p>
+
+<table>
+  <tr>
+    <td width="52%" align="center">
+      <a href="docs/screenshots/match-history.png"><img src="docs/screenshots/match-history.png" alt="Career filters and recent matches with KDA, items, scores and both teams"></a><br>
+      <b>Match history</b>
+    </td>
+    <td width="48%" align="center" rowspan="2">
+      <a href="docs/screenshots/runes.png"><img src="docs/screenshots/runes.png" alt="Champion matchups, recommended rune pages and the selected rune tree"></a><br>
+      <b>OP.GG runes</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="docs/screenshots/clips.png"><img src="docs/screenshots/clips.png" alt="Media library showing clip tags, time ranges and filters for champion, result and game mode"></a><br>
+      <b>Saved clips</b>
+    </td>
+  </tr>
+</table>
 
 This fork of [Zzaphkiel/Seraphine](https://github.com/Zzaphkiel/Seraphine) uses PySide6 and ships native packages for Windows and macOS.
 See the [release notes](document/notice.md) for changes by version.
@@ -38,10 +59,6 @@ See the [release notes](document/notice.md) for changes by version.
 - **Game settings** lets you change League's hotkeys, quick cast, camera, interface, sound and video [before a game starts](#change-leagues-in-game-settings), lock them, and keep several sets to switch between.
 - **Account switch** (Windows) signs in to another of your own Riot accounts and opens League [with one click](#switch-between-your-accounts).
 - 🍏 **Native macOS / Apple Silicon**: drag the `.dmg` and go, in-app **Update and Restart**, no Windows environment required.
-
-<p align='center'>
-  <a href="https://github.com/Ezeki3lRchy/Seraphine/releases/latest"><b>⬇️ Download for macOS / Windows</b></a>
-</p>
 
 ## Getting started 🤗
 
