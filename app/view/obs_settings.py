@@ -44,6 +44,10 @@ class ObsPage(QWidget):
             self.start.clicked.connect(launcher.trigger)
             launcher.enabledChanged.connect(self.start.setEnabled)
             header.addWidget(self.start)
+            self.startViaSteam = PushButton(FluentIcon.GAME, launcher.viaSteam.text())
+            self.startViaSteam.clicked.connect(launcher.viaSteam.trigger)
+            launcher.viaSteam.enabledChanged.connect(self.startViaSteam.setEnabled)
+            header.addWidget(self.startViaSteam)
         layout.addLayout(header)
 
         area = SmoothScrollArea()

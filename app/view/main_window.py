@@ -38,7 +38,7 @@ from app.common import platform
 from app.common import autostart
 from app.components.avatar_widget import NavigationAvatarWidget
 from app.components.temp_system_tray_menu import TmpSystemTrayMenu
-from app.components.window_fitter import WindowFitter
+from app.components.window_fitter import SidebarFitter, WindowFitter
 from app.common.icons import Icon
 from app.common.config import cfg, VERSION, BETA, GITHUB_URL
 from app.common.logger import logger
@@ -415,10 +415,11 @@ class MainWindow(FluentWindow):
 
         pos = NavigationItemPosition.BOTTOM
 
-        startObs = self.navigationInterface.addItem(
-            routeKey='startOBS', icon=FluentIcon.VIDEO, text=self.startObsAction.text(),
-            onClick=self.startObsAction.trigger, selectable=False, position=pos, tooltip=self.startObsAction.text())
-        self.startObsAction.enabledChanged.connect(startObs.setEnabled)
+        for key, action in (('startOBS', self.startObsAction), ('startOBSSteam', self.startObsAction.viaSteam)):
+            button = self.navigationInterface.addItem(
+                routeKey=key, icon=action.fluentIcon, text=action.text(), onClick=action.trigger,
+                selectable=False, position=pos, tooltip=action.text())
+            action.enabledChanged.connect(button.setEnabled)
 
         self.navigationInterface.addItem(
             routeKey='Opgg',
@@ -442,7 +443,7 @@ class MainWindow(FluentWindow):
         )
 
         self.navigationInterface.insertSeparator(
-            3, NavigationItemPosition.BOTTOM)
+            4, NavigationItemPosition.BOTTOM)
 
         self.avatarWidget = NavigationAvatarWidget(
             avatar="app/resource/images/game.png", name=self.tr("Start LOL"))
@@ -469,6 +470,7 @@ class MainWindow(FluentWindow):
         panel = self.navigationInterface.panel
         for layout in (panel.topLayout, panel.scrollLayout, panel.bottomLayout):
             layout.setSpacing(0 if platform.IS_MACOS else 1)
+        self.sidebarFitter = SidebarFitter(panel)
 
     def __conncetSignalToSlot(self):
         # From listener:
@@ -1245,11 +1247,14 @@ class MainWindow(FluentWindow):
         # parent=None); pass parent by keyword so the MainWindow isn't taken as
         # the title (would TypeError in setTitle). Was positional in the old dep.
         self.trayMenu = TmpSystemTrayMenu(parent=self)
+        # Menu items are measured once, so use the displayed font for long translations.
+        self.trayMenu.view.ensurePolished()
 
         self.trayMenu.addAction(careerAction)
         self.trayMenu.addAction(searchAction)
         self.trayMenu.addAction(gameInfoAction)
         self.trayMenu.addAction(self.startObsAction)
+        self.trayMenu.addAction(self.startObsAction.viaSteam)
         self.trayMenu.addSeparator()
         self.trayMenu.addAction(settingsAction)
         self.trayMenu.addAction(quitAction)

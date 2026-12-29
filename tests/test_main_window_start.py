@@ -47,7 +47,8 @@ for p in quiet:
 START = NATIVE + """
 app = QApplication([])
 assert app.platformName() == 'offscreen'
-asyncio.set_event_loop(QEventLoop(app))
+loop = QEventLoop(app)
+asyncio.set_event_loop(loop)
 """ + QUIET + """
 from app.common.config import cfg
 from app.common.window_size import WINDOW_SIZES
@@ -83,26 +84,30 @@ for name in ('automation', 'overlays', 'clientTools'):
     app.processEvents()
     assert window.stackedWidget.currentWidget() is page and page.groups[0].isVisible(), name
 
-# the OBS page stays while the window is in the tray; after another page the sidebar opens the recordings
-media = window.mediaInterface
-def visit(page):
-    items[page.objectName()].widget.clicked.emit(True)
-    app.processEvents()
-visit(media)
-media.catalog.obs.click()
-window.hide()
-window.show()
-app.processEvents()
-assert media.obs.isVisible()
-visit(window.overlaysInterface)
-visit(media)
-assert media.catalog.isVisible()
+# Media library starts a disk read when shown. Use the same running loop as the app.
+async def check_media():
+    media = window.mediaInterface
+    async def visit(page):
+        items[page.objectName()].widget.clicked.emit(True)
+        await asyncio.sleep(0)
+    await visit(media)
+    media.catalog.obs.click()
+    window.hide()
+    window.show()
+    await asyncio.sleep(0)
+    assert media.obs.isVisible()
+    await visit(window.overlaysInterface)
+    await visit(media)
+    assert media.catalog.isVisible()
 
-window.setFixedSize(1280, 672)  # a 1280 x 720 screen with a taskbar
-for _ in range(3):
-    app.processEvents()
-hidden = window.navigationInterface.panel.scrollArea.verticalScrollBar().maximum()
-assert hidden == 0, hidden
+    window.setFixedSize(1280, 672)  # a 1280 x 720 screen with a taskbar
+    for _ in range(3):
+        await asyncio.sleep(0)
+    hidden = window.navigationInterface.panel.scrollArea.verticalScrollBar().maximum()
+    assert hidden == 0, hidden
+    await media.aclose()
+
+loop.run_until_complete(check_media())
 print('pages opened', flush=True)
 os._exit(0)
 """
@@ -116,34 +121,58 @@ asyncio.set_event_loop(loop)
 """ + QUIET + """
 from app.common import obs_launch
 from app.common.config import cfg
+from app.view import obs_launcher
 
 async def check():
-    with patch.object(obs_launch, 'launch_obs', return_value='shown') as launch:
+    with (patch.object(obs_launch, 'launch_obs', return_value='shown') as launch,
+          patch.object(obs_launch, 'obs_running', return_value=False),
+          patch.object(obs_launcher, 'QDesktopServices') as desktop):
+        desktop.openUrl.return_value = True
         window = main.MainWindow()
         window.setFixedSize(1280, 672)
         window.navigationInterface.expand(useAni=False)
-        app.processEvents()
+        for _ in range(4):
+            await asyncio.sleep(0)
         action = window.startObsAction
         sidebar = window.navigationInterface.widget('startOBS')
+        steam = window.navigationInterface.widget('startOBSSteam')
         page = window.stackedWidget.currentWidget()
         assert action in window.trayMenu.actions() and action.text() == sidebar.text() == 'Start OBS'
+        assert action.viaSteam in window.trayMenu.actions()
+        assert action.viaSteam.text() == steam.text() == 'Start OBS via Steam'
         assert sidebar.isVisible() and sidebar.isEnabled()
+        assert steam.isVisible() and steam.isEnabled() and steam.y() >= sidebar.y() + sidebar.height()
+        assert window.navigationInterface.panel.scrollArea.verticalScrollBar().maximum() == 0
         launch.assert_not_called()
+        desktop.openUrl.assert_not_called()
         sidebar.click()
         assert not sidebar.isEnabled() and not window.mediaInterface.obs.start.isEnabled()
+        assert not steam.isEnabled() and not window.mediaInterface.obs.startViaSteam.isEnabled()
         await action._task
         assert window.stackedWidget.currentWidget() is page
         assert sidebar.isEnabled() and window.mediaInterface.obs.start.isEnabled()
+        assert steam.isEnabled() and window.mediaInterface.obs.startViaSteam.isEnabled()
+        steam.click()
+        assert not action.isEnabled() and not sidebar.isEnabled()
+        await action._task
+        assert window.stackedWidget.currentWidget() is page
+        assert desktop.openUrl.call_count == 1 and desktop.openUrl.call_args.args[0].toString() == 'steam://run/1905180'
+        action._delay.stop()
+        action._delay.timeout.emit()
         print('sidebar')
         window.hide()
         action.trigger()
         await action._task
         assert not window.isVisible()
         assert launch.call_count == 2 and not cfg.get(cfg.obsEnabled)
+        action.viaSteam.trigger()
+        await action._task
+        assert not window.isVisible() and desktop.openUrl.call_count == 2 and launch.call_count == 2
         print('tray')
         window.closing.emit()
         action.trigger()
-        assert launch.call_count == 2 and action._task is None
+        action.viaSteam.trigger()
+        assert launch.call_count == 2 and desktop.openUrl.call_count == 2 and action._task is None
         print('closed', flush=True)
 
 loop.run_until_complete(check())
@@ -226,6 +255,7 @@ class MainWindowStartTest(unittest.TestCase):
                                capture_output=True, encoding='utf-8', errors='replace', timeout=120)
         self.assertEqual(r.stdout.splitlines()[-3:], list(lines), r.stdout[-2000:] + r.stderr[-4000:])
         self.assertEqual(r.returncode, 0, r.stderr[-4000:])
+        self.assertNotIn('Traceback (most recent call last)', r.stderr, r.stderr[-4000:])
 
     def test_the_main_window_starts_and_takes_a_size_and_opens_its_pages(self):
         self.run_it(START, 'started', 'size chosen', 'pages opened')

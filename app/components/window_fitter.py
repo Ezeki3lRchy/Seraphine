@@ -1,8 +1,33 @@
-from PySide6.QtCore import QObject, QPoint, QRect, QTimer
+from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QTimer
 from PySide6.QtGui import QGuiApplication
 
 from app.common.config import cfg
+from app.common.qfluentwidgets import NavigationTreeWidget
 from app.common.window_size import fittingSize
+
+
+class SidebarFitter(QObject):
+    """Keep all routes visible when the taskbar leaves less than the 720 px preset."""
+
+    def __init__(self, panel):
+        super().__init__(panel)
+        panel.installEventFilter(self)
+        self._fit(panel)
+
+    def eventFilter(self, panel, event):
+        # Fluent restores each row to 36 px when the sidebar opens or collapses.
+        if event.type() in (QEvent.Resize, QEvent.LayoutRequest):
+            self._fit(panel)
+        return False
+
+    @staticmethod
+    def _fit(panel):
+        height = 33 if panel.height() < 720 else 36
+        for item in panel.items.values():
+            row = item.widget
+            if isinstance(row, NavigationTreeWidget) and row.height() != height:
+                row.setFixedHeight(height)
+                row.itemWidget.setFixedHeight(height)
 
 
 class WindowFitter(QObject):
