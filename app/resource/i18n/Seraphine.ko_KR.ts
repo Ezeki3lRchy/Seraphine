@@ -3949,7 +3949,50 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     </message>
 </context>
 <context>
+    <name>ObsLauncher</name>
+    <message>
+        <source>Start OBS</source>
+        <translation>OBS 실행</translation>
+    </message>
+    <message>
+        <source>Select obs64.exe to start OBS</source>
+        <translation>obs64.exe를 선택하여 OBS 실행</translation>
+    </message>
+    <message>
+        <source>Choose the OBS program</source>
+        <translation>OBS 실행 파일 선택</translation>
+    </message>
+    <message>
+        <source>Choose obs64.exe or obs32.exe from a local OBS installation.</source>
+        <translation>이 PC의 OBS 설치 폴더에서 obs64.exe 또는 obs32.exe를 선택하세요.</translation>
+    </message>
+    <message>
+        <source>OBS Studio was not found. Check that it is installed.</source>
+        <translation>OBS Studio를 찾을 수 없습니다. 설치되어 있는지 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Could not save the OBS program location.</source>
+        <translation>OBS 실행 파일 위치를 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>OBS program location saved.</source>
+        <translation>OBS 실행 파일 위치를 저장했습니다.</translation>
+    </message>
+    <message>
+        <source>OBS is already running. Check its system tray icon.</source>
+        <translation>OBS가 이미 실행 중입니다. 시스템 트레이의 OBS 아이콘을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Could not start OBS Studio. Check the installation and try again.</source>
+        <translation>OBS Studio를 실행할 수 없습니다. 설치 상태를 확인하고 다시 시도하세요.</translation>
+    </message>
+</context>
+<context>
     <name>ObsPage</name>
+    <message>
+        <source>Choose OBS program</source>
+        <translation>OBS 실행 파일 선택</translation>
+    </message>
     <message>
         <source>Back to library</source>
         <translation>라이브러리로 돌아가기</translation>

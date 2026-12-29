@@ -3949,7 +3949,50 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     </message>
 </context>
 <context>
+    <name>ObsLauncher</name>
+    <message>
+        <source>Start OBS</source>
+        <translation>Lancer OBS</translation>
+    </message>
+    <message>
+        <source>Select obs64.exe to start OBS</source>
+        <translation>Sélectionnez obs64.exe pour lancer OBS</translation>
+    </message>
+    <message>
+        <source>Choose the OBS program</source>
+        <translation>Choisir le programme OBS</translation>
+    </message>
+    <message>
+        <source>Choose obs64.exe or obs32.exe from a local OBS installation.</source>
+        <translation>Sélectionnez obs64.exe ou obs32.exe dans le dossier d’installation d’OBS sur ce PC.</translation>
+    </message>
+    <message>
+        <source>OBS Studio was not found. Check that it is installed.</source>
+        <translation>OBS Studio est introuvable. Vérifiez qu’il est installé.</translation>
+    </message>
+    <message>
+        <source>Could not save the OBS program location.</source>
+        <translation>Impossible d’enregistrer l’emplacement d’OBS.</translation>
+    </message>
+    <message>
+        <source>OBS program location saved.</source>
+        <translation>Emplacement d’OBS enregistré.</translation>
+    </message>
+    <message>
+        <source>OBS is already running. Check its system tray icon.</source>
+        <translation>OBS est déjà ouvert. Regardez son icône dans la zone de notification.</translation>
+    </message>
+    <message>
+        <source>Could not start OBS Studio. Check the installation and try again.</source>
+        <translation>Impossible de lancer OBS Studio. Vérifiez l’installation et réessayez.</translation>
+    </message>
+</context>
+<context>
     <name>ObsPage</name>
+    <message>
+        <source>Choose OBS program</source>
+        <translation>Choisir le programme OBS</translation>
+    </message>
     <message>
         <source>Back to library</source>
         <translation>Retour à la médiathèque</translation>

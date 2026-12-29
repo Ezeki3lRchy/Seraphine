@@ -3949,7 +3949,50 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     </message>
 </context>
 <context>
+    <name>ObsLauncher</name>
+    <message>
+        <source>Start OBS</source>
+        <translation>OBS を起動</translation>
+    </message>
+    <message>
+        <source>Select obs64.exe to start OBS</source>
+        <translation>obs64.exe を選んで OBS を起動</translation>
+    </message>
+    <message>
+        <source>Choose the OBS program</source>
+        <translation>OBS の実行ファイルを選択</translation>
+    </message>
+    <message>
+        <source>Choose obs64.exe or obs32.exe from a local OBS installation.</source>
+        <translation>この PC の OBS フォルダーから obs64.exe または obs32.exe を選んでください。</translation>
+    </message>
+    <message>
+        <source>OBS Studio was not found. Check that it is installed.</source>
+        <translation>OBS Studio が見つかりません。インストールされているか確認してください。</translation>
+    </message>
+    <message>
+        <source>Could not save the OBS program location.</source>
+        <translation>OBS の保存場所を記憶できませんでした。</translation>
+    </message>
+    <message>
+        <source>OBS program location saved.</source>
+        <translation>OBS の保存場所を記憶しました。</translation>
+    </message>
+    <message>
+        <source>OBS is already running. Check its system tray icon.</source>
+        <translation>OBS はすでに起動しています。システムトレイの OBS アイコンを確認してください。</translation>
+    </message>
+    <message>
+        <source>Could not start OBS Studio. Check the installation and try again.</source>
+        <translation>OBS Studio を起動できません。インストール状況を確認して、もう一度お試しください。</translation>
+    </message>
+</context>
+<context>
     <name>ObsPage</name>
+    <message>
+        <source>Choose OBS program</source>
+        <translation>OBS の実行ファイルを選択</translation>
+    </message>
     <message>
         <source>Back to library</source>
         <translation>ライブラリに戻る</translation>
