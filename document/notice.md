@@ -6,6 +6,13 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.51
+- Choose **Start OBS** from the sidebar, the tray menu or **Media library → OBS settings**.
+  On Windows, Seraphine can open OBS Studio directly from a Steam library without starting Steam.
+  If prompted, select `obs64.exe` once.
+  Use **Choose OBS program** in **OBS settings** to change that choice.
+- You can start OBS without connecting it to Seraphine or turning on automatic recording.
+
 ### v1.4.50
 - In **Media library**, select a note on the timeline, type directly below the list and click **Save** beside **Play clips**.
   Use **Edit** to change its tag, time, mistake, favorite or clip settings.
