@@ -416,6 +416,49 @@ class SlowRecordingPolicyTest(unittest.TestCase):
         self.assertIsNone(self.control.take(True))
 
 
+class BufferedHotkeyTest(unittest.IsolatedAsyncioTestCase):
+    async def test_manual_restart_queued_just_after_status_reply_prevents_stop(self):
+        from app.lol import obs_client
+
+        c = auto.AutoRecording(Mock())
+        c.observed('idle')
+        c.game('InProgress', Match('NA1', 121, 'player'))
+        self.assertEqual(c.take(False), 'StartRecord')
+        c.observed('starting')
+        with patch.object(auto, 'monotonic', return_value=1):
+            c.reply('StartRecord', True)
+        with patch.object(auto, 'monotonic', return_value=26):
+            c.observed('start')
+        with patch.object(auto, '_POST_ROLL', 0):
+            c.game('EndOfGame', None)
+        await asyncio.wait_for(c.ready.wait(), 2)
+
+        # The status reply belongs to the old recording. OBS has already
+        # queued its stop and a hotkey start by the time we read the reply.
+        frames = asyncio.Queue()
+        commands = []
+
+        async def send(packet):
+            request = packet['d']
+            commands.append(request['requestType'])
+            frames.put_nowait((7, dict(request, requestStatus={'result': True, 'code': 100},
+                                       responseData={'outputActive': True})))
+            if request['requestType'] == 'GetRecordStatus':
+                for state in ('STOPPED', 'STARTING', 'STARTED'):
+                    event = {'outputState': 'OBS_WEBSOCKET_OUTPUT_' + state, 'outputPath': 'match.mkv'}
+                    frames.put_nowait((5, {'eventType': 'RecordStateChanged', 'eventData': event}))
+
+        def enqueue(kind, _path):
+            c.observed(kind)
+
+        ws = SimpleNamespace(send_json=send)
+        with patch.object(obs_client, '_receive', lambda _ws: frames.get()):
+            await obs_client._event_or_command(ws, enqueue, count(), c)
+        self.assertEqual(commands, ['GetRecordStatus'])
+        self.assertFalse(c.ready.is_set())
+        self.assertIsNone(c.take(True))
+
+
 class AutoRecordingTest(RecordingFixture):
     async def asyncSetUp(self):
         await super().asyncSetUp()

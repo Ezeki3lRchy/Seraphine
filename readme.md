@@ -326,6 +326,8 @@ If confirmation times out or the recording can no longer be identified, check OB
 Your hotkeys still work.
 You can still record a Practice Tool session manually in OBS.
 Seraphine leaves an existing recording under your control, and stopping manually prevents another automatic start for that match.
+If you want to start a separate recording at the end of a match, wait until the previous recording has stopped in OBS.
+OBS cannot target a specific recording when it receives a stop request.
 If the OBS connection drops, you change connection settings or you exit Seraphine during a recording, check OBS and stop manually if needed.
 
 With automatic renaming enabled, a confirmed match produces a name like `2026-12-16 13-58-35 [Ranked Solo Duo] [Victory] Yasuo 12-3-8 32m05s.mkv`.
