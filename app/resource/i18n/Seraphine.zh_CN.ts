@@ -6815,8 +6815,12 @@ Mac：Apple</translation>
         <translation>自动录制对局</translation>
     </message>
     <message>
-        <source>Stops 5 seconds after the match. If you stop manually, recording stays off for this match.</source>
-        <translation>对局结束 5 秒后自动停录。手动停止后，本局不会再次自动开录。</translation>
+        <source>Skips Practice Tool. Stops 5 seconds after the match. If you stop manually, recording stays off for this match.</source>
+        <translation>训练模式不自动录制。对局结束 5 秒后自动停录。手动停止后，本局不会再次自动开录。</translation>
+    </message>
+    <message>
+        <source>Game mode unknown. Waiting to auto-record. You can start recording manually in OBS.</source>
+        <translation>暂时无法确认对局模式，自动录制正在等待。你可以在 OBS 中手动开录。</translation>
     </message>
     <message>
         <source>OBS is not connected. Check the server and password.</source>

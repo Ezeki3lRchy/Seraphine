@@ -48,6 +48,25 @@ class MatchTest(unittest.IsolatedAsyncioTestCase):
         for local in [None, {}, {'puuid': 'other'}, {'puuid': '00000000-0000-0000-0000-000000000000'}]:
             self.assertIsNone(rm.identify(session(), local))
 
+    def test_practice_tool_is_a_mode_not_a_roster_size_or_a_custom_flag(self):
+        for queue in ({'id': 3140}, {'id': '3140', 'gameMode': 'CLASSIC'},
+                      {'id': 0, 'gameMode': 'PRACTICETOOL'}):
+            payload = session()
+            payload['gameData']['queue'] = queue
+            self.assertTrue(rm.practice_tool(payload))
+            self.assertEqual(rm.identify(payload, SUMMONER), self.match)  # still link manual recordings
+        self.assertTrue(rm.practice_tool({'map': {'gameMode': 'PRACTICETOOL'}}))
+        self.assertTrue(rm.practice_tool({'gameData': {'gameMode': 'PRACTICETOOL'}}))
+        self.assertTrue(rm.practice_tool({'gameData': {'queueId': 3140}}))
+        for queue_id in (0, -1, 3100, 420, 430, 450):
+            data = {'queue': {'id': queue_id, 'gameMode': 'CLASSIC'}, 'isCustomGame': True, 'teamTwo': [SUMMONER]}
+            self.assertFalse(rm.practice_tool({'gameData': data, 'map': {'id': 11}}))
+        for payload in (None, {}, session(), {'gameData': None}, {'map': [], 'gameData': {'queue': None}},
+                        {'gameData': {'queue': {'id': 0}}}):
+            self.assertIsNone(rm.practice_tool(payload))
+        for queue_id in ('420', 430, 450, 3100, 3120):
+            self.assertIs(rm.practice_tool({'gameData': {'queue': {'id': queue_id}}}), False)
+
     async def test_identity_join_not_first_participant(self):
         self.assertEqual(await rm.result_for(self.match),
                          {'champion': '亚索', 'mode': '单双排', 'duration': 1970, 'outcome': '胜利', 'kda': [10, 2, 9]})

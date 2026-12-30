@@ -6990,8 +6990,12 @@ Mac：Apple</translation>
         <translation>試合を自動録画</translation>
     </message>
     <message>
-        <source>Stops 5 seconds after the match. If you stop manually, recording stays off for this match.</source>
-        <translation>試合終了の 5 秒後に停止します。手動で停止した場合、その試合中は自動で再開しません。</translation>
+        <source>Skips Practice Tool. Stops 5 seconds after the match. If you stop manually, recording stays off for this match.</source>
+        <translation>プラクティスツールでは自動録画しません。試合終了の 5 秒後に停止します。手動で停止した場合、その試合中は自動で再開しません。</translation>
+    </message>
+    <message>
+        <source>Game mode unknown. Waiting to auto-record. You can start recording manually in OBS.</source>
+        <translation>ゲームモードを確認できないため、自動録画は待機中です。OBS で手動録画を開始できます。</translation>
     </message>
     <message>
         <source>OBS is not connected. Check the server and password.</source>

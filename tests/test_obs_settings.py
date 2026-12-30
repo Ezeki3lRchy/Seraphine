@@ -175,7 +175,7 @@ class ObsSettingsTest(unittest.TestCase):
         with patch('app.view.obs_settings.signalBus', bus), patch('app.view.obs_settings.InfoBar.warning') as warning:
             card = ObsSettingsCard()
             self.addCleanup(card.deleteLater)
-            for state in ('autoUnavailable', 'autoStartFailed', 'autoStopFailed', 'autoDetached'):
+            for state in ('autoUnavailable', 'autoModeUnknown', 'autoStartFailed', 'autoStopFailed', 'autoDetached'):
                 warning.reset_mock()
                 bus.obsStatusChanged.emit(state, '')
                 warning.assert_called_once()
@@ -332,6 +332,7 @@ class ObsSettingsTest(unittest.TestCase):
         self.assertEqual(card.card.titleLabel.text(), 'OBS 录像')
         self.assertEqual(card.setupButton.text(), '一键配置 OBS')
         self.assertEqual(card.autoRecord.text(), '自动录制对局')
+        self.assertIn('训练模式', card.autoHint.text())
         self.assertIn('5 秒', card.autoHint.text())
         self.assertEqual(card.applyButton.text(), '保存并连接')
         signalBus.obsStatusChanged.emit('recording', '')

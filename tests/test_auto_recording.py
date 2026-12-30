@@ -125,6 +125,30 @@ class RecordingPolicyTest(unittest.TestCase):
         c.observed('idle')
         self.assertEqual(c.take(False), 'StartRecord')
 
+    def test_practice_never_requests_obs_or_warns_if_unavailable(self):
+        c = self.control
+        c.disconnected()
+        c.game('GameStart', self.match, practice=True)
+        c.game('InProgress', self.match, practice=True)
+        c.disconnected()
+        self.notify.assert_not_called()
+        c.observed('idle')
+        self.assertFalse(c.ready.is_set())
+        self.assertIsNone(c.take(False))
+        c.game('InProgress', self.next_match)
+        self.assertEqual(c.take(False), 'StartRecord')
+
+    def test_late_practice_stop_survives_partial_reconnect_but_not_new_manual_output(self):
+        self.start()
+        c = self.control
+        c.game('InProgress', self.match, practice=True)
+        c.game('Reconnect', None)
+        c.game('InProgress', None)
+        self.assertTrue(c.ready.is_set())
+        c.observed('stop')
+        c.observed('start')
+        self.assertIsNone(c.take(True))
+
     def test_unconfirmed_start_does_not_claim_later_manual_recording(self):
         c = self.control
         c.game('GameStart', self.match)
@@ -226,7 +250,9 @@ class AutoRecordingTest(RecordingFixture):
         await self._connect()
         self.service.context('ChampSelect', session())
         self.assertEqual(self.requests, ['GetRecordStatus'])
-        self.service.context('GameStart', session())
+        ranked = session()
+        ranked['gameData']['queue'] = {'id': 420}
+        self.service.context('GameStart', ranked)
         await self._start()
         self.service.context('InProgress', session())
         self.service.context('InProgress', None)
@@ -260,9 +286,173 @@ class AutoRecordingTest(RecordingFixture):
         await self._quiet()
         self.assertEqual(self.requests, ['GetRecordStatus'])
 
+    async def test_practice_stays_off_through_reconnect_and_next_match_starts(self):
+        await self._connect()
+        practice = session()
+        practice['gameData']['queue'] = {'id': 3140}
+        self.service.context('GameStart', practice)
+        await self._quiet()
+        self.service.context('InProgress', None)
+        self.service.context('Reconnect', None)
+        self.service.context('InProgress', session())
+        await self._quiet()
+        self.assertEqual(self.requests, ['GetRecordStatus'])
+        self.assertFalse(self.library.db.exists())
+        ranked = session(122)
+        ranked['gameData']['queue'] = {'id': 420}
+        self.service.context('GameStart', ranked)
+        await self._start()
+        self.assertEqual(self.requests.count('StartRecord'), 1)
+
+    async def test_training_detected_before_enabling_does_not_take_over_hotkeys(self):
+        practice = dict(session(), map={'gameMode': 'PRACTICETOOL'})
+        practice['gameData'].update(queue={'id': 0}, isCustomGame=True)
+        self.service.context('InProgress', practice)
+        await self._connect()
+        await self._quiet()
+        self.assertEqual(self.requests, ['GetRecordStatus'])
+        await self._hotkey()
+        self.assertEqual(self.service.timeline.match.game_id, 121)
+        self._lobby()
+        await self._quiet()
+        self.assertNotIn('StopRecord', self.requests)
+        await self._hotkey(self._video())
+        await self._expect('waiting')
+        await self._expect('saved')
+        self.lookup.assert_awaited_once_with(121)
+
+    async def test_known_practice_with_partial_roster_needs_no_automatic_probe(self):
+        await self._connect()
+        for game_id, data in ((121, {'gameId': 121}), (122, {})):
+            data['queue'] = {'gameMode': 'PRACTICETOOL'}
+            self.service.context('GameStart', {'gameData': data})
+            with patch.object(rec.connector, 'getGameflowSessionQuietly', return_value=session(game_id)) as read:
+                self.service.context('InProgress', None)
+                await self._quiet()
+                read.assert_not_awaited()
+            self.service.context('InProgress', session(game_id))
+            await self._quiet()
+            self._lobby()
+        self.assertEqual(self.requests, ['GetRecordStatus'])
+
+    async def test_practice_detected_by_roster_refresh_is_skipped(self):
+        await self._connect()
+        self.service.context('GameStart', {'gameData': {'gameId': 121}})
+        practice = session()
+        practice['gameData']['queue'] = {'gameMode': 'PRACTICETOOL'}
+        with patch.object(rec.connector, 'getGameflowSessionQuietly', new=AsyncMock(return_value=practice)):
+            self.service.context('InProgress', None)
+            await self.service._probe
+        await self._quiet()
+        self.assertEqual(self.requests, ['GetRecordStatus'])
+        self.assertEqual(self.service.timeline.match.game_id, 121)
+
+    async def test_refresh_can_confirm_practice_before_local_player_appears(self):
+        await self._connect()
+        self.service.context('GameStart', {'gameData': {'gameId': 121}})
+        partial = {'gameData': {'gameId': 121, 'queue': {'id': 3140}}}
+        with patch.object(rec.connector, 'getGameflowSessionQuietly', new=AsyncMock(return_value=partial)):
+            self.service.context('InProgress', None)
+            await self.service._probe
+        self.assertIsNone(self.service.timeline.match)
+        self.service.context('InProgress', session())
+        await self._quiet()
+        self.assertEqual(self.requests, ['GetRecordStatus'])
+        self.assertEqual(self.service.timeline.match.game_id, 121)
+
+    async def test_unresolved_custom_queue_at_in_progress_is_checked_once(self):
+        await self._connect()
+        ambiguous = session()
+        ambiguous['gameData']['queue'] = {'id': 0}
+        normal = dict(ambiguous, map={'gameMode': 'CLASSIC'})
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        async def read_mode():
+            entered.set()
+            await release.wait()
+            return normal
+
+        with patch.object(rec.connector, 'getGameflowSessionQuietly', side_effect=read_mode) as read:
+            self.service.context('GameStart', None)
+            self.service.context('InProgress', None)
+            self.service.context('InProgress', ambiguous)
+            await asyncio.wait_for(entered.wait(), 20)
+            probe = self.service._probe
+            self.service.context('InProgress', ambiguous)
+            self.assertIs(self.service._probe, probe)
+            release.set()
+            await self._start()
+            self.service.context('InProgress', None)
+            read.assert_awaited_once_with()
+        self.assertEqual(self.requests.count('StartRecord'), 1)
+
+    async def test_failed_or_inconclusive_mode_check_waits_for_explicit_evidence(self):
+        await self._connect()
+        for game_id, answer in ((121, None), (122, {'gameData': {'gameId': 122}})):
+            ambiguous = session(game_id)
+            ambiguous['gameData']['queue'] = {'id': 0}
+            self.service.context('GameStart', ambiguous)
+            with patch.object(rec.connector, 'getGameflowSessionQuietly', return_value=answer) as read:
+                self.service.context('InProgress', None)
+                await self.service._probe
+                self.service.context('InProgress', ambiguous)
+                await self._quiet()
+                read.assert_awaited_once_with()
+            self.assertEqual(self.states.qsize(), 1)
+            await self._expect('autoModeUnknown')
+            if game_id == 121:
+                self.service.context('InProgress', dict(ambiguous, map={'gameMode': 'PRACTICETOOL'}))
+                await self._quiet()
+                self._lobby()
+            else:
+                self.service.context('InProgress', dict(ambiguous, map={'gameMode': 'CLASSIC'}))
+                await self._start()
+        self.assertEqual(self.requests, ['GetRecordStatus', 'GetRecordStatus', 'StartRecord'])
+
+    async def test_unbound_practice_survives_a_connection_gap_but_not_a_ranked_queue(self):
+        await self._connect()
+        early = {'gameData': {'queue': {'id': 3140}}}
+        self.service.context('GameStart', early)
+        self.service.context('', None)
+        self.service.context('Reconnect', None)
+        self.service.context('InProgress', session())
+        await self._quiet()
+        self.service.context('GameStart', early)
+        ranked = session(122)
+        ranked['gameData']['queue'] = {'id': 420}
+        self.service.context('InProgress', ranked)
+        await self._start()
+        self.assertEqual(self.requests.count('StartRecord'), 1)
+
+    async def test_practice_discovered_during_obs_status_check_cancels_start(self):
+        await self._connect()
+        self.hold_status = True
+        self._game()
+        status = await self._command('GetRecordStatus')
+        self.service.context('InProgress', dict(session(), map={'gameMode': 'PRACTICETOOL'}))
+        await self._reply(status, data={'outputActive': False})
+        await self._quiet()
+        self.assertNotIn('StartRecord', self.requests)
+
+    async def test_practice_discovered_after_start_request_stops_only_confirmed_automatic_output(self):
+        await self._connect()
+        self._game()
+        start = await self._command('StartRecord')
+        self.service.context('InProgress', dict(session(), map={'gameMode': 'PRACTICETOOL'}))
+        await self._reply(start)
+        await self._quiet()
+        await self._hotkey()
+        stop = await self._command('StopRecord')
+        await self._reply(stop, data={'outputPath': 'ignored.mkv'})
+        await self._hotkey(self._video())
+        await self._expect('waiting')
+        self.service.context('InProgress', session())
+        await self._quiet()
+        self.assertEqual(self.requests.count('StartRecord'), 1)
+
     async def test_early_incomplete_roster_gets_one_automatic_refresh(self):
         await self._connect()
-        self.service.context('GameStart', {'gameData': {'gameId': 121, 'teamOne': []}})
+        self.service.context('GameStart', {'gameData': {'gameId': 121, 'teamOne': [], 'queue': {'id': 420}}})
         with patch.object(rec.connector, 'getGameflowSessionQuietly', new=AsyncMock(return_value=session())) as retry:
             self.service.context('InProgress', None)
             await self._start()
@@ -273,7 +463,9 @@ class AutoRecordingTest(RecordingFixture):
     async def test_game_id_missing_at_load_can_be_confirmed_in_game(self):
         await self._connect()
         self.service.context('GameStart', {'gameData': {}})
-        with patch.object(rec.connector, 'getGameflowSessionQuietly', new=AsyncMock(return_value=session())) as retry:
+        aram = session()
+        aram['gameData']['queue'] = {'id': 450}
+        with patch.object(rec.connector, 'getGameflowSessionQuietly', return_value=aram) as retry:
             self.service.context('InProgress', None)
             await self._start()
             self.service.context('InProgress', None)

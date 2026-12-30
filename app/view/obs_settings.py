@@ -90,6 +90,7 @@ class ObsSettingsCard(ExpandGroupSettingCard):
             'localAuth': self.tr("OBS rejected its saved password. Check OBS or use manual setup."),
             'idle': self.tr("Connected. Waiting for a recording."),
             'recording': self.tr("OBS is recording."),
+            'autoModeUnknown': self.tr("Game mode unknown. Waiting to auto-record. You can start recording manually in OBS."),
             'autoUnavailable': self.tr("OBS is not connected. Check the server and password."),
             'autoStartFailed': self.tr("Recording start unconfirmed. Check OBS or use your hotkey."),
             'autoStopFailed': self.tr("Recording stop unconfirmed. Check OBS and stop manually if needed."),
@@ -136,7 +137,8 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         self.autoRecord = CheckBox(self.tr("Auto-record matches"))
         self.autoRecord.setChecked(cfg.get(cfg.obsAutoRecord))
         self.autoHint = CaptionLabel(self.tr(
-            "Stops 5 seconds after the match. If you stop manually, recording stays off for this match."))
+            "Skips Practice Tool. Stops 5 seconds after the match. "
+            "If you stop manually, recording stays off for this match."))
         self.autoHint.setWordWrap(True)
         for row, (name, field) in enumerate(((self.tr("Port"), self.port),
                                              (self.tr("Password"), self.password),
@@ -247,7 +249,7 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         else:
             self.card.contentLabel.setToolTip('')
         self.card.setContent(message)
-        if state in ('autoUnavailable', 'autoStartFailed', 'autoStopFailed', 'autoDetached'):
+        if state in ('autoUnavailable', 'autoModeUnknown', 'autoStartFailed', 'autoStopFailed', 'autoDetached'):
             InfoBar.warning(self.tr("OBS recordings"), message, duration=8000, orient=Qt.Vertical,
                             parent=self.window(), position=InfoBarPosition.BOTTOM_RIGHT)
         if state in ('idle', 'recording'):

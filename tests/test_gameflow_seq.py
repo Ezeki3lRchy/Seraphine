@@ -294,6 +294,36 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
         self.conn.getGameflowSession.assert_awaited_once()
         self.fake.checkAndSwitchTo.assert_called_once()
 
+    async def test_obs_checks_an_ambiguous_loading_mode_without_reloading_the_team(self):
+        from app.lol import recordings
+        from app.lol.auto_recording import AutoRecording
+
+        early = self.fullSession()
+        early['gameData']['queue'] = {'id': 0}
+        self.fake.currentSummoner = early['gameData']['teamOne'][0]
+        self.conn.getGameflowSession = mock.AsyncMock(return_value=early)
+        service = recordings.RecordingService(lambda: self.fake.currentSummoner, mock.Mock())
+        self.addAsyncCleanup(service.aclose)
+        control = service._auto = AutoRecording(service.notify)
+        control.observed('idle')
+        late = {'gameData': {'gameId': 41, 'queue': {'gameMode': 'PRACTICETOOL'}}}
+        with (mock.patch.object(self.mw, 'signalBus') as bus,
+              mock.patch.object(recordings.connector, 'getGameflowSessionQuietly',
+                                new=mock.AsyncMock(return_value=late)) as refresh,
+              mock.patch.object(self.mw, 'snapshotGame', new_callable=mock.AsyncMock)):
+            bus.recordingContext.emit.side_effect = service.context
+            await self.event('GameStart')
+            self.assertIsNotNone(service.timeline.match)
+            self.assertIsNone(control.take(False))
+            await self.event('InProgress')
+            if service._probe:
+                await service._probe
+            await self.event('InProgress')
+            self.assertIsNone(control.take(False))
+            refresh.assert_awaited_once_with()
+            self.conn.getGameflowSession.assert_awaited_once()
+            self.fake.checkAndSwitchTo.assert_called_once()
+
     async def test_cancel_one_notification_does_not_cancel_the_other_waiter(self):
         gate = asyncio.Event()
 
