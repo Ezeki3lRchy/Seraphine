@@ -6695,8 +6695,8 @@ Mac: Apple</translation>
         <translation>게임 자동 녹화</translation>
     </message>
     <message>
-        <source>Stops 5 seconds after the match. If you stop manually, recording stays off for this match.</source>
-        <translation>게임 종료 5초 후에 녹화를 멈춥니다. 직접 중지하면 해당 게임에서는 자동으로 다시 시작하지 않습니다.</translation>
+        <source>Skips Practice Tool. Stops 5 seconds after the match. If you stop manually, recording stays off for this match.</source>
+        <translation>연습 모드에서는 자동으로 녹화하지 않습니다. 게임 종료 5초 후에 녹화를 멈춥니다. 직접 중지하면 해당 게임에서는 자동으로 다시 시작하지 않습니다.</translation>
     </message>
     <message>
         <source>OBS is not connected. Check the server and password.</source>

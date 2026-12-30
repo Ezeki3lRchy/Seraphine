@@ -28,6 +28,25 @@ def spectator_or_replay(session):
                for key in ('isSpectator', 'isSpectating', 'isReplay'))
 
 
+def practice_tool(session):
+    """True for Practice Tool, False for a known other mode, None for a partial snapshot."""
+    if not isinstance(session, dict):
+        return None
+    data = session.get('gameData')
+    data = data if isinstance(data, dict) else {}
+    queue = data.get('queue')
+    queue = queue if isinstance(queue, dict) else {}
+    ids = (str(queue.get('id')), str(data.get('queueId')))
+    modes = [obj['gameMode'].strip().upper() for obj in (session.get('map'), queue, data)
+             if isinstance(obj, dict) and isinstance(obj.get('gameMode'), str)]
+    if 'PRACTICETOOL' in modes or '3140' in ids:
+        return True
+    # Custom/unknown queue placeholders alone don't identify the game mode.
+    if any(modes) or any(q.isdecimal() and q != '0' for q in ids):
+        return False
+    return None
+
+
 def candidate(session, summoner):
     """Identify a session worth checking. This alone never establishes participation."""
     if not isinstance(session, dict) or not isinstance(summoner, dict):

@@ -288,10 +288,11 @@ Manual passwords last only for the current session.
 
 Automatic recording is off by default and requires OBS to be running.
 When enabled, Seraphine starts recording once it confirms that you are playing, during loading or in the game.
-It skips champion select, spectator sessions and replays.
+It skips Practice Tool, champion select, spectator sessions and replays.
 It keeps recording through a game reconnect and requests a stop five seconds after the match ends.
 
 Your hotkeys still work.
+You can still record a Practice Tool session manually in OBS.
 Seraphine leaves an existing recording under your control, and stopping manually prevents another automatic start for that match.
 If the OBS connection drops, you change connection settings or you exit Seraphine during a recording, check OBS and stop manually if needed.
 

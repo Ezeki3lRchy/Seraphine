@@ -6695,8 +6695,8 @@ Mac：Apple</translation>
         <translation>試合を自動録画</translation>
     </message>
     <message>
-        <source>Stops 5 seconds after the match. If you stop manually, recording stays off for this match.</source>
-        <translation>試合終了の 5 秒後に停止します。手動で停止した場合、その試合中は自動で再開しません。</translation>
+        <source>Skips Practice Tool. Stops 5 seconds after the match. If you stop manually, recording stays off for this match.</source>
+        <translation>プラクティスツールでは自動録画しません。試合終了の 5 秒後に停止します。手動で停止した場合、その試合中は自動で再開しません。</translation>
     </message>
     <message>
         <source>OBS is not connected. Check the server and password.</source>

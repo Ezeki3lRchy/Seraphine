@@ -197,7 +197,9 @@ class RecordingFixture(unittest.IsolatedAsyncioTestCase):
 
     def _game(self, game_id=121):
         signalBus.recordingContext.emit('GameStart', None)
-        signalBus.recordingContext.emit('InProgress', session(game_id))
+        ranked = session(game_id)
+        ranked['gameData']['queue'] = {'id': 420}
+        signalBus.recordingContext.emit('InProgress', ranked)
 
     def _lobby(self):
         signalBus.recordingContext.emit('Lobby', None)

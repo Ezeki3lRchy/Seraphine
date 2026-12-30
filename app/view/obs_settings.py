@@ -136,7 +136,8 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         self.autoRecord = CheckBox(self.tr("Auto-record matches"))
         self.autoRecord.setChecked(cfg.get(cfg.obsAutoRecord))
         self.autoHint = CaptionLabel(self.tr(
-            "Stops 5 seconds after the match. If you stop manually, recording stays off for this match."))
+            "Skips Practice Tool. Stops 5 seconds after the match. "
+            "If you stop manually, recording stays off for this match."))
         self.autoHint.setWordWrap(True)
         for row, (name, field) in enumerate(((self.tr("Port"), self.port),
                                              (self.tr("Password"), self.password),

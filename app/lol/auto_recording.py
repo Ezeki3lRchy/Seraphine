@@ -24,22 +24,27 @@ class AutoRecording:
         self._pending = None
         self._accepted = False
         self._owned = False
+        self._stop_for_practice = False
         self._confirmation = None
         self._post_roll = None
         self._due = False
 
-    def game(self, phase, match):
+    def game(self, phase, match, *, practice=False):
         self._phase = phase
         self._match = match if phase in _PLAY or phase == 'Reconnect' else None
         if phase in _PLAY or phase == 'Reconnect':
             self._cancel_stop()
+            # The mode may arrive while OBS is accepting a start. Only stop an
+            # output we own, once both the reply and the start event confirm it.
+            if practice and (self._owned or self._pending == 'StartRecord'):
+                self._stop_for_practice = True
         elif phase in _FINISHED:
             self._unresolved_stop = False
             if (self._owned or self._pending == 'StartRecord') and not self._post_roll and not self._due:
                 self._post_roll = asyncio.get_running_loop().call_later(_POST_ROLL, self._finish)
         if self._match:
             busy = self._state in ('active', 'starting', 'stopping') and self._pending != 'StopRecord'
-            if self._unresolved_stop or busy:
+            if practice or self._unresolved_stop or (busy and not self._stop_for_practice):
                 self.handled = self._match
                 self._unresolved_stop = False
             elif self._state is None:
@@ -73,6 +78,7 @@ class AutoRecording:
         self._clear_request()
         self._cancel_stop()
         self._owned = False
+        self._stop_for_practice = False
 
     def disconnected(self, *, warn=True):
         # After a socket gap even an active output could be a new manual recording.
@@ -117,7 +123,7 @@ class AutoRecording:
     def _wanted(self):
         if self._pending:
             return None
-        if self._owned and self._due and self._state == 'active':
+        if self._owned and (self._due or self._stop_for_practice) and self._state == 'active':
             return 'StopRecord'
         if self._state == 'idle' and self._phase in _PLAY and self._match and self._match != self.handled:
             return 'StartRecord'

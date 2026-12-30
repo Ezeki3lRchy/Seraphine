@@ -332,6 +332,7 @@ class ObsSettingsTest(unittest.TestCase):
         self.assertEqual(card.card.titleLabel.text(), 'OBS 录像')
         self.assertEqual(card.setupButton.text(), '一键配置 OBS')
         self.assertEqual(card.autoRecord.text(), '自动录制对局')
+        self.assertIn('训练模式', card.autoHint.text())
         self.assertIn('5 秒', card.autoHint.text())
         self.assertEqual(card.applyButton.text(), '保存并连接')
         signalBus.obsStatusChanged.emit('recording', '')
