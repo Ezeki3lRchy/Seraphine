@@ -1,9 +1,11 @@
 """Opt-in OBS recording for confirmed player matches. All callbacks run on the Qt event loop."""
 import asyncio
+from time import monotonic
 
 
 _POST_ROLL = 5
 _CONFIRM_TIMEOUT = 5
+_LATE_START_LIMIT = 30
 _PLAY = {'GameStart', 'InProgress'}
 _FINISHED = {'PreEndOfGame', 'WaitingForStats', 'EndOfGame', 'Lobby', 'None',
              'Matchmaking', 'ReadyCheck', 'ChampSelect'}
@@ -23,6 +25,8 @@ class AutoRecording:
         self._state = 'connecting'
         self._pending = None
         self._accepted = False
+        self._start_accepted_at = None
+        self._recovered_start = False
         self._owned = False
         self._stop_for_practice = False
         self._started_for = None
@@ -34,8 +38,17 @@ class AutoRecording:
 
     def game(self, phase, match, *, practice=False):
         self._phase = phase
-        self._match = match if phase in _PLAY or phase == 'Reconnect' else None
-        if phase in _PLAY or phase == 'Reconnect':
+        playing = phase in _PLAY or phase == 'Reconnect'
+        self._match = match if playing else None
+        pending_start = self._pending == 'StartRecord'
+        if pending_start or (self._recovered_start and self._pending is None):
+            # A late start must still belong to the same match, even if gameflow
+            # changes just after the STARTED event. End phases preserve post-roll.
+            lost_match = self._match != self._started_for if playing else phase not in _FINISHED
+            if lost_match or (practice and pending_start and self._start_is_late()):
+                self.handled = self._match or self.handled
+                self._detach_start()
+        if playing:
             self._cancel_stop()
             # The mode may arrive while OBS is accepting a start. Only stop an
             # output we own, once both the reply and the start event confirm it.
@@ -76,13 +89,19 @@ class AutoRecording:
             self._confirmation = None
         self._pending = None
         self._accepted = False
+        self._start_accepted_at = None
 
     def _release(self):
         self._clear_request()
         self._cancel_stop()
         self._owned = False
+        self._recovered_start = False
         self._stop_for_practice = False
         self._started_for = None
+
+    def _detach_start(self):
+        self._release()
+        self.notify('autoDetached', '')
 
     def disconnected(self, *, warn=True):
         # After a socket gap even an active output could be a new manual recording.
@@ -98,6 +117,19 @@ class AutoRecording:
 
     def observed(self, kind):
         """Run on receipt, including events interleaved with OBS request replies."""
+        if self._pending == 'StartRecord':
+            # OBS v5 sends output state without the initiating request ID.
+            # An observed STARTING transition must belong to this request's
+            # initial window. Later or conflicting transitions are ambiguous.
+            if self._start_is_late() and not self._late_start_is_plausible():
+                self._failed()
+            elif (kind in ('active', 'idle', 'stop', 'stopping')
+                  or kind == 'starting' and self._state != 'idle'
+                  or kind in ('pause', 'resume', 'split') and self._state != 'active'):
+                self._detach_start()
+        elif (self._recovered_start and self._pending is None
+              and kind in ('starting', 'start', 'active', 'idle')):
+            self._detach_start()
         auto_stop = self._pending == 'StopRecord' and kind in ('stop', 'stopping')
         # STOPPED can arrive before the StopRecord reply, including when a
         # manual hotkey won the race. Wait for both before granting retention.
@@ -126,6 +158,7 @@ class AutoRecording:
         elif kind == 'idle':
             self._state = 'idle'
         else:
+            self._update()
             return
         if self._match and kind != 'idle' and not auto_stop:
             self.handled = self._match
@@ -177,14 +210,35 @@ class AutoRecording:
             self._failed()
             return
         self._accepted = True
-        if command == 'StartRecord' and self._state == 'active':
-            self._confirm_start()
-            self._update()
+        if command == 'StartRecord':
+            if self._state == 'active':
+                self._confirm_start()
+                self._update()
+                return
+            self._start_accepted_at = monotonic()
+            callback = self._start_delayed
         else:
-            # A successful request means OBS accepted it, not that the output changed.
-            self._confirmation = asyncio.get_running_loop().call_later(_CONFIRM_TIMEOUT, self._failed)
+            callback = self._failed
+        # A successful request means OBS accepted it, not that the output changed.
+        self._confirmation = asyncio.get_running_loop().call_later(_CONFIRM_TIMEOUT, callback)
+
+    def _start_is_late(self):
+        return self._start_accepted_at is not None and monotonic() >= self._start_accepted_at + _CONFIRM_TIMEOUT
+
+    def _late_start_is_plausible(self):
+        return (self._state == 'starting' and not self._stop_for_practice
+                and monotonic() < self._start_accepted_at + _LATE_START_LIMIT)
+
+    def _start_delayed(self):
+        if not self._late_start_is_plausible():
+            self._failed()
+            return
+        remaining = self._start_accepted_at + _LATE_START_LIMIT - monotonic()
+        self._confirmation = asyncio.get_running_loop().call_later(remaining, self._failed)
+        self.notify('autoStartPending', '')
 
     def _confirm_start(self):
+        self._recovered_start = self._start_is_late()
         self._clear_request()
         self._owned = True
 

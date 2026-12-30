@@ -92,6 +92,7 @@ class ObsSettingsCard(ExpandGroupSettingCard):
             'recording': self.tr("OBS is recording."),
             'autoModeUnknown': self.tr("Game mode unknown. Waiting to auto-record. You can start recording manually in OBS."),
             'autoUnavailable': self.tr("OBS is not connected. Check the server and password."),
+            'autoStartPending': self.tr("OBS is still starting the recording. Waiting for confirmation…"),
             'autoStartFailed': self.tr("Recording start unconfirmed. Check OBS or use your hotkey."),
             'autoStopFailed': self.tr("Recording stop unconfirmed. Check OBS and stop manually if needed."),
             'autoDetached': self.tr("Automatic stop is no longer available. Check your recording in OBS."),
@@ -249,7 +250,10 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         else:
             self.card.contentLabel.setToolTip('')
         self.card.setContent(message)
-        if state in ('autoUnavailable', 'autoModeUnknown', 'autoStartFailed', 'autoStopFailed', 'autoDetached'):
+        if state == 'autoStartPending':
+            InfoBar.info(self.tr("OBS recordings"), message, duration=4000, orient=Qt.Vertical,
+                         parent=self.window(), position=InfoBarPosition.BOTTOM_RIGHT)
+        elif state in ('autoUnavailable', 'autoModeUnknown', 'autoStartFailed', 'autoStopFailed', 'autoDetached'):
             InfoBar.warning(self.tr("OBS recordings"), message, duration=8000, orient=Qt.Vertical,
                             parent=self.window(), position=InfoBarPosition.BOTTOM_RIGHT)
         if state in ('idle', 'recording'):

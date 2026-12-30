@@ -169,6 +169,23 @@ class ObsSettingsTest(unittest.TestCase):
         self.assertFalse(cfg.get(cfg.obsUseLocalSettings))
         self.assertFalse(self.changes)
 
+    def test_slow_start_is_shown_as_pending_and_updates_to_recording(self):
+        bus = SignalBus()
+        with (patch('app.view.obs_settings.signalBus', bus),
+              patch('app.view.obs_settings.InfoBar.info') as info,
+              patch('app.view.obs_settings.InfoBar.warning') as warning):
+            card = ObsSettingsCard()
+            self.addCleanup(card.deleteLater)
+            bus.obsStatusChanged.emit('autoStartPending', '')
+            self.assertIn('Waiting for confirmation', card.card.contentLabel.text())
+            info.assert_called_once()
+            self.assertEqual(info.call_args.args[1], card.card.contentLabel.text())
+            self.assertIs(info.call_args.kwargs['parent'], card.window())
+            warning.assert_not_called()
+            with patch.object(card, '_remindTips'):
+                bus.obsStatusChanged.emit('recording', '')
+            self.assertEqual(card.card.contentLabel.text(), 'OBS is recording.')
+
     def test_automatic_control_warnings_are_visible_outside_their_page(self):
         # Other settings pages can still be awaiting Qt's deferred deletion in a full run.
         bus = SignalBus()
