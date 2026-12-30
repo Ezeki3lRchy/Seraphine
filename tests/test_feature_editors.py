@@ -1,17 +1,12 @@
 """Numeric values must remain visible after the Fluent style is applied on Qt 6.12."""
 from pathlib import Path
-import unittest
 
-from PySide6.QtWidgets import QApplication
 from app.components.history_filters import AdvancedHistoryDialog
 from app.view.review_retention import RetentionDialog
+from tests.layout_case import LayoutTestCase
 
 
-class NumericEditorTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.app = QApplication.instance() or QApplication([])
-
+class NumericEditorTests(LayoutTestCase):
     def check_editor(self, dialog, field):
         self.addCleanup(dialog.reject)
         dialog.show()

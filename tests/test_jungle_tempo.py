@@ -1,20 +1,16 @@
 """Offscreen interaction and paint checks for the resource tempo tab."""
-import unittest
 
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QPushButton
+from PySide6.QtWidgets import QPushButton
 
 from app.lol.jungle_routes import RouteHistory
 from app.view.jungle_tempo import JungleTempo
+from tests.layout_case import LayoutTestCase
 from tests.test_jungle_routes import history, sample
 
 
-class JungleTempoTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.app = QApplication.instance() or QApplication([])
-
+class JungleTempoTest(LayoutTestCase):
     def setUp(self):
         self.history = RouteHistory(history(), blue=True)
         self.names = {64: "Lee Sin", 254: "Vi", 5: "Xin Zhao"}
