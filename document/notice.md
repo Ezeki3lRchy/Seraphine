@@ -6,6 +6,10 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.53
+- **Auto-record matches** now skips Practice Tool. You can still record practice sessions manually in OBS.
+  Other matches follow your existing recording settings.
+
 ### v1.4.52
 - Choose **Start OBS via Steam** to open OBS Studio from your Steam library so Steam can track your hours.
   It sits next to **Start OBS** in the sidebar, tray menu and **Media library → OBS settings**.
