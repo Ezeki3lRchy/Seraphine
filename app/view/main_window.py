@@ -1351,21 +1351,23 @@ class MainWindow(FluentWindow):
         if started is None:
             return
 
-        startupAssets, status, statusSeq = started
-        await startupAssets
-        # The download above can be slow: a websocket event that arrived meanwhile is newer
-        # than the status fetched before it, and replaying that would supersede it
-        if self._gameStatusSeq != statusSeq:
-            return
+        championsInit, status, statusSeq = started
 
-        try:
-            await self.__onGameStatusChanged(status)
-        except asyncio.CancelledError:
-            raise
-        except BaseException:  # the app's own exceptions (app/lol/exceptions.py) subclass BaseException
-            # The handler is an asyncSlot: its own task already reported this to the error
-            # policy, exactly like a live gameflow event's failure; the session stays up
-            pass
+        async def replay():
+            await championsInit
+            # A websocket event during the download is newer than the original status.
+            if self._gameStatusSeq != statusSeq:
+                return
+            try:
+                await self.__onGameStatusChanged(status)
+            except asyncio.CancelledError:
+                raise
+            except BaseException:  # the asyncSlot already reported the error, keep the session
+                pass
+
+        # A cold sidebar icon must not hold up a ready check or champion select.
+        # Keep both operations owned by this slot, including on cancellation.
+        await asyncio.gather(replay(), self.__updateAvatarIconName())
 
     async def __onClientStartFailed(self, pid):
         """
@@ -1400,7 +1402,7 @@ class MainWindow(FluentWindow):
         """
         The start-up steps, up to unlocking the interface. Returns None when the connector
         did not start (the listener retries), else what __onLolClientStarted finishes with:
-        (startupAssets, status, statusSeq)
+        (championsInit, status, statusSeq)
         """
         logger.info(f"League of Legends client started: {pid}", TAG)
         # game state unknown until fetched below: no update download / prompt meanwhile
@@ -1464,10 +1466,7 @@ class MainWindow(FluentWindow):
         # ---- 240413 ---- By Hpero4
 
         self.__unlockInterface()
-        # Neither the sidebar picture nor champion aliases should hold the
-        # controls or the initial game-state check behind a cold icon cache.
-        assets = asyncio.gather(ChampionAlias.checkAndUpdate(), self.__updateAvatarIconName())
-        return assets, status, statusSeq
+        return asyncio.create_task(ChampionAlias.checkAndUpdate()), status, statusSeq
 
     async def __startConnector(self, pid):
         try:

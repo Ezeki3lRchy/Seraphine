@@ -630,6 +630,7 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
         self.ended.assert_not_awaited()
 
     async def test_a_slow_avatar_does_not_hold_back_the_client_controls(self):
+        self.aliasGate.clear()
         entered, release = asyncio.Event(), asyncio.Event()
 
         async def avatar():
@@ -645,8 +646,47 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
             self.fake._MainWindow__syncUpdaterGameStatus.assert_called_once_with('ChampSelect')
             self.fake._gameStatusSeq += 1
         finally:
+            self.aliasGate.set()
             release.set()
             await task
+        self.statusChanged.assert_not_awaited()
+
+    async def test_initial_game_phase_does_not_wait_for_the_avatar(self):
+        fetching, release = asyncio.Event(), asyncio.Event()
+
+        async def avatar():
+            fetching.set()
+            await release.wait()
+
+        self.fake._MainWindow__updateAvatarIconName = avatar
+        task = self.started()
+        try:
+            await asyncio.wait_for(fetching.wait(), 10)
+            for _ in range(10):
+                await asyncio.sleep(0)
+            self.statusChanged.assert_awaited_once_with('ChampSelect')
+        finally:
+            release.set()
+            await task
+
+    async def test_cancelled_startup_drains_the_avatar_load(self):
+        fetching, stopped = asyncio.Event(), asyncio.Event()
+
+        async def avatar():
+            fetching.set()
+            try:
+                await asyncio.Future()
+            finally:
+                stopped.set()
+
+        self.fake._MainWindow__updateAvatarIconName = avatar
+        self.aliasGate.clear()
+        task = self.started()
+        await asyncio.wait_for(fetching.wait(), 10)
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        self.assertTrue(stopped.is_set())
         self.statusChanged.assert_not_awaited()
 
     async def test_previous_accounts_avatar_cannot_replace_the_current_one(self):

@@ -142,6 +142,10 @@
         <translation>一直没有登录成功，请再试一次。</translation>
     </message>
     <message>
+        <source>Could not confirm the account. Check the signed-in account in Riot Client before playing.</source>
+        <translation>无法确认登录账号。请在开始游戏前到 Riot Client 核对当前账号。</translation>
+    </message>
+    <message>
         <source>The Riot Client is signed in to another account than the chosen one.</source>
         <translation>Riot Client 登录的不是你选的账号。</translation>
     </message>

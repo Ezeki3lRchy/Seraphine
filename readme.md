@@ -125,6 +125,7 @@ It works with the Riot Client, so not with the servers run by Tencent.
 The first time, Seraphine puts the user name and password into the Riot Client's login page and ticks **Stay signed in**.
 After that it brings back the saved sign-in, and needs the password only when Riot has ended that sign-in.
 If the Riot Client shows a picture puzzle or asks for a code, answer it there; Seraphine waits for you.
+If Riot Client cannot confirm a previously used account, Seraphine warns you and sends no further launch request. Riot Client may already have opened League, so check the account before playing.
 An account that you took while it was signed in has no password in Seraphine: sign in yourself when the Riot Client asks, or add its login with **Change user name or password** in the menu of its row.
 A switch signs out the account that is signed in, and Seraphine keeps its sign-in only when it is in the list.
 Seraphine does not switch during champion select or a game.

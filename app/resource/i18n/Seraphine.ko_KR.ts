@@ -142,6 +142,10 @@
         <translation>로그인이 완료되지 않았습니다. 다시 시도하세요.</translation>
     </message>
     <message>
+        <source>Could not confirm the account. Check the signed-in account in Riot Client before playing.</source>
+        <translation>계정을 확인하지 못했습니다. 게임을 시작하기 전에 Riot Client에서 로그인한 계정을 확인하세요.</translation>
+    </message>
+    <message>
         <source>The Riot Client is signed in to another account than the chosen one.</source>
         <translation>Riot Client가 선택한 계정이 아닌 다른 계정으로 로그인되어 있습니다.</translation>
     </message>

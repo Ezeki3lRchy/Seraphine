@@ -379,6 +379,8 @@ class AccountPanel(QFrame):
             "start": self.tr("Windows did not start the Riot Client."),
             "client": self.tr("The Riot Client did not get ready. It may be updating itself."),
             "sign-in": self.tr("Nobody signed in. Try again."),
+            "unconfirmed": self.tr(
+                "Could not confirm the account. Check the signed-in account in Riot Client before playing."),
             "other-account": self.tr(
                 "The Riot Client is signed in to another account than the chosen one."),
             "same-account": self.tr(
@@ -431,7 +433,8 @@ class AccountPanel(QFrame):
         code = None
         outcome = "failed"
         try:
-            await asyncio.to_thread(switch.run, entryId)
+            worker = loop.run_in_executor(None, switch.run, entryId)
+            await asyncio.shield(worker)
             outcome = "opened"
             if isValid(self):
                 self.leagueOpened.emit()
@@ -440,6 +443,16 @@ class AccountPanel(QFrame):
         except asyncio.CancelledError:
             switch.stop()
             outcome = "cancelled"
+            # Cancelling a Qt task cannot interrupt a blocking client call.
+            # Keep the row locked until the worker actually stops, even if
+            # shutdown cancels this task again.
+            while not worker.done():
+                try:
+                    await asyncio.wait([worker])
+                except asyncio.CancelledError:
+                    continue
+            if not worker.cancelled():
+                worker.exception()
             raise
         except account_switch.SwitchError as e:
             code = e.code

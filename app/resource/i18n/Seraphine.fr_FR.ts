@@ -142,6 +142,10 @@
         <translation>Personne ne s&apos;est connecté. Réessayez.</translation>
     </message>
     <message>
+        <source>Could not confirm the account. Check the signed-in account in Riot Client before playing.</source>
+        <translation>Compte non confirmé. Vérifiez le compte connecté dans le client Riot avant de jouer.</translation>
+    </message>
+    <message>
         <source>The Riot Client is signed in to another account than the chosen one.</source>
         <translation>Le Riot Client est connecté à un autre compte que celui choisi.</translation>
     </message>

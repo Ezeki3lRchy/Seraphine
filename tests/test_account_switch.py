@@ -253,6 +253,23 @@ class AccountSwitchTests(unittest.TestCase):
         self.fails("other-account", self.one)
         self.assertEqual(self.client.log, ["close", "start"])
 
+    def test_cancellation_during_launch_or_process_check_cannot_report_success(self):
+        self.store.identify(self.one, FIRST)
+        self.client.open, self.client.puuid = True, FIRST
+
+        def launch(exe, wait):
+            self.current.stop()
+            self.client.league = True
+
+        def running():
+            self.current.stop()
+            return True
+
+        with patch.object(self.client, "openLeague", launch), self.assertRaises(SwitchStopped):
+            self.switch(self.one)
+        with patch.object(self.client, "isLeagueRunning", running), self.assertRaises(SwitchStopped):
+            self.switch(self.one)
+
     def test_a_refused_sign_in_falls_back_to_the_password(self):
         self.switch(self.one)
         self.switch(self.two)
@@ -365,6 +382,16 @@ class AccountSwitchTests(unittest.TestCase):
         self.client.account = lambda: (None, "", "")
         self.switch(self.one)
         self.assertIsNone(self.store.find(self.one)["puuid"])
+
+    def test_a_known_account_must_be_confirmed_before_explicit_launch_or_last_use(self):
+        self.store.identify(self.one, FIRST)
+        self.client.file = signInFile(FIRST)
+        self.client.account = lambda: (None, "", "")
+        self.fails("unconfirmed", self.one)
+        self.assertEqual(self.client.log, ["close", "start"])
+        self.assertEqual(self.stages.count(flow.IDENTIFYING), 1)
+        self.assertEqual(self.store.find(self.one)["lastUsed"], 0)
+        self.assertEqual(self.store.find(self.one)["puuid"], FIRST)
 
     def test_league_that_opens_by_itself_is_not_asked_for(self):
         self.after[7] = lambda: setattr(self.client, "league", True)

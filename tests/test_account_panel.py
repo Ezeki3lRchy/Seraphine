@@ -154,6 +154,34 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.row(self.one).stopButton.isEnabled())
         await until(lambda: not self.panel.isBusy())
 
+    async def test_cancelling_the_slot_keeps_other_logins_locked_until_the_worker_exits(self):
+        started, release = threading.Event(), threading.Event()
+
+        def worker(switch, entry):
+            started.set()
+            if not release.wait(10):
+                raise AssertionError("worker never released")
+            raise SwitchStopped()
+
+        with patch.object(FakeSwitch, "run", worker):
+            task = self.panel.logIn(self.one)
+            await until(started.is_set)
+            first = FakeSwitch.last
+            try:
+                for _ in range(2):
+                    task.cancel()
+                    await asyncio.sleep(0)
+                    self.assertTrue(first.stopped)
+                    self.assertTrue(self.panel.isBusy())
+                    self.assertFalse(task.done())
+                await self.panel.logIn(self.two)
+                self.assertIs(FakeSwitch.last, first)
+            finally:
+                release.set()
+                await asyncio.gather(task, return_exceptions=True)
+            self.assertTrue(task.cancelled())
+            self.assertFalse(self.panel.isBusy())
+
     async def test_a_switch_shows_its_steps_and_locks_the_rest(self):
         busy = []
         self.panel.busyChanged.connect(busy.append)
@@ -373,7 +401,7 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_every_code_and_stage_has_a_text(self):
         for code in ("gone", "busy", "missing", "silent", "close", "file", "start", "client",
-                     "sign-in", "other-account", "same-account", "list", "league", "full",
+                     "sign-in", "other-account", "unconfirmed", "same-account", "list", "league", "full",
                      "same-name"):
             self.assertTrue(self.panel.errorText(code))
         for stage in (account_switch.CHECKING, account_switch.IDENTIFYING,
