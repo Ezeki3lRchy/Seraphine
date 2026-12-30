@@ -6,6 +6,11 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.58
+- On Windows, **Start → My accounts → Log in** checks the selected account while Riot Client opens League. This reduces the wait when account details arrive late.
+- The account list updates in place and shows the current step. A slow profile picture no longer delays the controls or the initial ready check.
+- If Riot Client cannot confirm a previously used account, Seraphine warns you and sends no further launch request. If League opened automatically, check the account before playing.
+
 ### v1.4.57
 - On **Game Information → Enemy** or **Ally**, click the jungler’s **Jungle routes** card to compare opening camps, review the first 14 minutes of each game and see when their team took objectives.
 - The **Objectives** legend now wraps in narrow windows and with larger fonts. Each symbol stays beside its label, leaving the timeline and game list usable.
