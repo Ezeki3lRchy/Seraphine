@@ -258,7 +258,6 @@ class JungleTempo(QWidget):
         self._rows = []
         self._cohort = ()
         self._selected = None
-        self._keys = []
         self._details = []
         self._empty = self.tr("No record")
         layout = QVBoxLayout(self)
@@ -276,12 +275,12 @@ class JungleTempo(QWidget):
         layout.addWidget(summary)
 
         head = QHBoxLayout()
-        head.addWidget(_caption(self.tr("First events by game"), 'routeHeading'))
-        head.addStretch()
-        for kind in _MARKS:
-            key = _caption('', 'routeMuted')
-            self._keys.append((key, kind, self.tr("First takedown") if kind == 'kill' else objectiveName(kind)))
-            head.addWidget(key)
+        head.addWidget(_caption(self.tr("First events by game"), 'routeHeading', wrap=True))
+        # Each marker stays with its name, but the five keys can flow onto another line.
+        self._legend = _caption('', wrap=True)
+        self._legend.setTextFormat(Qt.RichText)
+        self._legend.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        head.addWidget(self._legend, 1)
         layout.addLayout(head)
 
         self._scroll = QScrollArea()
@@ -335,10 +334,13 @@ class JungleTempo(QWidget):
 
     def _themeChanged(self):
         dark = isDarkTheme()
-        for label, kind, name in self._keys:
+        keys = []
+        for kind in _MARKS:
             mark, color = _style(kind, dark)
-            label.setTextFormat(Qt.RichText)
-            label.setText(f'<span style="color:{color.name()}; font-weight:700">{mark}</span> {escape(name)}')
+            name = self.tr("First takedown") if kind == 'kill' else objectiveName(kind)
+            label = escape(name).replace(' ', '&nbsp;')
+            keys.append(f'<span style="color:{color.name()}; font-weight:700">{mark}</span>&nbsp;{label}')
+        self._legend.setText(' &nbsp; '.join(keys))
         self._axis.update()
         for row in self._rows:
             row.update()

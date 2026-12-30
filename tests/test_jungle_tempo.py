@@ -1,6 +1,7 @@
 """Offscreen interaction and paint checks for the resource tempo tab."""
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QPushButton
 
@@ -85,6 +86,25 @@ class JungleTempoTest(LayoutTestCase):
         self.tab.routePicked.connect(lambda: called.append(True))
         self.tab._route.click()
         self.assertEqual(called, [True])
+
+    def test_wide_legend_can_wrap_in_a_narrow_tab(self):
+        # Reproduce the wide fallback metrics of the offscreen Windows runner
+        # on hosts where the default font fits on a single line.
+        font = QFont(self.tab.font())
+        font.setPixelSize(16)
+        font.setLetterSpacing(QFont.AbsoluteSpacing, 5)
+        self.tab.setFont(font)
+        self.tab.resize(690, 400)
+        self.tab.show()
+        self.app.processEvents()
+        self.assertEqual(self.tab.width(), 690)
+        self.assertEqual(self.tab.height(), 400)
+        legend = self.tab._legend
+        self.assertGreaterEqual(legend.height(), legend.heightForWidth(legend.width()))
+        for key in ("First&nbsp;takedown", "Dragon", "Grubs", "Herald", "Baron"):
+            self.assertIn(key, legend.text())
+        self.assertEqual(self.tab._scroll.horizontalScrollBar().maximum(), 0)
+        self.assertFalse(self.tab.grab().isNull())
 
     def test_narrow_render_and_scroll_to_many_public_matches(self):
         self.history = RouteHistory([sample(gameId=i, objectives=[(322, 'DRAGON', True)])

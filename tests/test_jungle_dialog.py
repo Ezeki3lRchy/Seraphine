@@ -215,6 +215,18 @@ class JungleDialogTest(LayoutTestCase):
         d.openings.review.click()
         self.assertEqual(d.minute.value(), 4)
 
+    def test_narrow_objectives_tab_inside_the_styled_dialog(self):
+        d = self.open([sample(gameId=i, objectives=[(322, 'DRAGON', True)]) for i in range(1, 12)])
+        d.tabs[d.TEMPO].click()
+        margins = d.layout().contentsMargins()
+        d.resize(690 + margins.left() + margins.right(), 630)
+        self.app.processEvents()
+        self.assertEqual(d.tempo.width(), 690)
+        self.assertEqual(d.tempo._scroll.horizontalScrollBar().maximum(), 0)
+        legend = d.tempo._legend
+        self.assertGreaterEqual(legend.height(), legend.heightForWidth(legend.width()))
+        self.assertFalse(d.tempo.grab().isNull())
+
     def test_five_locales_fit_the_minimum_game_window_with_long_names(self):
         for locale in LOCALES:
             with self.subTest(locale=locale), self.translated(locale):
