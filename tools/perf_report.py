@@ -25,6 +25,7 @@ with exit 1) and prints, over all files given:
   probe       answers by status, size and secs p50 / p90, each group's wall time beside
               the sum of its single times, the union of the field names per level
   sessions    connect / disconnect pairs
+  login       My accounts stages, in seconds since the corresponding click
 Percentiles are nearest-rank over the measured values; nothing is divided by an assumed
 value.
 """
@@ -91,6 +92,7 @@ def analyse(paths):
     groups = []
     fields = {}
     sessions = []
+    logins = []
 
     for path in paths:
         records, skipped = load(path)
@@ -108,6 +110,7 @@ def analyse(paths):
         active = visible = None
         probeSums = OrderedDict()  # group -> sum of its answers' secs
         connect = None
+        loginAt = None
 
         for r in records:
             kind = r['kind']
@@ -187,6 +190,14 @@ def analyse(paths):
                 groups.append({'file': os.path.basename(path), 'g': r['g'], 'n': r['n'],
                                'wall': r['wall'], 'sum': probeSums.get(r['g'], 0.0),
                                'cancelled': bool(r.get('cancelled'))})
+            elif kind == 'login':
+                if r['stage'] == 'click':
+                    loginAt = r['t']
+                if loginAt is not None:
+                    logins.append({'file': os.path.basename(path), 't': r['t'], 'stage': r['stage'],
+                                   'elapsed': round(r['t'] - loginAt, 4)})
+                    if r['stage'] in ('opened', 'failed', 'cancelled'):
+                        loginAt = None
             elif kind == 'connect':
                 if connect is not None:
                     sessions.append(dict(connect, end=None))
@@ -215,7 +226,7 @@ def analyse(paths):
             'probe': {'status': probeStatus, 'size': spread(probeSizes),
                       'secs': spread(probeSecs), 'groups': groups,
                       'fields': {level: sorted(names) for level, names in fields.items()}},
-            'sessions': sessions}
+            'sessions': sessions, 'logins': logins}
 
 
 def _num(value, digits=3):
@@ -304,6 +315,11 @@ def render(result, listEvents=False):
         names = probe['fields'].get(level)
         if names is not None:
             out.append(f"fields {level} ({len(names)}): {' '.join(names)}")
+
+    if result['logins']:
+        out.append('\n== account login (seconds after click, opened = League process detected)')
+        out.append(_table(['file', 't', 'stage', 'elapsed'],
+                          [[s['file'], s['t'], s['stage'], s['elapsed']] for s in result['logins']]))
 
     out.append('\n== sessions')
     out.append(_table(['file', 'connect', 'server', 'cn', 'disconnect', 'seconds'],

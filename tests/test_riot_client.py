@@ -1,6 +1,7 @@
 """The Riot Client's file, interface and processes: made-up files, fake answers, no client."""
 import base64
 import json
+import ssl
 import sys
 import tempfile
 import unittest
@@ -12,6 +13,7 @@ import psutil
 
 from app.common import client_launch
 from app.lol import riot_client
+from app.lol.riot_client import _request as real_request
 from app.lol.riot_client import (SIGNED_IN, SIGNED_OUT, STARTING, RiotClient, RiotClientError,
                                  signInOwner, withoutSignIn)
 
@@ -114,14 +116,69 @@ class RiotClientTests(unittest.TestCase):
         self.assertEqual(self.client.signIn(), STARTING)
         self.request.assert_not_called()
 
+    def test_loopback_checks_do_not_reload_system_certificates_or_reuse_connections(self):
+        # Call the real request helper with only its network transport replaced.
+        with (patch.object(ssl.SSLContext, 'load_default_certs') as load,
+              patch.object(riot_client.http.client, 'HTTPSConnection') as connection):
+            reply = connection.return_value.getresponse.return_value
+            reply.status, reply.read.return_value = 200, b'{"type":"ok"}'
+            for port in (1234, 5678):
+                self.assertEqual(real_request(port, 'fixture', 'fake', 'GET', '/test'), (200, {'type': 'ok'}))
+            load.assert_not_called()
+            self.assertEqual([call.args for call in connection.call_args_list],
+                             [('127.0.0.1', 1234), ('127.0.0.1', 5678)])
+            self.assertEqual(connection.return_value.close.call_count, 2)
+            for call in connection.call_args_list:
+                self.assertEqual(call.kwargs['context'].protocol, ssl.PROTOCOL_TLS_CLIENT)
+
     def test_the_account_and_its_second_source(self):
         self.assertEqual(self.client.account(), (None, "", ""))
+        self.assertEqual(self.request.call_count, 2)  # no alias request without an identity
         self.answers["GET /rso-auth/v1/authorization"] = 200, {"subject": FIRST}
         self.answers["GET /player-account/aliases/v1/active"] = 200, {"game_name": "N ", "tag_line": 5}
         self.assertEqual(self.client.account(), (FIRST, "N", ""))
         other = FIRST.replace("1", "2")
         self.answers["GET /riot-client-auth/v1/userinfo"] = 200, {"sub": other}
         self.assertEqual(self.client.account()[0], other)
+
+    def test_identity_only_and_unknown_identity_never_fetch_aliases(self):
+        self.assertIsNone(self.client.accountId())
+        self.answers["GET /riot-client-auth/v1/userinfo"] = 200, {"sub": FIRST}
+        self.assertEqual(self.client.accountId(), FIRST)
+        self.assertEqual([c.args[-1] for c in self.request.call_args_list],
+                         ["/riot-client-auth/v1/userinfo", "/rso-auth/v1/authorization",
+                          "/riot-client-auth/v1/userinfo"])
+
+    def test_each_busy_check_scans_once_and_rechecks_the_game_before_a_retry(self):
+        self.process("LeagueClientUx.exe")
+        scans = riot_client.psutil.process_iter
+        with patch.object(riot_client, "getPortTokenServerByPidViaPsutil", return_value=("77", "token", "NA")):
+            self.assertTrue(self.client.isBusy(lambda _: self.process("League of Legends.exe")))
+        self.assertEqual(scans.call_count, 2)
+        self.assertEqual(self.request.call_count, 1)
+
+    def test_silent_league_stops_as_soon_as_the_last_attempt_fails(self):
+        self.process("LeagueClientUx.exe")
+        wait = Mock()
+        with patch.object(riot_client, "getPortTokenServerByPidViaPsutil", return_value=("77", "token", "NA")):
+            with self.assertRaises(RiotClientError) as fail:
+                self.client.isBusy(wait)
+        self.assertEqual(fail.exception.code, "silent")
+        self.assertEqual(self.request.call_count, riot_client.LEAGUE_ANSWERS)
+        self.assertEqual(wait.call_count, riot_client.LEAGUE_ANSWERS - 1)
+
+    def test_failed_phase_requests_do_not_authorize_closing_the_client(self):
+        self.process("LeagueClientUx.exe")
+        self.answers["GET /lol-gameflow/v1/gameflow-phase"] = 503, {"message": "not ready"}
+        with patch.object(riot_client, "getPortTokenServerByPidViaPsutil", return_value=("77", "token", "NA")):
+            with self.assertRaises(RiotClientError) as fail:
+                self.client.isBusy(Mock())
+        self.assertEqual(fail.exception.code, "silent")
+
+    def test_graceful_close_uses_the_initial_snapshot_and_stops_scanning_on_exit(self):
+        self.process("RiotClientServices.exe")
+        self.client.close(lambda _: self.processes.clear())
+        self.assertEqual(riot_client.psutil.process_iter.call_count, 3)
 
     def test_a_game_or_champion_select_is_not_left(self):
         phase, wait = "GET /lol-gameflow/v1/gameflow-phase", Mock()
@@ -222,6 +279,24 @@ class RiotClientTests(unittest.TestCase):
             with self.assertRaises(RiotClientError) as caught:
                 self.client.start(exe)
         self.assertEqual(caught.exception.code, "start")
+
+    def test_late_product_launch_does_not_also_restart_riot(self):
+        def started(*args):
+            self.process("LeagueClient.exe")
+            return None
+
+        self.request.side_effect = started
+        with patch.object(client_launch, "start_riot_client") as start:
+            self.client.openLeague(Path("/riot/RiotClientServices.exe"))
+            start.assert_not_called()
+
+    def test_cancellation_after_an_unanswered_launch_prevents_a_second_start(self):
+        wait = Mock(side_effect=InterruptedError())
+        with patch.object(client_launch, "start_riot_client") as start:
+            with self.assertRaises(InterruptedError):
+                self.client.openLeague(Path("/riot/RiotClientServices.exe"), wait)
+            wait.assert_called_once_with(0)
+            start.assert_not_called()
 
     def test_only_windows_of_the_installed_client_get_a_password(self):
         home = self.folder.resolve()

@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QSizePolicy, QVBoxLa
 from qasync import asyncSlot
 from shiboken6 import isValid
 
-from app.common import platform
+from app.common import perf_log, platform
 from app.common.logger import logger
 from app.common.qfluentwidgets import (Action, BodyLabel, CaptionLabel, FluentIcon, HyperlinkLabel,
                                        InfoBar, InfoBarPosition, LineEdit, MessageBox,
@@ -126,24 +126,25 @@ class AccountRow(QFrame):
     stopRequested = Signal()
     menuRequested = Signal(str)
 
-    def __init__(self, entry, username, parent=None):
+    def __init__(self, entry, parent=None):
         super().__init__(parent)
         self.setObjectName("accountRow")
         self.setFixedHeight(ROW_HEIGHT)
         self.entryId = entry["id"]
-        self.entry = entry
+        self.entry = {}
         self.running = False
 
-        self.icon = RoundIcon(profileIconPath(entry.get("icon")) or DEFAULT_ICON, 36, 4, 2)
+        self._iconPath = profileIconPath(entry.get("icon")) or DEFAULT_ICON
+        self.icon = RoundIcon(self._iconPath, 36, 4, 2)
         self.nameLabel = QLabel()
         self.nameLabel.setObjectName("accountName")
-        name = f"{entry['name']}#{entry['tag']}" if entry.get("name") else username or "?"
-        self.nameText = ElidedText(self.nameLabel, name)
+        self.nameText = ElidedText(self.nameLabel)
         self.stateLabel = QLabel()
         self.stateLabel.setObjectName("accountState")
         self.stateText = ElidedText(self.stateLabel, "", Qt.ElideRight)
-        self.rankLabel = QLabel(rankText(entry) if entry.get("rank") is not None else "")
+        self.rankLabel = QLabel()
         self.rankLabel.setObjectName("accountRank")
+        self.updateEntry(entry)
         self.button = LogInButton(self.tr("Log in"))
         self.button.setMinimumWidth(88)
         self.stopButton = StopButton(self.tr("Cancel"))
@@ -174,6 +175,27 @@ class AccountRow(QFrame):
         self.stopButton.clicked.connect(lambda: self.stopRequested.emit())
         self.menuButton.clicked.connect(lambda: self.menuRequested.emit(self.entryId))
 
+    def updateEntry(self, entry):
+        # A last-used change is common after a switch. Keep the existing
+        # display label until its source changes, including after an edit.
+        if entry.get("name"):
+            name = f"{entry['name']}#{entry['tag']}"
+        elif (not self.entry.get("name") and self.entry.get("login") == entry.get("login")
+              and self.nameText.fullText not in ("", "?")):
+            name = self.nameText.fullText
+        else:
+            name = accounts.displayUsername(entry) or "?"
+        if name != self.nameText.fullText:
+            self.nameText.setText(name)
+        if entry.get("rank") != self.entry.get("rank"):
+            self.rankLabel.setText(rankText(entry) if entry.get("rank") is not None else "")
+        if self.entry:
+            path = profileIconPath(entry.get("icon")) or DEFAULT_ICON
+            if path != self._iconPath:
+                self._iconPath = path
+                self.icon.setIcon(path)
+        self.entry = entry
+
     def setState(self, text, *, signedIn=False, running=False, enabled=True):
         self.running = running
         self.stateText.setText(text)
@@ -191,6 +213,7 @@ class AccountRow(QFrame):
 
 class AccountPanel(QFrame):
     busyChanged = Signal(bool)
+    leagueOpened = Signal()
     gameSettingsRequested = Signal()
 
     def __init__(self, store=None, parent=None):
@@ -253,19 +276,23 @@ class AccountPanel(QFrame):
         if self.isUnreadable and self.rows:  # what was read last stays, to try again on
             self._showStates()
             return
-        for row in self.rows:
-            self.listLayout.removeWidget(row)
-            row.hide()
-            row.deleteLater()
-        self.rows = []
-        for entry, username in entries:
-            row = AccountRow(entry, username)
-            row.logInRequested.connect(self.logIn)
-            row.stopRequested.connect(self._stopByUser)
-            row.menuRequested.connect(self._showRowMenu)
-            self.listLayout.addWidget(row)
-            row.show()  # now, or the list is empty for a moment and loses its scroll position
-            self.rows.append(row)
+        if [row.entryId for row in self.rows] == [entry["id"] for entry in entries]:
+            for row, entry in zip(self.rows, entries):
+                row.updateEntry(entry)
+        else:
+            for row in self.rows:
+                self.listLayout.removeWidget(row)
+                row.hide()
+                row.deleteLater()
+            self.rows = []
+            for entry in entries:
+                row = AccountRow(entry)
+                row.logInRequested.connect(self.logIn)
+                row.stopRequested.connect(self._stopByUser)
+                row.menuRequested.connect(self._showRowMenu)
+                self.listLayout.addWidget(row)
+                row.show()  # now, or the list is empty for a moment and loses its scroll position
+                self.rows.append(row)
         self.scrollArea.setRows(len(entries))
         self.scrollArea.setVisible(bool(entries))
         self.emptyLabel.setText(self.errorText("list") if self.isUnreadable else self.tr(
@@ -275,10 +302,8 @@ class AccountPanel(QFrame):
         self._showStates()
 
     def _entries(self):
-        """[(entry, its user name when it has no other name yet)]"""
         try:
-            entries = [(entry, "" if entry.get("name") else self._username(entry["id"]))
-                       for entry in self.store.entries()]
+            entries = self.store.entries()
         except OSError as e:
             logger.warning(f"account list not read: {type(e).__name__}", TAG)
             self.isUnreadable = True
@@ -286,19 +311,12 @@ class AccountPanel(QFrame):
         self.isUnreadable = False
         return entries
 
-    def _username(self, entryId):
-        try:
-            login = self.store.login(entryId)
-        except AccountError:
-            return ""
-        return login.username if login else ""
-
     def _showStates(self, stage=None):
         busy = self.isBusy()
         self.addButton.setEnabled(not busy)
         for row in self.rows:
             if row.entryId == self.switching:
-                row.setState(self.stageText(stage or account_switch.CLOSING), running=True)
+                row.setState(self.stageText(stage or account_switch.CHECKING), running=True)
                 continue
             signedIn = bool(self.signedIn) and row.entry.get("puuid") == self.signedIn
             row.setState(self._stateText(row.entry, signedIn), signedIn=signedIn,
@@ -336,6 +354,8 @@ class AccountPanel(QFrame):
 
     def stageText(self, stage):
         return {
+            account_switch.CHECKING: self.tr("Checking the client..."),
+            account_switch.IDENTIFYING: self.tr("Confirming the account..."),
             account_switch.CLOSING: self.tr("Closing the client..."),
             account_switch.STARTING: self.tr("Starting the Riot Client..."),
             account_switch.FILLING: self.tr("Filling in the login page..."),
@@ -392,37 +412,53 @@ class AccountPanel(QFrame):
 
     def _setSwitching(self, entryId, switch):
         self.switching, self.switch = entryId, switch
-        self._showStates()
+        if switch is None:
+            self.rebuild()  # it may have learned the account's name
+        else:
+            self._showStates()
         self.busyChanged.emit(self.isBusy())
 
     @asyncSlot(str)
     async def logIn(self, entryId):
         if self.isBusy():
             return
+        perf_log.accountStep("click")
         loop = asyncio.get_running_loop()
         switch = account_switch.AccountSwitch(
             self.store, RiotClient(),
             lambda stage: loop.call_soon_threadsafe(self._onStage, switch, stage))
         self._setSwitching(entryId, switch)
         code = None
+        outcome = "failed"
         try:
             await asyncio.to_thread(switch.run, entryId)
+            outcome = "opened"
+            if isValid(self):
+                self.leagueOpened.emit()
         except account_switch.SwitchStopped:
-            pass
+            outcome = "cancelled"
+        except asyncio.CancelledError:
+            switch.stop()
+            outcome = "cancelled"
+            raise
         except account_switch.SwitchError as e:
             code = e.code
         finally:
+            perf_log.accountStep(outcome)
             if isValid(self):
                 self._setSwitching(None, None)
-                self.rebuild()  # it may have learned the account's name
-        logger.info(f"account switch ended: {code or 'done'}", TAG)
+        logger.info(f"account switch ended: {code or outcome}", TAG)
         if code is not None and isValid(self):
             self._showError(self.tr("Could not switch the account")
                             if code != "league" else self.tr("Signed in"), code)
 
     def _onStage(self, switch, stage):
         if isValid(self) and switch is self.switch:
-            self._showStates(stage)
+            perf_log.accountStep(stage)
+            for row in self.rows:
+                if row.entryId == self.switching and row.stopButton.isEnabled():
+                    row.stateText.setText(self.stageText(stage))
+                    break
 
     # ---- changing the list ----
 

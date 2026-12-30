@@ -5,7 +5,7 @@ is young, and all of them once the last full read is REFRESH seconds old; psutil
 are replaced, so no real process is read.
 The listener skips its poll (tasklist / process scan) while the connected client is still the
 same running process, and polls as before as soon as it is not. run() is called on this thread
-with msleep replaced, as in test_listener_survives. The spinners (app/common/spinners.py) animate
+with the wait replaced, as in test_listener_survives. The spinners (app/common/spinners.py) animate
 only while visible and report the state the caller asked for; the bar moves as the original at
 its own frame rate. Offscreen only.
 """
@@ -165,14 +165,14 @@ class ConnectedClientTest(unittest.TestCase):
         listener = listener_module.LolProcessExistenceListener(None)
         sleeps = []
 
-        def msleep(ms):
+        def wait(ms):
             sleeps.append(ms)
             if onSleep is not None:
                 onSleep(len(sleeps), listener)
             if len(sleeps) >= polls:
                 raise StopLoop()
 
-        listener.msleep = msleep
+        listener._waitForPoll = wait
         scans = []
 
         def getPids(path):
@@ -245,7 +245,7 @@ class ConnectedClientTest(unittest.TestCase):
                 mock.patch.object(listener_module, 'signalBus'), \
                 mock.patch.object(listener_module, 'getTasklistPath', return_value='tasklist'), \
                 mock.patch.object(listener_module.platform, 'IS_WINDOWS', True), \
-                mock.patch.object(listener, 'msleep', side_effect=[None, None, StopLoop()]):
+                mock.patch.object(listener, '_waitForPoll', side_effect=[None, None, StopLoop()]):
             with self.assertRaises(StopLoop):
                 listener.run()
         self.assertEqual(scan.call_count, 3)

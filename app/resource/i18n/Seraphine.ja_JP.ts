@@ -74,6 +74,14 @@
         <translation>最終使用：{0}</translation>
     </message>
     <message>
+        <source>Checking the client...</source>
+        <translation>クライアントを確認しています…</translation>
+    </message>
+    <message>
+        <source>Confirming the account...</source>
+        <translation>ログイン中のアカウントを確認しています…</translation>
+    </message>
+    <message>
         <source>Closing the client...</source>
         <translation>クライアントを終了しています…</translation>
     </message>

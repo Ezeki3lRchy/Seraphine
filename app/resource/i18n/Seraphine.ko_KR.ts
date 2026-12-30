@@ -74,6 +74,14 @@
         <translation>마지막 사용: {0}</translation>
     </message>
     <message>
+        <source>Checking the client...</source>
+        <translation>클라이언트 확인 중...</translation>
+    </message>
+    <message>
+        <source>Confirming the account...</source>
+        <translation>로그인한 계정 확인 중...</translation>
+    </message>
+    <message>
         <source>Closing the client...</source>
         <translation>클라이언트를 닫는 중...</translation>
     </message>

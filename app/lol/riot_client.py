@@ -30,7 +30,8 @@ TAG = "RiotClient"
 
 CLIENT_WINDOWS = ("Riot Client.exe", "RiotClientUx.exe")  # the processes that own its windows
 CLIENT_PROCESSES = ("RiotClientServices.exe", *CLIENT_WINDOWS, "RiotClientUxRender.exe")
-LEAGUE_PROCESSES = ("LeagueClient.exe", "LeagueClientUx.exe", "LeagueClientUxRender.exe")
+LEAGUE_UX = "LeagueClientUx.exe"
+LEAGUE_PROCESSES = ("LeagueClient.exe", LEAGUE_UX, "LeagueClientUxRender.exe")
 GAME_PROCESSES = ("League of Legends.exe", "VALORANT.exe", "VALORANT-Win64-Shipping.exe", "LoR.exe")
 # leaving these phases ends a game for others or costs the player a penalty
 BUSY_PHASES = ("ReadyCheck", "ChampSelect", "GameStart", "InProgress", "Reconnect")
@@ -59,8 +60,9 @@ class RiotClientError(Exception):
 
 def _request(port, user, password, method, path):
     """(status, JSON value or None) from a client's local interface, None without an answer."""
-    # the client signs its own certificate, and the connection never leaves this PC
-    context = ssl.create_default_context()
+    # Only this self-signed loopback client. Keep a fresh connection and TLS
+    # context per request without loading unused system roots on every poll.
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     context.check_hostname = False
     context.verify_mode = ssl.CERT_NONE
     connection = http.client.HTTPSConnection("127.0.0.1", port, timeout=REQUEST_TIMEOUT,
@@ -183,15 +185,22 @@ class RiotClient:
             return STARTING
         return SIGNED_IN if kind.strip().lower() == "authenticated" else SIGNED_OUT
 
-    def account(self):
-        """(puuid, name, tag) of the signed-in account; None and "" for what it does not say"""
+    def accountId(self):
+        """The signed-in player's ID, without a separate request for display text."""
         puuid = self._read("/riot-client-auth/v1/userinfo").get("sub")
         if not isPuuid(puuid):  # client 144 can leave it out there
             puuid = self._read("/rso-auth/v1/authorization").get("subject")
+        return puuid if isPuuid(puuid) else None
+
+    def account(self):
+        """(puuid, name, tag) of the signed-in account; None and "" for what it does not say"""
+        puuid = self.accountId()
+        if puuid is None:
+            return None, "", ""
         alias = self._read("/player-account/aliases/v1/active")
         name, tag = (alias.get(key) if isinstance(alias.get(key), str) else ""
                      for key in ("game_name", "tag_line"))
-        return (puuid if isPuuid(puuid) else None), name.strip(), tag.strip()
+        return puuid, name.strip(), tag.strip()
 
     # ---- processes ----
 
@@ -201,16 +210,15 @@ class RiotClient:
             raise RiotClientError("missing")
         return path
 
-    def isGameRunning(self):
-        return bool(running(GAME_PROCESSES))
-
     def isLeagueRunning(self):
         return bool(running(("LeagueClient.exe",)))
 
-    def _askLeague(self, method, path):
+    def _askLeague(self, processes, method, path):
         """The answer of every League client that runs, None for one that gives none"""
         answers = []
-        for process in running(("LeagueClientUx.exe",)):
+        for process in processes:
+            if process.info["name"].lower() != LEAGUE_UX.lower():
+                continue
             try:
                 port, token, _ = getPortTokenServerByPidViaPsutil(process.pid)
             except psutil.NoSuchProcess:
@@ -224,27 +232,33 @@ class RiotClient:
     def isBusy(self, wait):
         """A game runs, or a League client is in a phase that must not be left. `wait` as in
         close()."""
-        if self.isGameRunning():
-            return True
-        for _ in range(LEAGUE_ANSWERS):
-            answers = self._askLeague("GET", "/lol-gameflow/v1/gameflow-phase")
+        for attempt in range(LEAGUE_ANSWERS):
+            # One snapshot per attempt. A game can start while a client is silent.
+            current = running((*GAME_PROCESSES, LEAGUE_UX))
+            if any(p.info["name"].lower() != LEAGUE_UX.lower() for p in current):
+                return True
+            answers = self._askLeague(current, "GET", "/lol-gameflow/v1/gameflow-phase")
             if any(answer and answer[1] in BUSY_PHASES for answer in answers):
                 return True
-            if None not in answers:
+            if all(answer and answer[0] == 200 for answer in answers):
                 return False
-            wait(1)
+            if attempt + 1 < LEAGUE_ANSWERS:
+                wait(1)
         raise RiotClientError("silent")
 
     def close(self, wait):
         """Close League and the Riot Client; returns when no process of theirs is left.
         `wait(seconds)` sleeps, and raises when the user stops the switch."""
         names = CLIENT_PROCESSES + LEAGUE_PROCESSES
-        if not running(names):
+        current = running(names)
+        if not current:
             return
-        self._askLeague("POST", "/process-control/v1/process/quit")
+        self._askLeague(current, "POST", "/process-control/v1/process/quit")
         self._ask("POST", "/process-control/v1/process/quit")
         deadline = time.monotonic() + QUIT_TIMEOUT
-        while running(names) and time.monotonic() < deadline:
+        while time.monotonic() < deadline:
+            if not running(names):
+                return
             wait(0.25)
         deadline = time.monotonic() + KILL_TIMEOUT
         reason = None
@@ -266,10 +280,13 @@ class RiotClient:
             logger.error(f"Riot Client not started: {type(e).__name__}", TAG)
             raise RiotClientError("start") from None
 
-    def openLeague(self, exe):
+    def openLeague(self, exe, wait=None):
         answer = self._ask(
             "POST", "/product-launcher/v1/products/league_of_legends/patchlines/live")
-        if answer is None or answer[0] >= 300:
+        # League may have launched while the request timed out.
+        if (answer is None or answer[0] >= 300) and not self.isLeagueRunning():
+            if wait is not None:
+                wait(0)
             self.start(exe)
 
     def windows(self, exe):

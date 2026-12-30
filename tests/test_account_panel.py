@@ -83,9 +83,82 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
     def names(self):
         return [row.nameText.fullText for row in self.panel.rows]
 
+    async def test_last_used_refresh_reads_once_and_reuses_unchanged_rows(self):
+        for i in range(3):
+            self.store.add(Login("saved" + str(i), "synthetic"))
+        with patch.object(self.store, "_load", wraps=self.store._load) as load:
+            self.panel.rebuild()
+            self.assertEqual(load.call_count, 1)
+        before = self.panel.rows[:]
+        self.store.used(self.one, now=12345678)
+        with (patch.object(self.store, "_load", wraps=self.store._load) as load,
+              patch.object(accounts, "_unseal", side_effect=AssertionError("unnecessary decryption"))):
+            self.panel.rebuild()
+            self.assertEqual(load.call_count, 1)
+        self.assertEqual(before, self.panel.rows)
+        self.assertEqual(self.row(self.one).entry["lastUsed"], 12345678)
+        self.assertEqual(self.names()[0], "one")
+
+    async def test_reused_row_updates_identity_rank_and_newly_cached_icon(self):
+        row = self.row(self.one)
+        self.store.identify(self.one, FIRST, "First", "AB")
+        self.store.refresh(FIRST, icon=42, rank=("GOLD", "II"))
+        with patch.object(view, "profileIconPath", return_value=None):
+            self.panel.rebuild()
+        self.assertIs(row, self.row(self.one))
+        self.assertEqual(row.nameText.fullText, "First#AB")
+        self.assertEqual(row.rankLabel.text(), view.rankText(row.entry))
+        with (patch.object(view, "profileIconPath", return_value="available.jpg"),
+              patch.object(row.icon, "setIcon") as replace):
+            self.panel.rebuild()
+            replace.assert_called_once_with("available.jpg")
+        self.store.setLogin(self.one, Login("another", "synthetic"))
+        self.panel.rebuild()
+        self.assertEqual(row.nameText.fullText, "another")
+        self.assertEqual(row.rankLabel.text(), "")
+
+    async def test_success_notifies_discovery_once_and_cancel_does_not(self):
+        opened = []
+        self.panel.leagueOpened.connect(lambda: opened.append(True))
+        for stop in (True, False):
+            self.row(self.one).button.click()
+            await until(self.panel.isBusy)
+            if stop:
+                self.row(self.one).stopButton.click()
+            else:
+                FakeSwitch.last.go.set()
+            await until(lambda: not self.panel.isBusy())
+            self.assertEqual(len(opened), int(not stop))
+
+    async def test_login_reports_only_stages_for_performance_measurement(self):
+        with patch.object(view.perf_log, 'accountStep') as measure:
+            self.row(self.one).button.click()
+            await until(lambda: self.row(self.one).stateText.fullText == "Signing in...")
+            FakeSwitch.last.go.set()
+            await until(lambda: not self.panel.isBusy())
+            self.assertEqual([call.args for call in measure.call_args_list],
+                             [('click',), ('signing',), ('opened',)])
+            measure.reset_mock()
+            self.row(self.one).button.click()
+            await until(lambda: self.row(self.one).stateText.fullText == "Signing in...")
+            self.row(self.one).stopButton.click()
+            await until(lambda: not self.panel.isBusy())
+            self.assertEqual([call.args for call in measure.call_args_list],
+                             [('click',), ('signing',), ('cancelled',)])
+
+    async def test_late_stage_during_cancellation_leaves_cancel_disabled(self):
+        self.row(self.one).button.click()
+        await until(self.panel.isBusy)
+        self.row(self.one).stopButton.click()
+        self.panel._onStage(FakeSwitch.last, account_switch.LEAGUE)
+        self.assertFalse(self.row(self.one).stopButton.isEnabled())
+        await until(lambda: not self.panel.isBusy())
+
     async def test_a_switch_shows_its_steps_and_locks_the_rest(self):
         busy = []
         self.panel.busyChanged.connect(busy.append)
+        first_state = []
+        self.panel.busyChanged.connect(lambda active: first_state.append(self.row(self.one).stateText.fullText))
         self.row(self.one).button.click()
         await until(lambda: self.row(self.one).stateText.fullText == "Signing in...")
         self.assertEqual(FakeSwitch.last.entry, self.one)
@@ -107,6 +180,7 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.names(), ["First#EUW", "Second#NA1"])
         self.assertTrue(self.row(self.two).button.isEnabled() and self.panel.addButton.isEnabled())
         self.assertEqual(busy, [True, False])
+        self.assertEqual(first_state[0], "Checking the client...")
         self.bar.error.assert_not_called()
 
     async def test_cancel(self):
@@ -302,7 +376,8 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
                      "sign-in", "other-account", "same-account", "list", "league", "full",
                      "same-name"):
             self.assertTrue(self.panel.errorText(code))
-        for stage in (account_switch.CLOSING, account_switch.STARTING, account_switch.FILLING,
+        for stage in (account_switch.CHECKING, account_switch.IDENTIFYING,
+                      account_switch.CLOSING, account_switch.STARTING, account_switch.FILLING,
                       account_switch.SIGNING, account_switch.CHECK, account_switch.MANUAL,
                       account_switch.LEAGUE):
             self.assertTrue(self.panel.stageText(stage))
@@ -325,7 +400,8 @@ class AccountPanelLayoutTests(LayoutTestCase):
                 panel.adjustSize()
                 self.app.processEvents()
                 row = panel.rows[0]
-                for stage in (None, account_switch.CLOSING, account_switch.STARTING,
+                for stage in (None, account_switch.CHECKING, account_switch.IDENTIFYING,
+                              account_switch.CLOSING, account_switch.STARTING,
                               account_switch.FILLING, account_switch.SIGNING, account_switch.CHECK,
                               account_switch.MANUAL, account_switch.LEAGUE):
                     panel.switching = row.entryId if stage else None

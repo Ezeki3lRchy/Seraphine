@@ -1351,7 +1351,7 @@ class ClientAbsentSignalTest(unittest.TestCase):
         signalBus.lolClientAbsent.connect(slot, Qt.DirectConnection)
         self.addCleanup(signalBus.lolClientAbsent.disconnect, slot)
         lst = ls.LolProcessExistenceListener(None)
-        stop = mock.patch.object(lst, 'msleep', side_effect=self.Stop)
+        stop = mock.patch.object(lst, '_waitForPoll', side_effect=self.Stop)
         macNames = {99: ls.MAC_GAME_NAME} if gameRunning else {}
         with stop, mock.patch.object(ls, 'getLolClientPids', return_value=[]), \
                 mock.patch.object(ls.ProcessNames, 'scan', return_value=macNames), \

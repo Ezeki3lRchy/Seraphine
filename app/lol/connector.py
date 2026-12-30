@@ -607,7 +607,6 @@ class LolClientConnector(QObject):
             self.stateSemaphore = self.iconSemaphore = self.semaphore
 
         await self.__initSessions()
-        self.__initPlatformInfo()
         await self.__initManager()
         self.hasClientData = True
         self.__initFolder()
@@ -710,6 +709,7 @@ class LolClientConnector(QObject):
             self.__reset()
 
     async def __initSessions(self):
+        self.__initPlatformInfo()
         self.lcuSess = aiohttp.ClientSession(
             base_url=f'https://127.0.0.1:{self.port}',
             auth=aiohttp.BasicAuth('riot', self.token),
@@ -741,7 +741,9 @@ class LolClientConnector(QObject):
             logger.error(
                 "reveal-hidden: riot client port/token not found, feature disabled", TAG)
 
-        if not self.server:
+        # Only Tencent requests use this gateway. Other regions fetch their
+        # match service token on demand via getSGPtokenQuietly().
+        if not self.inTencent:
             return
 
         if self.server.lower() in ('hn1', 'hn10', 'bgp2'):
@@ -794,11 +796,8 @@ class LolClientConnector(QObject):
             items, spells, runes, queues, champions, skins, perks, augments)
 
     def __initPlatformInfo(self):
-        if self.server:
-            platforms = {'tj100', 'hn1', 'cq100',
-                         'gz100', 'nj100', 'hn10', 'tj101', 'bgp2'}
-
-            self.inTencent = self.server.lower() in platforms
+        self.inTencent = (self.server or '').lower() in {
+            'tj100', 'hn1', 'cq100', 'gz100', 'nj100', 'hn10', 'tj101', 'bgp2'}
 
     async def __initRuneStyle(self):
         res = {}

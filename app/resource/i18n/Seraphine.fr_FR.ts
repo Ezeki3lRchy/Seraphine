@@ -74,6 +74,14 @@
         <translation>Dernière utilisation : {0}</translation>
     </message>
     <message>
+        <source>Checking the client...</source>
+        <translation>Vérification du client…</translation>
+    </message>
+    <message>
+        <source>Confirming the account...</source>
+        <translation>Vérification du compte…</translation>
+    </message>
+    <message>
         <source>Closing the client...</source>
         <translation>Fermeture du client...</translation>
     </message>

@@ -232,6 +232,20 @@ class ReportTest(unittest.TestCase):
                           for s in pr.analyse([self.path])['sessions']],
                          [(1.0, 'NA1', False, 20.0), (21.0, None, False, None)])
 
+    def test_login_milestones_are_relative_to_each_click_within_its_file(self):
+        def step(t, stage):
+            return {'t': t, 'kind': 'login', 'stage': stage}
+
+        a = self.write('a.jsonl', [step(2, 'click'), step(2.75, 'starting'), step(6, 'opened'),
+                                   step(8, 'click'), step(8.25, 'cancelled'), step(9, 'click')])
+        b = self.write('b.jsonl', [step(.2, 'league'), step(.5, 'click'), step(.6, 'failed')])
+        result = pr.analyse([a, b])
+        self.assertEqual([(row['stage'], row['elapsed']) for row in result['logins']],
+                         [('click', 0), ('starting', .75), ('opened', 4), ('click', 0),
+                          ('cancelled', .25), ('click', 0), ('click', 0), ('failed', .1)])
+        self.assertIn('== account login', pr.render(result))
+        self.assertNotIn('== account login', pr.render(pr.analyse([self.path])))
+
     def test_several_files_add_up(self):
         second = self.write('perf-20261209-230000.jsonl', FILE)
         result = pr.analyse([self.path, second])

@@ -123,6 +123,8 @@ class OffTest(unittest.TestCase):
         self.assertIsNone(perf_log.start())
         self.assertFalse(perf_log.enabled())
         self.assertIsNone(perf_log.traceConfigs('lcu'))
+        perf_log.accountStep('click')
+        perf_log.accountStep('opened')
 
         fake = FakeConnector()
         perf_log.ws('/lol-gameflow/v1/gameflow-phase', 'Update')
@@ -154,6 +156,13 @@ class OffTest(unittest.TestCase):
 
 
 class HeaderTest(PerfMixin, unittest.TestCase):
+
+    def test_login_timings_only_accept_known_stage_labels(self):
+        for value in ('click', 'starting', PUUID, 'username', 'secret', 'other-account', 'opened'):
+            perf_log.accountStep(value)
+        rows = self.records('login')
+        self.assertEqual([r['stage'] for r in rows], ['click', 'starting', 'opened'])
+        self.assertTrue(all(set(r) == {'kind', 'stage', 't'} for r in rows))
 
     def test_header_is_the_first_line(self):
         header = readRecords(self.path)[0]

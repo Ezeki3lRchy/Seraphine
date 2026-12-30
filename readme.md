@@ -118,7 +118,9 @@ It works with the Riot Client, so not with the servers run by Tencent.
 
 1. Click **Add account → Enter user name and password**, or sign in in the Riot Client yourself with **Stay signed in** ticked and choose **Take the account that is signed in now**.
 2. Click **Log in** next to an account.
-   Seraphine closes the client, starts the Riot Client with that account and opens League.
+   Seraphine checks the client first. If the selected account is already signed in, it opens League without restarting Riot Client.
+   To switch accounts, it closes the previous client and starts Riot Client with the selected account.
+   The row shows the current step. While Seraphine confirms the account, it gives Riot Client time to open League automatically.
 
 The first time, Seraphine puts the user name and password into the Riot Client's login page and ticks **Stay signed in**.
 After that it brings back the saved sign-in, and needs the password only when Riot has ended that sign-in.

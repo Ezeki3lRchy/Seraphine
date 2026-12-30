@@ -1,6 +1,6 @@
 """LolProcessExistenceListener: one failed poll must not end the thread (client start /
 end / change would never be detected again), and a persistent failure must not flood the
-log. run() is called directly on this thread (the QThread is never started); msleep is
+log. run() is called directly on this thread (the QThread is never started); the wait is
 replaced to count iterations and stop the loop. No process is inspected (the
 process scans and the connected-client check are replaced too).
 """
@@ -20,17 +20,52 @@ class StopLoop(BaseException):
 
 class ListenerSurvivesTest(unittest.TestCase):
 
+    def test_login_wakes_the_listener_once_without_delaying_the_regular_poll(self):
+        listener = listener_module.LolProcessExistenceListener(None)
+        now = [0.0]
+        waits, scans = [], []
+        def wait(seconds):
+            waits.append(round(seconds, 3))
+            if len(waits) == 1:
+                now[0] += .4
+                return True
+            if len(waits) == 3:
+                raise StopLoop()
+            now[0] += seconds
+            return False
+
+        def clients():
+            scans.append(now[0])
+            return [73] if len(scans) == 3 else []
+
+        with (mock.patch.object(listener_module.time, 'perf_counter', side_effect=lambda: now[0]),
+              mock.patch.object(listener_module, 'signalBus') as bus,
+              mock.patch.object(listener._scanRequested, 'wait', side_effect=wait),
+              self.assertRaises(StopLoop)):
+            listener._LolProcessExistenceListener__loop(clients, lambda: False)
+        self.assertEqual(waits, [1.5, 1.1, 1.5])
+        self.assertEqual(scans, [0, .4, 1.5])
+        bus.lolClientStarted.emit.assert_called_once_with(73)
+
+    def test_duplicate_login_hints_coalesce_and_do_not_claim_a_client(self):
+        listener = listener_module.LolProcessExistenceListener(None)
+        listener.requestScan()
+        listener.requestScan()
+        self.assertTrue(listener._waitForPoll(0))
+        self.assertFalse(listener._waitForPoll(0))
+        self.assertEqual(listener.runningPid, 0)
+
     def runPolls(self, pids, polls, mac=False, clock=None):
         """pids: (poll index) -> list, or raises; runs `polls` iterations"""
         listener = listener_module.LolProcessExistenceListener(None)
         sleeps = []
 
-        def msleep(ms):
+        def wait(ms):
             sleeps.append(ms)
             if len(sleeps) >= polls:
                 raise StopLoop()
 
-        listener.msleep = msleep
+        listener._waitForPoll = wait
         calls = []
 
         def getPids(*args):

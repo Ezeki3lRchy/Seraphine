@@ -23,6 +23,7 @@ opened, time.monotonic) and "kind"; durations are measured with time.perf_counte
               own requests)
   ws          a websocket event the connector dispatched: uri (the subscription's), type
   phase       a gameflow phase
+  login       one fixed step of a My accounts login, without any account or client data
   connect     the connector started: server, cn; disconnect: it closed after a connect
   look        the user looks at a screen or stops: what (start, page, activate, deactivate,
               app-active, app-inactive, show, hide, click, load: the page starts loading a
@@ -363,6 +364,13 @@ def _requestDone(ctx, status, err):
 
 
 # ---- client events --------------------------------------------------------------------------
+
+def accountStep(stage):
+    """Record only a fixed step label, never an account, response or error text."""
+    if _run is not None and stage in ('click', 'closing', 'starting', 'filling', 'signing', 'check',
+                                      'manual', 'identifying', 'league', 'opened', 'failed', 'cancelled'):
+        _write('login', {'stage': stage})
+
 
 def ws(uri, eventType):
     """A websocket event the connector dispatched (its subscription's uri; nothing of the

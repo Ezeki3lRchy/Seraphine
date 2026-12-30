@@ -624,6 +624,39 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
         self.fake._MainWindow__unlockInterface.assert_called_once()
         self.ended.assert_not_awaited()
 
+    async def test_a_slow_avatar_does_not_hold_back_the_client_controls(self):
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        async def avatar():
+            entered.set()
+            await release.wait()
+
+        self.fake._MainWindow__updateAvatarIconName = avatar
+        task = self.started()
+        try:
+            await asyncio.wait_for(entered.wait(), 10)
+            self.fake.startInterface.hideLoadingPage.assert_called_once()
+            self.fake._MainWindow__unlockInterface.assert_called_once()
+            self.fake._MainWindow__syncUpdaterGameStatus.assert_called_once_with('ChampSelect')
+            self.fake._gameStatusSeq += 1
+        finally:
+            release.set()
+            await task
+        self.statusChanged.assert_not_awaited()
+
+    async def test_previous_accounts_avatar_cannot_replace_the_current_one(self):
+        self.fake.currentSummoner = {'profileIconId': 17, 'gameName': 'Old'}
+        self.fake.avatarWidget = mock.Mock()
+        self.conn.server = 'NA1'
+
+        async def icon(_):
+            self.fake.currentSummoner = {'profileIconId': 1, 'gameName': 'Current'}
+            return 'app/resource/images/game.png'
+
+        self.conn.getProfileIcon = icon
+        await self.mw.MainWindow._MainWindow__updateAvatarIconName(self.fake)
+        self.fake.avatarWidget.repaint.assert_not_called()
+
     async def test_only_a_confirmed_idle_answer_qualifies_for_an_invitation(self):
         from app.lol.connector import connector
 

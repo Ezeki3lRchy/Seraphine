@@ -1,3 +1,4 @@
+import threading
 import time
 
 import psutil
@@ -81,6 +82,7 @@ class LolProcessExistenceListener(QThread):
         self._client = None
         self._names = ProcessNames()
         self._lastNames = {}
+        self._scanRequested = threading.Event()
 
         super().__init__(parent)
 
@@ -139,10 +141,21 @@ class LolProcessExistenceListener(QThread):
             self._client = clientProcess(pid)
         return self._client is not None and self._client.is_running()
 
+    def requestScan(self):
+        """Wake the existing listener once when a login has launched League."""
+        self._scanRequested.set()
+
+    def _waitForPoll(self, ms):
+        if self._scanRequested.wait(ms / 1000):
+            self._scanRequested.clear()
+            return True
+        return False
+
     def __loop(self, clientPids, gameRunning):
         """clientPids() -> pids of the running clients; gameRunning() -> whether the game
         process runs (asked after clientPids, in the same poll)"""
         firstPass = True
+        nextPoll = None
         while True:
             try:
                 if not self.__clientStillRunning():
@@ -151,7 +164,15 @@ class LolProcessExistenceListener(QThread):
             except Exception as e:
                 self.__iterationFailed(e)
 
-            self.msleep(POLL_MS)
+            # A launch hint can precede LeagueClientUx. An early scan must
+            # not move the next regular poll later if the UX is not ready.
+            if nextPoll is None:
+                nextPoll = time.perf_counter() + POLL_MS / 1000
+                delay = POLL_MS
+            else:
+                delay = max(0, (nextPoll - time.perf_counter()) * 1000)
+            if not self._waitForPoll(delay):
+                nextPoll = None
 
     def __poll(self, clientPids, gameRunning, firstPass):
         # 取一下当前运行中的所有客户端 pid

@@ -20,6 +20,8 @@ from app.lol.riot_client import SIGNED_IN, SIGNED_OUT, RiotClientError, signInOw
 TAG = "AccountSwitch"
 
 # stages, for the progress text
+CHECKING = "checking"  # before closing anything
+IDENTIFYING = "identifying"  # signed in, waiting for an account ID
 CLOSING = "closing"    # League and the Riot Client
 STARTING = "starting"  # the Riot Client
 FILLING = "filling"    # the login page
@@ -86,6 +88,7 @@ class AccountSwitch:
             raise SwitchError("list") from None
 
     def _run(self, entry_id):
+        self._wait(0)
         account = self._store.find(entry_id)
         if account is None:
             raise SwitchError("gone")
@@ -93,23 +96,29 @@ class AccountSwitch:
         if self._client.isBusy(self._wait):
             raise SwitchError("busy")
 
-        already = (self._client.signIn() == SIGNED_IN and account["puuid"] is not None
-                   and self._client.account()[0] == account["puuid"])
+        already = (account["puuid"] is not None and self._client.signIn() == SIGNED_IN
+                   and self._client.accountId() == account["puuid"])
+        launch_after = self._clock()
         if not already:
             self._wait(0)
             self._report(CLOSING)
             self._client.close(self._wait)
+            self._wait(0)
             restored = self._exchangeSignIn(account)
             self._wait(0)
             self._report(STARTING)
             self._client.start(exe)
             self._signIn(exe, entry_id, restored)
+            # Riot can already be launching League while it supplies the
+            # account details. Give it the full grace period only once.
+            launch_after = self._clock() + LEAGUE_SETTLE
             self._identify(entry_id, account["puuid"])
+        self._wait(0)
         try:
             self._store.used(entry_id)
         except OSError as e:  # only the time shown in the list
             logger.warning(f"last use not saved: {type(e).__name__}", TAG)
-        self._openLeague(exe, settle=0 if already else LEAGUE_SETTLE)
+        self._openLeague(exe, launch_after)
         return already
 
     def _exchangeSignIn(self, account):
@@ -188,13 +197,18 @@ class AccountSwitch:
 
     def _identify(self, entry_id, expected):
         begin = self._clock()
+        waiting = False
         while True:
             puuid, name, tag = self._client.account()
+            self._wait(0)
             if puuid is not None:
                 break
             if self._clock() - begin >= IDENTITY_TIMEOUT:
                 logger.warning("the client does not say who signed in", TAG)
                 return
+            if not waiting:
+                self._report(IDENTIFYING)
+                waiting = True
             self._wait(POLL)
         if expected is not None and puuid != expected:
             raise SwitchError("other-account")
@@ -203,22 +217,25 @@ class AccountSwitch:
         except AccountError:
             raise SwitchError("same-account") from None
 
-    def _leagueOpens(self, timeout):
-        begin = self._clock()
-        while not self._client.isLeagueRunning():
-            if self._clock() - begin >= timeout:
-                return False
-            self._wait(POLL)
-        return True
-
-    def _openLeague(self, exe, settle):
+    def _openLeague(self, exe, launch_after):
+        self._wait(0)
         if self._client.isLeagueRunning():
             return
         self._report(LEAGUE)
-        if self._leagueOpens(settle):
-            return
-        for _ in range(LEAGUE_ATTEMPTS):
-            self._client.openLeague(exe)
-            if self._leagueOpens(LEAGUE_TIMEOUT):
+        attempts = 0
+        while True:
+            remaining = launch_after - self._clock()
+            if remaining > 0:
+                # Split only the first half-second after an explicit launch.
+                # The extra check replaces the old duplicate preflight scan.
+                early = attempts == 1 and remaining > LEAGUE_TIMEOUT - POLL
+                self._wait(min(POLL / 2 if early else POLL, remaining))
+            elif attempts < LEAGUE_ATTEMPTS:
+                self._wait(0)
+                self._client.openLeague(exe, self._wait)
+                attempts += 1
+                launch_after = self._clock() + LEAGUE_TIMEOUT
+            else:
+                raise SwitchError("league")
+            if self._client.isLeagueRunning():
                 return
-        raise SwitchError("league")

@@ -97,6 +97,15 @@ def _isNamed(account, username):
     return login is not None and login.username.casefold() == username.casefold()
 
 
+def displayUsername(entry):
+    """Fallback label for an entry already read by entries(). Never retain the Login."""
+    try:
+        login = _login(entry)
+    except AccountError:
+        return ""
+    return login.username if login else ""
+
+
 class AccountStore:
     """Every method can raise OSError when a file cannot be read or written."""
 

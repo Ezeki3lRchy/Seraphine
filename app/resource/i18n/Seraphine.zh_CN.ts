@@ -74,6 +74,14 @@
         <translation>上次使用：{0}</translation>
     </message>
     <message>
+        <source>Checking the client...</source>
+        <translation>正在检查客户端…</translation>
+    </message>
+    <message>
+        <source>Confirming the account...</source>
+        <translation>正在确认登录账号…</translation>
+    </message>
+    <message>
         <source>Closing the client...</source>
         <translation>正在关闭客户端…</translation>
     </message>

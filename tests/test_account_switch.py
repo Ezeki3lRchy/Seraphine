@@ -47,6 +47,9 @@ class FakeClient:
     def account(self):
         return self.puuid, *self.names.get(self.puuid, ("", ""))
 
+    def accountId(self):
+        return self.puuid
+
     def close(self, wait):
         wait(1)
         self.log.append("close")
@@ -58,7 +61,7 @@ class FakeClient:
         owner = signInOwner(self.file) if self.file else None
         self.puuid = owner if owner in self.valid else None
 
-    def openLeague(self, exe):
+    def openLeague(self, exe, wait):
         self.log.append("league")
         self.league = self.leagueOpens
 
@@ -154,6 +157,101 @@ class AccountSwitchTests(unittest.TestCase):
         self.client.league = False
         self.assertTrue(self.switch(self.one))
         self.assertEqual(self.client.log, ["league"])
+
+    def test_already_signed_in_does_not_need_a_display_name_lookup(self):
+        self.store.identify(self.one, FIRST, "First", "NA1")
+        self.client.open, self.client.puuid = True, FIRST
+        with patch.object(self.client, "account", side_effect=AssertionError("redundant alias lookup")):
+            self.assertTrue(self.switch(self.one))
+        self.assertEqual(self.client.log, ["league"])
+
+    def test_new_entry_does_not_query_the_old_login_before_closing(self):
+        original = self.client.signIn
+
+        def check():
+            self.assertIn("start", self.client.log)
+            return original()
+
+        self.client.signIn = check
+        self.switch(self.one)
+        self.assertEqual(self.client.puuid, FIRST)
+
+    def test_identity_lookup_overlaps_the_full_auto_launch_window(self):
+        self.store.identify(self.one, FIRST)
+        self.client.file = signInFile(FIRST)
+        times = {}
+        original = self.client.openLeague
+
+        def identify():
+            times.setdefault('signed_in', self.now)
+            return (FIRST, "First", "NA1") if self.now - times['signed_in'] >= 2 else (None, "", "")
+
+        def launch(exe, wait):
+            times['launch'] = self.now
+            original(exe, wait)
+
+        self.client.account = identify
+        self.client.openLeague = launch
+        self.switch(self.one)
+        self.assertAlmostEqual(times['launch'] - times['signed_in'], 4)
+        self.assertEqual(self.client.log.count('league'), 1)
+        self.assertEqual(self.stages.count(flow.IDENTIFYING), 1)
+
+    def test_cancel_during_shutdown_leaves_the_sign_in_file_alone(self):
+        self.client.close = lambda wait: self.current.stop()
+        self.client.readSignIn = Mock(side_effect=AssertionError("already cancelled"))
+        with self.assertRaises(SwitchStopped):
+            self.switch(self.one)
+        self.assertEqual(self.client.log, [])
+
+    def test_launch_acknowledgement_gets_a_prompt_recheck_without_faster_idle_polling(self):
+        self.store.identify(self.one, FIRST)
+        self.client.open, self.client.puuid = True, FIRST
+        self.client.openLeague = lambda exe, wait: self.after.update({
+            self.now + .1: lambda: setattr(self.client, "league", True)})
+        self.assertTrue(self.switch(self.one))
+        self.assertLessEqual(self.now, .25)
+        self.assertEqual(flow.POLL, .5)
+
+    def test_auto_launch_at_the_end_of_the_window_wins_even_with_a_slow_identity(self):
+        self.store.identify(self.one, FIRST)
+        self.client.file = signInFile(FIRST)
+
+        def identify():
+            self.after[self.now + 3.99] = lambda: setattr(self.client, "league", True)
+            self.current._wait(1.23)
+            return FIRST, "First", "NA1"
+
+        self.client.account = identify
+        self.switch(self.one)
+        self.assertEqual(self.client.log, ["close", "start"])
+
+    def test_cancelling_during_identity_does_not_launch_even_after_the_deadline(self):
+        self.client.file = signInFile(FIRST)
+        self.store.identify(self.one, FIRST)
+
+        def identify():
+            self.now += 5
+            self.current.stop()
+            return FIRST, "", ""
+
+        self.client.account = identify
+        with self.assertRaises(SwitchStopped):
+            self.switch(self.one)
+        self.assertEqual(self.client.log, ["close", "start"])
+        self.assertFalse(self.store.find(self.one)["lastUsed"])
+
+    def test_slow_identity_mismatch_still_blocks_league_after_the_deadline(self):
+        self.client.file = signInFile(FIRST)
+        self.store.identify(self.one, FIRST)
+
+        def identify():
+            self.now += 6
+            return SECOND, "", ""
+
+        self.client.account = identify
+        self.fails("other-account", self.one)
+        self.assertEqual(self.client.log, ["close", "start"])
 
     def test_a_refused_sign_in_falls_back_to_the_password(self):
         self.switch(self.one)

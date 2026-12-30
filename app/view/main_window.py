@@ -202,6 +202,7 @@ class MainWindow(FluentWindow):
         # pid -> consecutive failed start-ups of that client (see __onClientStartFailed)
         self._clientStartFailures = {}
         self.processListener = LolProcessExistenceListener(self)
+        self.startInterface.accountPanel.leagueOpened.connect(self.processListener.requestScan)
         self.checkUpdateThread = StoppableThread(
             target=self.checkUpdate, parent=self)
         self.manualCheckThread = None
@@ -1350,8 +1351,8 @@ class MainWindow(FluentWindow):
         if started is None:
             return
 
-        championsInit, status, statusSeq = started
-        await championsInit
+        startupAssets, status, statusSeq = started
+        await startupAssets
         # The download above can be slow: a websocket event that arrived meanwhile is newer
         # than the status fetched before it, and replaying that would supersede it
         if self._gameStatusSeq != statusSeq:
@@ -1399,7 +1400,7 @@ class MainWindow(FluentWindow):
         """
         The start-up steps, up to unlocking the interface. Returns None when the connector
         did not start (the listener retries), else what __onLolClientStarted finishes with:
-        (championsInit, status, statusSeq)
+        (startupAssets, status, statusSeq)
         """
         logger.info(f"League of Legends client started: {pid}", TAG)
         # game state unknown until fetched below: no update download / prompt meanwhile
@@ -1416,7 +1417,6 @@ class MainWindow(FluentWindow):
         self.isClientProcessRunning = True
 
         await self.__changeCareerToCurrentSummoner()
-        await self.__updateAvatarIconName()
 
         self.startInterface.hideLoadingPage()
 
@@ -1433,8 +1433,6 @@ class MainWindow(FluentWindow):
 
         # the connected client's own folder: cfg.lolFolder[0] may be another install
         self.gameSettingsInterface.setClient(folder)
-
-        championsInit = asyncio.create_task(ChampionAlias.checkAndUpdate())
 
         asyncio.create_task(self.opggWindow.initWindow())
         self.opggWindow.setHomeInterfaceEnabled(False)
@@ -1466,7 +1464,10 @@ class MainWindow(FluentWindow):
         # ---- 240413 ---- By Hpero4
 
         self.__unlockInterface()
-        return championsInit, status, statusSeq
+        # Neither the sidebar picture nor champion aliases should hold the
+        # controls or the initial game-state check behind a cold icon cache.
+        assets = asyncio.gather(ChampionAlias.checkAndUpdate(), self.__updateAvatarIconName())
+        return assets, status, statusSeq
 
     async def __startConnector(self, pid):
         try:
@@ -1532,12 +1533,14 @@ class MainWindow(FluentWindow):
         self.__lockInterface()
 
     async def __updateAvatarIconName(self):
-        if self.currentSummoner:
+        summoner = self.currentSummoner
+        if summoner:
             try:
-                iconId = self.currentSummoner['profileIconId']
+                iconId = summoner['profileIconId']
                 icon = await connector.getProfileIcon(iconId)
-                name = (self.currentSummoner.get("gameName")
-                        or self.currentSummoner['displayName'])
+                if self.currentSummoner is not summoner:
+                    return
+                name = summoner.get("gameName") or summoner['displayName']
 
                 server = SERVERS_NAME.get(connector.server) or connector.server
                 name += self.tr(" (") + server + self.tr(")")
@@ -1556,6 +1559,8 @@ class MainWindow(FluentWindow):
                 raise
             except BaseException as e:  # the app's own exceptions (app/lol/exceptions.py) subclass BaseException
                 # the type only: an aiohttp error's repr carries the request headers
+                if self.currentSummoner is not summoner:
+                    return
                 logger.warning(f"avatar: profile icon / name failed: {type(e).__name__}", TAG)
                 icon = "app/resource/images/game.png"
                 name = self.tr("Start LOL")

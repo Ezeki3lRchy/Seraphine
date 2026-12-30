@@ -35,6 +35,7 @@ shared infrastructure (`common/`), and static assets (`resource/`).
 - A line never holds a request path, query string, puuid, summoner id, game id, Riot ID or name: a request is written as its endpoint class from `perf_log.CLASSES` (add a pattern when the connector calls a new endpoint family), and the probe writes key names only.
 - The probe looks up the match server and the token once, then asks Riot's match server for up to 4 other allies' latest 11 games at the same time, once per champ select, outside China and never in a game, and stops for the rest of the run as soon as a 403 or 429 arrives, also when a game start cancels the rest of the group.
 - `python tools/perf_report.py [--events] <perf-*.jsonl> ...` summarises the files; the tests are `tests/test_perf_log.py` and `tests/test_perf_report.py`.
+- The My accounts login markers contain only fixed stage names. The report measures elapsed seconds from each click. `opened` means the League process was detected. Client connection and the first visible Career data have separate events.
 
 ### Request slots
 - Every `@retry` call in `lol/connector.py` waits on the semaphore of its `lane`: `history` (the default, `connector.semaphore`, sized by `cfg.apiConcurrencyNumber`), `state` (champ-select actions and client-state reads such as `selectChampion`, `acceptMatchMaking`, `getChampSelectSession`) on `connector.stateSemaphore`, and `icon` (the icon and splash getters) on `connector.iconSemaphore`; the `*Quietly` methods and the match server lookups use `connector.semaphore` directly.

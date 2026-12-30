@@ -403,6 +403,43 @@ class SessionTest(_ConnectorCase):
         self.assertEqual(self._with_init(body, server=None), (None, None))
         self.assertEqual(len(self.created), 1)  # the LCU session only
 
+    def test_riot_login_skips_the_tencent_session_but_match_history_can_still_start(self):
+        async def body():
+            self.assertIsNone(connector.sgpSess)
+            self.assertIsNone(connector.sgpToken)
+            self.assertEqual(self.fake.paths(), [])
+            self.assertEqual(await connector.getSGPtokenQuietly(), SGP_TOKEN)
+            self.assertEqual(await connector.getSGPtokenQuietly(), SGP_TOKEN)
+
+        self._with_init(body, server="NA1", rc=(4321, "rc-token"))
+        self.assertEqual(self.created, ["https://127.0.0.1:12345", "https://127.0.0.1:4321"])
+        self.assertEqual(self.fake.paths(), ["/entitlements/v1/token"])
+
+    def test_real_start_uses_the_current_platform_before_initializing_sessions(self):
+        async def run():
+            for region, needs_gateway in (("NA1", False), ("HN1", True), ("EUW1", False)):
+                patches = self._init(server=region)
+                connector.inTencent = not needs_gateway  # no dependence on a previous connection
+                self.fake.seen.clear()
+                for p in patches:
+                    p.start()
+                try:
+                    with (mock.patch.object(connector_module, "getPortTokenServer",
+                                            return_value=(12345, LCU_TOKEN, region)),
+                          mock.patch.object(connector, "_LolClientConnector__initManager"),
+                          mock.patch.object(connector, "_LolClientConnector__initFolder"),
+                          mock.patch.object(connector, "_LolClientConnector__runListener"),
+                          mock.patch.object(connector, "_LolClientConnector__initRuneStyle")):
+                        await connector.start(1)
+                    self.assertIs(connector.inTencent, needs_gateway)
+                    self.assertEqual(connector.sgpSess is not None, needs_gateway)
+                    self.assertEqual(self.fake.paths(), ["/entitlements/v1/token"] if needs_gateway else [])
+                finally:
+                    await connector.close()
+                    for p in reversed(patches):
+                        p.stop()
+        asyncio.run(run())
+
     def test_riot_client_session_only_when_discovered(self):
         async def body():
             s = connector.rcSess
