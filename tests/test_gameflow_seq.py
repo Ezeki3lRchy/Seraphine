@@ -702,6 +702,19 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
         await self.mw.MainWindow._MainWindow__updateAvatarIconName(self.fake)
         self.fake.avatarWidget.repaint.assert_not_called()
 
+    async def test_failed_login_avatar_does_not_touch_a_now_private_sidebar(self):
+        self.fake.currentSummoner = {'profileIconId': 17, 'gameName': 'Old'}
+        self.fake.avatarWidget = mock.Mock()
+        with mock.patch.object(self.mw.cfg, 'get', return_value=False) as privacy:
+            async def delayed_failure(_):
+                privacy.return_value = True
+                raise OSError("icon unavailable")
+
+            self.conn.getProfileIcon = delayed_failure
+            await self.mw.MainWindow._MainWindow__updateAvatarIconName(self.fake)
+        self.fake.avatarWidget.setToolTip.assert_not_called()
+        self.fake.avatarWidget.repaint.assert_not_called()
+
     async def test_only_a_confirmed_idle_answer_qualifies_for_an_invitation(self):
         from app.lol.connector import connector
 
