@@ -6,6 +6,11 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.57
+- On **Game Information → Enemy** or **Ally**, click the jungler’s **Jungle routes** card to compare opening camps, review the first 14 minutes of each game and see when their team took objectives.
+- The **Objectives** legend now wraps in narrow windows and with larger fonts. Each symbol stays beside its label, leaving the timeline and game list usable.
+- The report uses completed matches. The 1:00 position suggests a starting camp, and dashed lines show the order of position samples.
+
 ### v1.4.56
 - **Career → Advanced filters** combines results, roles and champions and lets you exclude matches.
   In a match timeline, choose **Review kills** for participants, location and damage when recorded.
