@@ -16,6 +16,8 @@ class SignalBus(QObject):
     # connector:
     lcuApiExceptionRaised = Signal(str, BaseException)
     currentSummonerProfileChanged = Signal(dict)
+    clientPlatformReady = Signal()
+    initialGameStatus = Signal(object)  # None means the first phase could not be confirmed
     gameStatusChanged = Signal(str)
     champSelectChanged = Signal(dict)
     lobbyChanged = Signal(dict)

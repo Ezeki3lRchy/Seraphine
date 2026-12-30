@@ -729,6 +729,20 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
                                  [mock.call('None'), mock.call('None')])
                 self.assertEqual(self.hooked, [])
 
+    async def test_initial_phase_before_unlock_preserves_unknown_and_idle(self):
+        announced = []
+
+        def receive(phase):
+            announced.append((phase, self.fake._MainWindow__unlockInterface.called))
+
+        self.mw.signalBus.initialGameStatus.connect(receive)
+        self.addCleanup(self.mw.signalBus.initialGameStatus.disconnect, receive)
+        for phase in (None, 'None', 'InProgress'):
+            self.fake._MainWindow__unlockInterface.reset_mock()
+            self.conn.getGameStatus.return_value = phase
+            await self.started()
+        self.assertEqual(announced, [(None, False), ('None', False), ('InProgress', False)])
+
     async def test_live_phase_during_startup_wins_over_an_unavailable_phase(self):
         self.conn.getGameStatus.return_value = None
         self.aliasGate.clear()
@@ -747,6 +761,9 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_live_game_during_install_folder_read_wins_over_earlier_lobby(self):
         ready, release = asyncio.Event(), asyncio.Event()
+        announced = []
+        self.mw.signalBus.initialGameStatus.connect(announced.append)
+        self.addCleanup(self.mw.signalBus.initialGameStatus.disconnect, announced.append)
 
         async def status(*, fallback):
             self.assertIsNone(fallback)
@@ -765,6 +782,7 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
         self.fake._gameStatus = 'InProgress'
         release.set()
         await start
+        self.assertEqual(announced, [])
         self.fake._MainWindow__syncUpdaterGameStatus.assert_not_called()
         self.statusChanged.assert_not_awaited()
         self.fake._MainWindow__unlockInterface.assert_called_once()

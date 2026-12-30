@@ -6,6 +6,12 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.55
+- Open **Saved players → Graph** to see who played on the same team in at least two matches.
+  Select a player or a link and compare **Matches together** with **Days together**.
+- The graph checks up to 20 recent matches per saved player on the connected server and keeps the team records locally for offline viewing.
+  Leaving the graph stops the check, and removing a saved player deletes their own sample.
+
 ### v1.4.54
 - In **Game Information → Enemy** or **Ally**, click the jungler’s **Jungle routes** card to explore their recent games. Filter by side, champion and estimated opening camp, then select an area or a game number.
 - **By game** shows the first 14 minutes of position samples, kills and assists. Dashed lines connect consecutive samples. Gaps and returns to base break the line. An uncertain starting camp stays unknown.

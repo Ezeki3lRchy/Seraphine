@@ -5735,6 +5735,14 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>SavedPlayersInterface</name>
     <message>
+        <source>List</source>
+        <translation>목록</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>관계도</translation>
+    </message>
+    <message>
         <source>Saved players</source>
         <translation>저장한 플레이어</translation>
     </message>
@@ -6389,6 +6397,173 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Loser</source>
         <translation>패배</translation>
+    </message>
+</context>
+<context>
+    <name>TeammateGraphPanel</name>
+    <message>
+        <source>Player %1</source>
+        <translation>플레이어 %1</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>서버</translation>
+    </message>
+    <message>
+        <source>Saved players</source>
+        <translation>저장한 플레이어</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>새로고침</translation>
+    </message>
+    <message>
+        <source>Check the last 20 matches of each saved player on this server.</source>
+        <translation>이 서버에 저장한 각 플레이어의 최근 20경기를 확인합니다.</translation>
+    </message>
+    <message>
+        <source>Matches together</source>
+        <translation>함께한 경기</translation>
+    </message>
+    <message>
+        <source>Days together</source>
+        <translation>함께한 일수</translation>
+    </message>
+    <message>
+        <source>Career</source>
+        <translation>전적</translation>
+    </message>
+    <message>
+        <source>Frequent teammates</source>
+        <translation>자주 함께한 팀원</translation>
+    </message>
+    <message>
+        <source>Teammate</source>
+        <translation>팀원</translation>
+    </message>
+    <message>
+        <source>Matches</source>
+        <translation>경기</translation>
+    </message>
+    <message>
+        <source>Days</source>
+        <translation>일수</translation>
+    </message>
+    <message>
+        <source>Refresh stopped. Showing the matches already loaded.</source>
+        <translation>새로고침을 중지했습니다. 이미 불러온 경기를 표시합니다.</translation>
+    </message>
+    <message>
+        <source>Loading saved matches…</source>
+        <translation>저장된 경기 불러오는 중…</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>중지</translation>
+    </message>
+    <message>
+        <source>Stop loading more matches</source>
+        <translation>경기 불러오기 중지</translation>
+    </message>
+    <message>
+        <source>Checking saved players · %1 of %2</source>
+        <translation>저장한 플레이어 확인 중 · %1 / %2</translation>
+    </message>
+    <message>
+        <source>Refresh paused during queue, champion select and play.</source>
+        <translation>대기열, 챔피언 선택 및 게임 중에는 새로고침을 일시 중지합니다.</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>오프라인</translation>
+    </message>
+    <message>
+        <source>Updated %1</source>
+        <translation>업데이트 %1</translation>
+    </message>
+    <message>
+        <source>Some histories are incomplete.</source>
+        <translation>일부 전적이 누락되었습니다.</translation>
+    </message>
+    <message>
+        <source>1 match</source>
+        <translation>1경기</translation>
+    </message>
+    <message>
+        <source>%1 matches</source>
+        <translation>%1경기</translation>
+    </message>
+    <message>
+        <source>Save a player on Career or Search to start a graph.</source>
+        <translation>전적이나 검색에서 플레이어를 저장하면 관계도를 볼 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Connect the League client to load your first matches.</source>
+        <translation>처음 경기를 불러오려면 리그 클라이언트에 연결하세요.</translation>
+    </message>
+    <message>
+        <source>No saved players on this server.</source>
+        <translation>이 서버에 저장한 플레이어가 없습니다.</translation>
+    </message>
+    <message>
+        <source>Looking for repeat teammates…</source>
+        <translation>여러 번 함께한 팀원을 찾는 중…</translation>
+    </message>
+    <message>
+        <source>No usable team records yet. Refresh with the League client connected.</source>
+        <translation>확인할 수 있는 팀 기록이 없습니다. 리그 클라이언트에 연결한 뒤 새로고침하세요.</translation>
+    </message>
+    <message>
+        <source>No repeat teammates found for this player.</source>
+        <translation>이 플레이어와 두 번 이상 같은 팀이 된 팀원이 없습니다.</translation>
+    </message>
+    <message>
+        <source>No pair has played on the same team twice in these matches.</source>
+        <translation>이 경기들에서 두 번 이상 같은 팀이 된 조합이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Seen in %1 matches</source>
+        <translation>%1경기에 등장</translation>
+    </message>
+    <message>
+        <source>Thicker lines mean more days together</source>
+        <translation>선이 굵을수록 함께한 날이 많습니다</translation>
+    </message>
+    <message>
+        <source>Thicker lines mean more matches together</source>
+        <translation>선이 굵을수록 함께한 경기가 많습니다</translation>
+    </message>
+    <message>
+        <source>★ Saved   ·   %1   ·   At least 2 matches</source>
+        <translation>★ 저장됨   ·   %1   ·   최소 2경기</translation>
+    </message>
+    <message>
+        <source>Showing %1 of %2 links</source>
+        <translation>연결 %2개 중 %1개 표시</translation>
+    </message>
+    <message>
+        <source>%1 matches · 1 day</source>
+        <translation>%1경기 · 1일</translation>
+    </message>
+    <message>
+        <source>%1 matches · %2 days</source>
+        <translation>%1경기 · %2일</translation>
+    </message>
+    <message>
+        <source>%1 also played on their team once.</source>
+        <translation>그중 1경기는 %1 님도 같은 팀이었습니다.</translation>
+    </message>
+    <message>
+        <source>%1 also played on their team in %2 matches.</source>
+        <translation>그중 %2경기는 %1 님도 같은 팀이었습니다.</translation>
+    </message>
+    <message>
+        <source>Last played together on %1.</source>
+        <translation>마지막으로 함께한 날은 %1입니다.</translation>
+    </message>
+    <message>
+        <source>%1 and %2 played together in %3 of these %4 matches.</source>
+        <translation>이 %4경기 중 %1 님과 %2 님은 %3경기에서 같은 팀이었습니다.</translation>
     </message>
 </context>
 <context>

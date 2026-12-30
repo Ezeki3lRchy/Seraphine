@@ -13,6 +13,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import aiohttp
 
 from app.common.logger import logger
+from app.common.signals import signalBus
 from app.lol.connector import connector
 from tests import LOG_RECORDS
 from tests.test_connector_requests import NOT_FOUND, _ConnectorCase, ok
@@ -37,6 +38,13 @@ class PlatformIdTest(_ConnectorCase):
 
     def test_the_first_answer_is_kept_and_the_client_is_asked_once(self):
         self.fake.plan[ME] = [ok({"platformId": "EUW1", "gameName": "Player One"})]
+        announced = []
+
+        def ready():
+            announced.append(connector.clientPlatformId)
+
+        signalBus.clientPlatformReady.connect(ready)
+        self.addCleanup(signalBus.clientPlatformReady.disconnect, ready)
 
         async def twice():
             return await connector.getPlatformIdQuietly(), await connector.getPlatformIdQuietly()
@@ -45,6 +53,7 @@ class PlatformIdTest(_ConnectorCase):
         self.assertIsNone(exc)
         self.assertEqual(res, ("EUW1", "EUW1"))
         self.assertEqual(connector.clientPlatformId, "EUW1")
+        self.assertEqual(announced, ["EUW1"])
         self.assertEqual(self.asked(), 1)
         # quiet: no retry, no error popup, no entry in the request log, no log line
         self.assertEqual((self.delays, self.errors, self.entries(), LOG_RECORDS), ([], [], [], []))
