@@ -1852,6 +1852,7 @@ class MainWindow(FluentWindow):
             if not current():
                 return
 
+            self.gameInfoInterface.setJungleSide(side)
             await self.__onChampionSelectBegin()
         elif status in PLAYING_PHASES:
             title = self.tr("Gaming")

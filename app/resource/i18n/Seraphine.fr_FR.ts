@@ -3311,10 +3311,248 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     </message>
 </context>
 <context>
+    <name>JungleDialog</name>
+    <message>
+        <source>Jungle routes</source>
+        <translation>Trajets en jungle</translation>
+    </message>
+    <message>
+        <source>Champion</source>
+        <translation>Champion</translation>
+    </message>
+    <message>
+        <source>Opening paths</source>
+        <translation>Trajets de départ</translation>
+    </message>
+    <message>
+        <source>By game</source>
+        <translation>Par partie</translation>
+    </message>
+    <message>
+        <source>Objectives</source>
+        <translation>Objectifs</translation>
+    </message>
+    <message>
+        <source>Opening camp</source>
+        <translation>Camp de départ</translation>
+    </message>
+    <message>
+        <source>Historical game</source>
+        <translation>Partie précédente</translation>
+    </message>
+    <message>
+        <source>Historical positions</source>
+        <translation>Positions relevées</translation>
+    </message>
+    <message>
+        <source>Previous minute</source>
+        <translation>Minute précédente</translation>
+    </message>
+    <message>
+        <source>Next minute</source>
+        <translation>Minute suivante</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>Minute</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>Tous les champions</translation>
+    </message>
+    <message>
+        <source>Small sample</source>
+        <translation>Peu de parties</translation>
+    </message>
+    <message>
+        <source>Remove area filter</source>
+        <translation>Retirer le filtre de zone</translation>
+    </message>
+    <message>
+        <source>First 30 minutes</source>
+        <translation>30 premières minutes</translation>
+    </message>
+    <message>
+        <source>First 14 minutes</source>
+        <translation>14 premières minutes</translation>
+    </message>
+    <message>
+        <source>Team first dragon: %1. Objectives show the team&apos;s first of each type. Medians exclude games without a record.</source>
+        <translation>Premier dragon de la partie pris par l’équipe : %1. Pour chaque type d’objectif, seul le premier pris par l’équipe est affiché. Les parties sans relevé sont exclues des médianes.</translation>
+    </message>
+    <message>
+        <source>◆ 1:00 start    ● Game # at %1:00    ┄ Sample order</source>
+        <translation>◆ Départ à 1:00    ● Partie à %1:00    ┄ Ordre des relevés</translation>
+    </message>
+    <message>
+        <source>Select an area or game number. Starts are estimated from the 1:00 position. × marks a kill or assist in that area during the indicated period.</source>
+        <translation>Sélectionnez une zone ou un numéro de partie. Le camp de départ est estimé à partir de la position à 1:00. × indique une élimination ou une assistance dans cette zone pendant la période affichée.</translation>
+    </message>
+    <message>
+        <source>Numbers = minutes    × Takedown    ◆ Dragon    ● Grubs</source>
+        <translation>Chiffres en minutes    × Participation    ◆ Dragon    ● Larves</translation>
+    </message>
+    <message>
+        <source>The dashed lines connect minute samples, not exact paths. Takedown markers show where the kill happened.</source>
+        <translation>Les pointillés relient les positions relevées chaque minute. Les marqueurs de participation indiquent le lieu de l’élimination.</translation>
+    </message>
+</context>
+<context>
+    <name>JungleRoutes</name>
+    <message>
+        <source>Top side</source>
+        <translation>Haut</translation>
+    </message>
+    <message>
+        <source>Middle</source>
+        <translation>Centre</translation>
+    </message>
+    <message>
+        <source>Bot side</source>
+        <translation>Bas</translation>
+    </message>
+    <message>
+        <source>Base</source>
+        <translation>Base</translation>
+    </message>
+    <message>
+        <source>No position</source>
+        <translation>Position manquante</translation>
+    </message>
+    <message>
+        <source>All starts</source>
+        <translation>Tous les départs</translation>
+    </message>
+    <message>
+        <source>Unknown start</source>
+        <translation>Départ inconnu</translation>
+    </message>
+    <message>
+        <source>Enemy %1</source>
+        <translation>%1 adverse</translation>
+    </message>
+    <message>
+        <source>Dragon</source>
+        <translation>Dragon</translation>
+    </message>
+    <message>
+        <source>Grubs</source>
+        <translation>Larves</translation>
+    </message>
+    <message>
+        <source>Herald</source>
+        <translation>Héraut</translation>
+    </message>
+    <message>
+        <source>Baron</source>
+        <translation>Baron</translation>
+    </message>
+    <message>
+        <source>Dragon pit</source>
+        <translation>Fosse du dragon</translation>
+    </message>
+    <message>
+        <source>Baron pit</source>
+        <translation>Fosse du baron</translation>
+    </message>
+    <message>
+        <source>Top river</source>
+        <translation>Rivière haute</translation>
+    </message>
+    <message>
+        <source>Bot river</source>
+        <translation>Rivière basse</translation>
+    </message>
+    <message>
+        <source>Top lane</source>
+        <translation>Voie du haut</translation>
+    </message>
+    <message>
+        <source>Bot lane</source>
+        <translation>Voie du bas</translation>
+    </message>
+    <message>
+        <source>Mid lane</source>
+        <translation>Voie du milieu</translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation>Élimination</translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation>Assistance</translation>
+    </message>
+    <message>
+        <source>Blue side</source>
+        <translation>Côté bleu</translation>
+    </message>
+    <message>
+        <source>Red side</source>
+        <translation>Côté rouge</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1 partie</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1 parties</translation>
+    </message>
+</context>
+<context>
     <name>JungleSection</name>
     <message>
-        <source>From this player&apos;s recent jungle games: the first camp is the camp nearest to the player at 1:00; the map share counts the position each minute and takedowns in the first 14 minutes; a level 3 gank is 12-19 CS at level 3 with a takedown (or champion damage) by 3:00. Method from League Akari</source>
-        <translation>Sur les dernières parties en jungle de ce joueur, le premier camp est le plus proche à 1:00. La répartition sur la carte tient compte de la position à chaque minute et des participations aux éliminations pendant les 14 premières minutes. Un gank de niveau 3 correspond à une élimination, une assistance ou des dégâts à un champion avant 3:00 au niveau 3 avec 12 à 19&#xa0;CS. Méthode de League Akari.</translation>
+        <source>Loading routes…</source>
+        <translation>Chargement des trajets…</translation>
+    </message>
+    <message>
+        <source>Jungle routes</source>
+        <translation>Trajets en jungle</translation>
+    </message>
+    <message>
+        <source>No timeline of a recent jungle game</source>
+        <translation>Aucune chronologie récente en jungle</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>Tous les champions</translation>
+    </message>
+    <message>
+        <source>Mixed starts</source>
+        <translation>Départs variés</translation>
+    </message>
+    <message>
+        <source>Mixed areas</source>
+        <translation>Zones variées</translation>
+    </message>
+    <message>
+        <source>Activity · first 14 min</source>
+        <translation>Activité · 14 premières min</translation>
+    </message>
+    <message>
+        <source>Each position counts once and each takedown counts five times.</source>
+        <translation>Chaque position compte pour un point et chaque participation pour cinq.</translation>
+    </message>
+    <message>
+        <source>Level 3</source>
+        <translation>Niveau 3</translation>
+    </message>
+    <message>
+        <source>Possible early fights</source>
+        <translation>Combats précoces possibles</translation>
+    </message>
+    <message>
+        <source>First dragon</source>
+        <translation>Premier dragon</translation>
+    </message>
+    <message>
+        <source>Open historical routes</source>
+        <translation>Voir les anciens trajets</translation>
     </message>
     <message>
         <source>Red buff</source>
@@ -3332,69 +3570,126 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <source>Raptors</source>
         <translation>Corbins</translation>
     </message>
+</context>
+<context>
+    <name>JungleTempo</name>
     <message>
-        <source>Jungle</source>
-        <translation>Jungle</translation>
+        <source>No record</source>
+        <translation>Aucun relevé</translation>
     </message>
     <message>
-        <source>No timeline of a recent jungle game</source>
-        <translation>Aucune chronologie récente en jungle</translation>
+        <source>First team objective</source>
+        <translation>Premier objectif de l’équipe</translation>
     </message>
     <message>
-        <source>%1, %2 games</source>
-        <translation>%1, %2 parties</translation>
+        <source>Median first dragon</source>
+        <translation>1er dragon · médiane</translation>
     </message>
     <message>
-        <source>all champions, %1 games</source>
-        <translation>tous les champions, %1 parties</translation>
+        <source>Median first grubs</source>
+        <translation>1res larves · médiane</translation>
     </message>
     <message>
-        <source>Jungle · %1</source>
-        <translation>Jungle · %1</translation>
+        <source>First events by game</source>
+        <translation>Premiers événements par partie</translation>
     </message>
     <message>
-        <source>Blue side start (%1):</source>
-        <translation>Départ côté bleu (%1)&#xa0;:</translation>
+        <source>First takedown</source>
+        <translation>1re participation</translation>
     </message>
     <message>
-        <source>Red side start (%1):</source>
-        <translation>Départ côté rouge (%1)&#xa0;:</translation>
+        <source>Game</source>
+        <translation>Partie</translation>
     </message>
     <message>
-        <source>invade %1</source>
-        <translation>invasion %1</translation>
+        <source>First objective</source>
+        <translation>1er objectif</translation>
     </message>
     <message>
-        <source>First 14 min:</source>
-        <translation>14 premières min&#xa0;:</translation>
+        <source>View route</source>
+        <translation>Voir le trajet</translation>
     </message>
     <message>
-        <source>top %1</source>
-        <translation>haut %1</translation>
+        <source>View %1 on the route</source>
+        <translation>Voir sur le trajet : %1</translation>
+    </message>
+</context>
+<context>
+    <name>_GameLog</name>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
     </message>
     <message>
-        <source>mid %1</source>
-        <translation>milieu %1</translation>
+        <source>Compare objectives</source>
+        <translation>Comparer les objectifs</translation>
     </message>
     <message>
-        <source>bot %1</source>
-        <translation>bas %1</translation>
+        <source>Team’s first %1</source>
+        <translation>%1 · première prise par l’équipe</translation>
     </message>
     <message>
-        <source>Ganks:</source>
-        <translation>Ganks&#xa0;:</translation>
+        <source>Near %1</source>
+        <translation>Près de %1</translation>
     </message>
     <message>
-        <source>level 3 %1/%2</source>
-        <translation>niv. 3 %1/%2</translation>
+        <source>Team objective</source>
+        <translation>Objectif de l’équipe</translation>
     </message>
     <message>
-        <source>level 4 %1/%2</source>
-        <translation>niv. 4 %1/%2</translation>
+        <source>Position sample</source>
+        <translation>Position relevée</translation>
     </message>
     <message>
-        <source>First dragon</source>
-        <translation>Premier dragon</translation>
+        <source>Takedown location</source>
+        <translation>Lieu de l’élimination</translation>
+    </message>
+    <message>
+        <source>First takedown</source>
+        <translation>1re participation</translation>
+    </message>
+    <message>
+        <source>No takedown by 14:00</source>
+        <translation>Aucune participation avant 14:00</translation>
+    </message>
+</context>
+<context>
+    <name>_Openings</name>
+    <message>
+        <source>Start at 1:00</source>
+        <translation>Départ à 1:00</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Position</translation>
+    </message>
+    <message>
+        <source>Later minutes</source>
+        <translation>Minutes suivantes</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>Plus</translation>
+    </message>
+    <message>
+        <source>Area / game #</source>
+        <translation>Zone / n° de partie</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tout</translation>
+    </message>
+    <message>
+        <source>Same-area takedowns</source>
+        <translation>Participations dans la zone</translation>
+    </message>
+    <message>
+        <source>View routes</source>
+        <translation>Voir les trajets</translation>
+    </message>
+    <message>
+        <source>Missing</source>
+        <translation>Inconnu</translation>
     </message>
 </context>
 <context>

@@ -3311,10 +3311,248 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     </message>
 </context>
 <context>
+    <name>JungleDialog</name>
+    <message>
+        <source>Jungle routes</source>
+        <translation>정글 동선</translation>
+    </message>
+    <message>
+        <source>Champion</source>
+        <translation>챔피언</translation>
+    </message>
+    <message>
+        <source>Opening paths</source>
+        <translation>초반 동선</translation>
+    </message>
+    <message>
+        <source>By game</source>
+        <translation>게임별</translation>
+    </message>
+    <message>
+        <source>Objectives</source>
+        <translation>오브젝트</translation>
+    </message>
+    <message>
+        <source>Opening camp</source>
+        <translation>시작 캠프</translation>
+    </message>
+    <message>
+        <source>Historical game</source>
+        <translation>지난 게임</translation>
+    </message>
+    <message>
+        <source>Historical positions</source>
+        <translation>지난 위치 기록</translation>
+    </message>
+    <message>
+        <source>Previous minute</source>
+        <translation>이전 분</translation>
+    </message>
+    <message>
+        <source>Next minute</source>
+        <translation>다음 분</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>분</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>모든 챔피언</translation>
+    </message>
+    <message>
+        <source>Small sample</source>
+        <translation>표본이 적음</translation>
+    </message>
+    <message>
+        <source>Remove area filter</source>
+        <translation>구역 필터 해제</translation>
+    </message>
+    <message>
+        <source>First 30 minutes</source>
+        <translation>첫 30분</translation>
+    </message>
+    <message>
+        <source>First 14 minutes</source>
+        <translation>첫 14분</translation>
+    </message>
+    <message>
+        <source>Team first dragon: %1. Objectives show the team&apos;s first of each type. Medians exclude games without a record.</source>
+        <translation>팀의 첫 드래곤 획득: %1. 종류별로 팀이 처음 획득한 오브젝트를 표시합니다. 기록이 없는 게임은 중앙값에서 제외합니다.</translation>
+    </message>
+    <message>
+        <source>◆ 1:00 start    ● Game # at %1:00    ┄ Sample order</source>
+        <translation>◆ 1:00 시작 위치    ● %1:00 위치(게임 번호)    ┄ 기록 순서</translation>
+    </message>
+    <message>
+        <source>Select an area or game number. Starts are estimated from the 1:00 position. × marks a kill or assist in that area during the indicated period.</source>
+        <translation>구역이나 게임 번호를 선택하세요. 시작 캠프는 1:00 위치로 추정합니다. ×는 표시된 시간대에 해당 구역에서 킬 또는 어시스트를 기록한 게임입니다.</translation>
+    </message>
+    <message>
+        <source>Numbers = minutes    × Takedown    ◆ Dragon    ● Grubs</source>
+        <translation>숫자는 분    × 킬 관여    ◆ 드래곤    ● 유충</translation>
+    </message>
+    <message>
+        <source>The dashed lines connect minute samples, not exact paths. Takedown markers show where the kill happened.</source>
+        <translation>점선은 분 단위로 기록된 위치를 연결한 것입니다. 킬 관여 표시는 처치가 일어난 장소를 나타냅니다.</translation>
+    </message>
+</context>
+<context>
+    <name>JungleRoutes</name>
+    <message>
+        <source>Top side</source>
+        <translation>상단</translation>
+    </message>
+    <message>
+        <source>Middle</source>
+        <translation>중앙</translation>
+    </message>
+    <message>
+        <source>Bot side</source>
+        <translation>하단</translation>
+    </message>
+    <message>
+        <source>Base</source>
+        <translation>기지</translation>
+    </message>
+    <message>
+        <source>No position</source>
+        <translation>위치 기록 없음</translation>
+    </message>
+    <message>
+        <source>All starts</source>
+        <translation>모든 시작 위치</translation>
+    </message>
+    <message>
+        <source>Unknown start</source>
+        <translation>시작 위치 미확인</translation>
+    </message>
+    <message>
+        <source>Enemy %1</source>
+        <translation>상대 %1</translation>
+    </message>
+    <message>
+        <source>Dragon</source>
+        <translation>드래곤</translation>
+    </message>
+    <message>
+        <source>Grubs</source>
+        <translation>유충</translation>
+    </message>
+    <message>
+        <source>Herald</source>
+        <translation>전령</translation>
+    </message>
+    <message>
+        <source>Baron</source>
+        <translation>남작</translation>
+    </message>
+    <message>
+        <source>Dragon pit</source>
+        <translation>드래곤 둥지</translation>
+    </message>
+    <message>
+        <source>Baron pit</source>
+        <translation>바론 둥지</translation>
+    </message>
+    <message>
+        <source>Top river</source>
+        <translation>상단 강가</translation>
+    </message>
+    <message>
+        <source>Bot river</source>
+        <translation>하단 강가</translation>
+    </message>
+    <message>
+        <source>Top lane</source>
+        <translation>탑 공격로</translation>
+    </message>
+    <message>
+        <source>Bot lane</source>
+        <translation>바텀 공격로</translation>
+    </message>
+    <message>
+        <source>Mid lane</source>
+        <translation>미드 공격로</translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation>킬</translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation>어시스트</translation>
+    </message>
+    <message>
+        <source>Blue side</source>
+        <translation>블루</translation>
+    </message>
+    <message>
+        <source>Red side</source>
+        <translation>레드</translation>
+    </message>
+    <message>
+        <source>1 game</source>
+        <translation>1게임</translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation>%1게임</translation>
+    </message>
+</context>
+<context>
     <name>JungleSection</name>
     <message>
-        <source>From this player&apos;s recent jungle games: the first camp is the camp nearest to the player at 1:00; the map share counts the position each minute and takedowns in the first 14 minutes; a level 3 gank is 12-19 CS at level 3 with a takedown (or champion damage) by 3:00. Method from League Akari</source>
-        <translation>이 플레이어의 최근 정글 게임을 분석합니다. 첫 캠프는 1:00에 가장 가까운 캠프입니다. 지역별 비율은 첫 14분 동안 매분 기록한 위치와 킬 관여로 계산합니다. 3레벨 갱킹은 3:00까지 3레벨, 12~19 CS인 상태에서 킬에 관여하거나 챔피언에게 피해를 준 경우입니다. League Akari의 분석 방식을 따릅니다.</translation>
+        <source>Loading routes…</source>
+        <translation>동선을 불러오는 중…</translation>
+    </message>
+    <message>
+        <source>Jungle routes</source>
+        <translation>정글 동선</translation>
+    </message>
+    <message>
+        <source>No timeline of a recent jungle game</source>
+        <translation>최근 정글 게임의 타임라인이 없습니다</translation>
+    </message>
+    <message>
+        <source>All champions</source>
+        <translation>모든 챔피언</translation>
+    </message>
+    <message>
+        <source>Mixed starts</source>
+        <translation>시작 위치 분산</translation>
+    </message>
+    <message>
+        <source>Mixed areas</source>
+        <translation>구역 분산</translation>
+    </message>
+    <message>
+        <source>Activity · first 14 min</source>
+        <translation>활동 범위 · 첫 14분</translation>
+    </message>
+    <message>
+        <source>Each position counts once and each takedown counts five times.</source>
+        <translation>위치 기록은 1점, 킬 관여는 5점으로 집계합니다.</translation>
+    </message>
+    <message>
+        <source>Level 3</source>
+        <translation>3레벨</translation>
+    </message>
+    <message>
+        <source>Possible early fights</source>
+        <translation>초반 교전 추정</translation>
+    </message>
+    <message>
+        <source>First dragon</source>
+        <translation>첫 드래곤</translation>
+    </message>
+    <message>
+        <source>Open historical routes</source>
+        <translation>지난 동선 보기</translation>
     </message>
     <message>
         <source>Red buff</source>
@@ -3332,69 +3570,126 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <source>Raptors</source>
         <translation>칼날부리</translation>
     </message>
+</context>
+<context>
+    <name>JungleTempo</name>
     <message>
-        <source>Jungle</source>
-        <translation>정글</translation>
+        <source>No record</source>
+        <translation>기록 없음</translation>
     </message>
     <message>
-        <source>No timeline of a recent jungle game</source>
-        <translation>최근 정글 게임의 타임라인이 없습니다</translation>
+        <source>First team objective</source>
+        <translation>팀의 첫 오브젝트</translation>
     </message>
     <message>
-        <source>%1, %2 games</source>
-        <translation>%1, %2게임</translation>
+        <source>Median first dragon</source>
+        <translation>첫 드래곤 · 중앙값</translation>
     </message>
     <message>
-        <source>all champions, %1 games</source>
-        <translation>모든 챔피언, %1게임</translation>
+        <source>Median first grubs</source>
+        <translation>첫 유충 · 중앙값</translation>
     </message>
     <message>
-        <source>Jungle · %1</source>
-        <translation>정글 · %1</translation>
+        <source>First events by game</source>
+        <translation>게임별 첫 이벤트</translation>
     </message>
     <message>
-        <source>Blue side start (%1):</source>
-        <translation>블루 팀 시작 캠프(%1게임):</translation>
+        <source>First takedown</source>
+        <translation>첫 킬 관여</translation>
     </message>
     <message>
-        <source>Red side start (%1):</source>
-        <translation>레드 팀 시작 캠프(%1게임):</translation>
+        <source>Game</source>
+        <translation>게임</translation>
     </message>
     <message>
-        <source>invade %1</source>
-        <translation>인베이드 %1</translation>
+        <source>First objective</source>
+        <translation>첫 오브젝트</translation>
     </message>
     <message>
-        <source>First 14 min:</source>
-        <translation>첫 14분:</translation>
+        <source>View route</source>
+        <translation>동선 보기</translation>
     </message>
     <message>
-        <source>top %1</source>
-        <translation>탑 %1</translation>
+        <source>View %1 on the route</source>
+        <translation>동선에서 %1 보기</translation>
+    </message>
+</context>
+<context>
+    <name>_GameLog</name>
+    <message>
+        <source>min</source>
+        <translation>분</translation>
     </message>
     <message>
-        <source>mid %1</source>
-        <translation>미드 %1</translation>
+        <source>Compare objectives</source>
+        <translation>오브젝트 비교</translation>
     </message>
     <message>
-        <source>bot %1</source>
-        <translation>바텀 %1</translation>
+        <source>Team’s first %1</source>
+        <translation>팀의 첫 %1</translation>
     </message>
     <message>
-        <source>Ganks:</source>
-        <translation>갱킹:</translation>
+        <source>Near %1</source>
+        <translation>%1 근처</translation>
     </message>
     <message>
-        <source>level 3 %1/%2</source>
-        <translation>3레벨 %1/%2</translation>
+        <source>Team objective</source>
+        <translation>팀 오브젝트</translation>
     </message>
     <message>
-        <source>level 4 %1/%2</source>
-        <translation>4레벨 %1/%2</translation>
+        <source>Position sample</source>
+        <translation>위치 기록</translation>
     </message>
     <message>
-        <source>First dragon</source>
-        <translation>첫 드래곤</translation>
+        <source>Takedown location</source>
+        <translation>처치 위치</translation>
+    </message>
+    <message>
+        <source>First takedown</source>
+        <translation>첫 킬 관여</translation>
+    </message>
+    <message>
+        <source>No takedown by 14:00</source>
+        <translation>14:00까지 킬 관여 없음</translation>
+    </message>
+</context>
+<context>
+    <name>_Openings</name>
+    <message>
+        <source>Start at 1:00</source>
+        <translation>1:00 시작 위치</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>위치</translation>
+    </message>
+    <message>
+        <source>Later minutes</source>
+        <translation>이후 시간</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>더 보기</translation>
+    </message>
+    <message>
+        <source>Area / game #</source>
+        <translation>구역 / 게임 번호</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Same-area takedowns</source>
+        <translation>해당 구역 킬 관여</translation>
+    </message>
+    <message>
+        <source>View routes</source>
+        <translation>동선 보기</translation>
+    </message>
+    <message>
+        <source>Missing</source>
+        <translation>기록 없음</translation>
     </message>
 </context>
 <context>

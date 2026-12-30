@@ -30,6 +30,7 @@ etc.) with no top-level window logic of its own.
 | `key_binding.py` | `KeyBindingBox` / `KeyCapture`: read a League key binding from the keyboard or mouse (`keyToken` gives the game's name of the key, whatever the keyboard layout and input language: on Windows from the virtual key code, on macOS a letter by what it types and the number row by its place; a key whose name is not certain on another layout, as "ö", is refused); `slotText` shows one. `tests/test_key_binding.py` |
 | `game_settings_dialogs.py` | `CopyNameBox` and `ImportBox` (lists the changes of an import, one check box per tab) |
 | `temp_system_tray_menu.py` | System tray menu |
+| `jungle_map.py` | `JungleMap` draws a schematic Rift from game coordinates. Unavailable positions break lines. The expanded map emits `selected(int)` with a local game or event key, and the miniature lets the parent button handle all clicks. Tests in `tests/test_jungle_map.py` |
 
 ## For AI Agents
 

@@ -26,10 +26,16 @@ class GeometryTests(unittest.TestCase):
             (7760, 4011, "red", "blue"), (6970, 5460, "raptors", "blue"),
             (10990, 7000, "blue", "red"), (11021, 8440, "wolves", "red"),
             (7061, 10870, "red", "red"), (7850, 9420, "raptors", "red"),
-            (3815, 7160, "blue", "blue"),  # Equidistant from blue and wolves.
         ]:
             with self.subTest(x=x, y=y):
                 self.assertEqual(jungle.detectStartCamp(x, y), (camp, side))
+
+    def test_camp_is_unknown_far_from_camps_or_in_between(self):
+        for x, y in [(500, 500), (14000, 14000), (7500, 7500), (3815, 7160),
+                     (3800, 5539)]:
+            with self.subTest(x=x, y=y):
+                self.assertIsNone(jungle.detectStartCamp(x, y))
+        self.assertEqual(jungle.detectStartCamp(3800, 5540), ('wolves', 'blue'))
 
     def test_zone_and_lane_borders(self):
         for x, y, zone, lane in [
@@ -54,7 +60,7 @@ class GeometryTests(unittest.TestCase):
 
 
 class SingleJungleTests(unittest.TestCase):
-    def test_pathing_uses_frame_index_and_string_key_first(self):
+    def test_pathing_uses_frame_time_and_string_key_first(self):
         frames = framesThrough(15)
         top = {"position": {"x": 4000, "y": 10000}}
         bot = {"position": {"x": 10000, "y": 4000}}
@@ -71,9 +77,67 @@ class SingleJungleTests(unittest.TestCase):
             {"x": 10000, "y": 4000, "lane": "bot", "minute": 14},
         ])
         self.assertEqual(result["totalZoneWeightSum"], 2)
-        self.assertEqual(result["startCamp"], {"camp": "blue", "side": "blue"})
+        self.assertIsNone(result["startCamp"])  # The start near top lane is far from any known camp.
         frames[1]["participantFrames"] = {"1": {"level": 1}}
         self.assertIsNone(jungle.singleJungle(frames, 1)["startCamp"])
+
+    def test_sparse_minute_frames_and_game_end_snapshot(self):
+        def frame(time, x, y, events=()):
+            return {"timestamp": time, "participantFrames": {1: {"position": {"x": x, "y": y}}},
+                    "events": events}
+
+        frames = [
+            frame(181_500, 5000, 10000),
+            frame(60_010, 7760, 4010),
+            frame(60_800, 7060, 10870),  # Ignore a duplicate farther from the minute.
+            frame(239_350, 7000, 7000, [{'type': 'GAME_END', 'timestamp': 239_350},
+                                      kill(239_300, 6000, 9000)]),
+            frame(294_000, 5000, 11000),  # A partial frame far from the minute.
+        ]
+        result = jungle.singleJungle(frames, 1)
+        self.assertEqual(result["startCamp"], {"camp": "red", "side": "blue"})
+        self.assertEqual(result["minutePositions"], [
+            {"x": 7760, "y": 4010, "lane": "bot", "minute": 1},
+            {"x": 5000, "y": 10000, "lane": "top", "minute": 3},
+        ])
+        self.assertEqual(result['takedowns'][0]['seconds'], 239.3)
+
+    def test_fountain_has_position_and_unknown_opening(self):
+        for x, y in [(600, 600), (14000, 14000)]:
+            with self.subTest(x=x, y=y):
+                frames = framesThrough(1)
+                frames[1]["participantFrames"] = {"1": {"position": {"x": x, "y": y}}}
+                result = jungle.singleJungle(frames, 1)
+                self.assertEqual(result["minutePositions"], [{"x": x, "y": y, "lane": "base", "minute": 1}])
+                self.assertIsNone(result["startCamp"])
+                self.assertEqual(result["totalZoneWeightSum"], 0)
+
+    def test_takedown_evidence_survives_malformed_neighbors(self):
+        frames = framesThrough(4)
+        frames[0] = None
+        frames[1]["participantFrames"] = {"1": {"position": {"x": float('nan'), "y": 9000}}}
+        frames[2]["participantFrames"] = []
+        frames[3]["participantFrames"] = {"1": {"level": 3, "jungleMinionsKilled": 15,
+                                               "damageStats": {}, "championStats": {}}}
+        frames[3]["events"] = [
+            [],
+            kill(180_395, 10000, 4000, killer=2, assistingParticipantIds=[1]),
+            {"type": "CHAMPION_KILL", "timestamp": 179_950, "killerId": 1},
+            kill(180_000, 1200, 6100),
+            {"type": "CHAMPION_KILL", "timestamp": float('inf'), "killerId": 1},
+            kill(180_500, 7000, 7000, killer=5, assistingParticipantIds="1"),
+        ]
+        frames[4]["participantFrames"] = {"1": {"level": 4, "damageStats": [], "championStats": {}}}
+        result = jungle.singleJungle(frames, 1)
+        self.assertEqual(result["minutePositions"], [])
+        self.assertTrue(result["level3GankDetected"])
+        self.assertTrue(result["level4GankDetected"])
+        self.assertEqual(result["takedowns"], [
+            {"x": None, "y": None, "lane": None, "seconds": 179.95, "assist": False},
+            {"x": 1200, "y": 6100, "lane": "top", "seconds": 180, "assist": False},
+            {"x": 10000, "y": 4000, "lane": "bot", "seconds": 180.395, "assist": True},
+        ])
+        self.assertEqual(result["totalZoneWeightSum"], 2 * jungle.KILL_WEIGHT)
 
     def test_kill_weight_and_event_cutoffs(self):
         frames = framesThrough(15)
@@ -150,6 +214,39 @@ class SingleJungleTests(unittest.TestCase):
 
 
 class ObjectiveTests(unittest.TestCase):
+    def test_first_objective_times_resolve_by_event_time(self):
+        frames = framesThrough(1)
+        frames[0]["events"] = [monster("DRAGON", 715_000, 1), monster("BARON_NASHOR", 1_280_000, 1)]
+        frames[1]["events"] = [
+            monster("DRAGON", 303_125, 6), monster("DRAGON", 415_725, 2),
+            monster("BARON_NASHOR", 1_231_500, 1),
+            monster([], 1000, 1), monster("DRAGON", "319000", 1),
+        ]
+        result = jungle.singleObjectives(frames, 1, 100)
+        self.assertFalse(result['gotFirstDragon'])
+        self.assertEqual(result['firstDragonTime'], 415.725)
+        self.assertEqual(result['firstBaronTime'], 1231.5)
+        self.assertEqual(result['dragons'], 2)
+
+    def test_unknown_first_dragon_credit_stays_unknown_and_does_not_invent_team_events(self):
+        frame = {'events': [monster("DRAGON", 300_001, 0),
+                            monster("DRAGON", 628_456, 7, killerTeamId=0),
+                            monster("RIFTHERALD", 922_000, None),
+                            monster("HORDE", 506_000, 0, killerTeamId=200)]}
+        red = jungle.singleObjectives([frame], 7, 200)
+        blue = jungle.singleObjectives([frame], 2, 100)
+        self.assertIsNone(red['gotFirstDragon'])
+        self.assertIsNone(blue['gotFirstDragon'])
+        self.assertEqual(red['firstDragonTime'], 628.456)
+        self.assertIsNone(red['firstHeraldTime'])
+        self.assertEqual(red['firstVoidgrubTime'], 506)
+        self.assertIsNone(blue['firstDragonTime'])
+
+    def test_lcu_missing_player_team_uses_the_rift_participant_slot(self):
+        frame = {'events': [monster('DRAGON', 320_000, 7), monster('DRAGON', 620_000, 1)]}
+        self.assertEqual(jungle.jungleSample([frame], 7, 0), jungle.jungleSample([frame], 7, 200))
+        self.assertEqual(jungle.jungleSample([frame], 1, 0), jungle.jungleSample([frame], 1, 100))
+
     def test_first_dragon_team_solo_dragons_and_objective_times(self):
         frames = framesThrough(1)
         frames[0]["events"] = [monster("DRAGON", 310_250, 6, killerTeamId=100)]
