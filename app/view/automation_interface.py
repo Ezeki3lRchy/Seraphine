@@ -14,6 +14,7 @@ from app.components.card_page import CardPage
 from app.components.champion_icon_widget import RoundIcon
 from app.components.message_box import MultiChampionSelectMsgBox
 from app.components.setting_cards import DeferredEditorCard, SettingSpinBox
+from app.lol.aram_bench import championPreferences
 from app.lol.batch import fetchIndexed
 from app.lol.connector import connector
 
@@ -61,10 +62,11 @@ class AutomationInterface(CardPage):
             cfg.autoBanDelay,
             cfg.enableEmptyBan, self)
         self.aramTeamSideCard = AramTeamSideCard(self)
+        self.aramBenchSwapCard = AramBenchSwapCard(self)
         self.pickGroup = self.addGroup(
             self.tr("Ready check and champion select"),
             self.autoAcceptMatchingCard, self.autoAcceptSwapingCard, self.autoSelectChampionCard,
-            self.autoBanChampionsCard, self.aramTeamSideCard)
+            self.autoBanChampionsCard, self.aramBenchSwapCard, self.aramTeamSideCard)
 
         self.autoMatchmakingCard = AutoMatchmakingCard(self)
         self.autoReconnectCard = SwitchSettingCard(
@@ -94,6 +96,7 @@ class AutomationInterface(CardPage):
         champions = {i: [names[i], icon] for i, icon in icons.items()}
         await self.autoSelectChampionCard.initChampionList(champions)
         await self.autoBanChampionsCard.initChampionList(champions)
+        self.aramBenchSwapCard.setChampions(champions)
         return champions
 
 
@@ -110,6 +113,73 @@ class AutomationCard(DeferredEditorCard):
         button.checkedChanged.connect(lambda checked: cfg.set(item, checked))
         item.valueChanged.connect(button.setChecked)
         return button
+
+
+class AramBenchSwapCard(AutomationCard):
+    def __init__(self, parent):
+        super().__init__(Icon.ARROWREPEAT, self.tr("Auto swap from the ARAM bench"),
+                         self.tr("Swap only for a higher-priority champion after your first pick"),
+                         cfg.enableAramBenchSwap, parent)
+        self.champions = {}
+        cfg.aramBenchChampions.valueChanged.connect(self._refresh)
+        self._refresh()
+
+    def _buildEditor(self):
+        self.preferences = ChampionsCard()
+        self.choose = PushButton(self.tr("Choose champions"))
+        self.choose.clicked.connect(self._choose)
+        self.preferences.clearRequested.connect(self._savePreferences)
+        controls = QWidget(self.view)
+        layout = QHBoxLayout(controls)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.preferences)
+        layout.addWidget(self.choose)
+        label = self.tr("Highest priority first. Drag to reorder in the champion picker.")
+        row = self.addGroup(Icon.PERSON, self.tr("Preferred champions"), label, controls)
+        row.contentLabel.setWordWrap(True)
+        row.contentLabel.setFixedWidth(190)
+        row.contentLabel.ensurePolished()
+        row.contentLabel.setMinimumHeight(row.contentLabel.heightForWidth(190))
+        row.setMinimumHeight(row.sizeHint().height())
+        self.delay = SettingSpinBox()
+        self.delay.setRange(*cfg.aramBenchSwapDelay.range)
+        self.delay.setValue(cfg.get(cfg.aramBenchSwapDelay))
+        self.delay.setMinimumWidth(150)
+        self.delay.valueChanged.connect(lambda seconds: cfg.set(cfg.aramBenchSwapDelay, seconds))
+        cfg.aramBenchSwapDelay.valueChanged.connect(self.delay.setValue)
+        self.addGroup(FluentIcon.STOP_WATCH, self.tr("Bench swap delay (seconds)"), "", self.delay)
+        self._refreshEditor()
+
+    def setChampions(self, champions):
+        self.champions = champions
+        self._refresh()
+
+    def _refresh(self, *_):
+        self.switchButton.setEnabled(bool(championPreferences(cfg.get(cfg.aramBenchChampions))))
+        if self.editorBuilt:
+            self._refreshEditor()
+
+    def _refreshEditor(self):
+        ids = [champion for champion in championPreferences(cfg.get(cfg.aramBenchChampions))
+               if champion in self.champions]
+        self.preferences.updateChampions([self.champions[champion][1] for champion in ids])
+        names = " → ".join(self.champions[champion][0] for champion in ids) if ids else ""
+        self.preferences.setToolTip(names)
+        self.preferences.setAccessibleName(self.tr("Preferred champions") + (" — " + names if names else ""))
+        self.choose.setEnabled(bool(self.champions))
+
+    def _choose(self):
+        selected = [champion for champion in championPreferences(cfg.get(cfg.aramBenchChampions))
+                    if champion in self.champions]
+        picker = MultiChampionSelectMsgBox(self.champions, selected, self.window())
+        picker.completed.connect(self._savePreferences)
+        picker.exec()
+
+    def _savePreferences(self, champions=None):
+        ordered = list(championPreferences(champions))
+        if not ordered:
+            cfg.set(cfg.enableAramBenchSwap, False)
+        cfg.set(cfg.aramBenchChampions, ordered)
 
 
 class AramTeamSideCard(AutomationCard):

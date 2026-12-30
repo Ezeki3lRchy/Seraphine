@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import asyncio
 
 from ..common.config import cfg
+from .aram_bench import AramBenchSwap
 from .connector import connector
 from ..common.signals import signalBus
 from ..common import platform
@@ -30,9 +31,14 @@ class ChampionSelection:
         # 每次 reset 都会更换: 等待结束后与等待前的不同, 说明已经是另一次选人了,
         # 此时不再执行操作, 并返回 True 让旧事件到此为止
         self.token = object()
+        self.aramBench = AramBenchSwap()
 
     def reset(self):
+        self.aramBench.stop()
         self.__init__()
+
+    def updateAramBench(self, session):
+        self.aramBench.update(session, connector)
 
     @staticmethod
     def getBans(session):

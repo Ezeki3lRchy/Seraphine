@@ -206,6 +206,33 @@ Riot Client 会给每个账号换上各自的游戏设置；想让所有账号�
 
 > 部分依赖 Windows 原生窗口句柄的能力（如修复结算界面缩成一块、OPGG 悬浮窗贴靠客户端窗口）在 macOS 上会优雅降级——这些会在后续打磨阶段逐步补齐。
 
+### 查找并复盘对局
+
+在「生涯 → 高级筛选」里，按胜负、位置、使用过的英雄、对方英雄和纯净样本建立最多 8 组条件。
+同组条件需全部满足，纳入组之间可以选择满足任意一组或全部组，排除组会去掉匹配的对局。
+「查找对局」支持 1 至 100 场目标，最多在 90 秒内从客户端多读取 12 页。
+OP.GG 仅搜索已加载的对局。
+位置或阵容缺失时，部分场次可能无法判断。
+
+在对局时间线上点击击杀标记或「复盘击杀」，可查看时间、参与者、位置和被击杀者承受及造成的伤害。
+同一时间有多次击杀时，可在顶部切换事件。
+伤害详情取决于时间线上报的数据，未上报的伤害会与零伤害区分开。
+
+### 配置客户端辅助功能
+
+- 在「自动化 → 大乱斗自动换英雄」中，按偏好排列最多 6 名英雄，然后打开开关。
+  初始选择完成后，等待 1 至 10 秒再检查是否有优先级更高且可用的英雄，默认等待 3 秒。
+  手动换英雄后，本局不再自动换人。
+- 在「悬浮窗 → 游戏聊天 → 快捷消息 → 配置」中预览预设消息，也可输入最多 12 行自定义消息。
+  启用后，在游戏对局窗口处于前台时按快捷键即可复制一行，默认键为 **Ctrl+Shift+F8**。
+  请在目标聊天频道粘贴并按回车发送。
+- 在「客户端工具」中查看活动与任务奖励，核对选项后确认领取。
+  「好友管理」支持按 Riot ID 或分组搜索，并在移除前逐名核对。
+  近期同玩筛选使用最近最多 20 场有阵容记录的对局。
+- 「直播隐私模式」隐藏对局信息中的玩家身份和备注，隐藏侧栏、首页账号列表及实时装备价值面板中的玩家身份，并停用好友管理。
+  生涯、收藏的玩家、媒体库和游戏本身仍可能显示姓名。
+  此选项无法阻止录屏。
+
 ## 修改游戏内设置
 导航栏中的「游戏设置」列出了平时要进游戏或训练模式才能修改的设置。
 设置的名称就是游戏里的名称，并跟随界面语言。
@@ -374,6 +401,34 @@ Mac 键盘上，Backspace 是 **Delete** 键，**Fn+↑** / **Fn+↓** 相当于
   同一局的同类失误只计一场，手动添加的录像则按文件计数。
 - 「导出时间轴字幕」将事件名称和标签写入 SRT 文件，笔记正文保持私密。
 
+### 分享录像或片段
+
+在播放器中打开「分享视频」，先核对范围。
+仅在确实要分享完整文件、原声和原始元数据时选择整段录像。
+对已保存的片段，可以先勾选静音，再点击「将片段另存为 MP4」。
+导出片段需要本机安装支持 fd 输入协议及 libx264 的 FFmpeg。
+导出会新建文件，失败时不会改为分享整段录像。
+
+预览后再复制视频文件或创建链接。
+「同一 Wi-Fi」仅在选定的局域网内以未加密的 HTTP 提供所选视频，有效期最长 10 分钟。
+同一子网内拿到链接的人均可下载，请仅在可信网络使用，传完后停止分享或关闭窗口。
+「Nextcloud 链接」需要自己的 HTTPS 服务器、用户 ID 和应用密码。
+确认上传后，服务器会收到文件副本，程序将申请有效期为 7 天的只读链接，可选设访问密码，实际以服务器策略为准。
+撤销链接后，远端文件仍保存在自己的账号内。
+如上传中断或已关闭窗口，请在服务端核实是否留下文件或链接。
+二维码在本机生成。
+
+### 按容量清理 OBS 录像
+
+在正常连接模式下，打开「媒体库 → 清理录像」，设置上限并预览文件列表后再启用。
+此功能默认关闭，按当前档案和文件夹保存设置，容量统计包括已建立索引的受保护录像。
+保存设置时不会立即移走文件。
+确认一次自动录制结束后，程序才会从最旧的合格自动录像开始移至系统回收站或废纸篓。
+最新的自动录像、导入或手动录制的文件、无法核实来源的录像、跨对局或档案共用的录像，以及有笔记、收藏、片段或时间校准的录像均受保护。
+受保护的文件可能使占用量仍超出上限。
+移入回收站或废纸篓会移除媒体库记录，实际磁盘空间可能要等到清空后才释放。
+如果提示移动中断，请先检查录像目录中以 `Seraphine-Recovery-` 开头的文件夹。
+
 ### 删除录像
 
 在「媒体库 → 录像」中，点击目标录像右侧的「删除」，核对完整文件路径。
@@ -517,6 +572,7 @@ Seraphine 会分别加载段位和战绩。
 
 请提供 Seraphine 版本、操作系统以及出现问题前的操作。
 分享截图或日志前，请移除客户端令牌、密码和玩家标识。
+macOS 打包版将日志保存在签名应用包外，默认目录为 `~/Library/Application Support/Seraphine/log/`。
 
 ## 自己打包可执行文件 📂
 
@@ -628,6 +684,63 @@ Seraphine is not endorsed by Riot Games and does not reflect the views or opinio
 在使用本程序之前，请确保您已详细**阅读**、**理解**并**同意**上述条款；同时请遵守相关游戏规则，共同维护健康公平的游戏环境。
 
 ## 参考资料 👀
+
+### 更新时看哪些项目
+
+感谢下列项目的维护者分享代码、文档和产品经验。
+复查新版本时，从右栏查看上次对照后有哪些变化，再对照中栏的 Seraphine 模块判断是否需要跟进。
+
+<!-- reference-probe:start -->
+
+| 项目 | 在 Seraphine 中参考什么 | 更新入口 |
+| --- | --- | --- |
+| [League Akari](https://github.com/LeagueAkari/LeagueAkari) | [战绩筛选](app/lol/history_filter.py)、[组队识别](app/lol/premade.py)和[自动化](app/lol/automation.py)已有 MIT 移植代码，也可对照选人、对局分析和客户端工具。 | [自 v1.5.1 以来的改动](https://github.com/LeagueAkari/LeagueAkari/compare/v1.5.1...dev) · [发行版](https://github.com/LeagueAkari/LeagueAkari/releases) · [许可](https://github.com/LeagueAkari/LeagueAkari/blob/v1.5.1/LICENSE) |
+| [Outplayed](https://www.overwolf.com/app/overwolf-outplayed) | 对照 [OBS 录制](app/lol/recordings.py)、[录像库](app/view/media_interface.py)、片段分享和容量管理的使用体验，仅参考公开产品行为。 | [版本记录，从 v180 往后看](https://support.overwolf.com/support/solutions/articles/9000304979-outplayed-release-notes) · [分享规则](https://support.overwolf.com/support/solutions/articles/9000284628-outplayed-sharing-clips-faq) |
+| [Zzaphkiel/Seraphine](https://github.com/Zzaphkiel/Seraphine) | 本分支的原项目，核对客户端连接、工具整合和旧版行为。 | [提交记录](https://github.com/Zzaphkiel/Seraphine/commits) |
+| [LCU 与 Riot Client API 社区文档](https://github.com/KebsCS/lcu-and-riotclient-api) | 客户端更新后，核对[接口适配](app/lol/connector.py)中的路径、参数和响应字段。 | [文档改动](https://github.com/KebsCS/lcu-and-riotclient-api/commits) · [Riot 开发者文档](https://developer.riotgames.com/docs/lol) |
+| [CommunityDragon](https://www.communitydragon.org/docs/assets) | 核对[英雄、物品和图标](app/lol/static_source.py)的资源路径及版本差异。 | [按补丁查资源](https://raw.communitydragon.org/) |
+| [OBS WebSocket](https://github.com/obsproject/obs-websocket) | 核对自动录制的启动、停止、输出路径和断线处理。 | [协议](https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.md) · [发行版](https://github.com/obsproject/obs-studio/releases) |
+| [fix-lcu-window](https://github.com/LeagueTavern/fix-lcu-window) | 跟进 Windows 客户端窗口缩小和缩放异常的修复。 | [提交记录](https://github.com/LeagueTavern/fix-lcu-window/commits) |
+| [OBS Studio](https://github.com/obsproject/obs-studio) | 跟进当前 OBS 内置的 WebSocket 服务、录像格式和编码器变动。 | [发行版](https://github.com/obsproject/obs-studio/releases) |
+
+<details>
+<summary>其他跟踪项目</summary>
+
+以下项目来自 [League Akari 的参考列表](https://github.com/LeagueAkari/LeagueAkari/blob/v1.5.1/README.md#4-references)，仅作为调研线索，Seraphine 不依赖这些项目的代码。
+
+| 项目 | 值得对照的内容 | 更新入口 |
+| --- | --- | --- |
+| [Pengu Loader](https://github.com/PenguLoader/PenguLoader) | 游戏客户端更新后的兼容性记录。 | [提交记录](https://github.com/PenguLoader/PenguLoader/commits) |
+| [Joi](https://github.com/watchingfun/Joi) | 多种助手工具的组织方式。 | [提交记录](https://github.com/watchingfun/Joi/commits) |
+| [vscode-league-respawn-timer](https://github.com/LeagueTavern/vscode-league-respawn-timer) | 简洁、可选的游戏状态展示。 | [提交记录](https://github.com/LeagueTavern/vscode-league-respawn-timer/commits) |
+| [LeaguePrank](https://github.com/LeagueTavern/LeaguePrank) | 可选的界面个性化设计。 | [提交记录](https://github.com/LeagueTavern/LeaguePrank/commits) |
+
+</details>
+
+<!-- reference-probe:end -->
+
+移植代码前，请先核对对应版本的许可和 [Riot 政策](https://developer.riotgames.com/policies/general)，保留必要的署名和许可文本，并在改动中记录来源提交和回归测试。
+上表给出公开的对照起点。
+探针将每次核对到的版本和提交保存在本地。
+
+#### 检查参考项目更新
+
+规划新版本前，在项目根目录运行 `python3 tools/reference_probe.py check`。
+[探针](tools/reference_probe.py)从上面两个表格的第一列读取项目，检查 GitHub 正式版与默认分支、Outplayed 版本记录和 CommunityDragon 资源版本。
+打开 `docs/ideas/reference-updates/` 下的 `latest.md` 查看差异，`roadmap.md` 查看候选功能，`technical-review.md` 查看本地模块与验收方法。
+[匹配规则](tools/reference_ideas.py)会把更新线索与本地代码及已有取舍对照，是否采纳由维护者决定。
+核对后运行 `python3 tools/reference_probe.py accept <检查编号>` 推进成功来源的基线，失败的来源保留原记录。
+如已有被 Git 忽略的本地规划文档，可运行一次 `python3 tools/reference_probe.py link-docs` 添加报告入口。
+想从已有版本中寻找改进机会，可用 `check --review-current outplayed` 或 `check --review-current LeagueAkari/LeagueAkari` 重新审阅当前正式版。
+首次常规检查只记录所见版本，不把已有功能计为新增。
+报告会标明不完整的检查，并保留往期证据。
+选定值得讨论的条目后，运行 `python3 tools/reference_probe.py add-to-backlog REF-diagnostics`，将编号替换为 `roadmap.md` 中的候选编号。
+这会在已有且被 Git 忽略的七列表格 `docs/ideas/feature-backlog.md` 中追加一行，并保留对应的证据和验收条件。
+在原表中将状态改为 `paused`、`declined` 或 `released`，以后便不再推荐该项。
+报告只保存在本地，探针不会安装更新、上传笔记或随游戏运行。
+
+### 开发资料
+
 - GUI 基于 [PySide6](https://doc.qt.io/qtforpython/) 以及 [zhiyiYo/PyQt-Fluent-Widgets](https://github.com/zhiyiYo/PyQt-Fluent-Widgets) 实现，异步通过 [qasync](https://github.com/CabbageDevelopment/qasync) 桥接到 Qt 事件循环。
 
 - LCU API 使用方法及汇总详见

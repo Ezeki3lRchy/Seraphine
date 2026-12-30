@@ -1186,3 +1186,159 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
         point.setY(13)
         QTest.mouseClick(scrubber, Qt.LeftButton, pos=point)
         self.assertEqual(p.media.position(), 3200)
+
+    async def test_share_validates_the_original_and_closes_when_a_game_starts(self):
+        from app.view import review_share
+
+        item = self.add()
+        player = await self.open_one()
+        with patch.object(review_share, 'copy_file') as copy, patch.object(review_share.Nextcloud, 'publish') as post:
+            player.share.click()
+            dialog = self.view.dialog
+            self.assertIsInstance(dialog, review_share.ShareDialog)
+            self.assertFalse(player.media.isPlaying())
+            self.assertIsNone(dialog.selection.note)
+            dialog.copy.click()
+            await self.drain()
+            copy.assert_called_once_with(item.clip.path)
+            item.clip.path.write_bytes(b'replacement')
+            dialog.copy.click()
+            await self.drain()
+            copy.assert_called_once()
+            self.assertTrue(dialog.status.text())
+            dialog.cloud.click()
+            dialog.publish.click()
+            post.assert_not_called()
+            signalBus.recordingContext.emit('InProgress', None)
+            self.assertIsNone(self.view.dialog)
+            player.share.click()
+            self.assertIsNone(self.view.dialog)
+
+    async def test_saved_clip_must_be_exported_before_copy_and_never_silently_becomes_full_video(self):
+        from app.view import review_share
+        from app.lol.recording_share import Video
+
+        item = self.add()
+        clip = self.db.change(item, None, Note(1000, 'favorite', end_ms=3400))
+        player = await self.open_one()
+        player.share.click()
+        dialog = self.view.dialog
+        self.assertEqual(dialog.selection.note, clip)
+        self.assertFalse(dialog.cloud.isEnabled())
+        self.assertFalse(dialog.copy.isEnabled())
+        self.assertFalse(dialog.nearby.isEnabled())
+        destination = self.root / 'shared.mp4'
+
+        def render(target, mute, stop):
+            self.assertEqual(target, destination)
+            self.assertTrue(mute)
+            target.write_bytes(b'only saved frames')
+            return Video(target, lib._identity(lib._stamp(target)))
+
+        dialog.mute.setChecked(True)
+        with patch.object(review_share.Selection, 'export', side_effect=render), \
+                patch.object(review_share, 'copy_file') as copy:
+            dialog._save(destination)
+            await self.drain()
+            self.assertTrue(dialog.copy.isEnabled())
+            dialog.copy.click()
+            await self.drain()
+            copy.assert_called_once_with(destination)
+            self.db.change(item, clip, None)
+            dialog.copy.click()
+            await self.drain()
+            copy.assert_called_once()
+            dialog.mute.setChecked(False)
+            self.assertFalse(dialog.copy.isEnabled())
+            self.assertEqual(dialog.selection.note, clip)
+        self.assertEqual(item.clip.path.read_bytes(), b'placeholder')
+
+    async def test_cloud_requires_an_explicit_action_and_can_revoke_only_that_link(self):
+        from datetime import date
+        from app.lol.recording_cloud import PublicLink
+        from app.view import review_share
+
+        self.add()
+        player = await self.open_one()
+        link = PublicLink('https://cloud.invalid/s/abcdef', '29', 'Seraphine-123.mp4', date(2030, 4, 18))
+        with patch.object(review_share.Nextcloud, 'publish', new=AsyncMock(return_value=link)) as post, \
+                patch.object(review_share.Nextcloud, 'revoke', new=AsyncMock()) as revoke:
+            player.share.click()
+            dialog = self.view.dialog
+            dialog.cloud.click()
+            dialog.server.setText('https://cloud.invalid')
+            dialog.user.setText('test')
+            dialog.password.setText('not-stored')
+            dialog.access.setText('for-recipient')
+            post.assert_not_called()
+            dialog.publish.click()
+            # The link cannot be created twice by a second click.
+            dialog.publish.click()
+            await self.drain()
+            post.assert_awaited_once()
+            self.assertEqual(post.call_args.kwargs['link_password'], 'for-recipient')
+            self.assertEqual((dialog.password.text(), dialog.access.text()), ('', ''))
+            self.assertEqual(dialog.url.text(), link.url)
+            image = dialog.qr.pixmap().toImage()
+            self.assertEqual(image.pixelColor(0, 0), Qt.white)
+            self.assertEqual(image.pixelColor(image.width() - 1, image.height() - 1), Qt.white)
+            self.assertFalse(image.isNull())
+            self.assertTrue(dialog.revoke.isVisible())
+            dialog.revoke.click()
+            await self.drain()
+            revoke.assert_awaited_once_with(link)
+            self.assertEqual(dialog.url.text(), '')
+            self.assertIs(dialog.pages.currentWidget(), dialog.local)
+
+    async def test_share_cancelled_on_profile_change_cannot_publish_a_late_link(self):
+        from app.view import review_share
+
+        self.add()
+        player = await self.open_one()
+        entered = asyncio.Event()
+        stopped = asyncio.Event()
+
+        async def hold(*args, **kwargs):
+            entered.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                stopped.set()
+
+        with patch.object(review_share.Nextcloud, 'publish', side_effect=hold):
+            player.share.click()
+            dialog = self.view.dialog
+            dialog.cloud.click()
+            dialog.server.setText('https://cloud.invalid')
+            dialog.user.setText('user')
+            dialog.password.setText('secret')
+            dialog.publish.click()
+            await asyncio.wait_for(entered.wait(), 5)
+            signalBus.recordingOwnerChanged.emit({'puuid': 'another'})
+            self.assertIsNone(self.view.dialog)
+            await self.drain()
+            self.assertTrue(stopped.is_set())
+
+    async def test_share_over_wifi_requires_click_and_stops_while_dialog_hidden(self):
+        from app.lol import recording_lan
+
+        self.add()
+        player = await self.open_one()
+        share = Mock(url='http://192.168.1.4:64500/random/video.mp4', close=AsyncMock())
+        with patch.object(recording_lan, 'addresses', return_value=('192.168.1.4',)), \
+                patch.object(recording_lan, 'start_share', new=AsyncMock(return_value=share)) as start:
+            player.share.click()
+            dialog = self.view.dialog
+            dialog.nearby.click()
+            await self.drain()
+            start.assert_not_called()
+            dialog.start.click()
+            await self.drain()
+            start.assert_awaited_once()
+            self.assertEqual(dialog.url.text(), share.url)
+            self.assertTrue(dialog._expiry.isActive())
+            self.assertTrue(dialog.stop.isVisible())
+            self.view.hide()
+            await self.drain()
+            share.close.assert_awaited_once()
+            self.assertIsNone(self.view.dialog)

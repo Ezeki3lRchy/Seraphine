@@ -4,10 +4,16 @@ Ported from League Akari (MIT, Copyright (c) 2026 Hanxven)
 
 import shiboken6
 from PySide6.QtCore import Qt, Signal, QSignalBlocker
-from PySide6.QtWidgets import QHBoxLayout, QListWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QGridLayout, QHBoxLayout, QListWidgetItem, QVBoxLayout, QWidget
 
-from app.common.qfluentwidgets import (ComboBox, Flyout, FlyoutAnimationType, FlyoutViewBase,
-                                       LineEdit, ListWidget, PushButton, SwitchButton)
+from app.components.setting_cards import SettingSpinBox
+from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, CardWidget, CheckBox, ComboBox, Flyout,
+                                       FlyoutAnimationType, FlyoutViewBase, LineEdit, ListWidget,
+                                       PrimaryPushButton, PushButton, SmoothScrollArea, SwitchButton)
+
+
+ADVANCED_HISTORY_MAX_GROUPS = 8
+ADVANCED_HISTORY_MAX_TARGET = 100
 
 
 class ChoiceList(FlyoutViewBase):
@@ -140,6 +146,8 @@ class FilterPicker(PushButton):
 
 class HistoryFilters(QWidget):
     changed = Signal()
+    advancedRequested = Signal()
+    stopRequested = Signal()
 
     def __init__(self, queueFilter):
         super().__init__()
@@ -167,6 +175,14 @@ class HistoryFilters(QWidget):
         self.clean.onText = self.clean.offText = self.tr("Clean samples")
         self.clean.setToolTip(self.tr("Matched games of at least 10 minutes, excluding remakes, aborted games and PvE"))
         self.reset = PushButton(self.tr("Clear"))
+        self.advanced = PushButton(self.tr("Advanced filters"))
+        self.advanced.setEnabled(False)
+        self.advanced.clicked.connect(self.advancedRequested)
+        self.advancedQuery = None
+        self.searchStatus = CaptionLabel()
+        self.searchStatus.setWordWrap(True)
+        self.stopSearch = PushButton(self.tr("Stop search"))
+        self.stopSearch.clicked.connect(self.stopRequested)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         top = QHBoxLayout()
@@ -182,6 +198,12 @@ class HistoryFilters(QWidget):
                         self.positions, self.reset):
             controls.addWidget(control)
         controls.addStretch()
+        advancedRow = QHBoxLayout()
+        advancedRow.addWidget(self.advanced)
+        advancedRow.addWidget(self.searchStatus, 1)
+        advancedRow.addWidget(self.stopSearch)
+        layout.addLayout(advancedRow)
+        self.setSearchStatus('', False)
         for picker in (self.champions, self.players, self.positions):
             picker.changed.connect(self.changed)
         self.result.currentIndexChanged.connect(self.changed)
@@ -206,4 +228,167 @@ class HistoryFilters(QWidget):
             self.clean.setChecked(False)
             for picker in (self.champions, self.players, self.positions):
                 picker.clear()
+            self.setAdvancedQuery(None)
         self.changed.emit()
+
+    def setAdvancedQuery(self, query):
+        self.advancedQuery = query
+        title = self.tr("Advanced filters")
+        count = len(query.groups) if query is not None else 0
+        self.advanced.setText(f"{title} ({count})" if count else title)
+
+    def setSearchStatus(self, text, running):
+        self.searchStatus.setText(text)
+        self.searchStatus.setVisible(bool(text))
+        self.stopSearch.setVisible(running)
+
+
+class HistoryGroupEditor(CardWidget):
+    removeRequested = Signal(object)
+
+    def __init__(self, group, champions, positions, parent=None):
+        super().__init__(parent)
+        self.kind = ComboBox()
+        self.kind.setAccessibleName(self.tr("Group action"))
+        self.kind.addItem(self.tr("Include"), userData=False)
+        self.kind.addItem(self.tr("Exclude"), userData=True)
+        self.kind.setCurrentIndex(int(group.exclude) if group else 0)
+        result = {'all': self.tr("All results"), 'win': self.tr("Win"), 'loss': self.tr("Loss")}
+        self.result = ComboBox()
+        self.result.setAccessibleName(self.tr("Result"))
+        for key, text in result.items():
+            self.result.addItem(text, userData=key)
+        self.result.setCurrentIndex(list(result).index(group.winLoss) if group else 0)
+        self.positions = self._picker(self.tr("Positions"), positions, group.positions if group else (),
+                                      searchable=False)
+        self.played = self._picker(self.tr("Played champions"), champions, group.playedChampions if group else ())
+        self.enemies = self._picker(self.tr("Opposing team champions"), champions,
+                                    group.enemyChampions if group else ())
+        self.enemies.setAccessibleDescription(self.tr("Match any selected champion on the opposing team"))
+        self.clean = CheckBox(self.tr("Clean samples"))
+        self.clean.setChecked(bool(group and group.cleanSamples))
+        self.clean.setToolTip(self.tr("Matched games of at least 10 minutes, excluding remakes, aborted games and PvE"))
+        remove = PushButton(self.tr("Remove group"))
+        remove.clicked.connect(lambda: self.removeRequested.emit(self))
+        layout = QGridLayout(self)
+        layout.setContentsMargins(12, 12, 12, 12)
+        for i, widget in enumerate((self.kind, self.result, remove, self.positions,
+                                    self.played, self.enemies, self.clean)):
+            layout.addWidget(widget, i // 3, i % 3)
+
+    @staticmethod
+    def _picker(title, options, selections, *, searchable=True):
+        picker = FilterPicker(title, searchable=searchable)
+        # Keep an active ID selectable even if a provider has since omitted it from its catalog.
+        picker.setOptions({key: str(key) for key in selections} | options)
+        picker.selected.update(selections)
+        picker._updateLabel()
+        return picker
+
+    def group(self):
+        return dict(exclude=self.kind.currentData(), winLoss=self.result.currentData(),
+                    positions=frozenset(self.positions.selected),
+                    playedChampions=frozenset(self.played.selected),
+                    enemyChampions=frozenset(self.enemies.selected), cleanSamples=self.clean.isChecked())
+
+    def closePopups(self):
+        for picker in (self.positions, self.played, self.enemies):
+            picker._closePicker()
+
+
+class AdvancedHistoryDialog(QDialog):
+    """Edit a draft. Only the Apply and Find actions change the active history."""
+
+    def __init__(self, query, champions, positions, canExtend, parent=None):
+        super().__init__(parent)
+        self.setAttribute(Qt.WA_DeleteOnClose)
+        self.setWindowFlag(Qt.WindowContextHelpButtonHint, False)
+        self.setWindowTitle(self.tr("Advanced filters"))
+        self.resize(680, 492)
+        self._champions = champions
+        self._positions = positions
+        self.editors = []
+        self.target = None
+        self.join = ComboBox()
+        self.join.setAccessibleName(self.tr("Combine inclusion groups"))
+        self.join.addItem(self.tr("Match any inclusion group"), userData=False)
+        self.join.addItem(self.tr("Match all inclusion groups"), userData=True)
+        self.join.setCurrentIndex(int(query.requireAll) if query else 0)
+
+        introduction = BodyLabel(self.tr("Conditions within a group must all match. A matching exclusion group removes the game."))
+        introduction.setWordWrap(True)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 18, 18, 18)
+        layout.setSpacing(12)
+        layout.addWidget(introduction)
+        top = QHBoxLayout()
+        top.addWidget(self.join)
+        top.addStretch()
+        self.addGroup = PushButton(self.tr("Add group"))
+        self.addGroup.clicked.connect(lambda: self._appendGroup())
+        top.addWidget(self.addGroup)
+        layout.addLayout(top)
+
+        scroll = SmoothScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        content = QWidget()
+        self.groupsLayout = QVBoxLayout(content)
+        self.groupsLayout.setContentsMargins(0, 0, 8, 0)
+        self.groupsLayout.addStretch()
+        scroll.setWidget(content)
+        layout.addWidget(scroll, 1)
+        for group in (query.groups if query else ()) or (None,):
+            self._appendGroup(group)
+
+        label = CaptionLabel(self.tr("Target matches"))
+        self.count = SettingSpinBox()
+        self.count.setMinimumWidth(138)
+        self.count.setRange(1, ADVANCED_HISTORY_MAX_TARGET)
+        self.count.setValue(20)
+        self.count.setAccessibleName(label.text())
+        note = CaptionLabel(self.tr("Find matches can load more pages from the League client.") if canExtend
+                            else self.tr("Find matches searches only the loaded history from this source."))
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        buttons = QHBoxLayout()
+        buttons.addWidget(label)
+        buttons.addWidget(self.count)
+        buttons.addStretch()
+        self.cancel = PushButton(self.tr("Cancel"))
+        self.cancel.clicked.connect(self.reject)
+        self.apply = PushButton(self.tr("Apply filters"))
+        self.apply.clicked.connect(self.accept)
+        self.find = PrimaryPushButton(self.tr("Find matches"))
+        self.find.clicked.connect(self._find)
+        for button in (self.cancel, self.apply, self.find):
+            button.setAutoDefault(False)
+            buttons.addWidget(button)
+        layout.addLayout(buttons)
+        self.finished.connect(self._closePopups)
+
+    def _appendGroup(self, group=None):
+        editor = HistoryGroupEditor(group, self._champions, self._positions)
+        self.editors.append(editor)
+        self.groupsLayout.insertWidget(len(self.editors) - 1, editor)
+        editor.removeRequested.connect(self._removeGroup)
+        self.addGroup.setEnabled(len(self.editors) < ADVANCED_HISTORY_MAX_GROUPS)
+
+    def _removeGroup(self, editor):
+        editor.closePopups()
+        self.editors.remove(editor)
+        self.groupsLayout.removeWidget(editor)
+        editor.hide()
+        editor.deleteLater()
+        self.addGroup.setEnabled(True)
+
+    def _closePopups(self):
+        for editor in self.editors:
+            editor.closePopups()
+
+    def _find(self):
+        self.target = self.count.value()
+        self.accept()
+
+    def query(self):
+        return tuple(editor.group() for editor in self.editors), self.join.currentData()

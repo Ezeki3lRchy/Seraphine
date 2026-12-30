@@ -27,6 +27,7 @@ from app.view.media_interface import MediaInterface
 from app.view.game_info_interface import GameInfoInterface
 from app.view.automation_interface import AutomationInterface
 from app.view.overlays_interface import OverlaysInterface
+from app.view.quick_messages import QuickMessages
 from app.view.game_settings_interface import GameSettingsInterface
 from app.view.client_tools_interface import ClientToolsInterface
 from app.view.obs_settings import ObsPage
@@ -185,7 +186,9 @@ class MainWindow(FluentWindow):
         self.mediaInterface = MediaInterface(self, ObsPage(self.startObsAction))
         self.gameInfoInterface = GameInfoInterface(self)
         self.automationInterface = AutomationInterface(self)
-        self.overlaysInterface = OverlaysInterface(self)
+        self.quickMessages = QuickMessages(self)
+        self.closing.connect(self.quickMessages.close)
+        self.overlaysInterface = OverlaysInterface(self, quickMessages=self.quickMessages)
         self.gameSettingsInterface = GameSettingsInterface(self)
         self.clientToolsInterface = ClientToolsInterface(self)
         self.settingInterface = SettingInterface(self)
@@ -242,6 +245,9 @@ class MainWindow(FluentWindow):
         self.isGaming = False
         self.isTrayExit = False
         self.championSelection = ChampionSelection()
+        self.closing.connect(self.championSelection.reset)
+        for item in (cfg.enableAramBenchSwap, cfg.aramBenchChampions, cfg.aramBenchSwapDelay):
+            item.valueChanged.connect(self.__onAramBenchSettingsChanged)
 
         self.lastTipsTime = time.time()
         self.lastTipsType = None
@@ -453,6 +459,9 @@ class MainWindow(FluentWindow):
             onClick=self.__onAvatarWidgetClicked,
             position=pos,
         )
+        self._avatarTip = ToolTipFilter(self.avatarWidget, 0, ToolTipPosition.TOP)
+        self.avatarWidget.installEventFilter(self._avatarTip)
+        cfg.streamPrivacy.valueChanged.connect(self.__onStreamPrivacyChanged)
 
         self.addSubInterface(
             self.settingInterface, FluentIcon.SETTING,
@@ -1532,26 +1541,37 @@ class MainWindow(FluentWindow):
         self.checkAndSwitchTo(self.startInterface)
         self.__lockInterface()
 
+    def __privateAvatar(self):
+        self.avatarWidget.setToolTip("")
+        self._avatarTip.hideToolTip()
+        self.avatarWidget.avatar = QImage("app/resource/images/game.png").scaled(
+            24, 24, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        self.avatarWidget.name = self.tr("League account") if self.currentSummoner else self.tr("Start LOL")
+        self.avatarWidget.repaint()
+
+    def __onStreamPrivacyChanged(self, enabled):
+        if enabled:
+            self.__privateAvatar()
+        else:
+            asyncio.ensure_future(self.__updateAvatarIconName())
+
     async def __updateAvatarIconName(self):
-        if self.currentSummoner:
+        if cfg.get(cfg.streamPrivacy):
+            self.__privateAvatar()
+            return
+        summoner = self.currentSummoner
+        if summoner:
             try:
-                iconId = self.currentSummoner['profileIconId']
-                icon = await connector.getProfileIcon(iconId)
-                name = (self.currentSummoner.get("gameName")
-                        or self.currentSummoner['displayName'])
+                icon = await connector.getProfileIcon(summoner['profileIconId'])
+                if cfg.get(cfg.streamPrivacy) or summoner is not self.currentSummoner:
+                    return
+                name = summoner.get("gameName") or summoner['displayName']
 
                 server = SERVERS_NAME.get(connector.server) or connector.server
                 name += self.tr(" (") + server + self.tr(")")
 
                 subset = SERVERS_SUBSET.get(connector.server)
-
-                if subset and not self.avatarWidget.toolTip():
-                    tooltip = self.tr(", ").join(subset)
-                    self.avatarWidget.setToolTip(tooltip)
-                    self.avatarWidget.installEventFilter(
-                        ToolTipFilter(self.avatarWidget, 0,
-                                      ToolTipPosition.TOP)
-                    )
+                self.avatarWidget.setToolTip(self.tr(", ").join(subset) if subset else "")
 
             except asyncio.CancelledError:
                 raise
@@ -1566,6 +1586,8 @@ class MainWindow(FluentWindow):
             name = self.tr("Start LOL")
             self.avatarWidget.setToolTip("")
 
+        if cfg.get(cfg.streamPrivacy) or summoner is not self.currentSummoner:
+            return
         self.avatarWidget.avatar = QImage(icon).scaled(
             24, 24, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.avatarWidget.name = name
@@ -1601,7 +1623,7 @@ class MainWindow(FluentWindow):
     def __onAvatarWidgetClicked(self):
         if not self.isClientProcessRunning:
             self.startInterface.startClient()
-        else:
+        elif not cfg.get(cfg.streamPrivacy):
             self.careerInterface.backToMeButton.clicked.emit()
             self.checkAndSwitchTo(self.careerInterface)
 
@@ -2077,6 +2099,7 @@ class MainWindow(FluentWindow):
         self._enemyGameInfoCache = {}
         self._enemyKey = None
         epoch = self._champSelectEpoch
+        selectSeq = self._champSelectSeq if cfg.enableAramBenchSwap.value is True else None
 
         session = await connector.getChampSelectSession()
         queueId = await self.__champSelectQueueId(session)
@@ -2086,6 +2109,8 @@ class MainWindow(FluentWindow):
             return
 
         self._champSelectQueueId = queueId
+        if selectSeq is not None and self._champSelectSeq == selectSeq:
+            self.championSelection.updateAramBench(session)
         self.__refreshEnemies(session)
 
         if cfg.get(cfg.autoShowOpgg):
@@ -2175,12 +2200,19 @@ class MainWindow(FluentWindow):
         finally:
             self._revealRefreshing = False
 
+    def __onAramBenchSettingsChanged(self, _):
+        state = self.championSelection.aramBench
+        if not state.posting:
+            state.stop()
+
     # 英雄选择时，英雄改变 / 楼层改变时触发
     @asyncSlot(dict)
     async def __onChampSelectChanged(self, data):
         data = data['data']
         self._champSelectSeq += 1
         seq = self._champSelectSeq
+        if cfg.enableAramBenchSwap.value is True and self._gameStatus == 'ChampSelect':
+            self.championSelection.updateAramBench(data)
 
         # Smite picked or dropped: the jungle sections follow. Before any await, so the
         # sessions are applied in the order they came (an older one cannot finish last)
@@ -2391,6 +2423,8 @@ class MainWindow(FluentWindow):
 
     @asyncSlot(str, str, str)
     async def __onGameInfoBarClicked(self, puuid, name, gameId):
+        if cfg.get(cfg.streamPrivacy):
+            return
         # the id the Career page is asked for; with no client it is an OP.GG player id,
         # and the game is opened only when the page shows exactly the player asked for
         player = puuid
@@ -2402,6 +2436,8 @@ class MainWindow(FluentWindow):
             if player is None:
                 return
 
+        if cfg.get(cfg.streamPrivacy):
+            return
         self.checkAndSwitchTo(self.careerInterface)
         page = self.careerInterface
         page.showOverview()

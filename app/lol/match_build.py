@@ -17,6 +17,10 @@ remapTimelineParticipants 按 puuid 对到对局详情的 participantId. 都拿�
 LCU 对局详情也没有属性碎片, 碎片取自 Riot 对局服务器的 SUMMARY (statPerksFromSummary).
 """
 
+from collections import Counter
+from dataclasses import dataclass
+
+
 SKILL_KEYS = {1: 'Q', 2: 'W', 3: 'E', 4: 'R'}
 MAX_LEVEL = 18
 
@@ -26,14 +30,94 @@ BUILD_EVENT_TYPES = ('ITEM_PURCHASED', 'ITEM_SOLD', 'ITEM_UNDO', 'SKILL_LEVEL_UP
 SHARD_KEYS = ('offense', 'flex', 'defense')
 
 
+# The newer teamfight fields can be filtered differently. Select only one per direction.
+_DAMAGE_FIELDS = {
+    'damageReceived': ('victimDamageReceived', 'victimTeamfightDamageReceived'),
+    'damageDealt': ('victimDamageDealt', 'victimTeamfightDamageDealt'),
+}
+_DAMAGE_TYPES = ('physicalDamage', 'magicDamage', 'trueDamage')
+
+
+@dataclass(frozen=True)
+class IncidentDamage:
+    participant: int | None
+    name: str
+    kind: str
+    amounts: tuple[int | None, int | None, int | None]
+
+
+@dataclass(frozen=True)
+class DamageBreakdown:
+    rows: tuple[IncidentDamage, ...]
+    partial: bool
+    teamfight: bool
+
+
+def _text(value):
+    return value.strip() if isinstance(value, str) else ''
+
+
+def _positiveId(value):
+    return value if type(value) is int and value > 0 else None
+
+
+def _eventPosition(value):
+    if not isinstance(value, dict):
+        return None
+    x, y = value.get('x'), value.get('y')
+    if type(x) is int and type(y) is int:
+        return x, y
+    return None
+
+
+def _eventDamage(event, fields):
+    fallback = None
+    for index, field in enumerate(fields):
+        damage = event.get(field)
+        if not isinstance(damage, list):
+            continue
+        groups, partial = {}, False
+        for hit in damage:
+            if not isinstance(hit, dict):
+                partial = True
+                continue
+            values = (hit.get(key) for key in _DAMAGE_TYPES)
+            amounts = tuple(v if type(v) is int and v >= 0 else None for v in values)
+            partial |= any(v is None for v in amounts)
+            if all(v is None for v in amounts):
+                continue
+            pid = _positiveId(hit.get('participantId'))
+            name, kind = _text(hit.get('name')), _text(hit.get('type'))
+            key = (pid, '', '') if pid is not None else (None, name, kind)
+            if key in groups:
+                previous = groups[key]
+                amounts = tuple(a + b if a is not None and b is not None else None
+                                for a, b in zip(previous.amounts, amounts))
+                name, kind = previous.name or name, previous.kind or kind
+            groups[key] = IncidentDamage(pid, name, kind, amounts)
+        rows = tuple(sorted(groups.values(), key=lambda row: -sum(v or 0 for v in row.amounts)))
+        result = DamageBreakdown(rows, partial, bool(index))
+        if rows:
+            return result
+        if fallback is None:
+            fallback = result
+    return fallback
+
+
+def _eventTime(value):
+    """Validate milliseconds before using the value for ordering or chart geometry."""
+    return value if type(value) in (int, float) and 0 <= value <= 86_400_000 else None
+
+
 def timelineEvents(timeline):
     """所有帧的事件按时间排序 (同一时间保持原顺序)"""
     if not isinstance(timeline, dict):
         return []
 
-    events = [event for frame in timeline.get('frames') or []
-              for event in (frame.get('events') or []) if isinstance(event, dict)]
-    return sorted(events, key=lambda event: event.get('timestamp') or 0)
+    frames = (frame for frame in timeline.get('frames') or [] if isinstance(frame, dict))
+    events = [event for frame in frames if isinstance(frame.get('events'), list)
+              for event in frame['events'] if isinstance(event, dict)]
+    return sorted(events, key=lambda event: _eventTime(event.get('timestamp')) or 0)
 
 
 def hasBuildEvents(timeline):
@@ -87,6 +171,13 @@ def remapTimelineParticipants(timeline, detail):
             if isinstance(event.get('assistingParticipantIds'), list):
                 changes['assistingParticipantIds'] = [
                     mapping[pid] for pid in event['assistingParticipantIds'] if pid in mapping]
+            for fields in _DAMAGE_FIELDS.values():
+                for key in fields:
+                    if isinstance(event.get(key), list):
+                        changes[key] = [
+                            dict(hit, participantId=remapId(hit['participantId']))
+                            if isinstance(hit, dict) and _positiveId(hit.get('participantId')) else hit
+                            for hit in event[key]]
             events.append(dict(event, **changes) if changes else event)
         frame = dict(frame, events=events)
 
@@ -108,14 +199,25 @@ def remapTimelineParticipants(timeline, detail):
 def timelineCoversDetail(timeline, detail):
     """Riot 对局服务器时间线的 participants 是否包含对局详情的每名玩家 (按 puuid); 只有这样换过编号的
     击杀事件才不会算错人. 对局详情里有玩家没有 puuid (例如人机) 时无法确认, 返回 False"""
-    if not isinstance(timeline, dict):
+    if not isinstance(timeline, dict) or not isinstance(detail, dict):
         return False
-    identities = [i for i in (detail or {}).get('participantIdentities') or [] if isinstance(i, dict)]
-    puuids = set(_participantIdsByPuuid(detail))
-    if not puuids or len(puuids) != len(identities):
+    clientGame, serverGame = detail.get('gameId'), timeline.get('gameId')
+    if clientGame and serverGame and str(clientGame) != str(serverGame):
         return False
-    sgp = {p.get('puuid') for p in timeline.get('participants') or [] if isinstance(p, dict)}
-    return puuids <= sgp
+
+    identities = detail.get('participantIdentities') or []
+    local = _participantIdsByPuuid(detail)
+    if (not local or len(local) != len(identities) or len(set(local.values())) != len(local)
+            or not all(_positiveId(pid) for pid in local.values())):
+        return False
+
+    players = timeline.get('participants') or []
+    if not all(isinstance(p, dict) and _positiveId(p.get('participantId')) for p in players):
+        return False
+    if len({p['participantId'] for p in players}) != len(players):
+        return False
+    matched = [p.get('puuid') for p in players if p.get('puuid') in local]
+    return len(matched) == len(local) and set(matched) == local.keys()
 
 
 def _intOrNone(value):
@@ -397,34 +499,36 @@ def parseTimelineSeries(timeline):
 def parseTimelineEvents(timeline):
     """
     时间线里的击杀与目标 ("图表" 视图下方的事件条), 按时间排序:
-        {'kind': 'kill', 'minute', 'killer', 'victim', 'assists': [participantId]}
+        {'kind': 'kill', 'minute', 'timeMs', 'killer', 'victim', 'assists': [participantId],
+         'position': (x, y) or None, 'damageReceived', 'damageDealt'}
         {'kind': 'monster', 'minute', 'killer', 'team', 'monster', 'subType'}
         {'kind': 'building', 'minute', 'killer', 'team', 'building'}
+        {'kind': 'plate', 'minute', 'timeMs', 'killer', 'team', 'lane', 'position'}
     minute 为分钟 (浮点). killer 0 = 没有玩家参与 (被处决 / 小兵推掉的塔); -1 = 击杀者不明 (缺这个字段,
     或换编号时对不上, remapTimelineParticipants 把它记成 None).
     team 是拿下目标的一方 (100 / 200): 野怪取 killerTeamId, 没有时为 None (交给界面按 killer 所在队伍
     判断); 建筑的 teamId 是被推掉的一方, 换成对面. 没有可用事件返回 []
     """
-    def pid(value):
-        return value if isinstance(value, int) and value > 0 else 0
-
     def killerOf(event):
         killer = event.get('killerId')
-        return -1 if killer is None else pid(killer)
+        return killer if type(killer) is int and killer >= 0 else -1
 
     out = []
     for event in timelineEvents(timeline):
-        kind, timestamp = event.get('type'), event.get('timestamp')
-        if not isinstance(timestamp, (int, float)) or timestamp < 0:
+        kind, timestamp = event.get('type'), _eventTime(event.get('timestamp'))
+        if timestamp is None:
             continue
         minute = timestamp / 60000
         if kind == 'CHAMPION_KILL':
-            victim = pid(event.get('victimId'))
-            if not victim:
+            victim = _positiveId(event.get('victimId'))
+            if victim is None:
                 continue
-            assists = [a for a in event.get('assistingParticipantIds') or [] if pid(a)]
-            out.append({'kind': 'kill', 'minute': minute, 'killer': killerOf(event),
-                        'victim': victim, 'assists': assists})
+            rawAssists = event.get('assistingParticipantIds')
+            assists = list(dict.fromkeys(pid for pid in rawAssists if _positiveId(pid))) \
+                if isinstance(rawAssists, list) else []
+            out.append({'kind': 'kill', 'minute': minute, 'timeMs': timestamp, 'killer': killerOf(event),
+                        'victim': victim, 'assists': assists, 'position': _eventPosition(event.get('position')),
+                        **{name: _eventDamage(event, fields) for name, fields in _DAMAGE_FIELDS.items()}})
         elif kind == 'ELITE_MONSTER_KILL' and event.get('monsterType'):
             team = event.get('killerTeamId')
             out.append({'kind': 'monster', 'minute': minute, 'killer': killerOf(event),
@@ -434,7 +538,59 @@ def parseTimelineEvents(timeline):
             out.append({'kind': 'building', 'minute': minute, 'killer': killerOf(event),
                         'team': 300 - event['teamId'],
                         'building': event.get('buildingType') or 'TOWER_BUILDING'})
+        elif kind == 'TURRET_PLATE_DESTROYED':
+            team = event.get('teamId')
+            out.append({'kind': 'plate', 'minute': minute, 'timeMs': timestamp, 'killer': killerOf(event),
+                        'team': 300 - team if team in (100, 200) else None,
+                        'lane': _text(event.get('laneType')), 'position': _eventPosition(event.get('position'))})
     return out
+
+
+def mergeTimelineRecaps(local, server):
+    """Enrich local events from an already matched and remapped server timeline.
+
+    Only unique deaths at the same time may share detail. If both sources identify
+    a killer, their ids must agree. Keep the local event count and roster.
+    """
+    if not local:
+        return server
+
+    def killKey(event):
+        return event['timeMs'], event['victim']
+
+    def plateKey(event):
+        return event['timeMs'], event['lane'], event['team']
+
+    kills = {killKey(e): e for e in server if e['kind'] == 'kill'}
+    serverCounts = Counter(killKey(e) for e in server if e['kind'] == 'kill')
+    localCounts = Counter(killKey(e) for e in local if e['kind'] == 'kill')
+    localPlates = Counter(plateKey(e) for e in local if e['kind'] == 'plate')
+    result = []
+    for event in local:
+        if event['kind'] == 'kill':
+            key = killKey(event)
+            if serverCounts[key] == localCounts[key] == 1:
+                extra = kills[key]
+                if event['killer'] == extra['killer'] or min(event['killer'], extra['killer']) < 0:
+                    changes = {}
+                    if event['position'] is None:
+                        changes['position'] = extra['position']
+                    for field in _DAMAGE_FIELDS:
+                        current, incoming = event[field], extra[field]
+                        if incoming and incoming.rows and (not current or not current.rows or
+                                                           current.partial and not incoming.partial):
+                            changes[field] = incoming
+                    event = dict(event, **changes)
+        result.append(event)
+
+    for event in server:
+        if event['kind'] == 'plate':
+            key = plateKey(event)
+            if localPlates[key] > 0:
+                localPlates[key] -= 1
+            else:
+                result.append(event)
+    return sorted(result, key=lambda event: event['minute'])
 
 
 def buildItemIds(builds):

@@ -75,6 +75,7 @@ class GoldOverlay(QWidget):
         cfg.enableGoldOverlay.valueChanged.connect(self.__updateVisible)
         cfg.goldOverlayOpacity.valueChanged.connect(self.__setOpacity)
         cfg.goldOverlayLocked.valueChanged.connect(self.__onLockChanged)
+        cfg.streamPrivacy.valueChanged.connect(self.update)
 
     # ---------------- state ----------------
 

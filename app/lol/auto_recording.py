@@ -25,6 +25,9 @@ class AutoRecording:
         self._accepted = False
         self._owned = False
         self._stop_for_practice = False
+        self._started_for = None
+        self.finished_match = None
+        self._stopped_early = None
         self._confirmation = None
         self._post_roll = None
         self._due = False
@@ -79,11 +82,13 @@ class AutoRecording:
         self._cancel_stop()
         self._owned = False
         self._stop_for_practice = False
+        self._started_for = None
 
     def disconnected(self, *, warn=True):
         # After a socket gap even an active output could be a new manual recording.
         lost = self._owned or self._pending
         self._release()
+        self.finished_match = self._stopped_early = None
         self._state = None
         self.ready.clear()
         if lost and warn:
@@ -94,6 +99,12 @@ class AutoRecording:
     def observed(self, kind):
         """Run on receipt, including events interleaved with OBS request replies."""
         auto_stop = self._pending == 'StopRecord' and kind in ('stop', 'stopping')
+        # STOPPED can arrive before the StopRecord reply, including when a
+        # manual hotkey won the race. Wait for both before granting retention.
+        match = (self._started_for if kind == 'stop' and auto_stop
+                 and self._owned and not self._stop_for_practice else None)
+        self.finished_match = match if self._accepted else None
+        self._stopped_early = None if self._accepted else match
         if kind in ('stop', 'stopping'):
             # Once identified, suppress only this match, even if gameflow misses the lobby.
             if not auto_stop and not self._match and (self._phase in _PLAY or self._phase == 'Reconnect'):
@@ -147,11 +158,19 @@ class AutoRecording:
             self._release()
             self._state = 'active' if active else 'idle'
             return None
+        self.finished_match = self._stopped_early = None
         self._pending = command
+        if command == 'StartRecord':
+            self._started_for = self._match
         return command
 
     def reply(self, command, success):
-        # A STOPPED event or a manual restart before the reply revokes the request.
+        # The single socket handles one request at a time. Intervening events
+        # and disconnects clear the early stop, so a later reply cannot revive it.
+        if command == 'StopRecord' and self._stopped_early is not None:
+            self.finished_match = self._stopped_early if success else None
+            self._stopped_early = None
+            return
         if self._pending != command:
             return
         if not success:

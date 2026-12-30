@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS recordings (
     UNIQUE(folder, stamp)
 );
 CREATE INDEX IF NOT EXISTS pending ON recordings(folder, stopped) WHERE state='waiting';
+CREATE INDEX IF NOT EXISTS recording_by_stamp ON recordings(stamp);
 CREATE TABLE IF NOT EXISTS recording_matches (
     recording INTEGER NOT NULL REFERENCES recordings(id),
     server TEXT NOT NULL,
@@ -79,6 +80,25 @@ CREATE TABLE IF NOT EXISTS recording_games (
     result TEXT NOT NULL,
     PRIMARY KEY(server, game_id, account)
 );
+CREATE TABLE IF NOT EXISTS recording_automatic (
+    recording INTEGER PRIMARY KEY REFERENCES recordings(id),
+    stamp TEXT NOT NULL
+);
+-- Older releases can leave an orphaned provenance row after deleting a recording.
+-- Clear it when the id is allocated again, including by an older release.
+CREATE TRIGGER IF NOT EXISTS clear_new_recording_provenance AFTER INSERT ON recordings
+BEGIN
+    DELETE FROM recording_automatic WHERE recording=NEW.id;
+END;
+CREATE TABLE IF NOT EXISTS recording_limits (
+    folder TEXT NOT NULL,
+    account TEXT NOT NULL,
+    server TEXT NOT NULL,
+    device TEXT NOT NULL,
+    inode TEXT NOT NULL,
+    limit_bytes INTEGER NOT NULL,
+    PRIMARY KEY(folder, account, server)
+);
 """
 
 
@@ -92,6 +112,7 @@ class Recording:
     remux: bool
     stamp: str = ''
     tracks: tuple[Track, ...] = ()
+    automatic: bool = False
 
 
 @dataclass(frozen=True)
@@ -246,6 +267,8 @@ class RecordingLibrary:
                 return 'uncertain'
             db.executemany('INSERT INTO recording_matches VALUES(?,?,?,?)',
                            [(cursor.lastrowid, m.server, m.game_id, m.account) for m in rec.matches])
+            if rec.automatic and state in ('waiting', 'linked') and len(rec.matches) == 1:
+                db.execute("INSERT INTO recording_automatic VALUES(?,?)", (cursor.lastrowid, _identity(info)))
             if state != 'uncertain':
                 for track in rec.tracks:
                     if track.match in rec.matches:

@@ -20,10 +20,11 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QSizePolicy
 
 from app.components.rich_tooltip import RichToolTip
 
-from app.common.qfluentwidgets import isDarkTheme
+from app.common.qfluentwidgets import PushButton, isDarkTheme
 from app.components.design_tokens import (numberFont, textFont, tint, palette, resultColor,
                                          deathsColor)
 from app.components.match_build_widgets import MessageCard, drawCard, PAD, TITLE_H
+from app.components.kill_recap import KillRecapDialog
 from app.components.paint import drawText, drawRoundedPixmap, drawChampion
 from app.components.scoreboard import cachedContent
 
@@ -539,6 +540,12 @@ class EventCard(QWidget):
         self.teamNames = {100: self.tr("Blue team"), 200: self.tr("Red team")}
         self._markers = self._markersKey = None
         self._cache = self._cacheKey = None
+        self.mapId = None
+        self._recap = None
+        self._pressedKill = None
+        self.reviewKills = PushButton(self.tr("Review kills"), self)
+        self.reviewKills.clicked.connect(lambda: self.openRecap())
+        self.reviewKills.hide()
         self.setFixedHeight(self.contentHeight())
 
     # ---------------- 数据 ----------------
@@ -558,10 +565,47 @@ class EventCard(QWidget):
         self.focus = pid if pid in self.players else None
         self.refresh()
 
-    def setData(self, events, series):
+    def setData(self, events, series, mapId=None):
+        self.closeRecap()
+        self._pressedKill = None
         self.events = list(events or [])
         self.series = series
+        self.mapId = mapId
+        self.reviewKills.setVisible(any(e['kind'] == 'kill' for e in self.events))
+        self._positionReviewButton()
         self.refresh()
+
+    def _positionReviewButton(self):
+        self.reviewKills.adjustSize()
+        self.reviewKills.move(self.width() - PAD - self.reviewKills.width(),
+                              (TITLE_H - self.reviewKills.height()) // 2)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._positionReviewButton()
+
+    def hideEvent(self, event):
+        self.closeRecap()
+        super().hideEvent(event)
+
+    def closeRecap(self):
+        if self._recap is not None:
+            self._recap.reject()
+
+    def openRecap(self, selected=None):
+        kills = [e for e in self.events if e['kind'] == 'kill']
+        if not kills or self._recap is not None:
+            return
+        index = next((i for i, event in enumerate(kills) if event is selected), 0)
+        names = {pid: name for pid, (_, name) in self.players.items()}
+        RichToolTip.hideText()
+        dialog = KillRecapDialog(kills, names, self.mapId, index, self)
+        self._recap = dialog
+        dialog.finished.connect(self._clearRecap)
+        dialog.open()
+
+    def _clearRecap(self, _result):
+        self._recap = None
 
     def refresh(self):
         self.setFixedHeight(self.contentHeight())
@@ -585,6 +629,8 @@ class EventCard(QWidget):
             if team is None and event['victim'] in self.teamOf:
                 team = 300 - self.teamOf[event['victim']]   # 被处决 / 击杀者不明: 算在对面
             return team
+        if event['kind'] == 'plate':
+            return self.teamOf.get(event['killer']) or event.get('team')
         return event.get('team') or self.teamOf.get(event['killer'])
 
     # ---------------- 几何 ----------------
@@ -650,11 +696,11 @@ class EventCard(QWidget):
                 rect = QRectF(cx - self.ICON / 2, cy - self.ICON / 2, self.ICON, self.ICON)
                 out.append(('player', rect, event, (role, other)))
 
-        for key, size, step, levels in (('kills', 2 * self.DOT_R, self.DOT_STEP, self.DOT_LEVELS),
-                                        ('objectives', self.OBJ, self.OBJ_STEP, self.OBJ_LEVELS)):
-            band = bands[key][1]
+        for bandKey, size, step, levels in (('kills', 2 * self.DOT_R, self.DOT_STEP, self.DOT_LEVELS),
+                                            ('objectives', self.OBJ, self.OBJ_STEP, self.OBJ_LEVELS)):
+            band = bands[bandKey][1]
             mid = band.center().y()
-            kinds = ('kill',) if key == 'kills' else ('monster', 'building')
+            kinds = ('kill',) if bandKey == 'kills' else ('monster', 'building', 'plate')
             for teamId, sign in ((100, -1), (200, 1)):
                 items = [e for e in self.events
                          if e['kind'] in kinds and (self.eventTeam(e) or 100) == teamId]
@@ -663,7 +709,7 @@ class EventCard(QWidget):
                     cy = mid + sign * (level * step + step / 2)
                     hit = max(size, 10)
                     rect = QRectF(cx - hit / 2, cy - hit / 2, hit, hit)
-                    out.append((key, rect, event, teamId if self.eventTeam(event) else None))
+                    out.append((bandKey, rect, event, teamId if self.eventTeam(event) else None))
 
         self._markers, self._markersKey = out, key
         return out
@@ -686,10 +732,11 @@ class EventCard(QWidget):
             if event['assists']:
                 lines.append(self.tr("Assists: {0}").format(
                     ", ".join(self.name(pid) for pid in event['assists'])))
+            lines.append(self.tr("Click to open kill details."))
         else:
             what = self.objectiveName(event)
             team = self.eventTeam(event)
-            who = self.teamNames.get(team, "")
+            who = "" if event['kind'] == 'plate' and event['killer'] <= 0 else self.teamNames.get(team, "")
             if event['killer'] > 0:
                 who = f"{who} · {self.name(event['killer'])}" if who else self.name(event['killer'])
             lines.append(f"{what} · {who}" if who else what)
@@ -709,18 +756,50 @@ class EventCard(QWidget):
         if event['kind'] == 'building':
             return self.tr("Inhibitor destroyed") if event['building'] == 'INHIBITOR_BUILDING' \
                 else self.tr("Tower destroyed")
+        if event['kind'] == 'plate':
+            lanes = {'TOP_LANE': self.tr("Top lane"), 'MID_LANE': self.tr("Mid lane"),
+                     'BOT_LANE': self.tr("Bot lane")}
+            lane = lanes.get(event.get('lane'))
+            return self.tr("Turret plate · {0}").format(lane) if lane else self.tr("Turret plate")
         names = {'DRAGON': self.tr("Dragon"), 'BARON_NASHOR': self.tr("Baron Nashor"),
                  'RIFTHERALD': self.tr("Rift Herald"), 'HORDE': self.tr("Voidgrub"),
                  'ATAKHAN': self.tr("Atakhan")}
         return names.get(event['monster'],
                          html.escape(str(event['monster']).replace('_', ' ').title()))
 
+    def markerAt(self, pos):
+        hits = [m for m in self.markers() if m[1].adjusted(-2, -2, 2, 2).contains(pos)]
+        return min(hits, key=lambda m: (m[1].center() - pos).manhattanLength(), default=None)
+
+    def mouseMoveEvent(self, event):
+        marker = self.markerAt(event.position())
+        self.setCursor(Qt.PointingHandCursor if marker and marker[2]['kind'] == 'kill' else Qt.ArrowCursor)
+        super().mouseMoveEvent(event)
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            marker = self.markerAt(event.position())
+            self._pressedKill = marker[2] if marker and marker[2]['kind'] == 'kill' else None
+            if self._pressedKill is not None:
+                event.accept()
+                return
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            pressed, self._pressedKill = self._pressedKill, None
+            marker = self.markerAt(event.position()) if pressed is not None else None
+            if marker and marker[2] is pressed:
+                self.openRecap(pressed)
+                event.accept()
+                return
+        super().mouseReleaseEvent(event)
+
     def event(self, e):
         if e.type() == QEvent.ToolTip:
-            pos = QPointF(e.pos())
-            hits = [m for m in self.markers() if m[1].adjusted(-2, -2, 2, 2).contains(pos)]
-            if hits:
-                kind, rect, event, _ = min(hits, key=lambda m: (m[1].center() - pos).manhattanLength())
+            marker = self.markerAt(QPointF(e.pos()))
+            if marker:
+                _, rect, event, _ = marker
                 RichToolTip.showText(e.globalPos(), self.tooltip(event), self, rect.toRect())
                 return True
             RichToolTip.hideText()
@@ -810,6 +889,12 @@ class EventCard(QWidget):
         # 没有图标的野怪 (虚空巢虫 / 阿塔坎 / 不认识的): 队伍色圆点 + 首字母
         p.setPen(Qt.NoPen)
         p.setBrush(self.teamColor(teamId) if teamId else pal['muted'])
+        if event['kind'] == 'plate':
+            p.drawRoundedRect(rect.adjusted(4, 2, -4, -2), 2, 2)
+            p.setPen(QPen(QColor(255, 255, 255), 1.5, Qt.SolidLine, Qt.RoundCap))
+            p.drawLine(QPointF(rect.center().x() - 1.8, rect.center().y()),
+                       QPointF(rect.center().x() + 1.8, rect.center().y()))
+            return
         p.drawEllipse(rect.adjusted(2, 2, -2, -2))
         drawText(p, rect, (event.get('monster') or '?')[:1], numberFont(10, 700),
                  QColor(255, 255, 255), Qt.AlignCenter)
@@ -819,7 +904,9 @@ class EventCard(QWidget):
         metrics = QFontMetrics(font)
         items = [(self.tr("Kill"), 'kill'), (self.tr("Death"), 'death'),
                  (self.tr("Assist"), 'assist')]
-        x = self.width() - PAD
+        x = self.width() - PAD if self.reviewKills.isHidden() else self.reviewKills.x() - 12
+        if x < PAD + 120 + sum(metrics.horizontalAdvance(label) + 30 for label, _ in items):
+            return
         for label, role in reversed(items):
             w = metrics.horizontalAdvance(label)
             x -= w
@@ -861,7 +948,7 @@ class MatchGraphView(QWidget):
         series = (data or {}).get('series')
         events = (data or {}).get('events') or []
         self.graphCard.setSeries(series)
-        self.eventCard.setData(events, series)
+        self.eventCard.setData(events, series, (data or {}).get('mapId'))
         if series:
             self.messageCard.setVisible(False)
         else:

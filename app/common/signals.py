@@ -58,6 +58,7 @@ class SignalBus(QObject):
     obsDirectoryChanged = Signal()  # refresh the library without restarting the OBS connection
     obsStatusChanged = Signal(str, str)  # state, optional recording filename
     recordingLinksChanged = Signal(object)  # Match whose playable files changed
+    recordingRetentionRequested = Signal(object)  # verified automatic stop, folder and cancellation guard
     recordingOwnerChanged = Signal(object)  # current profile or None after client shutdown
     reviewRequested = Signal(object)  # verified Match selected from Career
     recordingContext = Signal(str, object)  # gameflow phase (empty on disconnect), resolved session if available

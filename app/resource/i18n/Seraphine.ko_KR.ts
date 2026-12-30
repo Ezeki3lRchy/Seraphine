@@ -1049,6 +1049,42 @@ OP.GG에는 중국 서버의 데이터가 없습니다.</translation>
         <source>The server returned abnormal content.</source>
         <translation>서버에서 예기치 않은 응답을 보냈습니다.</translation>
     </message>
+    <message>
+        <source>Found %1 of %2 matches in the loaded history.</source>
+        <translation>불러온 전적에서 목표 %2게임 중 %1게임을 찾았습니다.</translation>
+    </message>
+    <message>
+        <source>Found %1 of %2 matches.</source>
+        <translation>목표 %2게임 중 %1게임을 찾았습니다.</translation>
+    </message>
+    <message>
+        <source>Matches skipped due to unavailable filter data: %1.</source>
+        <translation>필터에 필요한 정보가 없어 %1게임을 건너뛰었습니다.</translation>
+    </message>
+    <message>
+        <source>No more history from this source. Found %1 of %2 matches.</source>
+        <translation>이 데이터 소스에 더 이상 전적이 없습니다. 목표 %2게임 중 %1게임을 찾았습니다.</translation>
+    </message>
+    <message>
+        <source>Search limit reached. Found %1 of %2 matches.</source>
+        <translation>검색 한도에 도달했습니다. 목표 %2게임 중 %1게임을 찾았습니다.</translation>
+    </message>
+    <message>
+        <source>Search stopped. Found %1 of %2 matches.</source>
+        <translation>검색을 중지했습니다. 목표 %2게임 중 %1게임을 찾았습니다.</translation>
+    </message>
+    <message>
+        <source>Search timed out. Found %1 of %2 matches.</source>
+        <translation>검색 시간이 초과되었습니다. 목표 %2게임 중 %1게임을 찾았습니다.</translation>
+    </message>
+    <message>
+        <source>Searching… %1 of %2 matches · %3 pages checked</source>
+        <translation>검색 중… 목표 %2게임 중 %1게임 · %3페이지 확인</translation>
+    </message>
+    <message>
+        <source>Unable to load more history. Found %1 of %2 matches.</source>
+        <translation>전적을 더 불러올 수 없습니다. 목표 %2게임 중 %1게임을 찾았습니다.</translation>
+    </message>
 </context>
 <context>
     <name>ChampionHeaderCard</name>
@@ -1635,6 +1671,38 @@ OP.GG에는 중국 서버의 데이터가 없습니다.</translation>
         <source>Set your profile online status</source>
         <translation>프로필에 표시할 상태 메시지를 설정합니다</translation>
     </message>
+    <message>
+        <source>Event and mission rewards</source>
+        <translation>이벤트 및 임무 보상</translation>
+    </message>
+    <message>
+        <source>Friend management</source>
+        <translation>친구 관리</translation>
+    </message>
+    <message>
+        <source>Manage friends</source>
+        <translation>친구 관리</translation>
+    </message>
+    <message>
+        <source>Privacy</source>
+        <translation>개인정보 보호</translation>
+    </message>
+    <message>
+        <source>Review and claim available rewards</source>
+        <translation>수령 가능한 보상을 확인하고 받습니다</translation>
+    </message>
+    <message>
+        <source>Rewards and friends</source>
+        <translation>보상 및 친구</translation>
+    </message>
+    <message>
+        <source>Search friends and review removals</source>
+        <translation>친구를 검색하고 삭제 대상을 확인합니다</translation>
+    </message>
+    <message>
+        <source>Show rewards</source>
+        <translation>보상 보기</translation>
+    </message>
 </context>
 <context>
     <name>ColorDialog</name>
@@ -2032,6 +2100,34 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
     <message>
         <source>Assist</source>
         <translation>어시스트</translation>
+    </message>
+    <message>
+        <source>Bot lane</source>
+        <translation>하단 공격로</translation>
+    </message>
+    <message>
+        <source>Click to open kill details.</source>
+        <translation>클릭하면 처치 상세 정보를 엽니다.</translation>
+    </message>
+    <message>
+        <source>Mid lane</source>
+        <translation>중단 공격로</translation>
+    </message>
+    <message>
+        <source>Review kills</source>
+        <translation>처치 기록 복기</translation>
+    </message>
+    <message>
+        <source>Top lane</source>
+        <translation>상단 공격로</translation>
+    </message>
+    <message>
+        <source>Turret plate</source>
+        <translation>포탑 방패</translation>
+    </message>
+    <message>
+        <source>Turret plate · {0}</source>
+        <translation>포탑 방패 · {0}</translation>
     </message>
 </context>
 <context>
@@ -3178,6 +3274,14 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <source>Clear</source>
         <translation>초기화</translation>
     </message>
+    <message>
+        <source>Advanced filters</source>
+        <translation>고급 필터</translation>
+    </message>
+    <message>
+        <source>Stop search</source>
+        <translation>검색 중지</translation>
+    </message>
 </context>
 <context>
     <name>HomeInterface</name>
@@ -4134,6 +4238,10 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <source>Client tools</source>
         <translation>클라이언트 도구</translation>
     </message>
+    <message>
+        <source>League account</source>
+        <translation>LoL 계정</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -4571,6 +4679,22 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     <message>
         <source>OP.GG window</source>
         <translation>OP.GG 창</translation>
+    </message>
+    <message>
+        <source>Configure</source>
+        <translation>설정</translation>
+    </message>
+    <message>
+        <source>Game chat</source>
+        <translation>게임 채팅</translation>
+    </message>
+    <message>
+        <source>Preview presets or custom lines for game chat.</source>
+        <translation>게임 채팅에 쓸 기본 문구나 직접 작성한 메시지를 미리 봅니다.</translation>
+    </message>
+    <message>
+        <source>Quick messages</source>
+        <translation>빠른 메시지</translation>
     </message>
 </context>
 <context>
@@ -7299,6 +7423,58 @@ Mac: Apple</translation>
         <source>Library entry deleted and original video moved to the system trash.</source>
         <translation>라이브러리 항목을 삭제하고 원본 영상을 휴지통으로 옮겼습니다.</translation>
     </message>
+    <message>
+        <source>A video moved to the system trash before the recording index could be updated.</source>
+        <translation>영상은 휴지통으로 옮겨졌지만 녹화 색인은 업데이트하지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Automatic storage cleanup turned off.</source>
+        <translation>저장 공간 자동 정리를 껐습니다.</translation>
+    </message>
+    <message>
+        <source>Cleanup paused. Check the Seraphine-Recovery folder inside your recordings before continuing.</source>
+        <translation>정리가 일시 중지되었습니다. 녹화 폴더 안에서 Seraphine-Recovery로 시작하는 폴더를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Cleanup stopped because a recording or its folder changed.</source>
+        <translation>녹화 또는 폴더가 변경되어 정리를 중지했습니다.</translation>
+    </message>
+    <message>
+        <source>Cleanup stopped because a video could not be moved to the system trash.</source>
+        <translation>영상을 휴지통으로 옮길 수 없어 정리를 중지했습니다.</translation>
+    </message>
+    <message>
+        <source>Cleanup stopped because the recording library could not be updated.</source>
+        <translation>녹화 라이브러리를 업데이트할 수 없어 정리를 중지했습니다.</translation>
+    </message>
+    <message>
+        <source>Could not read storage cleanup settings.</source>
+        <translation>저장 공간 정리 설정을 읽지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Could not save the setting. Check access to the folder and the system trash.</source>
+        <translation>설정을 저장하지 못했습니다. 폴더와 휴지통에 접근할 수 있는지 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Could not verify the indexed video sizes.</source>
+        <translation>색인에 등록된 영상의 용량을 확인하지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Moved %1 videos (%2) to the system trash.</source>
+        <translation>영상 %1개(%2)를 휴지통으로 옮겼습니다.</translation>
+    </message>
+    <message>
+        <source>Open the configured OBS folder with the League client connected to set a storage limit.</source>
+        <translation>저장 용량 한도를 설정하려면 LoL 클라이언트에 연결한 상태에서 설정된 OBS 폴더를 여세요.</translation>
+    </message>
+    <message>
+        <source>Protected or unverified videos keep the library above the storage limit.</source>
+        <translation>보호되거나 확인되지 않은 영상 때문에 라이브러리가 저장 용량 한도를 초과합니다.</translation>
+    </message>
+    <message>
+        <source>Storage limit saved. Cleanup will run after a new automatic recording.</source>
+        <translation>저장 용량 한도를 저장했습니다. 다음 자동 녹화가 끝나면 정리를 실행합니다.</translation>
+    </message>
 </context>
 <context>
     <name>ReviewPlayer</name>
@@ -7501,6 +7677,10 @@ Mac: Apple</translation>
     <message>
         <source>Note</source>
         <translation>메모</translation>
+    </message>
+    <message>
+        <source>Share video</source>
+        <translation>영상 공유</translation>
     </message>
 </context>
 <context>
@@ -7835,6 +8015,10 @@ Mac: Apple</translation>
         <source>Record your matches with OBS or add an existing video. You can review it without the game client.</source>
         <translation>OBS로 게임을 녹화하거나 기존 동영상을 추가하세요. 게임 클라이언트 없이도 복기할 수 있습니다.</translation>
     </message>
+    <message>
+        <source>Storage cleanup</source>
+        <translation>저장 공간 정리</translation>
+    </message>
 </context>
 <context>
     <name>RemovalDialog</name>
@@ -7904,6 +8088,924 @@ Mac: Apple</translation>
     <message>
         <source>Close</source>
         <translation>닫기</translation>
+    </message>
+</context>
+<context>
+    <name>AdvancedHistoryDialog</name>
+    <message>
+        <source>Add group</source>
+        <translation>그룹 추가</translation>
+    </message>
+    <message>
+        <source>Advanced filters</source>
+        <translation>고급 필터</translation>
+    </message>
+    <message>
+        <source>Apply filters</source>
+        <translation>필터 적용</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Combine inclusion groups</source>
+        <translation>포함 그룹 결합 방식</translation>
+    </message>
+    <message>
+        <source>Conditions within a group must all match. A matching exclusion group removes the game.</source>
+        <translation>한 그룹 안의 조건은 모두 충족해야 합니다. 제외 그룹과 일치하는 게임은 결과에서 제외됩니다.</translation>
+    </message>
+    <message>
+        <source>Find matches</source>
+        <translation>게임 찾기</translation>
+    </message>
+    <message>
+        <source>Find matches can load more pages from the League client.</source>
+        <translation>검색 시 LoL 클라이언트에서 전적을 더 불러올 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Find matches searches only the loaded history from this source.</source>
+        <translation>이 데이터 소스에서는 이미 불러온 전적만 검색합니다.</translation>
+    </message>
+    <message>
+        <source>Match all inclusion groups</source>
+        <translation>모든 포함 그룹과 일치</translation>
+    </message>
+    <message>
+        <source>Match any inclusion group</source>
+        <translation>포함 그룹 중 하나 이상과 일치</translation>
+    </message>
+    <message>
+        <source>Target matches</source>
+        <translation>목표 게임 수</translation>
+    </message>
+</context>
+<context>
+    <name>AramBenchSwapCard</name>
+    <message>
+        <source>Auto swap from the ARAM bench</source>
+        <translation>칼바람 나락 대기석에서 자동 교체</translation>
+    </message>
+    <message>
+        <source>Bench swap delay (seconds)</source>
+        <translation>대기석 교체 지연(초)</translation>
+    </message>
+    <message>
+        <source>Choose champions</source>
+        <translation>챔피언 선택</translation>
+    </message>
+    <message>
+        <source>Highest priority first. Drag to reorder in the champion picker.</source>
+        <translation>맨 위에 있는 챔피언이 우선됩니다. 챔피언 선택 창에서 끌어 순서를 바꾸세요.</translation>
+    </message>
+    <message>
+        <source>Preferred champions</source>
+        <translation>선호 챔피언</translation>
+    </message>
+    <message>
+        <source>Swap only for a higher-priority champion after your first pick</source>
+        <translation>첫 챔피언 배정 후에는 우선순위가 더 높은 챔피언으로만 교체합니다</translation>
+    </message>
+</context>
+<context>
+    <name>ClientActionsCard</name>
+    <message>
+        <source>Turn off Streamer privacy to manage friends.</source>
+        <translation>친구를 관리하려면 방송 개인정보 보호를 끄세요.</translation>
+    </message>
+</context>
+<context>
+    <name>ClientActionsDialog</name>
+    <message>
+        <source>Accepted by the client</source>
+        <translation>클라이언트가 요청을 수락했습니다</translation>
+    </message>
+    <message>
+        <source>Action results</source>
+        <translation>작업 결과</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+    <message>
+        <source>Could not complete. Refresh before trying again.</source>
+        <translation>완료하지 못했습니다. 새로고침한 뒤 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>Could not load data from the League client. Refresh to try again.</source>
+        <translation>LoL 클라이언트에서 데이터를 불러오지 못했습니다. 새로고침하여 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>Loading from the League client…</source>
+        <translation>LoL 클라이언트에서 불러오는 중…</translation>
+    </message>
+    <message>
+        <source>No confirmation from the client. Refresh to check what was applied.</source>
+        <translation>클라이언트에서 확인 응답이 없습니다. 새로고침하여 적용 결과를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>새로고침</translation>
+    </message>
+    <message>
+        <source>Refresh to see the current list.</source>
+        <translation>새로고침하여 최신 목록을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Skipped or changed. Refresh to check.</source>
+        <translation>건너뛰었거나 변경되었습니다. 새로고침하여 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Stop after current request</source>
+        <translation>현재 요청이 끝나면 중지</translation>
+    </message>
+    <message>
+        <source>The League account changed. Close and reopen this tool.</source>
+        <translation>LoL 계정이 변경되었습니다. 이 도구를 닫았다가 다시 여세요.</translation>
+    </message>
+</context>
+<context>
+    <name>FriendsDialog</name>
+    <message>
+        <source>Group</source>
+        <translation>그룹</translation>
+    </message>
+    <message>
+        <source>Last shared match</source>
+        <translation>마지막으로 함께한 게임</translation>
+    </message>
+    <message>
+        <source>Manage friends</source>
+        <translation>친구 관리</translation>
+    </message>
+    <message>
+        <source>Recent match data is unavailable. You can still search by Riot ID or group.</source>
+        <translation>최근 게임 데이터를 확인할 수 없습니다. Riot ID 또는 그룹으로 검색할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Recently played together only</source>
+        <translation>최근에 함께한 친구만</translation>
+    </message>
+    <message>
+        <source>Remove %1 selected friends from this account?</source>
+        <translation>이 계정에서 선택한 친구 %1명을 삭제할까요?</translation>
+    </message>
+    <message>
+        <source>Remove selected friends</source>
+        <translation>선택한 친구 삭제</translation>
+    </message>
+    <message>
+        <source>Remove selected friends?</source>
+        <translation>선택한 친구를 삭제할까요?</translation>
+    </message>
+    <message>
+        <source>Review removal</source>
+        <translation>삭제할 친구 확인</translation>
+    </message>
+    <message>
+        <source>Review removal (%1)</source>
+        <translation>삭제할 친구 확인(%1)</translation>
+    </message>
+    <message>
+        <source>Riot ID</source>
+        <translation>Riot ID</translation>
+    </message>
+    <message>
+        <source>Search by Riot ID or group</source>
+        <translation>Riot ID 또는 그룹으로 검색</translation>
+    </message>
+    <message>
+        <source>Shared matches use %1 recent games with available rosters.</source>
+        <translation>참가자 정보가 있는 최근 %1게임을 기준으로 함께한 게임을 표시합니다.</translation>
+    </message>
+    <message>
+        <source>The client did not return any friends.</source>
+        <translation>클라이언트에서 받은 친구가 없습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryGroupEditor</name>
+    <message>
+        <source>All results</source>
+        <translation>모든 결과</translation>
+    </message>
+    <message>
+        <source>Clean samples</source>
+        <translation>분석용 게임</translation>
+    </message>
+    <message>
+        <source>Exclude</source>
+        <translation>제외</translation>
+    </message>
+    <message>
+        <source>Group action</source>
+        <translation>그룹 동작</translation>
+    </message>
+    <message>
+        <source>Include</source>
+        <translation>포함</translation>
+    </message>
+    <message>
+        <source>Loss</source>
+        <translation>패배</translation>
+    </message>
+    <message>
+        <source>Match any selected champion on the opposing team</source>
+        <translation>상대 팀에 선택한 챔피언이 하나 이상 있는 게임이 일치합니다</translation>
+    </message>
+    <message>
+        <source>Matched games of at least 10 minutes, excluding remakes, aborted games and PvE</source>
+        <translation>10분 이상 진행된 매칭 게임으로, 다시하기, 중단된 게임 및 PvE는 제외합니다</translation>
+    </message>
+    <message>
+        <source>Opposing team champions</source>
+        <translation>상대 팀 챔피언</translation>
+    </message>
+    <message>
+        <source>Played champions</source>
+        <translation>플레이한 챔피언</translation>
+    </message>
+    <message>
+        <source>Positions</source>
+        <translation>포지션</translation>
+    </message>
+    <message>
+        <source>Remove group</source>
+        <translation>그룹 삭제</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>결과</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>승리</translation>
+    </message>
+</context>
+<context>
+    <name>KillDamage</name>
+    <message>
+        <source>Magic</source>
+        <translation>마법</translation>
+    </message>
+    <message>
+        <source>No damage details were reported for this kill.</source>
+        <translation>이 처치의 피해 내역이 기록되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Only teamfight damage is included in this timeline.</source>
+        <translation>이 타임라인에는 한타 피해량만 포함되어 있습니다.</translation>
+    </message>
+    <message>
+        <source>Physical</source>
+        <translation>물리</translation>
+    </message>
+    <message>
+        <source>Some damage values are unavailable.</source>
+        <translation>일부 피해 수치를 확인할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>피해를 준 대상</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>피해를 받은 대상</translation>
+    </message>
+    <message>
+        <source>True</source>
+        <translation>고정</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>알 수 없음</translation>
+    </message>
+</context>
+<context>
+    <name>KillLocation</name>
+    <message>
+        <source>Summoner&apos;s Rift kill location</source>
+        <translation>소환사의 협곡 처치 위치</translation>
+    </message>
+</context>
+<context>
+    <name>KillRecapDialog</name>
+    <message>
+        <source>A map preview is unavailable for this location.</source>
+        <translation>이 위치의 지도 미리보기를 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Assists: {0}</source>
+        <translation>어시스트: {0}</translation>
+    </message>
+    <message>
+        <source>Choose a kill</source>
+        <translation>처치 선택</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+    <message>
+        <source>Damage breakdown for the victim</source>
+        <translation>쓰러진 플레이어의 피해 내역</translation>
+    </message>
+    <message>
+        <source>Dealt by victim</source>
+        <translation>쓰러진 플레이어가 입힌 피해</translation>
+    </message>
+    <message>
+        <source>Kill details</source>
+        <translation>처치 상세 정보</translation>
+    </message>
+    <message>
+        <source>Kill location was not reported.</source>
+        <translation>처치 위치가 기록되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>No assists were reported.</source>
+        <translation>기록된 어시스트가 없습니다.</translation>
+    </message>
+    <message>
+        <source>Position ({0}, {1})</source>
+        <translation>좌표 ({0}, {1})</translation>
+    </message>
+    <message>
+        <source>Received by victim</source>
+        <translation>쓰러진 플레이어가 받은 피해</translation>
+    </message>
+    <message>
+        <source>Summoner&apos;s Rift schematic</source>
+        <translation>소환사의 협곡 개략도</translation>
+    </message>
+    <message>
+        <source>Unknown player</source>
+        <translation>알 수 없는 플레이어</translation>
+    </message>
+    <message>
+        <source>{0} killed {1}</source>
+        <translation>{0} 님이 {1} 님을 처치했습니다</translation>
+    </message>
+    <message>
+        <source>{0} was executed</source>
+        <translation>{0} 님이 처형당했습니다</translation>
+    </message>
+    <message>
+        <source>{0} was killed</source>
+        <translation>{0} 님이 처치당했습니다</translation>
+    </message>
+</context>
+<context>
+    <name>QuickMessageDialog</name>
+    <message>
+        <source>Add a message before enabling the shortcut.</source>
+        <translation>단축키를 켜기 전에 메시지를 추가하세요.</translation>
+    </message>
+    <message>
+        <source>All lines copied. Restart the sequence to use them again.</source>
+        <translation>모든 줄을 복사했습니다. 다시 사용하려면 처음부터 시작하세요.</translation>
+    </message>
+    <message>
+        <source>Ally</source>
+        <translation>아군</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>바텀</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Copy next</source>
+        <translation>다음 줄 복사</translation>
+    </message>
+    <message>
+        <source>Copy shortcut</source>
+        <translation>복사 단축키</translation>
+    </message>
+    <message>
+        <source>Ctrl+Alt</source>
+        <translation>Ctrl+Alt</translation>
+    </message>
+    <message>
+        <source>Ctrl+Option</source>
+        <translation>Ctrl+Option</translation>
+    </message>
+    <message>
+        <source>Ctrl+Shift</source>
+        <translation>Ctrl+Shift</translation>
+    </message>
+    <message>
+        <source>Custom lines</source>
+        <translation>직접 작성</translation>
+    </message>
+    <message>
+        <source>Custom messages are hidden while streamer privacy is on.</source>
+        <translation>방송 보호 모드에서는 직접 작성한 메시지가 숨겨집니다.</translation>
+    </message>
+    <message>
+        <source>Enable the in-game shortcut</source>
+        <translation>게임 내 단축키 사용</translation>
+    </message>
+    <message>
+        <source>Group for an objective</source>
+        <translation>오브젝트 앞에 모이기</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>정글</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>메시지</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>미드</translation>
+    </message>
+    <message>
+        <source>Next message (%1 of %2)
+%3</source>
+        <translation>다음 메시지 (%1/%2)
+%3</translation>
+    </message>
+    <message>
+        <source>Next message preview</source>
+        <translation>다음 메시지 미리보기</translation>
+    </message>
+    <message>
+        <source>No message available for this selection.</source>
+        <translation>선택한 항목에 사용할 메시지가 없습니다.</translation>
+    </message>
+    <message>
+        <source>Opponent</source>
+        <translation>상대</translation>
+    </message>
+    <message>
+        <source>Player by position</source>
+        <translation>포지션별 플레이어</translation>
+    </message>
+    <message>
+        <source>Press the shortcut with League in front to copy one line. Open the desired game chat, paste the line, and press Enter to send it.</source>
+        <translation>LoL 창에서 단축키를 누르면 한 줄이 복사됩니다. 원하는 게임 채팅을 열고 붙여넣은 다음 Enter를 눌러 전송하세요.</translation>
+    </message>
+    <message>
+        <source>Quick messages</source>
+        <translation>빠른 메시지</translation>
+    </message>
+    <message>
+        <source>Reset and regroup</source>
+        <translation>귀환 후 모이기</translation>
+    </message>
+    <message>
+        <source>Restart sequence</source>
+        <translation>처음부터</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Save these settings before using this message.</source>
+        <translation>이 메시지를 사용하기 전에 설정을 저장하세요.</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>서포터</translation>
+    </message>
+    <message>
+        <source>System shortcuts are unavailable here. You can still copy from this dialog.</source>
+        <translation>시스템 단축키를 사용할 수 없습니다. 이 창에서 복사할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>피해를 받은 대상</translation>
+    </message>
+    <message>
+        <source>Team item value</source>
+        <translation>팀 아이템 가치</translation>
+    </message>
+    <message>
+        <source>Team kill score</source>
+        <translation>팀 킬 수</translation>
+    </message>
+    <message>
+        <source>The game did not report a unique player in this position.</source>
+        <translation>게임 정보로는 이 포지션의 플레이어를 한 명으로 특정할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>탑</translation>
+    </message>
+    <message>
+        <source>Use up to 12 lines with at most 240 UTF-8 bytes per line and no slash commands.</source>
+        <translation>최대 12줄, 한 줄당 UTF-8 기준 240바이트까지 입력할 수 있습니다. 슬래시 명령어는 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Write one message per line.</source>
+        <translation>한 줄에 메시지 하나를 작성하세요.</translation>
+    </message>
+</context>
+<context>
+    <name>QuickMessages</name>
+    <message>
+        <source>%1 | %2: %3 K/D/A, %4 item gold</source>
+        <translation>%1 | %2 K/D/A %3, 아이템 %4골드</translation>
+    </message>
+    <message>
+        <source>%1 | Item gold: our team %2, opponents %3</source>
+        <translation>%1 | 아이템 가치 아군 %2, 적군 %3골드</translation>
+    </message>
+    <message>
+        <source>%1 | Kills: our team %2, opponents %3</source>
+        <translation>%1 | 킬 아군 %2, 적군 %3</translation>
+    </message>
+    <message>
+        <source>All lines copied. Restart the sequence in Overlays.</source>
+        <translation>모든 줄을 복사했습니다. 오버레이에서 다시 시작하세요.</translation>
+    </message>
+    <message>
+        <source>Copied line %1 of %2. Paste it into game chat.</source>
+        <translation>%2줄 중 %1번째 줄을 복사했습니다. 게임 채팅에 붙여넣으세요.</translation>
+    </message>
+    <message>
+        <source>Group for the next objective.</source>
+        <translation>다음 오브젝트에 모이자.</translation>
+    </message>
+    <message>
+        <source>Reset and regroup.</source>
+        <translation>귀환하고 다시 모이자.</translation>
+    </message>
+    <message>
+        <source>Shortcut unavailable. Choose another key in Overlays.</source>
+        <translation>사용할 수 없는 단축키입니다. 오버레이에서 다른 키를 선택하세요.</translation>
+    </message>
+</context>
+<context>
+    <name>RetentionDialog</name>
+    <message>
+        <source>%1 indexed videos use %2. Moving %3 videos would leave %4 in the library.</source>
+        <translation>색인에 등록된 영상 %1개가 %2를 사용 중입니다. %3개를 옮기면 라이브러리에 %4가 남습니다.</translation>
+    </message>
+    <message>
+        <source>After an automatic OBS recording finishes, old eligible videos can move to the system trash. The limit covers indexed videos in this folder. It does not measure free disk space.</source>
+        <translation>OBS 자동 녹화가 끝나면 조건에 맞는 오래된 영상을 휴지통으로 옮길 수 있습니다. 한도는 이 폴더에서 색인에 등록된 영상의 용량에 적용됩니다. 디스크의 여유 공간은 측정하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Automatic cleanup is off. Preview the limit before enabling it.</source>
+        <translation>자동 정리가 꺼져 있습니다. 켜기 전에 한도 적용 결과를 미리 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Automatic cleanup is on. Preview the new limit before saving.</source>
+        <translation>자동 정리가 켜져 있습니다. 저장하기 전에 새 한도 적용 결과를 미리 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Enable automatic cleanup</source>
+        <translation>자동 정리 켜기</translation>
+    </message>
+    <message>
+        <source>Keeps the newest automatic recording, manual or imported videos, recordings from other profiles, and videos with saved review work.</source>
+        <translation>가장 최근의 자동 녹화, 수동 녹화하거나 가져온 영상, 다른 프로필의 녹화 및 복기 내용이 저장된 영상은 보관합니다.</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>미리 보기</translation>
+    </message>
+    <message>
+        <source>Protected or unverified videos keep the library above this limit.</source>
+        <translation>보호되거나 확인되지 않은 영상 때문에 라이브러리가 이 한도를 초과합니다.</translation>
+    </message>
+    <message>
+        <source>Save limit</source>
+        <translation>한도 저장</translation>
+    </message>
+    <message>
+        <source>Saving storage settings…</source>
+        <translation>저장 공간 설정 저장 중…</translation>
+    </message>
+    <message>
+        <source>Storage cleanup</source>
+        <translation>저장 공간 정리</translation>
+    </message>
+    <message>
+        <source>Storage limit</source>
+        <translation>저장 용량 한도</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>자동 정리 끄기</translation>
+    </message>
+    <message>
+        <source>Videos selected for cleanup</source>
+        <translation>정리 대상 영상</translation>
+    </message>
+</context>
+<context>
+    <name>RewardsDialog</name>
+    <message>
+        <source>Choose a reward to review what you will receive.</source>
+        <translation>받을 내용물을 확인하려면 보상을 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Claim</source>
+        <translation>받기</translation>
+    </message>
+    <message>
+        <source>Claim all listed event rewards together.</source>
+        <translation>목록에 표시된 모든 이벤트 보상을 한꺼번에 받습니다.</translation>
+    </message>
+    <message>
+        <source>Claim rewards?</source>
+        <translation>보상을 받을까요?</translation>
+    </message>
+    <message>
+        <source>Claim these rewards on this account?</source>
+        <translation>이 계정에서 이 보상을 받을까요?</translation>
+    </message>
+    <message>
+        <source>Claimable rewards</source>
+        <translation>수령 가능한 보상</translation>
+    </message>
+    <message>
+        <source>Event</source>
+        <translation>이벤트</translation>
+    </message>
+    <message>
+        <source>Event and mission rewards</source>
+        <translation>이벤트 및 임무 보상</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>임무</translation>
+    </message>
+    <message>
+        <source>Review claim</source>
+        <translation>받을 보상 확인</translation>
+    </message>
+    <message>
+        <source>Reward choices</source>
+        <translation>보상 선택 항목</translation>
+    </message>
+    <message>
+        <source>Select %1 reward groups.</source>
+        <translation>보상 그룹을 %1개 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Select %1 to %2 reward groups.</source>
+        <translation>보상 그룹을 %1~%2개 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Some rewards could not be verified. Only verified offers are shown.</source>
+        <translation>일부 보상을 확인하지 못했습니다. 확인된 보상만 표시합니다.</translation>
+    </message>
+    <message>
+        <source>There are no claimable rewards.</source>
+        <translation>수령 가능한 보상이 없습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>ShareDialog</name>
+    <message>
+        <source>App password</source>
+        <translation>앱 비밀번호</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>뒤로</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Check the picture and sound before sharing. Nothing uploads automatically.</source>
+        <translation>공유하기 전에 영상과 소리를 확인하세요. 영상이 자동으로 업로드되지는 않습니다.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+    <message>
+        <source>Copy link</source>
+        <translation>링크 복사</translation>
+    </message>
+    <message>
+        <source>Copy video file</source>
+        <translation>영상 파일 복사</translation>
+    </message>
+    <message>
+        <source>Could not confirm the change. Check permissions, files and links in Nextcloud.</source>
+        <translation>변경 사항을 확인하지 못했습니다. Nextcloud에서 권한, 파일 및 링크를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Could not open the system player.</source>
+        <translation>기본 플레이어를 열 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Could not share. Check the original file, saved range and selected destination.</source>
+        <translation>공유하지 못했습니다. 원본 파일, 저장한 구간 및 선택한 공유 대상을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Enter a valid HTTPS server URL, user ID and app password.</source>
+        <translation>유효한 HTTPS 서버 URL, 사용자 ID 및 앱 비밀번호를 입력하세요.</translation>
+    </message>
+    <message>
+        <source>Entire original recording</source>
+        <translation>원본 녹화 전체</translation>
+    </message>
+    <message>
+        <source>Expiry requested for %1. Closing keeps the link active. Manage %2 in Nextcloud.</source>
+        <translation>만료일을 %1로 요청했습니다. 이 창을 닫아도 링크는 유효합니다. %2 항목은 Nextcloud에서 관리하세요.</translation>
+    </message>
+    <message>
+        <source>Export failed. Check the video and install FFmpeg with fd, H.264 and AAC support.</source>
+        <translation>내보내지 못했습니다. 영상을 확인하고 fd, H.264 및 AAC를 지원하는 FFmpeg를 설치하세요.</translation>
+    </message>
+    <message>
+        <source>Export this range first. Only the saved MP4 will be shared.</source>
+        <translation>먼저 이 구간을 내보내세요. 저장한 MP4만 공유됩니다.</translation>
+    </message>
+    <message>
+        <source>Exporting clip…</source>
+        <translation>클립을 내보내는 중…</translation>
+    </message>
+    <message>
+        <source>File copied. Paste it into a chat or folder.</source>
+        <translation>파일을 복사했습니다. 채팅이나 폴더에 붙여 넣으세요.</translation>
+    </message>
+    <message>
+        <source>Link password (optional)</source>
+        <translation>링크 비밀번호(선택 사항)</translation>
+    </message>
+    <message>
+        <source>Link revoked. The file remains in Nextcloud.</source>
+        <translation>링크를 취소했습니다. 파일은 Nextcloud에 남아 있습니다.</translation>
+    </message>
+    <message>
+        <source>Local network address</source>
+        <translation>로컬 네트워크 주소</translation>
+    </message>
+    <message>
+        <source>Local sharing stopped.</source>
+        <translation>로컬 공유를 중지했습니다.</translation>
+    </message>
+    <message>
+        <source>Nextcloud link</source>
+        <translation>Nextcloud 링크</translation>
+    </message>
+    <message>
+        <source>Nextcloud user ID</source>
+        <translation>Nextcloud 사용자 ID</translation>
+    </message>
+    <message>
+        <source>No private network address is available.</source>
+        <translation>사용 가능한 사설 네트워크 주소가 없습니다.</translation>
+    </message>
+    <message>
+        <source>Preparing upload…</source>
+        <translation>업로드 준비 중…</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>미리 보기</translation>
+    </message>
+    <message>
+        <source>QR unavailable for this address. Copy the link instead.</source>
+        <translation>이 주소의 QR 코드를 만들 수 없습니다. 링크를 복사하세요.</translation>
+    </message>
+    <message>
+        <source>Remove audio from the exported clip</source>
+        <translation>내보낼 클립에서 오디오 제거</translation>
+    </message>
+    <message>
+        <source>Revoke link</source>
+        <translation>링크 취소</translation>
+    </message>
+    <message>
+        <source>Revoking link…</source>
+        <translation>링크를 취소하는 중…</translation>
+    </message>
+    <message>
+        <source>Same Wi-Fi</source>
+        <translation>같은 Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Save clip as MP4</source>
+        <translation>클립을 MP4로 저장</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>%1에 저장했습니다</translation>
+    </message>
+    <message>
+        <source>Scan on the same network. Closing this window stops sharing.</source>
+        <translation>같은 네트워크에 연결한 기기로 스캔하세요. 이 창을 닫으면 공유가 중지됩니다.</translation>
+    </message>
+    <message>
+        <source>Server URL (https://…)</source>
+        <translation>서버 URL(https://…)</translation>
+    </message>
+    <message>
+        <source>Share link</source>
+        <translation>공유 링크</translation>
+    </message>
+    <message>
+        <source>Share link QR code</source>
+        <translation>공유 링크 QR 코드</translation>
+    </message>
+    <message>
+        <source>Share video</source>
+        <translation>영상 공유</translation>
+    </message>
+    <message>
+        <source>Start local sharing</source>
+        <translation>로컬 공유 시작</translation>
+    </message>
+    <message>
+        <source>Starting local sharing…</source>
+        <translation>로컬 공유 시작 중…</translation>
+    </message>
+    <message>
+        <source>Stop sharing</source>
+        <translation>공유 중지</translation>
+    </message>
+    <message>
+        <source>That file already exists. Choose a new name.</source>
+        <translation>같은 이름의 파일이 있습니다. 다른 이름을 선택하세요.</translation>
+    </message>
+    <message>
+        <source>The full file includes all audio tracks and may contain several games.</source>
+        <translation>전체 녹화 파일에는 모든 오디오 트랙이 들어 있으며 여러 게임이 포함될 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>The link stops after ten minutes or when you close this window.</source>
+        <translation>링크는 10분 후 또는 이 창을 닫을 때 만료됩니다.</translation>
+    </message>
+    <message>
+        <source>Upload and create link</source>
+        <translation>업로드하고 링크 만들기</translation>
+    </message>
+    <message>
+        <source>Uploading… %1%</source>
+        <translation>업로드 중… %1%</translation>
+    </message>
+    <message>
+        <source>Uploads a copy and requests a read-only link for seven days. Anyone with the link and any required password can download it.</source>
+        <translation>사본을 업로드하고 7일간 유효한 읽기 전용 링크를 요청합니다. 링크와 필요한 비밀번호가 있으면 누구나 다운로드할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Use a trusted private network only. Anyone on the same subnet with the link can download this video over unencrypted HTTP.</source>
+        <translation>신뢰할 수 있는 사설 네트워크에서만 사용하세요. 같은 서브넷에서 링크를 가진 사람은 누구나 암호화되지 않은 HTTP로 이 영상을 다운로드할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Use your Nextcloud account. Credentials stay in this window only.</source>
+        <translation>본인의 Nextcloud 계정을 사용하세요. 로그인 정보는 이 창에만 유지됩니다.</translation>
+    </message>
+    <message>
+        <source>Video to share</source>
+        <translation>공유할 영상</translation>
+    </message>
+</context>
+<context>
+    <name>StreamPrivacyCard</name>
+    <message>
+        <source>Hide player identities and notes in Game Information and live item value.
+Also hide your sidebar identity and the Home account list.
+Career, Saved Players, Media and League itself can still show names.</source>
+        <translation>게임 정보와 실시간 아이템 가치에서 플레이어 신원과 메모를 숨깁니다.
+사이드바의 내 계정 정보와 홈의 계정 목록도 숨깁니다.
+전적, 저장한 플레이어, 미디어 라이브러리 및 LoL에서는 이름이 표시될 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Streamer privacy</source>
+        <translation>방송 개인정보 보호</translation>
+    </message>
+</context>
+<context>
+    <name>TeamColumnsView</name>
+    <message>
+        <source>Ally %1</source>
+        <translation>아군 %1</translation>
+    </message>
+    <message>
+        <source>Enemy %1</source>
+        <translation>적군 %1</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>나</translation>
     </message>
 </context>
 </TS>

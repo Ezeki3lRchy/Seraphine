@@ -14,6 +14,7 @@ from app.components.setting_cards import DeferredEditorCard
 from app.lol.connector import connector
 from app.lol.exceptions import SummonerNotFound, SummonerNotInGame
 from app.lol.tools import fixLCUWindowViaExe
+from app.view.stream_privacy import StreamPrivacyCard
 
 TAG = "ClientToolsInterface"
 
@@ -26,6 +27,9 @@ class ClientToolsInterface(CardPage):
         self._champions = None
 
     def _build(self):
+        self.streamPrivacyCard = StreamPrivacyCard(self)
+        self.streamPrivacyGroup = self.addGroup(self.tr("Privacy"), self.streamPrivacyCard)
+
         self.onlineStatusCard = OnlineStatusCard(
             title=self.tr("Online status"),
             content=self.tr("Set your profile online status"),
@@ -74,6 +78,21 @@ class ClientToolsInterface(CardPage):
             self.tr("Restart the LOL client without re queuing"), self)
         self.repairGroup = self.addGroup(
             self.tr("Client problems"), self.backToLobbyCard, self.fixDpiCard, self.restartClientCard)
+
+        from app.view.client_actions_dialogs import ClientActionsCard, FriendsDialog, RewardsDialog
+
+        self.rewardsCard = ClientActionsCard(
+            Icon.TROPHY, self.tr("Event and mission rewards"), self.tr("Review and claim available rewards"),
+            self.tr("Show rewards"), RewardsDialog, self)
+        self.friendsCard = ClientActionsCard(
+            Icon.PERSONAVAILABLE, self.tr("Friend management"), self.tr("Search friends and review removals"),
+            self.tr("Manage friends"), FriendsDialog, self)
+        self.actionsGroup = self.addGroup(self.tr("Rewards and friends"), self.rewardsCard, self.friendsCard)
+
+    def setClientConnected(self, connected):
+        super().setClientConnected(connected)
+        if self._built:
+            self.streamPrivacyGroup.setEnabled(True)
 
     async def initChampionList(self, champions):
         self._champions = champions

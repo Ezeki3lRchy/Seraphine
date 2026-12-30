@@ -32,6 +32,7 @@ class ReviewPlayer(QWidget):
     changeNote = Signal(object, object)
     shift = Signal(int)
     exportChapters = Signal()
+    shareVideo = Signal()
     finished = Signal()
 
     def __init__(self, parent=None, *, surface=None):
@@ -150,6 +151,8 @@ class ReviewPlayer(QWidget):
         self.title = SubtitleLabel()
         self._titleText = ElidedText(self.title)
         header.addWidget(self.title, 1)
+        self.share = tool(FluentIcon.SHARE, self.tr("Share video"), self.shareVideo.emit)
+        header.addWidget(self.share)
         self.chapters = tool(FluentIcon.DOCUMENT, self.tr("Export timeline as subtitles"), self.exportChapters.emit)
         header.addWidget(self.chapters)
         self.outside = PushButton(FluentIcon.MOVIE, self.tr("System player"))
@@ -412,7 +415,7 @@ class ReviewPlayer(QWidget):
         for widget in (self.play, self.rewind, self.rewindOne, self.forwardOne, self.forward, self.scrubber,
                        self.speed, self.sound, self.volume):
             widget.setEnabled(self.ready)
-        for widget in (self.add, self.cut, self.star, self.whole):
+        for widget in (self.add, self.cut, self.star, self.whole, self.share):
             widget.setEnabled(idle)
         for widget in (self.back, self.sync, self.outside, self.chapters):
             widget.setEnabled(not self._saving and reading)

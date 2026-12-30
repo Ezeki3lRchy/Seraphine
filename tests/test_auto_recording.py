@@ -269,6 +269,7 @@ class AutoRecordingTest(RecordingFixture):
         self.lookup.assert_awaited_once_with(121)
         with closing(sqlite3.connect(self.library.db)) as db:
             self.assertEqual(db.execute('SELECT game_id FROM recording_matches').fetchall(), [(121,)])
+            self.assertEqual(db.execute('SELECT count(*) FROM recording_automatic').fetchone()[0], 1)
         self.assertEqual(self.requests, ['GetRecordStatus', 'GetRecordStatus', 'StartRecord',
                                          'GetRecordStatus', 'StopRecord', 'GetProfileParameter'])
 
@@ -630,6 +631,18 @@ class AutoRecordingTest(RecordingFixture):
         self.service.context('InProgress', session())
         await self._quiet()
         self.assertEqual(self.requests.count('StartRecord'), 1)
+
+    async def test_manual_stop_racing_a_rejected_stop_command_never_grants_cleanup(self):
+        await self._connect()
+        self._game()
+        await self._start()
+        self._lobby()
+        command = await self._command('StopRecord')
+        await self._hotkey(self._video())
+        await self._reply(command, ok=False)
+        await self._expect('waiting')
+        with closing(sqlite3.connect(self.library.db)) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM recording_automatic').fetchone()[0], 0)
 
     async def test_stop_rejection_is_visible_and_does_not_loop(self):
         await self._connect()

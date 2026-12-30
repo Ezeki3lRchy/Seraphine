@@ -1,0 +1,437 @@
+"""Preview and copy chat lines using the current match's local game data."""
+from dataclasses import dataclass
+import sys
+
+from PySide6.QtCore import QObject, QTimer, Qt, Signal
+from PySide6.QtGui import QCursor, QGuiApplication
+from PySide6.QtWidgets import QCheckBox, QDialog, QFormLayout, QHBoxLayout, QLabel, QVBoxLayout
+
+from app.common import quick_message_hotkey as hotkey
+from app.common.config import cfg
+from app.common.qfluentwidgets import (BodyLabel, ComboBox, PlainTextEdit, PrimaryPushButton,
+                                       PushButton, SubtitleLabel)
+from app.common.signals import signalBus
+from app.lol.quick_messages import (Game, MessageCycle, PLAYING, PRESETS, ROLES, SIDES,
+                                    custom_lines)
+
+
+@dataclass(frozen=True)
+class Preferences:
+    enabled: bool = False
+    key: str = hotkey.DEFAULT_KEY
+    modifier: str = hotkey.DEFAULT_MODIFIER
+    preset: str = 'objective'
+    side: str = 'enemy'
+    role: str = 'JUNGLE'
+    text: str = ''
+
+    @classmethod
+    def read(cls, value):
+        source = value if isinstance(value, dict) else {}
+
+        def choice(name, options, default):
+            value = source.get(name)
+            return value if value in options else default
+
+        text = source.get('text')
+        return cls(source.get('enabled') is True, choice('key', hotkey.KEYS, cls.key),
+                   choice('modifier', hotkey.MODIFIERS, cls.modifier), choice('preset', PRESETS, cls.preset),
+                   choice('side', SIDES, cls.side), choice('role', ROLES, cls.role),
+                   text if isinstance(text, str) else '')
+
+
+def _put(index, options, select, labels):
+    for value in options:
+        index.addItem(labels[value], userData=value)
+    index.setCurrentIndex(options.index(select))
+
+
+class QuickMessages(QObject):
+    changed = Signal()
+
+    def __init__(self, window, *, clipboard=None, foreground=None, registrar=None):
+        super().__init__(window)
+        self.window = window
+        self.preferences = Preferences.read(cfg.get(cfg.quickMessages))
+        self.cycle = MessageCycle()
+        self.game = None
+        self.phase = None
+        self.game_id = None
+        self.stream = cfg.get(cfg.streamPrivacy)
+        self._front = foreground or hotkey.foreground_game
+        self._factory = registrar or hotkey.create_hotkey
+        self._clipboard = clipboard if clipboard is not None else QGuiApplication.clipboard()
+        self._handler = None
+        self._registered = None
+        self._epoch = 0
+        self._failed = None
+        self._closed = False
+        self._dialog = None
+        self._toast = None
+
+        self._watch = QTimer(self)
+        self._watch.setInterval(350)
+        self._watch.timeout.connect(self._updateShortcut)
+        self._hideToast = QTimer(self)
+        self._hideToast.setSingleShot(True)
+        self._hideToast.setInterval(2100)
+        self._hideToast.timeout.connect(self._hideFeedback)
+
+        signalBus.recordingContext.connect(self.setPhase)
+        signalBus.liveGameDataChanged.connect(self.sample)
+        cfg.quickMessages.valueChanged.connect(self._configChanged)
+        cfg.streamPrivacy.valueChanged.connect(self._streamChanged)
+
+    def close(self):
+        self._closed = True
+        self._watch.stop()
+        self._unregister()
+        self._hideFeedback()
+        if self._toast is not None:
+            self._toast.deleteLater()
+            self._toast = None
+        if self._dialog is not None:
+            self._dialog.reject()
+
+    def _configChanged(self, data):
+        self.preferences = Preferences.read(data)
+        self.cycle.reset()
+        self._unregister()
+        self._updateWatch()
+        self.changed.emit()
+
+    def _streamChanged(self, value):
+        self.stream = bool(value)
+        self.cycle.reset()
+        self._updateWatch()
+        self.changed.emit()
+
+    def setPhase(self, phase, session):
+        active = phase in PLAYING
+        details = session.get('gameData') if isinstance(session, dict) else None
+        game_id = details.get('gameId') if isinstance(details, dict) else None
+        if (not active or self.phase not in PLAYING or (phase == 'GameStart' and self.phase == 'InProgress')
+                or (self.game_id and game_id and self.game_id != game_id)):
+            self.game = None
+            self.cycle.reset()
+            self.game_id = None
+            self._unregister()
+            self._hideFeedback()
+        self.phase = phase
+        if active and game_id:
+            self.game_id = game_id
+        self._updateWatch()
+        self.changed.emit()
+
+    def sample(self, summary):
+        if self._closed or self.phase not in PLAYING:
+            return
+        game = Game.from_summary(summary)
+        if game is None and self.game is not None:
+            self._hideFeedback()
+        self.game = game
+        self._updateWatch()
+        self.changed.emit()
+
+    def _canCopy(self):
+        return not self._closed and self.phase in PLAYING and self.game is not None and bool(self.lines())
+
+    def _ready(self):
+        return self.preferences.enabled and self._canCopy()
+
+    def _updateWatch(self):
+        if self._ready():
+            if not self._watch.isActive():
+                self._watch.start()
+            self._updateShortcut()
+        else:
+            self._watch.stop()
+            self._unregister()
+
+    def _unregister(self):
+        if self._registered is not None:
+            self._handler.close()
+            self._epoch += 1
+        self._registered = self._failed = None
+
+    def _updateShortcut(self):
+        current_pid = self._front() if self._ready() else None
+        if current_pid is None:
+            self._unregister()
+            self._hideFeedback()
+        elif current_pid != self._registered and current_pid != self._failed:
+            self._unregister()
+            if self._handler is None:
+                # Keep native callbacks short and process clipboard/UI on the Qt queue.
+                self._handler = self._factory(self.window, self._nativeActivated)
+            prefs = self.preferences
+            if self._handler is not None and self._handler.register(prefs.key, prefs.modifier):
+                self._registered = current_pid
+            else:
+                self._failed = current_pid
+                self._feedback(self.tr("Shortcut unavailable. Choose another key in Overlays."))
+            self.changed.emit()
+
+    def _nativeActivated(self):
+        # Capture the registration state so a queued press cannot affect a new match or a new preset.
+        pid = self._registered
+        epoch = self._epoch
+        QTimer.singleShot(0, self, lambda: self._activated(pid, epoch))
+
+    def _activated(self, pid, epoch):
+        if (pid is None or pid != self._registered or epoch != self._epoch
+                or pid != self._front() or not self._ready()):
+            return
+        copied = self.copyNext()
+        if copied is not None:
+            self._feedback(self.copiedText(copied))
+        else:
+            self._feedback(self.tr("All lines copied. Restart the sequence in Overlays."))
+
+    def copiedText(self, copied):
+        position, length = copied
+        return (self.tr("Copied line %1 of %2. Paste it into game chat.")
+                .replace('%1', str(position)).replace('%2', str(length)))
+
+    def _feedback(self, text):
+        if QGuiApplication.platformName() in ('offscreen', 'minimal'):
+            return
+        if self._toast is None:
+            self._toast = QLabel(text, None, Qt.ToolTip | Qt.WindowStaysOnTopHint
+                                 | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput)
+            self._toast.setAttribute(Qt.WA_ShowWithoutActivating)
+            self._toast.setAttribute(Qt.WA_MacAlwaysShowToolWindow)
+            self._toast.setStyleSheet(
+                "QLabel{color:#f8fafc;background:#202832;border:1px solid #627084;border-radius:7px;padding:10px}")
+        self._toast.setText(text)
+        self._toast.adjustSize()
+        screen = QGuiApplication.screenAt(QCursor.pos()) or self.window.screen()
+        area = screen.availableGeometry()
+        self._toast.move(max(area.left(), area.right() - self._toast.width() - 22), area.top() + 48)
+        self._toast.show()
+        self._hideToast.start()
+
+    def _hideFeedback(self):
+        self._hideToast.stop()
+        if self._toast is not None:
+            self._toast.hide()
+
+    def lines(self, preferences=None):
+        prefs = preferences or self.preferences
+        if prefs.preset == 'custom':
+            if self.stream:
+                return ()
+            try:
+                return custom_lines(prefs.text)
+            except ValueError:
+                return ()
+        if prefs.preset == 'objective':
+            return (self.tr("Group for the next objective."),)
+        if prefs.preset == 'regroup':
+            return (self.tr("Reset and regroup."),)
+        game = self.game
+        if game is None:
+            return ()
+        if prefs.preset == 'score':
+            ours, theirs = game.team_kills()
+            return ((self.tr("%1 | Kills: our team %2, opponents %3")
+                     .replace('%1', game.time).replace('%2', str(ours)).replace('%3', str(theirs))),)
+        if prefs.preset == 'items':
+            return ((self.tr("%1 | Item gold: our team %2, opponents %3")
+                     .replace('%1', game.time).replace('%2', str(game.ally_value))
+                     .replace('%3', str(game.enemy_value))),)
+        target = game.player(prefs.side, prefs.role)
+        if target is None:
+            return ()
+        kda = '/'.join(map(str, target.kda))
+        return ((self.tr("%1 | %2: %3 K/D/A, %4 item gold")
+                 .replace('%1', game.time).replace('%3', kda).replace('%4', str(target.item_value))
+                 .replace('%2', target.champion)),)
+
+    def copyNext(self):
+        if not self._canCopy():
+            return None
+        copied = self.cycle.copy(self.lines(), self._clipboard.setText)
+        if copied is not None:
+            self.changed.emit()
+        return copied
+
+    def resetCycle(self):
+        self.cycle.reset()
+        self.changed.emit()
+
+    def edit(self):
+        if self._closed:
+            return
+        if self._dialog is not None:
+            self._dialog.raise_()
+            return
+        dialog = QuickMessageDialog(self, self.window)
+        self._dialog = dialog
+        dialog.finished.connect(self._dismissed)
+        dialog.open()
+
+    def _dismissed(self, _):
+        self._dialog = None
+
+
+class QuickMessageDialog(QDialog):
+    def __init__(self, messages, parent):
+        super().__init__(parent)
+        self.messages = messages
+        self.setAttribute(Qt.WA_DeleteOnClose)
+        self.setWindowFlag(Qt.WindowContextHelpButtonHint, False)
+        self.setWindowTitle(self.tr("Quick messages"))
+        self.setMinimumWidth(525)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 20, 24, 20)
+        layout.setSpacing(12)
+        layout.addWidget(SubtitleLabel(self.windowTitle()))
+        info = BodyLabel(self.tr("Press the shortcut with League in front to copy one line. "
+                                 "Open the desired game chat, paste the line, and press Enter to send it."))
+        info.setWordWrap(True)
+        layout.addWidget(info)
+
+        p = messages.preferences
+        form = QFormLayout()
+        self.enable = QCheckBox(self.tr("Enable the in-game shortcut"))
+        self.enable.setChecked(p.enabled)
+        form.addRow(self.enable)
+        self.preset = ComboBox()
+        _put(self.preset, PRESETS, p.preset, {
+            'objective': self.tr("Group for an objective"), 'regroup': self.tr("Reset and regroup"),
+            'score': self.tr("Team kill score"), 'items': self.tr("Team item value"),
+            'player': self.tr("Player by position"), 'custom': self.tr("Custom lines"),
+        })
+        form.addRow(self.tr("Message"), self.preset)
+        self.side, self.role = ComboBox(), ComboBox()
+        _put(self.side, SIDES, p.side, {'ally': self.tr("Ally"), 'enemy': self.tr("Opponent")})
+        _put(self.role, ROLES, p.role, {
+            'TOP': self.tr("Top"), 'JUNGLE': self.tr("Jungle"), 'MIDDLE': self.tr("Mid"),
+            'BOTTOM': self.tr("Bottom"), 'UTILITY': self.tr("Support"),
+        })
+        targets = QHBoxLayout()
+        targets.addWidget(self.side)
+        targets.addWidget(self.role)
+        self.target_row = QLabel(self.tr("Target"))
+        form.addRow(self.target_row, targets)
+        self.modifier, self.key = ComboBox(), ComboBox()
+        alt = self.tr("Ctrl+Option") if sys.platform == 'darwin' else self.tr("Ctrl+Alt")
+        _put(self.modifier, hotkey.MODIFIERS, p.modifier, {'shift': self.tr("Ctrl+Shift"), 'alt': alt})
+        _put(self.key, hotkey.KEYS, p.key, {key: key for key in hotkey.KEYS})
+        keys = QHBoxLayout()
+        keys.addWidget(self.modifier)
+        keys.addWidget(self.key)
+        form.addRow(self.tr("Copy shortcut"), keys)
+        layout.addLayout(form)
+
+        self.editor = PlainTextEdit()
+        self.editor.setPlaceholderText(self.tr("Write one message per line."))
+        self.editor.setAccessibleName(self.tr("Custom lines"))
+        self.editor.setPlainText('' if messages.stream else p.text)
+        self.editor.setMaximumHeight(112)
+        layout.addWidget(self.editor)
+
+        self.preview = BodyLabel()
+        self.preview.setTextFormat(Qt.PlainText)
+        self.preview.setWordWrap(True)
+        self.preview.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
+        self.preview.setAccessibleName(self.tr("Next message preview"))
+        layout.addWidget(self.preview)
+        self.status = BodyLabel()
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.lastCopy = BodyLabel()
+        self.lastCopy.setWordWrap(True)
+        layout.addWidget(self.lastCopy)
+
+        actions = QHBoxLayout()
+        self.restart = PushButton(self.tr("Restart sequence"))
+        self.restart.clicked.connect(messages.resetCycle)
+        self.copy = PushButton(self.tr("Copy next"))
+        self.copy.clicked.connect(self._copy)
+        actions.addWidget(self.restart)
+        actions.addWidget(self.copy)
+        actions.addStretch(1)
+        cancel = PushButton(self.tr("Cancel"))
+        cancel.clicked.connect(self.reject)
+        actions.addWidget(cancel)
+        self.save = PrimaryPushButton(self.tr("Save"))
+        self.save.clicked.connect(self._save)
+        actions.addWidget(self.save)
+        layout.addLayout(actions)
+
+        self._hiddenText = p.text if messages.stream else None
+        for picker in (self.preset, self.side, self.role, self.modifier, self.key):
+            picker.currentIndexChanged.connect(self.refresh)
+        self.enable.toggled.connect(self.refresh)
+        self.editor.textChanged.connect(self.refresh)
+        messages.changed.connect(self.refresh)
+        self.refresh()
+
+    def _preferences(self):
+        return Preferences(self.enable.isChecked(), self.key.currentData(), self.modifier.currentData(),
+                           self.preset.currentData(), self.side.currentData(), self.role.currentData(),
+                           self._hiddenText if self._hiddenText is not None else self.editor.toPlainText())
+
+    def refresh(self, *_):
+        prefs = self._preferences()
+        custom = prefs.preset == 'custom'
+        player = prefs.preset == 'player'
+        for widget in (self.side, self.role, self.target_row):
+            widget.setVisible(player)
+        if self.messages.stream and self._hiddenText is None:
+            self._hiddenText = self.editor.toPlainText()
+            self.editor.blockSignals(True)
+            self.editor.clear()
+            self.editor.blockSignals(False)
+        elif not self.messages.stream and self._hiddenText is not None:
+            self.editor.blockSignals(True)
+            self.editor.setPlainText(self._hiddenText)
+            self.editor.blockSignals(False)
+            self._hiddenText = None
+        self.editor.setVisible(custom and not self.messages.stream)
+        prefs = self._preferences()
+        current = prefs == self.messages.preferences
+        status, can_save = '', True
+        if custom and self.messages.stream:
+            status = self.tr("Custom messages are hidden while streamer privacy is on.")
+        elif custom:
+            try:
+                if prefs.enabled and not custom_lines(prefs.text):
+                    status = self.tr("Add a message before enabling the shortcut.")
+                    can_save = False
+            except ValueError:
+                status = self.tr("Use up to 12 lines with at most 240 UTF-8 bytes per line and no slash commands.")
+                can_save = False
+        if prefs.enabled and not hotkey.supported():
+            status = status or self.tr("System shortcuts are unavailable here. You can still copy from this dialog.")
+        lines = self.messages.lines(prefs)
+        pos = self.messages.cycle.position(lines) if current else 0
+        if pos < len(lines):
+            preview = (self.tr("Next message (%1 of %2)\n%3").replace('%1', str(pos + 1))
+                       .replace('%2', str(len(lines))).replace('%3', lines[pos]))
+        elif lines:
+            preview = self.tr("All lines copied. Restart the sequence to use them again.")
+        else:
+            preview = self.tr("No message available for this selection.")
+        if prefs.preset == 'player' and self.messages.game is not None and not lines:
+            status = status or self.tr("The game did not report a unique player in this position.")
+        if not current:
+            status = status or self.tr("Save these settings before using this message.")
+        self.status.setText(status)
+        self.status.setVisible(bool(status))
+        self.preview.setText(preview)
+        self.save.setEnabled(can_save)
+        self.copy.setEnabled(current and pos < len(lines) and self.messages._canCopy())
+        self.restart.setEnabled(current and len(lines) > 1 and pos > 0)
+
+    def _save(self):
+        if self.save.isEnabled():
+            cfg.set(cfg.quickMessages, vars(self._preferences()))
+            self.accept()
+
+    def _copy(self):
+        if self._preferences() == self.messages.preferences and (copied := self.messages.copyNext()) is not None:
+            self.lastCopy.setText(self.messages.copiedText(copied))
