@@ -1274,6 +1274,42 @@ OP.GG 没有国服的数据。</translation>
         <source>)</source>
         <translation>）</translation>
     </message>
+    <message>
+        <source>Found %1 of %2 matches in the loaded history.</source>
+        <translation>从已加载战绩中找到 %1 场，目标 %2 场。</translation>
+    </message>
+    <message>
+        <source>Found %1 of %2 matches.</source>
+        <translation>找到 %1 场，目标 %2 场。</translation>
+    </message>
+    <message>
+        <source>Matches skipped due to unavailable filter data: %1.</source>
+        <translation>有 %1 场对局缺少筛选所需数据，已跳过。</translation>
+    </message>
+    <message>
+        <source>No more history from this source. Found %1 of %2 matches.</source>
+        <translation>此来源没有更多战绩。找到 %1 场，目标 %2 场。</translation>
+    </message>
+    <message>
+        <source>Search limit reached. Found %1 of %2 matches.</source>
+        <translation>已达查找上限。找到 %1 场，目标 %2 场。</translation>
+    </message>
+    <message>
+        <source>Search stopped. Found %1 of %2 matches.</source>
+        <translation>查找已停止。找到 %1 场，目标 %2 场。</translation>
+    </message>
+    <message>
+        <source>Search timed out. Found %1 of %2 matches.</source>
+        <translation>查找超时。找到 %1 场，目标 %2 场。</translation>
+    </message>
+    <message>
+        <source>Searching… %1 of %2 matches · %3 pages checked</source>
+        <translation>正在查找… 已找到 %1 场，目标 %2 场 · 已检查 %3 页</translation>
+    </message>
+    <message>
+        <source>Unable to load more history. Found %1 of %2 matches.</source>
+        <translation>无法加载更多战绩。找到 %1 场，目标 %2 场。</translation>
+    </message>
 </context>
 <context>
     <name>ChampionHeaderCard</name>
@@ -2002,6 +2038,38 @@ OP.GG 没有国服的数据。</translation>
         <source>Set your profile online status</source>
         <translation>修改你个人卡片的签名</translation>
     </message>
+    <message>
+        <source>Event and mission rewards</source>
+        <translation>活动与任务奖励</translation>
+    </message>
+    <message>
+        <source>Friend management</source>
+        <translation>好友管理</translation>
+    </message>
+    <message>
+        <source>Manage friends</source>
+        <translation>管理好友</translation>
+    </message>
+    <message>
+        <source>Privacy</source>
+        <translation>隐私</translation>
+    </message>
+    <message>
+        <source>Review and claim available rewards</source>
+        <translation>查看并领取可用奖励</translation>
+    </message>
+    <message>
+        <source>Rewards and friends</source>
+        <translation>奖励与好友</translation>
+    </message>
+    <message>
+        <source>Search friends and review removals</source>
+        <translation>搜索好友并确认移除名单</translation>
+    </message>
+    <message>
+        <source>Show rewards</source>
+        <translation>查看奖励</translation>
+    </message>
 </context>
 <context>
     <name>CopiesPage</name>
@@ -2375,6 +2443,34 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
     <message>
         <source>Assist</source>
         <translation>助攻</translation>
+    </message>
+    <message>
+        <source>Bot lane</source>
+        <translation>下路</translation>
+    </message>
+    <message>
+        <source>Click to open kill details.</source>
+        <translation>点击查看击杀详情。</translation>
+    </message>
+    <message>
+        <source>Mid lane</source>
+        <translation>中路</translation>
+    </message>
+    <message>
+        <source>Review kills</source>
+        <translation>复盘击杀</translation>
+    </message>
+    <message>
+        <source>Top lane</source>
+        <translation>上路</translation>
+    </message>
+    <message>
+        <source>Turret plate</source>
+        <translation>防御塔镀层</translation>
+    </message>
+    <message>
+        <source>Turret plate · {0}</source>
+        <translation>防御塔镀层 · {0}</translation>
     </message>
 </context>
 <context>
@@ -3261,6 +3357,14 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <location filename="../../components/history_filters.py" line="169"/>
         <source>Clear</source>
         <translation>清空筛选</translation>
+    </message>
+    <message>
+        <source>Advanced filters</source>
+        <translation>高级筛选</translation>
+    </message>
+    <message>
+        <source>Stop search</source>
+        <translation>停止查找</translation>
     </message>
 </context>
 <context>
@@ -4366,6 +4470,30 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <source>Client tools</source>
         <translation>客户端工具</translation>
     </message>
+    <message>
+        <source>League account</source>
+        <translation>英雄联盟账号</translation>
+    </message>
+    <message>
+        <source>Could not open the log folder</source>
+        <translation>无法打开日志文件夹</translation>
+    </message>
+    <message>
+        <source>Open log folder</source>
+        <translation>打开日志文件夹</translation>
+    </message>
+    <message>
+        <source>Previous session started at %1.</source>
+        <translation>上次启动时间为 %1。</translation>
+    </message>
+    <message>
+        <source>Seraphine did not exit normally last time</source>
+        <translation>Seraphine 上次未正常退出</translation>
+    </message>
+    <message>
+        <source>This summary stays on this device.</source>
+        <translation>这份摘要仅保存在本机。</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -4989,6 +5117,22 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     <message>
         <source>OP.GG window</source>
         <translation>OP.GG 窗口</translation>
+    </message>
+    <message>
+        <source>Configure</source>
+        <translation>配置</translation>
+    </message>
+    <message>
+        <source>Game chat</source>
+        <translation>游戏聊天</translation>
+    </message>
+    <message>
+        <source>Preview presets or custom lines for game chat.</source>
+        <translation>预览游戏聊天的预设或自定义消息。</translation>
+    </message>
+    <message>
+        <source>Quick messages</source>
+        <translation>快捷消息</translation>
     </message>
 </context>
 <context>
@@ -6858,6 +7002,10 @@ Mac：Apple</translation>
         <source>Automatic stop is no longer available. Check your recording in OBS.</source>
         <translation>已无法自动停录，请在 OBS 中检查录像状态。</translation>
     </message>
+    <message>
+        <source>OBS is still starting the recording. Waiting for confirmation…</source>
+        <translation>OBS 仍在启动录制，正在等待确认…</translation>
+    </message>
 </context>
 <context>
     <name>SettingInterface</name>
@@ -8483,6 +8631,58 @@ when they are used by Seraphine, which will cost more time</source>
         <source>Library entry deleted and original video moved to the system trash.</source>
         <translation>已删除媒体库条目，原视频已移至系统回收站。</translation>
     </message>
+    <message>
+        <source>A video moved to the system trash before the recording index could be updated.</source>
+        <translation>录像已移至系统回收站，但录像索引未能更新。</translation>
+    </message>
+    <message>
+        <source>Automatic storage cleanup turned off.</source>
+        <translation>已关闭自动清理录像。</translation>
+    </message>
+    <message>
+        <source>Cleanup paused. Check the Seraphine-Recovery folder inside your recordings before continuing.</source>
+        <translation>清理已暂停。请先检查录像目录中以 Seraphine-Recovery 开头的文件夹。</translation>
+    </message>
+    <message>
+        <source>Cleanup stopped because a recording or its folder changed.</source>
+        <translation>录像或所在文件夹发生变化，已停止清理。</translation>
+    </message>
+    <message>
+        <source>Cleanup stopped because a video could not be moved to the system trash.</source>
+        <translation>无法将某段录像移至系统回收站，已停止清理。</translation>
+    </message>
+    <message>
+        <source>Cleanup stopped because the recording library could not be updated.</source>
+        <translation>无法更新录像媒体库，已停止清理。</translation>
+    </message>
+    <message>
+        <source>Could not read storage cleanup settings.</source>
+        <translation>无法读取录像清理设置。</translation>
+    </message>
+    <message>
+        <source>Could not save the setting. Check access to the folder and the system trash.</source>
+        <translation>无法保存设置。请检查文件夹和系统回收站的访问权限。</translation>
+    </message>
+    <message>
+        <source>Could not verify the indexed video sizes.</source>
+        <translation>无法核实已建立索引的录像大小。</translation>
+    </message>
+    <message>
+        <source>Moved %1 videos (%2) to the system trash.</source>
+        <translation>已将 %1 段录像（%2）移至系统回收站。</translation>
+    </message>
+    <message>
+        <source>Open the configured OBS folder with the League client connected to set a storage limit.</source>
+        <translation>请在连接英雄联盟客户端后打开已配置的 OBS 文件夹，再设置容量上限。</translation>
+    </message>
+    <message>
+        <source>Protected or unverified videos keep the library above the storage limit.</source>
+        <translation>受保护或未经核实的录像使媒体库仍超出容量上限。</translation>
+    </message>
+    <message>
+        <source>Storage limit saved. Cleanup will run after a new automatic recording.</source>
+        <translation>已保存容量上限。下次自动录制结束后将执行清理。</translation>
+    </message>
 </context>
 <context>
     <name>ReviewPlayer</name>
@@ -8685,6 +8885,10 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Note</source>
         <translation>笔记</translation>
+    </message>
+    <message>
+        <source>Share video</source>
+        <translation>分享视频</translation>
     </message>
 </context>
 <context>
@@ -9027,6 +9231,10 @@ when they are used by Seraphine, which will cost more time</source>
         <source>Record your matches with OBS or add an existing video. You can review it without the game client.</source>
         <translation>用 OBS 录制对局，或添加已有视频。无需启动游戏客户端也能复盘。</translation>
     </message>
+    <message>
+        <source>Storage cleanup</source>
+        <translation>清理录像</translation>
+    </message>
 </context>
 <context>
     <name>RemovalDialog</name>
@@ -9096,6 +9304,932 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Close</source>
         <translation>关闭</translation>
+    </message>
+</context>
+<context>
+    <name>AdvancedHistoryDialog</name>
+    <message>
+        <source>Add group</source>
+        <translation>添加条件组</translation>
+    </message>
+    <message>
+        <source>Advanced filters</source>
+        <translation>高级筛选</translation>
+    </message>
+    <message>
+        <source>Apply filters</source>
+        <translation>应用筛选</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Combine inclusion groups</source>
+        <translation>纳入条件组的组合方式</translation>
+    </message>
+    <message>
+        <source>Conditions within a group must all match. A matching exclusion group removes the game.</source>
+        <translation>每组内的条件必须全部满足。满足任一排除组的对局会被排除。</translation>
+    </message>
+    <message>
+        <source>Find matches</source>
+        <translation>查找对局</translation>
+    </message>
+    <message>
+        <source>Find matches can load more pages from the League client.</source>
+        <translation>查找时可以从英雄联盟客户端加载更多战绩。</translation>
+    </message>
+    <message>
+        <source>Find matches searches only the loaded history from this source.</source>
+        <translation>此来源仅支持在已加载的战绩中查找。</translation>
+    </message>
+    <message>
+        <source>Match all inclusion groups</source>
+        <translation>满足所有纳入条件组</translation>
+    </message>
+    <message>
+        <source>Match any inclusion group</source>
+        <translation>满足任一纳入条件组</translation>
+    </message>
+    <message>
+        <source>Target matches</source>
+        <translation>目标场数</translation>
+    </message>
+</context>
+<context>
+    <name>AramBenchSwapCard</name>
+    <message>
+        <source>Auto swap from the ARAM bench</source>
+        <translation>大乱斗自动换英雄</translation>
+    </message>
+    <message>
+        <source>Bench swap delay (seconds)</source>
+        <translation>换英雄延迟（秒）</translation>
+    </message>
+    <message>
+        <source>Choose champions</source>
+        <translation>选择英雄</translation>
+    </message>
+    <message>
+        <source>Highest priority first. Drag to reorder in the champion picker.</source>
+        <translation>优先级最高的排在最前。可在英雄选择器中拖动调整顺序。</translation>
+    </message>
+    <message>
+        <source>Preferred champions</source>
+        <translation>偏好的英雄</translation>
+    </message>
+    <message>
+        <source>Swap only for a higher-priority champion after your first pick</source>
+        <translation>初始选中英雄后，只换成优先级更高的英雄</translation>
+    </message>
+</context>
+<context>
+    <name>ClientActionsCard</name>
+    <message>
+        <source>Turn off Streamer privacy to manage friends.</source>
+        <translation>关闭直播隐私模式后即可管理好友。</translation>
+    </message>
+</context>
+<context>
+    <name>ClientActionsDialog</name>
+    <message>
+        <source>Accepted by the client</source>
+        <translation>客户端已接受</translation>
+    </message>
+    <message>
+        <source>Action results</source>
+        <translation>操作结果</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Could not complete. Refresh before trying again.</source>
+        <translation>未能完成。请刷新后重试。</translation>
+    </message>
+    <message>
+        <source>Could not load data from the League client. Refresh to try again.</source>
+        <translation>无法从英雄联盟客户端加载数据。请刷新重试。</translation>
+    </message>
+    <message>
+        <source>Loading from the League client…</source>
+        <translation>正在从英雄联盟客户端加载…</translation>
+    </message>
+    <message>
+        <source>No confirmation from the client. Refresh to check what was applied.</source>
+        <translation>未收到客户端确认。请刷新以核实操作结果。</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <source>Refresh to see the current list.</source>
+        <translation>刷新可查看最新列表。</translation>
+    </message>
+    <message>
+        <source>Skipped or changed. Refresh to check.</source>
+        <translation>已跳过或发生变化。请刷新确认。</translation>
+    </message>
+    <message>
+        <source>Stop after current request</source>
+        <translation>完成当前请求后停止</translation>
+    </message>
+    <message>
+        <source>The League account changed. Close and reopen this tool.</source>
+        <translation>英雄联盟账号已切换。请关闭并重新打开此工具。</translation>
+    </message>
+</context>
+<context>
+    <name>FriendsDialog</name>
+    <message>
+        <source>Group</source>
+        <translation>好友分组</translation>
+    </message>
+    <message>
+        <source>Last shared match</source>
+        <translation>最近一起玩的对局</translation>
+    </message>
+    <message>
+        <source>Manage friends</source>
+        <translation>管理好友</translation>
+    </message>
+    <message>
+        <source>Recent match data is unavailable. You can still search by Riot ID or group.</source>
+        <translation>近期对局数据不可用。仍可按 Riot ID 或分组搜索。</translation>
+    </message>
+    <message>
+        <source>Recently played together only</source>
+        <translation>仅显示近期一起玩过的好友</translation>
+    </message>
+    <message>
+        <source>Remove %1 selected friends from this account?</source>
+        <translation>要从此账号移除选中的 %1 位好友吗？</translation>
+    </message>
+    <message>
+        <source>Remove selected friends</source>
+        <translation>移除选中的好友</translation>
+    </message>
+    <message>
+        <source>Remove selected friends?</source>
+        <translation>移除选中的好友？</translation>
+    </message>
+    <message>
+        <source>Review removal</source>
+        <translation>核对移除名单</translation>
+    </message>
+    <message>
+        <source>Review removal (%1)</source>
+        <translation>核对移除名单（%1）</translation>
+    </message>
+    <message>
+        <source>Riot ID</source>
+        <translation>Riot ID</translation>
+    </message>
+    <message>
+        <source>Search by Riot ID or group</source>
+        <translation>按 Riot ID 或分组搜索</translation>
+    </message>
+    <message>
+        <source>Shared matches use %1 recent games with available rosters.</source>
+        <translation>共同对局统计基于有阵容数据的 %1 场近期对局。</translation>
+    </message>
+    <message>
+        <source>The client did not return any friends.</source>
+        <translation>客户端没有返回好友。</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryGroupEditor</name>
+    <message>
+        <source>All results</source>
+        <translation>全部胜负</translation>
+    </message>
+    <message>
+        <source>Clean samples</source>
+        <translation>纯净样本</translation>
+    </message>
+    <message>
+        <source>Exclude</source>
+        <translation>排除</translation>
+    </message>
+    <message>
+        <source>Group action</source>
+        <translation>条件组的处理方式</translation>
+    </message>
+    <message>
+        <source>Include</source>
+        <translation>纳入</translation>
+    </message>
+    <message>
+        <source>Loss</source>
+        <translation>失败</translation>
+    </message>
+    <message>
+        <source>Match any selected champion on the opposing team</source>
+        <translation>对方队伍中至少有一名已选英雄</translation>
+    </message>
+    <message>
+        <source>Matched games of at least 10 minutes, excluding remakes, aborted games and PvE</source>
+        <translation>至少 10 分钟的匹配对局，排除重开、中止和 PvE 对局</translation>
+    </message>
+    <message>
+        <source>Opposing team champions</source>
+        <translation>对方队伍的英雄</translation>
+    </message>
+    <message>
+        <source>Played champions</source>
+        <translation>使用过的英雄</translation>
+    </message>
+    <message>
+        <source>Positions</source>
+        <translation>位置</translation>
+    </message>
+    <message>
+        <source>Remove group</source>
+        <translation>移除条件组</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>胜负</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>胜利</translation>
+    </message>
+</context>
+<context>
+    <name>KillDamage</name>
+    <message>
+        <source>Magic</source>
+        <translation>魔法伤害</translation>
+    </message>
+    <message>
+        <source>No damage details were reported for this kill.</source>
+        <translation>数据源没有提供这次击杀的伤害明细。</translation>
+    </message>
+    <message>
+        <source>Only teamfight damage is included in this timeline.</source>
+        <translation>这条时间线仅包含团战伤害。</translation>
+    </message>
+    <message>
+        <source>Physical</source>
+        <translation>物理伤害</translation>
+    </message>
+    <message>
+        <source>Some damage values are unavailable.</source>
+        <translation>部分伤害数值不可用。</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>伤害来源</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>受击目标</translation>
+    </message>
+    <message>
+        <source>True</source>
+        <translation>真实伤害</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>未知</translation>
+    </message>
+</context>
+<context>
+    <name>KillLocation</name>
+    <message>
+        <source>Summoner&apos;s Rift kill location</source>
+        <translation>召唤师峡谷击杀位置</translation>
+    </message>
+</context>
+<context>
+    <name>KillRecapDialog</name>
+    <message>
+        <source>A map preview is unavailable for this location.</source>
+        <translation>此位置暂无地图预览。</translation>
+    </message>
+    <message>
+        <source>Assists: {0}</source>
+        <translation>助攻：{0}</translation>
+    </message>
+    <message>
+        <source>Choose a kill</source>
+        <translation>选择一次击杀</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Damage breakdown for the victim</source>
+        <translation>被击杀者的伤害明细</translation>
+    </message>
+    <message>
+        <source>Dealt by victim</source>
+        <translation>被击杀者造成的伤害</translation>
+    </message>
+    <message>
+        <source>Kill details</source>
+        <translation>击杀详情</translation>
+    </message>
+    <message>
+        <source>Kill location was not reported.</source>
+        <translation>数据源没有提供击杀位置。</translation>
+    </message>
+    <message>
+        <source>No assists were reported.</source>
+        <translation>没有助攻记录。</translation>
+    </message>
+    <message>
+        <source>Position ({0}, {1})</source>
+        <translation>坐标 ({0}, {1})</translation>
+    </message>
+    <message>
+        <source>Received by victim</source>
+        <translation>被击杀者受到的伤害</translation>
+    </message>
+    <message>
+        <source>Summoner&apos;s Rift schematic</source>
+        <translation>召唤师峡谷示意图</translation>
+    </message>
+    <message>
+        <source>Unknown player</source>
+        <translation>未知玩家</translation>
+    </message>
+    <message>
+        <source>{0} killed {1}</source>
+        <translation>{0} 击杀了 {1}</translation>
+    </message>
+    <message>
+        <source>{0} was executed</source>
+        <translation>{0} 被处决了</translation>
+    </message>
+    <message>
+        <source>{0} was killed</source>
+        <translation>{0} 被击杀了</translation>
+    </message>
+</context>
+<context>
+    <name>QuickMessageDialog</name>
+    <message>
+        <source>Add a message before enabling the shortcut.</source>
+        <translation>请先添加一条消息，再启用快捷键。</translation>
+    </message>
+    <message>
+        <source>All lines copied. Restart the sequence to use them again.</source>
+        <translation>已复制完所有行。重置顺序后可再次复制。</translation>
+    </message>
+    <message>
+        <source>Ally</source>
+        <translation>友方</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>下路</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Copy next</source>
+        <translation>复制下一条</translation>
+    </message>
+    <message>
+        <source>Copy shortcut</source>
+        <translation>复制快捷键</translation>
+    </message>
+    <message>
+        <source>Ctrl+Alt</source>
+        <translation>Ctrl+Alt</translation>
+    </message>
+    <message>
+        <source>Ctrl+Option</source>
+        <translation>Ctrl+Option</translation>
+    </message>
+    <message>
+        <source>Ctrl+Shift</source>
+        <translation>Ctrl+Shift</translation>
+    </message>
+    <message>
+        <source>Custom lines</source>
+        <translation>自定义消息</translation>
+    </message>
+    <message>
+        <source>Custom messages are hidden while streamer privacy is on.</source>
+        <translation>直播隐私模式下隐藏自定义消息。</translation>
+    </message>
+    <message>
+        <source>Enable the in-game shortcut</source>
+        <translation>启用局内快捷键</translation>
+    </message>
+    <message>
+        <source>Group for an objective</source>
+        <translation>集合打资源</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>打野</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>消息</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>中路</translation>
+    </message>
+    <message>
+        <source>Next message (%1 of %2)
+%3</source>
+        <translation>下一条消息（第 %1 条，共 %2 条）
+%3</translation>
+    </message>
+    <message>
+        <source>Next message preview</source>
+        <translation>下一条消息预览</translation>
+    </message>
+    <message>
+        <source>No message available for this selection.</source>
+        <translation>当前选择没有可用消息。</translation>
+    </message>
+    <message>
+        <source>Opponent</source>
+        <translation>对手</translation>
+    </message>
+    <message>
+        <source>Player by position</source>
+        <translation>按位置选择玩家</translation>
+    </message>
+    <message>
+        <source>Press the shortcut with League in front to copy one line. Open the desired game chat, paste the line, and press Enter to send it.</source>
+        <translation>在游戏窗口按快捷键复制一行。打开要发送到的聊天频道，粘贴后按回车发送。</translation>
+    </message>
+    <message>
+        <source>Quick messages</source>
+        <translation>快捷消息</translation>
+    </message>
+    <message>
+        <source>Reset and regroup</source>
+        <translation>回城再集合</translation>
+    </message>
+    <message>
+        <source>Restart sequence</source>
+        <translation>从头开始</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Save these settings before using this message.</source>
+        <translation>请先保存设置，再使用这条消息。</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>辅助</translation>
+    </message>
+    <message>
+        <source>System shortcuts are unavailable here. You can still copy from this dialog.</source>
+        <translation>这里无法使用系统快捷键，仍可在此窗口复制。</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>受击目标</translation>
+    </message>
+    <message>
+        <source>Team item value</source>
+        <translation>团队装备价值</translation>
+    </message>
+    <message>
+        <source>Team kill score</source>
+        <translation>团队击杀数</translation>
+    </message>
+    <message>
+        <source>The game did not report a unique player in this position.</source>
+        <translation>游戏数据无法确定该位置的唯一玩家。</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>上路</translation>
+    </message>
+    <message>
+        <source>Use up to 12 lines with at most 240 UTF-8 bytes per line and no slash commands.</source>
+        <translation>最多 12 行，每行不超过 240 个 UTF-8 字节，不支持斜杠命令。</translation>
+    </message>
+    <message>
+        <source>Write one message per line.</source>
+        <translation>每行写一条消息。</translation>
+    </message>
+</context>
+<context>
+    <name>QuickMessages</name>
+    <message>
+        <source>%1 | %2: %3 K/D/A, %4 item gold</source>
+        <translation>%1 | %2 战绩 %3，装备价值 %4 金</translation>
+    </message>
+    <message>
+        <source>%1 | Item gold: our team %2, opponents %3</source>
+        <translation>%1 | 装备价值 我方 %2 金，敌方 %3 金</translation>
+    </message>
+    <message>
+        <source>%1 | Kills: our team %2, opponents %3</source>
+        <translation>%1 | 击杀 我方 %2，敌方 %3</translation>
+    </message>
+    <message>
+        <source>All lines copied. Restart the sequence in Overlays.</source>
+        <translation>已复制完所有行。可在「悬浮窗」里从头开始。</translation>
+    </message>
+    <message>
+        <source>Copied line %1 of %2. Paste it into game chat.</source>
+        <translation>已复制第 %1/%2 行，请粘贴到游戏聊天。</translation>
+    </message>
+    <message>
+        <source>Group for the next objective.</source>
+        <translation>集合准备拿下一个资源。</translation>
+    </message>
+    <message>
+        <source>Reset and regroup.</source>
+        <translation>回城补给，再集合。</translation>
+    </message>
+    <message>
+        <source>Shortcut unavailable. Choose another key in Overlays.</source>
+        <translation>快捷键不可用。请到「悬浮窗」更换按键。</translation>
+    </message>
+</context>
+<context>
+    <name>RetentionDialog</name>
+    <message>
+        <source>%1 indexed videos use %2. Moving %3 videos would leave %4 in the library.</source>
+        <translation>%1 段已建立索引的录像占用 %2。移走 %3 段后，媒体库将占用 %4。</translation>
+    </message>
+    <message>
+        <source>After an automatic OBS recording finishes, old eligible videos can move to the system trash. The limit covers indexed videos in this folder. It does not measure free disk space.</source>
+        <translation>OBS 自动录制结束后，符合清理条件的旧录像可移至系统回收站。容量上限按此文件夹内已建立索引的录像大小计算，与磁盘剩余空间无关。</translation>
+    </message>
+    <message>
+        <source>Automatic cleanup is off. Preview the limit before enabling it.</source>
+        <translation>自动清理已关闭。开启前请预览容量上限的效果。</translation>
+    </message>
+    <message>
+        <source>Automatic cleanup is on. Preview the new limit before saving.</source>
+        <translation>自动清理已开启。请预览新容量上限的效果再保存。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Enable automatic cleanup</source>
+        <translation>开启自动清理</translation>
+    </message>
+    <message>
+        <source>Keeps the newest automatic recording, manual or imported videos, recordings from other profiles, and videos with saved review work.</source>
+        <translation>会保留最新的自动录像、手动录制或导入的录像、其他档案的录像，以及已有复盘记录的录像。</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>预览</translation>
+    </message>
+    <message>
+        <source>Protected or unverified videos keep the library above this limit.</source>
+        <translation>受保护或未经核实的录像使媒体库仍超出此上限。</translation>
+    </message>
+    <message>
+        <source>Save limit</source>
+        <translation>保存上限</translation>
+    </message>
+    <message>
+        <source>Saving storage settings…</source>
+        <translation>正在保存存储设置…</translation>
+    </message>
+    <message>
+        <source>Storage cleanup</source>
+        <translation>清理录像</translation>
+    </message>
+    <message>
+        <source>Storage limit</source>
+        <translation>容量上限</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>关闭自动清理</translation>
+    </message>
+    <message>
+        <source>Videos selected for cleanup</source>
+        <translation>待清理的录像</translation>
+    </message>
+</context>
+<context>
+    <name>RewardsDialog</name>
+    <message>
+        <source>Choose a reward to review what you will receive.</source>
+        <translation>选择一项奖励，查看将获得的道具。</translation>
+    </message>
+    <message>
+        <source>Claim</source>
+        <translation>领取</translation>
+    </message>
+    <message>
+        <source>Claim all listed event rewards together.</source>
+        <translation>一次领取列出的全部活动奖励。</translation>
+    </message>
+    <message>
+        <source>Claim rewards?</source>
+        <translation>领取奖励？</translation>
+    </message>
+    <message>
+        <source>Claim these rewards on this account?</source>
+        <translation>要用此账号领取这些奖励吗？</translation>
+    </message>
+    <message>
+        <source>Claimable rewards</source>
+        <translation>可领取的奖励</translation>
+    </message>
+    <message>
+        <source>Event</source>
+        <translation>活动</translation>
+    </message>
+    <message>
+        <source>Event and mission rewards</source>
+        <translation>活动与任务奖励</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>任务</translation>
+    </message>
+    <message>
+        <source>Review claim</source>
+        <translation>核对领取内容</translation>
+    </message>
+    <message>
+        <source>Reward choices</source>
+        <translation>可选奖励</translation>
+    </message>
+    <message>
+        <source>Select %1 reward groups.</source>
+        <translation>请选择 %1 组奖励。</translation>
+    </message>
+    <message>
+        <source>Select %1 to %2 reward groups.</source>
+        <translation>请选择 %1 到 %2 组奖励。</translation>
+    </message>
+    <message>
+        <source>Some rewards could not be verified. Only verified offers are shown.</source>
+        <translation>部分奖励无法核实。列表仅显示已核实的奖励。</translation>
+    </message>
+    <message>
+        <source>There are no claimable rewards.</source>
+        <translation>没有可领取的奖励。</translation>
+    </message>
+</context>
+<context>
+    <name>ShareDialog</name>
+    <message>
+        <source>App password</source>
+        <translation>应用专用密码</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>返回</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Check the picture and sound before sharing. Nothing uploads automatically.</source>
+        <translation>分享前请检查画面和声音。视频不会自动上传。</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Copy link</source>
+        <translation>复制链接</translation>
+    </message>
+    <message>
+        <source>Copy video file</source>
+        <translation>复制视频文件</translation>
+    </message>
+    <message>
+        <source>Could not confirm the change. Check permissions, files and links in Nextcloud.</source>
+        <translation>无法确认操作结果。请在 Nextcloud 中检查权限、文件和链接。</translation>
+    </message>
+    <message>
+        <source>Could not open the system player.</source>
+        <translation>无法打开系统播放器。</translation>
+    </message>
+    <message>
+        <source>Could not share. Check the original file, saved range and selected destination.</source>
+        <translation>无法分享。请检查原始文件、已保存的片段范围和所选目的地。</translation>
+    </message>
+    <message>
+        <source>Enter a valid HTTPS server URL, user ID and app password.</source>
+        <translation>请输入有效的 HTTPS 服务器地址、用户 ID 和应用专用密码。</translation>
+    </message>
+    <message>
+        <source>Entire original recording</source>
+        <translation>完整原始录像</translation>
+    </message>
+    <message>
+        <source>Expiry requested for %1. Closing keeps the link active. Manage %2 in Nextcloud.</source>
+        <translation>已请求链接于 %1 到期。关闭此窗口后链接仍有效。请在 Nextcloud 中管理 %2。</translation>
+    </message>
+    <message>
+        <source>Export failed. Check the video and install FFmpeg with fd, H.264 and AAC support.</source>
+        <translation>导出失败。请检查视频，并安装支持 fd、H.264 和 AAC 的 FFmpeg。</translation>
+    </message>
+    <message>
+        <source>Export this range first. Only the saved MP4 will be shared.</source>
+        <translation>请先导出这段内容。分享仅包含保存后的 MP4。</translation>
+    </message>
+    <message>
+        <source>Exporting clip…</source>
+        <translation>正在导出片段…</translation>
+    </message>
+    <message>
+        <source>File copied. Paste it into a chat or folder.</source>
+        <translation>已复制文件，可粘贴到聊天窗口或文件夹。</translation>
+    </message>
+    <message>
+        <source>Link password (optional)</source>
+        <translation>链接密码（可选）</translation>
+    </message>
+    <message>
+        <source>Link revoked. The file remains in Nextcloud.</source>
+        <translation>链接已撤销。文件仍保留在 Nextcloud 中。</translation>
+    </message>
+    <message>
+        <source>Local network address</source>
+        <translation>本地网络地址</translation>
+    </message>
+    <message>
+        <source>Local sharing stopped.</source>
+        <translation>已停止本地分享。</translation>
+    </message>
+    <message>
+        <source>Nextcloud link</source>
+        <translation>Nextcloud 链接</translation>
+    </message>
+    <message>
+        <source>Nextcloud user ID</source>
+        <translation>Nextcloud 用户 ID</translation>
+    </message>
+    <message>
+        <source>No private network address is available.</source>
+        <translation>没有可用的私有网络地址。</translation>
+    </message>
+    <message>
+        <source>Preparing upload…</source>
+        <translation>正在准备上传…</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>预览</translation>
+    </message>
+    <message>
+        <source>QR unavailable for this address. Copy the link instead.</source>
+        <translation>此地址无法生成二维码。请复制链接。</translation>
+    </message>
+    <message>
+        <source>Remove audio from the exported clip</source>
+        <translation>静音导出的片段</translation>
+    </message>
+    <message>
+        <source>Revoke link</source>
+        <translation>撤销链接</translation>
+    </message>
+    <message>
+        <source>Revoking link…</source>
+        <translation>正在撤销链接…</translation>
+    </message>
+    <message>
+        <source>Same Wi-Fi</source>
+        <translation>同一 Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Save clip as MP4</source>
+        <translation>将片段保存为 MP4</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>已保存至 %1</translation>
+    </message>
+    <message>
+        <source>Scan on the same network. Closing this window stops sharing.</source>
+        <translation>请在同一网络中扫码。关闭此窗口会停止分享。</translation>
+    </message>
+    <message>
+        <source>Server URL (https://…)</source>
+        <translation>服务器地址（https://…）</translation>
+    </message>
+    <message>
+        <source>Share link</source>
+        <translation>分享链接</translation>
+    </message>
+    <message>
+        <source>Share link QR code</source>
+        <translation>分享链接二维码</translation>
+    </message>
+    <message>
+        <source>Share video</source>
+        <translation>分享视频</translation>
+    </message>
+    <message>
+        <source>Start local sharing</source>
+        <translation>开始本地分享</translation>
+    </message>
+    <message>
+        <source>Starting local sharing…</source>
+        <translation>正在启动本地分享…</translation>
+    </message>
+    <message>
+        <source>Stop sharing</source>
+        <translation>停止分享</translation>
+    </message>
+    <message>
+        <source>That file already exists. Choose a new name.</source>
+        <translation>文件已存在，请换一个文件名。</translation>
+    </message>
+    <message>
+        <source>The full file includes all audio tracks and may contain several games.</source>
+        <translation>完整录像包含所有音轨，可能录有多场对局。</translation>
+    </message>
+    <message>
+        <source>The link stops after ten minutes or when you close this window.</source>
+        <translation>链接十分钟后失效。关闭此窗口也会使其失效。</translation>
+    </message>
+    <message>
+        <source>Upload and create link</source>
+        <translation>上传并创建链接</translation>
+    </message>
+    <message>
+        <source>Uploading… %1%</source>
+        <translation>正在上传… %1%</translation>
+    </message>
+    <message>
+        <source>Use a trusted private network only. Anyone on the same subnet with the link can download this video over unencrypted HTTP.</source>
+        <translation>请仅在可信的私有网络中使用。同一子网内持有链接的人可通过未加密的 HTTP 下载此视频。</translation>
+    </message>
+    <message>
+        <source>Use your Nextcloud account. Credentials stay in this window only.</source>
+        <translation>请使用你的 Nextcloud 账号。凭据仅保留在此窗口中。</translation>
+    </message>
+    <message>
+        <source>Video to share</source>
+        <translation>要分享的视频</translation>
+    </message>
+    <message>
+        <source>Anyone with the link and any required password can download this copy. A seven-day expiry is requested. If interrupted, check files and links in Nextcloud.</source>
+        <translation>持有链接和所需密码的人均可下载这份副本。程序会申请 7 天有效期。如中途中断，请在 Nextcloud 中检查文件和链接。</translation>
+    </message>
+    <message>
+        <source>Upload cancelled. Check Nextcloud for this file.</source>
+        <translation>上传已取消。请在 Nextcloud 中检查这个文件。</translation>
+    </message>
+    <message>
+        <source>Waiting for Nextcloud to confirm the link…</source>
+        <translation>正在等待 Nextcloud 确认链接…</translation>
+    </message>
+</context>
+<context>
+    <name>StreamPrivacyCard</name>
+    <message>
+        <source>Hide player identities and notes in Game Information and live item value.
+Also hide your sidebar identity and the Home account list.
+Career, Saved Players, Media and League itself can still show names.</source>
+        <translation>在对局信息和实时装备价值中隐藏玩家身份与备注。
+同时隐藏侧栏身份和游戏大厅中的账号列表。
+生涯、收藏的玩家、媒体库和游戏客户端仍可能显示姓名。</translation>
+    </message>
+    <message>
+        <source>Streamer privacy</source>
+        <translation>直播隐私模式</translation>
+    </message>
+</context>
+<context>
+    <name>TeamColumnsView</name>
+    <message>
+        <source>Ally %1</source>
+        <translation>队友 %1</translation>
+    </message>
+    <message>
+        <source>Enemy %1</source>
+        <translation>敌方 %1</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>我</translation>
     </message>
 </context>
 </TS>

@@ -1061,6 +1061,42 @@ OP.GGには中国サーバーのデータがありません。</translation>
         <source>The server returned abnormal content.</source>
         <translation>サーバーから予期しない応答がありました。</translation>
     </message>
+    <message>
+        <source>Found %1 of %2 matches in the loaded history.</source>
+        <translation>読み込み済みの履歴で目標 %2 件中 %1 件の試合が見つかりました。</translation>
+    </message>
+    <message>
+        <source>Found %1 of %2 matches.</source>
+        <translation>目標 %2 件中 %1 件の試合が見つかりました。</translation>
+    </message>
+    <message>
+        <source>Matches skipped due to unavailable filter data: %1.</source>
+        <translation>判定に必要なデータがないため、%1 件の試合をスキップしました。</translation>
+    </message>
+    <message>
+        <source>No more history from this source. Found %1 of %2 matches.</source>
+        <translation>このデータソースにこれ以上の履歴はありません。目標 %2 件中 %1 件が見つかりました。</translation>
+    </message>
+    <message>
+        <source>Search limit reached. Found %1 of %2 matches.</source>
+        <translation>検索上限に達しました。目標 %2 件中 %1 件が見つかりました。</translation>
+    </message>
+    <message>
+        <source>Search stopped. Found %1 of %2 matches.</source>
+        <translation>検索を中止しました。目標 %2 件中 %1 件が見つかりました。</translation>
+    </message>
+    <message>
+        <source>Search timed out. Found %1 of %2 matches.</source>
+        <translation>検索がタイムアウトしました。目標 %2 件中 %1 件が見つかりました。</translation>
+    </message>
+    <message>
+        <source>Searching… %1 of %2 matches · %3 pages checked</source>
+        <translation>検索中… 目標 %2 件中 %1 件 · %3 ページ確認済み</translation>
+    </message>
+    <message>
+        <source>Unable to load more history. Found %1 of %2 matches.</source>
+        <translation>履歴を追加で読み込めませんでした。目標 %2 件中 %1 件が見つかりました。</translation>
+    </message>
 </context>
 <context>
     <name>ChampionHeaderCard</name>
@@ -1647,6 +1683,38 @@ OP.GGには中国サーバーのデータがありません。</translation>
         <source>Set your profile online status</source>
         <translation>プロフィールのステータスメッセージを変更します</translation>
     </message>
+    <message>
+        <source>Event and mission rewards</source>
+        <translation>イベントとミッションの報酬</translation>
+    </message>
+    <message>
+        <source>Friend management</source>
+        <translation>フレンド管理</translation>
+    </message>
+    <message>
+        <source>Manage friends</source>
+        <translation>フレンドを管理</translation>
+    </message>
+    <message>
+        <source>Privacy</source>
+        <translation>プライバシー</translation>
+    </message>
+    <message>
+        <source>Review and claim available rewards</source>
+        <translation>受け取り可能な報酬を確認して受け取る</translation>
+    </message>
+    <message>
+        <source>Rewards and friends</source>
+        <translation>報酬とフレンド</translation>
+    </message>
+    <message>
+        <source>Search friends and review removals</source>
+        <translation>フレンドを検索し、削除する相手を確認する</translation>
+    </message>
+    <message>
+        <source>Show rewards</source>
+        <translation>報酬を表示</translation>
+    </message>
 </context>
 <context>
     <name>ColorDialog</name>
@@ -2044,6 +2112,34 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
     <message>
         <source>Assist</source>
         <translation>アシスト</translation>
+    </message>
+    <message>
+        <source>Bot lane</source>
+        <translation>ボットレーン</translation>
+    </message>
+    <message>
+        <source>Click to open kill details.</source>
+        <translation>クリックするとキルの詳細が開きます。</translation>
+    </message>
+    <message>
+        <source>Mid lane</source>
+        <translation>ミッドレーン</translation>
+    </message>
+    <message>
+        <source>Review kills</source>
+        <translation>キルを振り返る</translation>
+    </message>
+    <message>
+        <source>Top lane</source>
+        <translation>トップレーン</translation>
+    </message>
+    <message>
+        <source>Turret plate</source>
+        <translation>タワープレート</translation>
+    </message>
+    <message>
+        <source>Turret plate · {0}</source>
+        <translation>タワープレート · {0}</translation>
     </message>
 </context>
 <context>
@@ -3190,6 +3286,14 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <source>Clear</source>
         <translation>クリア</translation>
     </message>
+    <message>
+        <source>Advanced filters</source>
+        <translation>詳細フィルター</translation>
+    </message>
+    <message>
+        <source>Stop search</source>
+        <translation>検索を中止</translation>
+    </message>
 </context>
 <context>
     <name>HomeInterface</name>
@@ -4146,6 +4250,30 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <source>Client tools</source>
         <translation>クライアントツール</translation>
     </message>
+    <message>
+        <source>League account</source>
+        <translation>LoL アカウント</translation>
+    </message>
+    <message>
+        <source>Could not open the log folder</source>
+        <translation>ログフォルダーを開けませんでした</translation>
+    </message>
+    <message>
+        <source>Open log folder</source>
+        <translation>ログフォルダーを開く</translation>
+    </message>
+    <message>
+        <source>Previous session started at %1.</source>
+        <translation>前回の起動時刻は %1 です。</translation>
+    </message>
+    <message>
+        <source>Seraphine did not exit normally last time</source>
+        <translation>前回、Seraphine は正常に終了しませんでした</translation>
+    </message>
+    <message>
+        <source>This summary stays on this device.</source>
+        <translation>この概要はこのデバイスにのみ保存されます。</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -4583,6 +4711,22 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     <message>
         <source>OP.GG window</source>
         <translation>OP.GGウィンドウ</translation>
+    </message>
+    <message>
+        <source>Configure</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <source>Game chat</source>
+        <translation>ゲーム内チャット</translation>
+    </message>
+    <message>
+        <source>Preview presets or custom lines for game chat.</source>
+        <translation>定型文や自作のメッセージを確認します。</translation>
+    </message>
+    <message>
+        <source>Quick messages</source>
+        <translation>クイックメッセージ</translation>
     </message>
 </context>
 <context>
@@ -7200,6 +7344,10 @@ Mac：Apple</translation>
         <source>Automatic stop is no longer available. Check your recording in OBS.</source>
         <translation>自動停止ができなくなりました。OBS で録画状況を確認してください。</translation>
     </message>
+    <message>
+        <source>OBS is still starting the recording. Waiting for confirmation…</source>
+        <translation>OBS で録画を開始しています。開始の確認を待っています…</translation>
+    </message>
 </context>
 <context>
     <name>MediaInterface</name>
@@ -7310,6 +7458,58 @@ Mac：Apple</translation>
     <message>
         <source>Library entry deleted and original video moved to the system trash.</source>
         <translation>ライブラリの項目を削除し、元の動画をごみ箱に移動しました。</translation>
+    </message>
+    <message>
+        <source>A video moved to the system trash before the recording index could be updated.</source>
+        <translation>動画をごみ箱に移動しましたが、録画のインデックスは更新できませんでした。</translation>
+    </message>
+    <message>
+        <source>Automatic storage cleanup turned off.</source>
+        <translation>ストレージの自動整理をオフにしました。</translation>
+    </message>
+    <message>
+        <source>Cleanup paused. Check the Seraphine-Recovery folder inside your recordings before continuing.</source>
+        <translation>整理を一時停止しました。録画先の Seraphine-Recovery で始まるフォルダーを確認してください。</translation>
+    </message>
+    <message>
+        <source>Cleanup stopped because a recording or its folder changed.</source>
+        <translation>録画またはフォルダーが変更されたため、整理を中止しました。</translation>
+    </message>
+    <message>
+        <source>Cleanup stopped because a video could not be moved to the system trash.</source>
+        <translation>動画をごみ箱に移動できなかったため、整理を中止しました。</translation>
+    </message>
+    <message>
+        <source>Cleanup stopped because the recording library could not be updated.</source>
+        <translation>録画ライブラリを更新できなかったため、整理を中止しました。</translation>
+    </message>
+    <message>
+        <source>Could not read storage cleanup settings.</source>
+        <translation>ストレージ整理の設定を読み込めませんでした。</translation>
+    </message>
+    <message>
+        <source>Could not save the setting. Check access to the folder and the system trash.</source>
+        <translation>設定を保存できませんでした。フォルダーとごみ箱にアクセスできるか確認してください。</translation>
+    </message>
+    <message>
+        <source>Could not verify the indexed video sizes.</source>
+        <translation>インデックスに登録された動画のサイズを確認できませんでした。</translation>
+    </message>
+    <message>
+        <source>Moved %1 videos (%2) to the system trash.</source>
+        <translation>%1 本の動画（%2）をごみ箱に移動しました。</translation>
+    </message>
+    <message>
+        <source>Open the configured OBS folder with the League client connected to set a storage limit.</source>
+        <translation>LoL クライアントに接続し、設定済みの OBS フォルダーを開いて容量上限を設定してください。</translation>
+    </message>
+    <message>
+        <source>Protected or unverified videos keep the library above the storage limit.</source>
+        <translation>保護されている動画や確認できていない動画があるため、ライブラリが容量上限を超えています。</translation>
+    </message>
+    <message>
+        <source>Storage limit saved. Cleanup will run after a new automatic recording.</source>
+        <translation>容量上限を保存しました。次の自動録画が終了すると整理を実行します。</translation>
     </message>
 </context>
 <context>
@@ -7513,6 +7713,10 @@ Mac：Apple</translation>
     <message>
         <source>Note</source>
         <translation>メモ</translation>
+    </message>
+    <message>
+        <source>Share video</source>
+        <translation>動画を共有</translation>
     </message>
 </context>
 <context>
@@ -7847,6 +8051,10 @@ Mac：Apple</translation>
         <source>Record your matches with OBS or add an existing video. You can review it without the game client.</source>
         <translation>OBS で試合を録画するか、既存の動画を追加してください。ゲームクライアントなしで振り返ることができます。</translation>
     </message>
+    <message>
+        <source>Storage cleanup</source>
+        <translation>ストレージの整理</translation>
+    </message>
 </context>
 <context>
     <name>RemovalDialog</name>
@@ -7916,6 +8124,932 @@ Mac：Apple</translation>
     <message>
         <source>Close</source>
         <translation>閉じる</translation>
+    </message>
+</context>
+<context>
+    <name>AdvancedHistoryDialog</name>
+    <message>
+        <source>Add group</source>
+        <translation>グループを追加</translation>
+    </message>
+    <message>
+        <source>Advanced filters</source>
+        <translation>詳細フィルター</translation>
+    </message>
+    <message>
+        <source>Apply filters</source>
+        <translation>フィルターを適用</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Combine inclusion groups</source>
+        <translation>対象グループの組み合わせ方</translation>
+    </message>
+    <message>
+        <source>Conditions within a group must all match. A matching exclusion group removes the game.</source>
+        <translation>各グループ内の条件はすべて満たす必要があります。除外グループのいずれかに一致すると、試合が除外されます。</translation>
+    </message>
+    <message>
+        <source>Find matches</source>
+        <translation>試合を検索</translation>
+    </message>
+    <message>
+        <source>Find matches can load more pages from the League client.</source>
+        <translation>検索時に LoL クライアントから履歴を追加で読み込めます。</translation>
+    </message>
+    <message>
+        <source>Find matches searches only the loaded history from this source.</source>
+        <translation>このデータソースでは読み込み済みの履歴だけを検索します。</translation>
+    </message>
+    <message>
+        <source>Match all inclusion groups</source>
+        <translation>すべての対象グループに一致</translation>
+    </message>
+    <message>
+        <source>Match any inclusion group</source>
+        <translation>いずれかの対象グループに一致</translation>
+    </message>
+    <message>
+        <source>Target matches</source>
+        <translation>目標試合数</translation>
+    </message>
+</context>
+<context>
+    <name>AramBenchSwapCard</name>
+    <message>
+        <source>Auto swap from the ARAM bench</source>
+        <translation>ARAM の控えから自動交換</translation>
+    </message>
+    <message>
+        <source>Bench swap delay (seconds)</source>
+        <translation>交換までの待ち時間（秒）</translation>
+    </message>
+    <message>
+        <source>Choose champions</source>
+        <translation>チャンピオンを選択</translation>
+    </message>
+    <message>
+        <source>Highest priority first. Drag to reorder in the champion picker.</source>
+        <translation>上にあるほど優先されます。チャンピオン選択画面でドラッグして並べ替えられます。</translation>
+    </message>
+    <message>
+        <source>Preferred champions</source>
+        <translation>優先チャンピオン</translation>
+    </message>
+    <message>
+        <source>Swap only for a higher-priority champion after your first pick</source>
+        <translation>最初の選択後は、優先度の高いチャンピオンにのみ交換します</translation>
+    </message>
+</context>
+<context>
+    <name>ClientActionsCard</name>
+    <message>
+        <source>Turn off Streamer privacy to manage friends.</source>
+        <translation>フレンドを管理するには、配信プライバシーをオフにしてください。</translation>
+    </message>
+</context>
+<context>
+    <name>ClientActionsDialog</name>
+    <message>
+        <source>Accepted by the client</source>
+        <translation>クライアントが受け付けました</translation>
+    </message>
+    <message>
+        <source>Action results</source>
+        <translation>操作結果</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Could not complete. Refresh before trying again.</source>
+        <translation>処理を完了できませんでした。更新してから再試行してください。</translation>
+    </message>
+    <message>
+        <source>Could not load data from the League client. Refresh to try again.</source>
+        <translation>LoL クライアントからデータを読み込めませんでした。更新して再試行してください。</translation>
+    </message>
+    <message>
+        <source>Loading from the League client…</source>
+        <translation>LoL クライアントから読み込み中…</translation>
+    </message>
+    <message>
+        <source>No confirmation from the client. Refresh to check what was applied.</source>
+        <translation>クライアントから応答を確認できませんでした。更新して反映状況を確認してください。</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>Refresh to see the current list.</source>
+        <translation>更新して最新の一覧を表示してください。</translation>
+    </message>
+    <message>
+        <source>Skipped or changed. Refresh to check.</source>
+        <translation>スキップされたか変更されています。更新して確認してください。</translation>
+    </message>
+    <message>
+        <source>Stop after current request</source>
+        <translation>現在のリクエストが終わったら停止</translation>
+    </message>
+    <message>
+        <source>The League account changed. Close and reopen this tool.</source>
+        <translation>LoL のアカウントが切り替わりました。このツールを開き直してください。</translation>
+    </message>
+</context>
+<context>
+    <name>FriendsDialog</name>
+    <message>
+        <source>Group</source>
+        <translation>グループ</translation>
+    </message>
+    <message>
+        <source>Last shared match</source>
+        <translation>最後に一緒にプレイした試合</translation>
+    </message>
+    <message>
+        <source>Manage friends</source>
+        <translation>フレンドを管理</translation>
+    </message>
+    <message>
+        <source>Recent match data is unavailable. You can still search by Riot ID or group.</source>
+        <translation>最近の試合データを取得できません。Riot ID やグループでの検索は可能です。</translation>
+    </message>
+    <message>
+        <source>Recently played together only</source>
+        <translation>最近一緒にプレイしたフレンドのみ</translation>
+    </message>
+    <message>
+        <source>Remove %1 selected friends from this account?</source>
+        <translation>このアカウントから選択したフレンド %1 人を削除しますか？</translation>
+    </message>
+    <message>
+        <source>Remove selected friends</source>
+        <translation>選択したフレンドを削除</translation>
+    </message>
+    <message>
+        <source>Remove selected friends?</source>
+        <translation>選択したフレンドを削除しますか？</translation>
+    </message>
+    <message>
+        <source>Review removal</source>
+        <translation>削除するフレンドを確認</translation>
+    </message>
+    <message>
+        <source>Review removal (%1)</source>
+        <translation>削除するフレンドを確認（%1）</translation>
+    </message>
+    <message>
+        <source>Riot ID</source>
+        <translation>Riot ID</translation>
+    </message>
+    <message>
+        <source>Search by Riot ID or group</source>
+        <translation>Riot ID またはグループで検索</translation>
+    </message>
+    <message>
+        <source>Shared matches use %1 recent games with available rosters.</source>
+        <translation>参加者データがある直近の %1 試合から、一緒にプレイした試合を表示します。</translation>
+    </message>
+    <message>
+        <source>The client did not return any friends.</source>
+        <translation>クライアントからフレンドが返されませんでした。</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryGroupEditor</name>
+    <message>
+        <source>All results</source>
+        <translation>すべての結果</translation>
+    </message>
+    <message>
+        <source>Clean samples</source>
+        <translation>集計向きの試合</translation>
+    </message>
+    <message>
+        <source>Exclude</source>
+        <translation>除外する</translation>
+    </message>
+    <message>
+        <source>Group action</source>
+        <translation>グループの動作</translation>
+    </message>
+    <message>
+        <source>Include</source>
+        <translation>含める</translation>
+    </message>
+    <message>
+        <source>Loss</source>
+        <translation>敗北</translation>
+    </message>
+    <message>
+        <source>Match any selected champion on the opposing team</source>
+        <translation>相手チームに選択したチャンピオンのいずれかがいる試合に一致します</translation>
+    </message>
+    <message>
+        <source>Matched games of at least 10 minutes, excluding remakes, aborted games and PvE</source>
+        <translation>10 分以上のマッチメイキング試合。リメイク、中止、PvE を除きます</translation>
+    </message>
+    <message>
+        <source>Opposing team champions</source>
+        <translation>相手チームのチャンピオン</translation>
+    </message>
+    <message>
+        <source>Played champions</source>
+        <translation>使用チャンピオン</translation>
+    </message>
+    <message>
+        <source>Positions</source>
+        <translation>ポジション</translation>
+    </message>
+    <message>
+        <source>Remove group</source>
+        <translation>グループを削除</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>結果</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>勝利</translation>
+    </message>
+</context>
+<context>
+    <name>KillDamage</name>
+    <message>
+        <source>Magic</source>
+        <translation>魔法</translation>
+    </message>
+    <message>
+        <source>No damage details were reported for this kill.</source>
+        <translation>このキルのダメージ内訳は記録されていません。</translation>
+    </message>
+    <message>
+        <source>Only teamfight damage is included in this timeline.</source>
+        <translation>このタイムラインには集団戦のダメージのみが含まれます。</translation>
+    </message>
+    <message>
+        <source>Physical</source>
+        <translation>物理</translation>
+    </message>
+    <message>
+        <source>Some damage values are unavailable.</source>
+        <translation>一部のダメージ値は取得できません。</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>攻撃側</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>対象</translation>
+    </message>
+    <message>
+        <source>True</source>
+        <translation>確定</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>不明</translation>
+    </message>
+</context>
+<context>
+    <name>KillLocation</name>
+    <message>
+        <source>Summoner&apos;s Rift kill location</source>
+        <translation>サモナーズリフトでのキル地点</translation>
+    </message>
+</context>
+<context>
+    <name>KillRecapDialog</name>
+    <message>
+        <source>A map preview is unavailable for this location.</source>
+        <translation>この地点のマッププレビューはありません。</translation>
+    </message>
+    <message>
+        <source>Assists: {0}</source>
+        <translation>アシスト：{0}</translation>
+    </message>
+    <message>
+        <source>Choose a kill</source>
+        <translation>キルを選択</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Damage breakdown for the victim</source>
+        <translation>倒されたプレイヤーのダメージ内訳</translation>
+    </message>
+    <message>
+        <source>Dealt by victim</source>
+        <translation>倒されたプレイヤーが与えたダメージ</translation>
+    </message>
+    <message>
+        <source>Kill details</source>
+        <translation>キルの詳細</translation>
+    </message>
+    <message>
+        <source>Kill location was not reported.</source>
+        <translation>キル地点は記録されていません。</translation>
+    </message>
+    <message>
+        <source>No assists were reported.</source>
+        <translation>アシストの記録はありません。</translation>
+    </message>
+    <message>
+        <source>Position ({0}, {1})</source>
+        <translation>座標 ({0}, {1})</translation>
+    </message>
+    <message>
+        <source>Received by victim</source>
+        <translation>倒されたプレイヤーが受けたダメージ</translation>
+    </message>
+    <message>
+        <source>Summoner&apos;s Rift schematic</source>
+        <translation>サモナーズリフトの概略図</translation>
+    </message>
+    <message>
+        <source>Unknown player</source>
+        <translation>不明なプレイヤー</translation>
+    </message>
+    <message>
+        <source>{0} killed {1}</source>
+        <translation>{0} が {1} を倒しました</translation>
+    </message>
+    <message>
+        <source>{0} was executed</source>
+        <translation>{0} が処刑されました</translation>
+    </message>
+    <message>
+        <source>{0} was killed</source>
+        <translation>{0} が倒されました</translation>
+    </message>
+</context>
+<context>
+    <name>QuickMessageDialog</name>
+    <message>
+        <source>Add a message before enabling the shortcut.</source>
+        <translation>メッセージを追加してからショートカットを有効にしてください。</translation>
+    </message>
+    <message>
+        <source>All lines copied. Restart the sequence to use them again.</source>
+        <translation>すべての行をコピーしました。もう一度使うには最初に戻してください。</translation>
+    </message>
+    <message>
+        <source>Ally</source>
+        <translation>味方</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>ボット</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Copy next</source>
+        <translation>次をコピー</translation>
+    </message>
+    <message>
+        <source>Copy shortcut</source>
+        <translation>コピー用キー</translation>
+    </message>
+    <message>
+        <source>Ctrl+Alt</source>
+        <translation>Ctrl+Alt</translation>
+    </message>
+    <message>
+        <source>Ctrl+Option</source>
+        <translation>Ctrl+Option</translation>
+    </message>
+    <message>
+        <source>Ctrl+Shift</source>
+        <translation>Ctrl+Shift</translation>
+    </message>
+    <message>
+        <source>Custom lines</source>
+        <translation>カスタム文</translation>
+    </message>
+    <message>
+        <source>Custom messages are hidden while streamer privacy is on.</source>
+        <translation>配信者用プライバシー設定が有効な間は、カスタム文を非表示にします。</translation>
+    </message>
+    <message>
+        <source>Enable the in-game shortcut</source>
+        <translation>ゲーム内ショートカットを有効化</translation>
+    </message>
+    <message>
+        <source>Group for an objective</source>
+        <translation>オブジェクトに集合</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>ジャングル</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>メッセージ</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>ミッド</translation>
+    </message>
+    <message>
+        <source>Next message (%1 of %2)
+%3</source>
+        <translation>次のメッセージ（%1/%2）
+%3</translation>
+    </message>
+    <message>
+        <source>Next message preview</source>
+        <translation>次のメッセージをプレビュー</translation>
+    </message>
+    <message>
+        <source>No message available for this selection.</source>
+        <translation>選択した項目には使えるメッセージがありません。</translation>
+    </message>
+    <message>
+        <source>Opponent</source>
+        <translation>相手</translation>
+    </message>
+    <message>
+        <source>Player by position</source>
+        <translation>ポジションで選択</translation>
+    </message>
+    <message>
+        <source>Press the shortcut with League in front to copy one line. Open the desired game chat, paste the line, and press Enter to send it.</source>
+        <translation>LoL が最前面のときにショートカットを押すと、1 行コピーされます。送信先のチャットを開き、貼り付けて Enter で送信してください。</translation>
+    </message>
+    <message>
+        <source>Quick messages</source>
+        <translation>クイックメッセージ</translation>
+    </message>
+    <message>
+        <source>Reset and regroup</source>
+        <translation>リコールして集合</translation>
+    </message>
+    <message>
+        <source>Restart sequence</source>
+        <translation>最初に戻す</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Save these settings before using this message.</source>
+        <translation>このメッセージを使う前に設定を保存してください。</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>サポート</translation>
+    </message>
+    <message>
+        <source>System shortcuts are unavailable here. You can still copy from this dialog.</source>
+        <translation>システムのショートカットは使えませんが、この画面からコピーできます。</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>対象</translation>
+    </message>
+    <message>
+        <source>Team item value</source>
+        <translation>チームの装備総額</translation>
+    </message>
+    <message>
+        <source>Team kill score</source>
+        <translation>チームキル数</translation>
+    </message>
+    <message>
+        <source>The game did not report a unique player in this position.</source>
+        <translation>このポジションのプレイヤーを 1 人に特定できませんでした。</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>トップ</translation>
+    </message>
+    <message>
+        <source>Use up to 12 lines with at most 240 UTF-8 bytes per line and no slash commands.</source>
+        <translation>最大 12 行、1 行あたり UTF-8 で 240 バイト以内です。スラッシュコマンドは使えません。</translation>
+    </message>
+    <message>
+        <source>Write one message per line.</source>
+        <translation>1 行に 1 件ずつ入力してください。</translation>
+    </message>
+</context>
+<context>
+    <name>QuickMessages</name>
+    <message>
+        <source>%1 | %2: %3 K/D/A, %4 item gold</source>
+        <translation>%1 | %2 K/D/A %3、装備 %4 ゴールド</translation>
+    </message>
+    <message>
+        <source>%1 | Item gold: our team %2, opponents %3</source>
+        <translation>%1 | 装備総額 味方 %2、敵 %3 ゴールド</translation>
+    </message>
+    <message>
+        <source>%1 | Kills: our team %2, opponents %3</source>
+        <translation>%1 | キル 味方 %2、敵 %3</translation>
+    </message>
+    <message>
+        <source>All lines copied. Restart the sequence in Overlays.</source>
+        <translation>すべてコピーしました。「オーバーレイ」で最初に戻せます。</translation>
+    </message>
+    <message>
+        <source>Copied line %1 of %2. Paste it into game chat.</source>
+        <translation>%2 行中 %1 行目をコピーしました。ゲーム内チャットに貼り付けてください。</translation>
+    </message>
+    <message>
+        <source>Group for the next objective.</source>
+        <translation>次のオブジェクトに集まろう。</translation>
+    </message>
+    <message>
+        <source>Reset and regroup.</source>
+        <translation>一度リコールしてから集合しよう。</translation>
+    </message>
+    <message>
+        <source>Shortcut unavailable. Choose another key in Overlays.</source>
+        <translation>使えないキーです。「オーバーレイ」で別のキーを選んでください。</translation>
+    </message>
+</context>
+<context>
+    <name>RetentionDialog</name>
+    <message>
+        <source>%1 indexed videos use %2. Moving %3 videos would leave %4 in the library.</source>
+        <translation>登録済みの動画 %1 本が %2 を使用しています。%3 本を移動すると、ライブラリの使用量は %4 になります。</translation>
+    </message>
+    <message>
+        <source>After an automatic OBS recording finishes, old eligible videos can move to the system trash. The limit covers indexed videos in this folder. It does not measure free disk space.</source>
+        <translation>OBS の自動録画が終了すると、条件に合う古い動画をごみ箱に移動できます。上限の対象は、このフォルダー内でインデックスに登録されている動画の容量です。ディスクの空き容量は計測しません。</translation>
+    </message>
+    <message>
+        <source>Automatic cleanup is off. Preview the limit before enabling it.</source>
+        <translation>自動整理はオフです。オンにする前に容量上限の適用結果を確認してください。</translation>
+    </message>
+    <message>
+        <source>Automatic cleanup is on. Preview the new limit before saving.</source>
+        <translation>自動整理はオンです。保存する前に新しい容量上限の適用結果を確認してください。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Enable automatic cleanup</source>
+        <translation>自動整理をオンにする</translation>
+    </message>
+    <message>
+        <source>Keeps the newest automatic recording, manual or imported videos, recordings from other profiles, and videos with saved review work.</source>
+        <translation>最新の自動録画、手動録画やインポートした動画、他のプロフィールの録画、レビューが保存されている動画は保持されます。</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>プレビュー</translation>
+    </message>
+    <message>
+        <source>Protected or unverified videos keep the library above this limit.</source>
+        <translation>保護されている動画や確認できていない動画があるため、ライブラリがこの上限を超えています。</translation>
+    </message>
+    <message>
+        <source>Save limit</source>
+        <translation>容量上限を保存</translation>
+    </message>
+    <message>
+        <source>Saving storage settings…</source>
+        <translation>保存容量の設定を保存中…</translation>
+    </message>
+    <message>
+        <source>Storage cleanup</source>
+        <translation>ストレージの整理</translation>
+    </message>
+    <message>
+        <source>Storage limit</source>
+        <translation>容量上限</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>自動整理をオフ</translation>
+    </message>
+    <message>
+        <source>Videos selected for cleanup</source>
+        <translation>整理対象の動画</translation>
+    </message>
+</context>
+<context>
+    <name>RewardsDialog</name>
+    <message>
+        <source>Choose a reward to review what you will receive.</source>
+        <translation>報酬を選択して受け取る内容を確認してください。</translation>
+    </message>
+    <message>
+        <source>Claim</source>
+        <translation>受け取る</translation>
+    </message>
+    <message>
+        <source>Claim all listed event rewards together.</source>
+        <translation>表示されているイベント報酬をまとめて受け取ります。</translation>
+    </message>
+    <message>
+        <source>Claim rewards?</source>
+        <translation>報酬を受け取りますか？</translation>
+    </message>
+    <message>
+        <source>Claim these rewards on this account?</source>
+        <translation>このアカウントでこれらの報酬を受け取りますか？</translation>
+    </message>
+    <message>
+        <source>Claimable rewards</source>
+        <translation>受け取り可能な報酬</translation>
+    </message>
+    <message>
+        <source>Event</source>
+        <translation>イベント</translation>
+    </message>
+    <message>
+        <source>Event and mission rewards</source>
+        <translation>イベントとミッションの報酬</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>ミッション</translation>
+    </message>
+    <message>
+        <source>Review claim</source>
+        <translation>受け取る内容を確認</translation>
+    </message>
+    <message>
+        <source>Reward choices</source>
+        <translation>選択できる報酬</translation>
+    </message>
+    <message>
+        <source>Select %1 reward groups.</source>
+        <translation>報酬グループを %1 個選択してください。</translation>
+    </message>
+    <message>
+        <source>Select %1 to %2 reward groups.</source>
+        <translation>報酬グループを %1～%2 個選択してください。</translation>
+    </message>
+    <message>
+        <source>Some rewards could not be verified. Only verified offers are shown.</source>
+        <translation>一部の報酬を確認できませんでした。確認できた報酬だけを表示しています。</translation>
+    </message>
+    <message>
+        <source>There are no claimable rewards.</source>
+        <translation>受け取り可能な報酬はありません。</translation>
+    </message>
+</context>
+<context>
+    <name>ShareDialog</name>
+    <message>
+        <source>App password</source>
+        <translation>アプリパスワード</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>戻る</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Check the picture and sound before sharing. Nothing uploads automatically.</source>
+        <translation>共有前に映像と音声を確認してください。自動でアップロードされることはありません。</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Copy link</source>
+        <translation>リンクをコピー</translation>
+    </message>
+    <message>
+        <source>Copy video file</source>
+        <translation>動画ファイルをコピー</translation>
+    </message>
+    <message>
+        <source>Could not confirm the change. Check permissions, files and links in Nextcloud.</source>
+        <translation>変更を確認できませんでした。Nextcloud で権限、ファイル、リンクを確認してください。</translation>
+    </message>
+    <message>
+        <source>Could not open the system player.</source>
+        <translation>既定のプレーヤーを開けませんでした。</translation>
+    </message>
+    <message>
+        <source>Could not share. Check the original file, saved range and selected destination.</source>
+        <translation>共有できませんでした。元のファイル、保存した範囲、選択した共有先を確認してください。</translation>
+    </message>
+    <message>
+        <source>Enter a valid HTTPS server URL, user ID and app password.</source>
+        <translation>有効な HTTPS サーバー URL、ユーザー ID、アプリパスワードを入力してください。</translation>
+    </message>
+    <message>
+        <source>Entire original recording</source>
+        <translation>元の録画全体</translation>
+    </message>
+    <message>
+        <source>Expiry requested for %1. Closing keeps the link active. Manage %2 in Nextcloud.</source>
+        <translation>有効期限を %1 に設定するようリクエストしました。ウィンドウを閉じてもリンクは有効です。%2 は Nextcloud で管理できます。</translation>
+    </message>
+    <message>
+        <source>Export failed. Check the video and install FFmpeg with fd, H.264 and AAC support.</source>
+        <translation>エクスポートに失敗しました。動画を確認し、fd、H.264、AAC に対応する FFmpeg をインストールしてください。</translation>
+    </message>
+    <message>
+        <source>Export this range first. Only the saved MP4 will be shared.</source>
+        <translation>この範囲を先にエクスポートしてください。共有されるのは保存した MP4 のみです。</translation>
+    </message>
+    <message>
+        <source>Exporting clip…</source>
+        <translation>クリップをエクスポート中…</translation>
+    </message>
+    <message>
+        <source>File copied. Paste it into a chat or folder.</source>
+        <translation>ファイルをコピーしました。チャットやフォルダーに貼り付けてください。</translation>
+    </message>
+    <message>
+        <source>Link password (optional)</source>
+        <translation>リンクのパスワード（任意）</translation>
+    </message>
+    <message>
+        <source>Link revoked. The file remains in Nextcloud.</source>
+        <translation>リンクを無効にしました。ファイルは Nextcloud に残ります。</translation>
+    </message>
+    <message>
+        <source>Local network address</source>
+        <translation>ローカルネットワークのアドレス</translation>
+    </message>
+    <message>
+        <source>Local sharing stopped.</source>
+        <translation>ローカル共有を停止しました。</translation>
+    </message>
+    <message>
+        <source>Nextcloud link</source>
+        <translation>Nextcloud リンク</translation>
+    </message>
+    <message>
+        <source>Nextcloud user ID</source>
+        <translation>Nextcloud ユーザー ID</translation>
+    </message>
+    <message>
+        <source>No private network address is available.</source>
+        <translation>プライベートネットワークのアドレスを取得できません。</translation>
+    </message>
+    <message>
+        <source>Preparing upload…</source>
+        <translation>アップロードを準備中…</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>プレビュー</translation>
+    </message>
+    <message>
+        <source>QR unavailable for this address. Copy the link instead.</source>
+        <translation>このアドレスの QR コードを生成できません。リンクをコピーしてください。</translation>
+    </message>
+    <message>
+        <source>Remove audio from the exported clip</source>
+        <translation>エクスポートするクリップの音声を削除</translation>
+    </message>
+    <message>
+        <source>Revoke link</source>
+        <translation>リンクを無効にする</translation>
+    </message>
+    <message>
+        <source>Revoking link…</source>
+        <translation>リンクを無効にしています…</translation>
+    </message>
+    <message>
+        <source>Same Wi-Fi</source>
+        <translation>同じ Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Save clip as MP4</source>
+        <translation>クリップを MP4 で保存</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>%1 に保存しました</translation>
+    </message>
+    <message>
+        <source>Scan on the same network. Closing this window stops sharing.</source>
+        <translation>同じネットワークに接続した端末で読み取ってください。このウィンドウを閉じると共有が終了します。</translation>
+    </message>
+    <message>
+        <source>Server URL (https://…)</source>
+        <translation>サーバー URL（https://…）</translation>
+    </message>
+    <message>
+        <source>Share link</source>
+        <translation>共有リンク</translation>
+    </message>
+    <message>
+        <source>Share link QR code</source>
+        <translation>共有リンクの QR コード</translation>
+    </message>
+    <message>
+        <source>Share video</source>
+        <translation>動画を共有</translation>
+    </message>
+    <message>
+        <source>Start local sharing</source>
+        <translation>ローカル共有を開始</translation>
+    </message>
+    <message>
+        <source>Starting local sharing…</source>
+        <translation>ローカル共有を開始しています…</translation>
+    </message>
+    <message>
+        <source>Stop sharing</source>
+        <translation>共有を停止</translation>
+    </message>
+    <message>
+        <source>That file already exists. Choose a new name.</source>
+        <translation>同名のファイルがあります。別の名前を指定してください。</translation>
+    </message>
+    <message>
+        <source>The full file includes all audio tracks and may contain several games.</source>
+        <translation>録画全体にはすべての音声トラックが含まれ、複数の試合が収録されている場合があります。</translation>
+    </message>
+    <message>
+        <source>The link stops after ten minutes or when you close this window.</source>
+        <translation>リンクは 10 分後、またはこのウィンドウを閉じた時点で無効になります。</translation>
+    </message>
+    <message>
+        <source>Upload and create link</source>
+        <translation>アップロードしてリンクを作成</translation>
+    </message>
+    <message>
+        <source>Uploading… %1%</source>
+        <translation>アップロード中… %1%</translation>
+    </message>
+    <message>
+        <source>Use a trusted private network only. Anyone on the same subnet with the link can download this video over unencrypted HTTP.</source>
+        <translation>信頼できるプライベートネットワークでのみ使用してください。同じサブネットでリンクを持つ人は、暗号化されていない HTTP 経由で動画をダウンロードできます。</translation>
+    </message>
+    <message>
+        <source>Use your Nextcloud account. Credentials stay in this window only.</source>
+        <translation>ご自身の Nextcloud アカウントを使用してください。認証情報はこのウィンドウ内だけに保持されます。</translation>
+    </message>
+    <message>
+        <source>Video to share</source>
+        <translation>共有する動画</translation>
+    </message>
+    <message>
+        <source>Anyone with the link and any required password can download this copy. A seven-day expiry is requested. If interrupted, check files and links in Nextcloud.</source>
+        <translation>リンクと必要なパスワードを知っている人は誰でもこのコピーをダウンロードできます。有効期間は 7 日間で申請します。中断した場合は Nextcloud でファイルとリンクを確認してください。</translation>
+    </message>
+    <message>
+        <source>Upload cancelled. Check Nextcloud for this file.</source>
+        <translation>アップロードをキャンセルしました。Nextcloud でこのファイルを確認してください。</translation>
+    </message>
+    <message>
+        <source>Waiting for Nextcloud to confirm the link…</source>
+        <translation>Nextcloud によるリンクの確認を待っています…</translation>
+    </message>
+</context>
+<context>
+    <name>StreamPrivacyCard</name>
+    <message>
+        <source>Hide player identities and notes in Game Information and live item value.
+Also hide your sidebar identity and the Home account list.
+Career, Saved Players, Media and League itself can still show names.</source>
+        <translation>試合情報とリアルタイムのアイテム価値で、プレイヤーの名前やメモを非表示にします。
+サイドバーのユーザー情報とホームのアカウント一覧も非表示にします。
+戦績、保存したプレイヤー、メディアライブラリ、LoL 本体では名前が表示されることがあります。</translation>
+    </message>
+    <message>
+        <source>Streamer privacy</source>
+        <translation>配信プライバシー</translation>
+    </message>
+</context>
+<context>
+    <name>TeamColumnsView</name>
+    <message>
+        <source>Ally %1</source>
+        <translation>味方 %1</translation>
+    </message>
+    <message>
+        <source>Enemy %1</source>
+        <translation>敵 %1</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>自分</translation>
     </message>
 </context>
 </TS>

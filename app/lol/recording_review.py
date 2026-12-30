@@ -27,7 +27,7 @@ _NOTE_KIND = {'clips': 'n.end_ms IS NOT NULL', 'favorites': 'n.favorite=1', 'mis
 # The result a recording was renamed with, or the one looked up later for a file that kept its name
 _GAMES = " LEFT JOIN recording_games g ON g.server=m.server AND g.game_id=m.game_id AND g.account=m.account"
 _RESULT = "COALESCE(r.result, g.result)"
-_DEPENDENTS = ('review_notes', 'review_offsets', 'recording_tracks')
+_DEPENDENTS = ('review_notes', 'review_offsets', 'recording_tracks', 'recording_automatic')
 
 
 @dataclass(frozen=True)
@@ -151,10 +151,14 @@ def _original_available(folder, clip):
         return False
 
 
-def _trash_original(folder, clip):
+def _trash_original(folder, clip, *, allowed=None):
     try:
         video = QFile(str(clip.path))
-        if not _original_available(folder, clip) or video.moveToTrash() is not True:
+        if not _original_available(folder, clip):
+            raise TrashError("Could not trash recording")
+        if allowed is not None and not allowed():
+            raise InterruptedError("Recording cleanup invalidated")
+        if video.moveToTrash() is not True:
             raise TrashError("Could not trash recording")
         # A Windows shell operation can report success even when aborted.
         # Only a missing source confirms the move. exists() can hide access errors.
@@ -162,7 +166,7 @@ def _trash_original(folder, clip):
             clip.path.lstat()
         except FileNotFoundError:
             return
-    except TrashError:
+    except (TrashError, InterruptedError):
         raise
     except Exception as exc:
         raise TrashError("Could not confirm recording move") from exc
@@ -290,7 +294,9 @@ class ReviewLibrary(RecordingLibrary):
             self.db.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._open()) as db, db:
             # Upgrade an older library without changing existing rows or rename plans.
-            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='recording_games'").fetchone():
+            if db.execute("""SELECT count(*) FROM sqlite_master
+                             WHERE (type='table' AND name IN ('recording_games', 'recording_automatic', 'recording_limits'))
+                                OR (type='trigger' AND name='clear_new_recording_provenance')""").fetchone()[0] != 4:
                 db.executescript(_SCHEMA)
             db.create_function('fold', 1, str.casefold, deterministic=True)
             db.create_function('words', 2, _words, deterministic=True)
@@ -334,7 +340,8 @@ class ReviewLibrary(RecordingLibrary):
         with self.connection() as db:
             return self._removal(db, item)
 
-    def remove_recording(self, removal: Removal, *, trash=False) -> tuple[Match, ...]:
+    def remove_recording(self, removal: Removal, *, trash=False, authorize=None, cancelled=None,
+                         trash_action=None) -> tuple[Match, ...]:
         """Execute one confirmed plan once. Never retry the filesystem operation."""
         if type(trash) is not bool or not isinstance(removal, Removal):
             raise ValueError("Invalid removal")
@@ -345,6 +352,8 @@ class ReviewLibrary(RecordingLibrary):
             with self.connection(write=True, exclusive=trash) as db:
                 if self._removal(db, removal.item) != removal or (trash and not removal.can_trash):
                     raise ValueError("Recording changed")
+                if authorize is not None and not authorize(db):
+                    raise ValueError("Recording no longer eligible")
                 clip = removal.item.clip
                 for table in (*_DEPENDENTS, 'recording_matches'):
                     db.execute(f"DELETE FROM {table} WHERE recording=?", (clip.id,))
@@ -357,7 +366,12 @@ class ReviewLibrary(RecordingLibrary):
                                [(m.server, m.game_id, m.account) for m in removal.matches])
                 # Stage every SQL change first. A failed move rolls back all of them.
                 if trash:
-                    _trash_original(self.folder, clip)
+                    if cancelled is not None and cancelled.is_set():
+                        raise ValueError("Recording removal cancelled")
+                    if trash_action is None:
+                        _trash_original(self.folder, clip)
+                    else:
+                        trash_action(clip)
                     moved = True
         except Exception as exc:
             if moved:

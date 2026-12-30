@@ -209,6 +209,34 @@ The configuration directory also holds your local recording index, notes, clip r
 
 > A few capabilities that depend on native Windows window handles (fixing the shrunken end-screen, docking the OPGG overlay to the client window) gracefully degrade on macOS — these will be filled in over later polishing stages.
 
+### Find and review a match
+
+In **Career → Advanced filters**, add up to eight groups for result, position, champions played, opposing champions and clean samples.
+Conditions in a group all have to match.
+Choose whether any or all inclusion groups must match, then use exclusion groups to remove unwanted matches.
+**Find matches** targets 1–100 games and can fetch up to 12 more pages over 90 seconds from the League client.
+OP.GG searches only the games already loaded.
+A missing lineup or position can leave a match unclassified.
+
+In a match timeline, select a kill marker or **Review kills** to see the time, participants, position and damage taken and dealt by the victim.
+If multiple kills overlap, choose an event at the top.
+The detail depends on the recorded timeline and distinguishes missing damage from zero.
+
+### Choose how to use the client tools
+
+- Under **Automation → Auto swap from the ARAM bench**, choose up to six champions in order, then enable the switch.
+  After the first pick the tool waits 1–10 seconds (3 by default) and checks for a higher-ranked eligible champion before acting.
+  A manual change cancels further automatic swaps for that lobby.
+- Open **Overlays → Game chat → Quick messages → Configure** to preview a preset or enter up to 12 lines.
+  With the shortcut enabled and League in front during play, **Ctrl+Shift+F8** by default copies one line to the clipboard.
+  Paste it into the desired channel and press Enter yourself.
+- In **Client tools**, review available event and mission rewards and confirm the selected reward before claiming it.
+  Search friends by Riot ID or group and review the exact names before removing anyone.
+  The recent filter uses available lineups from up to 20 matches.
+- **Streamer privacy** hides names and notes in Game Information, masks the sidebar, Home account list and live item values panel, and disables friend management.
+  Career, Saved Players, Media and the game can still show identities.
+  The setting does not prevent screen capture.
+
 ## Change League's in-game settings
 **Game settings** in the navigation shows the settings you otherwise change inside a game or in Practice Tool.
 The names of the settings are League's own, in the language of the interface.
@@ -294,10 +322,15 @@ When enabled, Seraphine starts recording once it confirms that you are playing, 
 It skips Practice Tool, champion select, spectator sessions and replays.
 If the client has not reported the mode, Seraphine checks once in game and alerts you if the mode is still unclear.
 It keeps recording through a game reconnect and requests a stop five seconds after the match ends.
+If OBS accepts the request and reports that it is starting but has not confirmed recording after five seconds, Seraphine shows a waiting message.
+It waits up to 30 seconds from acceptance while the connection and match still agree.
+If confirmation times out or the recording can no longer be identified, check OBS and stop it manually if needed.
 
 Your hotkeys still work.
 You can still record a Practice Tool session manually in OBS.
 Seraphine leaves an existing recording under your control, and stopping manually prevents another automatic start for that match.
+If you want to start a separate recording at the end of a match, wait until the previous recording has stopped in OBS.
+OBS cannot target a specific recording when it receives a stop request.
 If the OBS connection drops, you change connection settings or you exit Seraphine during a recording, check OBS and stop manually if needed.
 
 With automatic renaming enabled, a confirmed match produces a name like `2026-12-16 13-58-35 [Ranked Solo Duo] [Victory] Yasuo 12-3-8 32m05s.mkv`.
@@ -380,6 +413,36 @@ Manually added videos and recordings made before event tracking can still use no
   For manually added videos, each file counts as one game.
 - Use **Export timeline as subtitles** to save an SRT file with event names and tags.
   Private note text stays out of subtitles.
+
+### Share a recording or clip
+
+Open **Share video** in the player and check the selected range.
+Select **Entire original recording** only if you intend to share the full file with its original sound and metadata.
+For a saved range, optionally remove audio and choose **Save clip as MP4**.
+Clip export requires a local FFmpeg build with the fd input protocol and libx264.
+It writes a new file and never substitutes the full recording for a failed export.
+
+Preview the result before copying the file or publishing a link.
+**Same Wi-Fi** serves only the selected video over unencrypted HTTP on the chosen private network for up to ten minutes.
+Anyone on that subnet with the link can download it, so use a trusted network and stop sharing or close the dialog when finished.
+**Nextcloud link** needs your own HTTPS server, user ID and app password.
+Uploading creates a separate file and requests a read-only link with a seven-day expiry and an optional password, subject to server policy.
+Revoking the link leaves the remote file in your account.
+If an upload is interrupted or you close the window, check the server for remaining files and links.
+During link creation or revocation, wait for Nextcloud to reply before closing.
+If a profile change or shutdown interrupts confirmation, check the local log for the generated filename and use it to find the file in Nextcloud.
+The QR code is generated locally.
+
+### Limit storage used by OBS recordings
+
+In the connected app, open **Media library → Storage cleanup**, choose a limit and preview the files before enabling it.
+The limit is off by default, applies to the selected profile and folder and counts indexed video sizes, including protected files.
+Saving the limit does not move any videos immediately.
+After a verified automatic recording ends, the oldest eligible automatic recordings move to system Trash first.
+The newest recording, imports, manual or unverified videos, files shared across games or profiles and recordings with notes, favorites, clips or timing edits are protected.
+Protected files can keep usage above the limit.
+Moving a file to Trash removes its library record and may not free disk space until Trash is emptied.
+If cleanup reports an interrupted move, check the `Seraphine-Recovery-` folder in the recording directory before resuming.
 
 ### Delete a recording
 
@@ -491,6 +554,17 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
   It saves the remembered account (name, tag, region and player id) and the last lookup region in `config.json`, and copies of the game data in the `static` folder next to it.
   **Settings → General → Delete cache** removes those copies.
 
+## After an unexpected exit
+
+If the last session ended without a clean shutdown, the next normal launch of the same version shows a one-time notice.
+It lists the version, platform and **previous start time** in UTC.
+A forced quit or power loss can leave the same trace, so the notice does not identify a cause.
+**Open log folder** opens the local logs for inspection.
+Dismiss the notice with ×.
+The session file in the configuration folder contains only these three fields and is removed on a clean exit.
+This check never reads or uploads logs and collects no memory dump.
+Offline review, version checks and self-tests leave the session file alone.
+
 ## FAQ 🧐
 
 ### Q: Will using Seraphine get my account banned 😨?
@@ -527,6 +601,7 @@ The figures cover the available season sample, which may be shorter than the pla
 
 Include the Seraphine version, operating system and the action immediately before the problem.
 Omit client tokens, passwords and player identifiers from screenshots or logs.
+The packaged macOS app writes logs under `~/Library/Application Support/Seraphine/log/` by default, outside the signed application.
 
 ## Building it yourself 📂
 
@@ -636,6 +711,63 @@ This program consists of source code open-sourced on GitHub and the binaries upl
 Before using this program, please make sure you have **read**, **understood**, and **agreed to** the terms above; and please follow the relevant game rules to help keep the environment healthy and fair.
 
 ## References 👀
+
+### Projects to check before an update
+
+Thanks to the maintainers who share their code, documentation and product experience.
+Start with the changes since the last comparison, then check the linked Seraphine modules for anything worth adopting.
+
+<!-- reference-probe:start -->
+
+| Project | What to review in Seraphine | Where to check for updates |
+| --- | --- | --- |
+| [League Akari](https://github.com/LeagueAkari/LeagueAkari) | [History filters](app/lol/history_filter.py), [premade detection](app/lol/premade.py) and [automation](app/lol/automation.py) include MIT-licensed ports, with champion select, match analysis and client tools also worth comparing. | [Changes since v1.5.1](https://github.com/LeagueAkari/LeagueAkari/compare/v1.5.1...dev) · [Releases](https://github.com/LeagueAkari/LeagueAkari/releases) · [License](https://github.com/LeagueAkari/LeagueAkari/blob/v1.5.1/LICENSE) |
+| [Outplayed](https://www.overwolf.com/app/overwolf-outplayed) | Compare public product behavior for [OBS recording](app/lol/recordings.py), the [media library](app/view/media_interface.py), clip sharing and storage limits. | [Release notes from v180 onward](https://support.overwolf.com/support/solutions/articles/9000304979-outplayed-release-notes) · [Sharing FAQ](https://support.overwolf.com/support/solutions/articles/9000284628-outplayed-sharing-clips-faq) |
+| [Zzaphkiel/Seraphine](https://github.com/Zzaphkiel/Seraphine) | Check the original project's client connection, tool integration and earlier behavior. | [Commits](https://github.com/Zzaphkiel/Seraphine/commits) |
+| [Community LCU and Riot Client API docs](https://github.com/KebsCS/lcu-and-riotclient-api) | Verify paths, parameters and response fields in the [client connector](app/lol/connector.py) after a client update. | [Documentation changes](https://github.com/KebsCS/lcu-and-riotclient-api/commits) · [Riot developer docs](https://developer.riotgames.com/docs/lol) |
+| [CommunityDragon](https://www.communitydragon.org/docs/assets) | Check [champions, items and icons](app/lol/static_source.py) for asset path and format changes. | [Assets by patch](https://raw.communitydragon.org/) |
+| [OBS WebSocket](https://github.com/obsproject/obs-websocket) | Check recording start and stop events, output paths and reconnect behavior. | [Protocol](https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.md) · [Releases](https://github.com/obsproject/obs-studio/releases) |
+| [fix-lcu-window](https://github.com/LeagueTavern/fix-lcu-window) | Check fixes for a shrunken client window and scaling issues on Windows. | [Commits](https://github.com/LeagueTavern/fix-lcu-window/commits) |
+| [OBS Studio](https://github.com/obsproject/obs-studio) | Follow the bundled WebSocket server, recording formats and encoder changes in current OBS builds. | [Releases](https://github.com/obsproject/obs-studio/releases) |
+
+<details>
+<summary>Other projects on the watch list</summary>
+
+These are research leads from [League Akari's references](https://github.com/LeagueAkari/LeagueAkari/blob/v1.5.1/README.md#4-references), without any dependency on their code.
+
+| Project | What to compare | History |
+| --- | --- | --- |
+| [Pengu Loader](https://github.com/PenguLoader/PenguLoader) | Compatibility notes following League client changes. | [Commits](https://github.com/PenguLoader/PenguLoader/commits) |
+| [Joi](https://github.com/watchingfun/Joi) | How a companion app organizes different tools. | [Commits](https://github.com/watchingfun/Joi/commits) |
+| [vscode-league-respawn-timer](https://github.com/LeagueTavern/vscode-league-respawn-timer) | Small, optional game status displays. | [Commits](https://github.com/LeagueTavern/vscode-league-respawn-timer/commits) |
+| [LeaguePrank](https://github.com/LeagueTavern/LeaguePrank) | Optional interface customization. | [Commits](https://github.com/LeagueTavern/LeaguePrank/commits) |
+
+</details>
+
+<!-- reference-probe:end -->
+
+Before porting code, check the license at the chosen revision and [Riot policies](https://developer.riotgames.com/policies/general), keep the required notices, and record the source commit and regression tests in the change.
+The table gives public starting points for manual comparison.
+The probe keeps your reviewed revisions locally.
+
+#### Check for changes
+
+Run `python3 tools/reference_probe.py check` from the project root before planning a release.
+The [probe](tools/reference_probe.py) reads only the project links in the two tables above and checks public GitHub releases and default branches, Outplayed release notes and the latest CommunityDragon asset version.
+Review `latest.md`, `roadmap.md` and `technical-review.md` under `docs/ideas/reference-updates/`.
+The [matching rules](tools/reference_ideas.py) propose checks against local code and keep existing decisions separate.
+Use `python3 tools/reference_probe.py accept <scan-id>` after reviewing the report to advance successful sources.
+The optional `python3 tools/reference_probe.py link-docs` adds local links to existing, ignored planning notes once.
+Use `check --review-current outplayed` or `check --review-current LeagueAkari/LeagueAkari` to look for ideas in an existing release, even if its version has not changed.
+The first ordinary check records observations for review and makes no claims about release dates.
+The report flags partial checks and carries forward past evidence.
+For a candidate worth discussing, `python3 tools/reference_probe.py add-to-backlog REF-diagnostics` appends one row with a saved source and acceptance test to an existing, ignored seven-column `docs/ideas/feature-backlog.md`.
+Replace `REF-diagnostics` with the selected ID from `roadmap.md`.
+Mark its status `paused`, `declined` or `released` in that backlog to exclude it from future suggestions.
+Reports stay local and the probe never installs updates, uploads notes or runs as part of the game.
+
+### Development resources
+
 - The GUI is built with [PySide6](https://doc.qt.io/qtforpython/) and [zhiyiYo/PyQt-Fluent-Widgets](https://github.com/zhiyiYo/PyQt-Fluent-Widgets); async work is bridged into the Qt event loop via [qasync](https://github.com/CabbageDevelopment/qasync).
 
 - LCU API usage and references

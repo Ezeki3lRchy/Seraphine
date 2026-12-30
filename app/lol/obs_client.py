@@ -151,9 +151,19 @@ async def _event_or_command(ws, enqueue, ids, control):
             return
         # Process any intervening hotkeys before deciding whether to send a command.
         status = await _request(ws, enqueue, next(ids), "GetRecordStatus", first=read)
-        command = control.take(_active(status))
+        active = _active(status)
+        # A hotkey event may already be buffered behind the status reply.
+        # Process it before committing to a command, then check status again
+        # if still needed. OBS has no per-output id for a conditional stop.
+        read = asyncio.create_task(_receive(ws))
+        await asyncio.sleep(0)
+        if read.done():
+            _dispatch(read.result(), enqueue)
+            return
+
+        command = control.take(active)
         if command:
-            result = await _request(ws, enqueue, next(ids), command)
+            result = await _request(ws, enqueue, next(ids), command, first=read)
             control.reply(command, result is not None)
     finally:
         for task in (read, wake):

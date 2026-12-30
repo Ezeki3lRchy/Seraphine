@@ -128,7 +128,8 @@ class StartInterface(SeraphineInterface):
 
         # its own top margin, as above
         self.accountPanel.layout().setContentsMargins(0, 32, 0, 0)
-        self.accountPanel.setVisible(AccountPanel.isSupported())
+        self._syncAccountVisibility(cfg.get(cfg.streamPrivacy))
+        cfg.streamPrivacy.valueChanged.connect(self._syncAccountVisibility)
         self.accountPanel.busyChanged.connect(self._syncLaunchButton)
 
         self.pathComboBox.currentTextChanged.connect(self._syncLaunchButton)
@@ -137,6 +138,9 @@ class StartInterface(SeraphineInterface):
 
         self.__connectSignalToSlot()
         StyleSheet.START_INTERFACE.apply(self)
+
+    def _syncAccountVisibility(self, hidden):
+        self.accountPanel.setVisible(AccountPanel.isSupported() and not hidden)
 
     def _setFolders(self, paths):
         selected = self.pathComboBox.currentText()

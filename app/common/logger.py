@@ -1,9 +1,11 @@
 import os
+import sys
 import logging
 import traceback
 from logging.handlers import RotatingFileHandler
 from datetime import datetime
 
+from app.common import platform
 from app.common.config import cfg
 
 
@@ -51,10 +53,11 @@ class Logger:
         self.logger = logging.getLogger(name)
         self.logger.setLevel(cfg.get(cfg.logLevel))
 
-        # 这里为什么不直接用相对路径捏？
-        log_directory = os.path.join(os.getcwd(), 'log')
-        if not os.path.exists(log_directory):
-            os.makedirs(log_directory)
+        # The frozen macOS working directory is inside the signed application bundle.
+        packaged_mac = platform.IS_MACOS and getattr(sys, 'frozen', False)
+        root = platform.config_dir() if packaged_mac else os.getcwd()
+        self.directory = os.path.join(root, 'log')
+        os.makedirs(self.directory, exist_ok=True)
 
         log_file = self._get_log_file()
         file_handler = CustomRotatingFileHandler(
@@ -73,8 +76,7 @@ class Logger:
         today = datetime.now().strftime('%Y-%m-%d')
         log_file = f"{self.name}_{today}_%s.log" % logging.getLevelName(
             cfg.get(cfg.logLevel))
-        log_path = os.path.join('log', log_file)
-        return log_path
+        return os.path.join(self.directory, log_file)
 
     def log(self, level, message, tag=None):
         # FIXME if tag is none an exception will be thrown

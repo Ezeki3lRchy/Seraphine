@@ -8,6 +8,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QLinearGradient, QPainter
 from PySide6.QtWidgets import QWidget, QSizePolicy
 
 from app.common.signals import signalBus
+from app.common.config import cfg
 from app.common.logger import logger
 from app.components.design_tokens import numberFont, textFont, resultColor, tint
 from app.components.rich_tooltip import RichToolTip
@@ -61,6 +62,7 @@ def drawRankings(p, rect, summary, icons, pal, *, columns=1):
     barLeft = nameX + nameWidth + 10
     barWidth = colWidth - valueWidth - (9 if compact else 21) - barLeft
     maximum = max(players[0]['value'], 1) if players else 1
+    private = cfg.get(cfg.streamPrivacy)
     rows = []
     for i, player in enumerate(players):
         col, index = divmod(i, rowCount)
@@ -87,7 +89,7 @@ def drawRankings(p, rect, summary, icons, pal, *, columns=1):
         drawText(p, QRectF(x - 2, y, 20, rowHeight), str(i + 1), rankFont, color, Qt.AlignCenter)
 
         icon = QRectF(x + (23 if compact else 26), cy - iconSize / 2, iconSize, iconSize)
-        name = player['championName'] or player['name'] or "?"
+        name = player['championName'] or ("" if private else player['name']) or "?"
         pixmap = icons.get(player['championName'])
         p.save()
         if player['isDead']:
@@ -225,6 +227,14 @@ class ItemGoldContent(QWidget):
         self._version = 0
         self.tips = []
         self.setFixedHeight(CONTENT_H)
+        cfg.streamPrivacy.valueChanged.connect(self._syncStreamPrivacy)
+
+    def _syncStreamPrivacy(self):
+        self.tips.clear()
+        if tipOwnedBy(self):
+            RichToolTip.hideText()
+        self._version += 1
+        self.update()
 
     # ---------------- data ----------------
 
@@ -314,9 +324,13 @@ class ItemGoldContent(QWidget):
         if summary.get('currentGold') is not None:
             lines.append(self.tr("Your unspent gold: {0}").format(goldText(summary['currentGold'])))
         self.tips = [(chartRect.toRect(), "\n".join(lines))]
+        private = cfg.get(cfg.streamPrivacy)
         for row, player in zip(rows, players):
             team = teams[0 if player['isAlly'] else 1]
-            tip = [team, f"{player['championName']} ({player['name']}): {goldText(player['value'])}"]
+            label = player['championName'] or "?"
+            if not private:
+                label += f" ({player['name']})"
+            tip = [team, f"{label}: {goldText(player['value'])}"]
             if player['isDead']:
                 tip.append(self.tr("{0} is dead (dimmed)").format(player['championName']))
             self.tips.append((row.toRect(), "\n".join(tip)))

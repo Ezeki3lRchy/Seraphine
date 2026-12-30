@@ -1,6 +1,6 @@
 from app.common.config import cfg
 from app.common.icons import Icon
-from app.common.qfluentwidgets import FluentIcon, SwitchSettingCard
+from app.common.qfluentwidgets import FluentIcon, PushSettingCard, SwitchSettingCard
 from app.components.card_page import CardPage
 from app.components.setting_cards import SliderSettingCard
 
@@ -9,8 +9,9 @@ class OverlaysInterface(CardPage):
     """The windows Seraphine shows beside or above the game. They need no League client: the two in-game
     ones read the running game, and the lock card is the only way to unlock a click-through overlay."""
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, quickMessages=None):
         super().__init__(self.tr("Overlays"), parent)
+        self.quickMessages = quickMessages
 
     def _build(self):
         self.goldOverlayCard = SwitchSettingCard(
@@ -59,3 +60,9 @@ class OverlaysInterface(CardPage):
                 "Show OP.GG window in front of other windows while selecting champions"),
             cfg.enableOpggOnTop)
         self.opggGroup = self.addGroup(self.tr("OP.GG window"), self.autoShowOpggCard, self.opggOnTopCard)
+
+        if self.quickMessages is not None:
+            card = PushSettingCard(self.tr("Configure"), FluentIcon.CHAT, self.tr("Quick messages"),
+                                   self.tr("Preview presets or custom lines for game chat."), self)
+            card.clicked.connect(self.quickMessages.edit)
+            self.addGroup(self.tr("Game chat"), card)

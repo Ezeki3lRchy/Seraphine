@@ -16,6 +16,7 @@ from .connector import connector
 from .recording_events import CaptureClock
 from .recording_library import Recording, RecordingLibrary, valid_folder
 from .recording_match import account_key, candidate, identify, practice_tool, result_for, spectator_or_replay
+from .recording_retention import CleanupRequest
 
 
 _PLAYING = {'GameStart', 'InProgress', 'Reconnect'}
@@ -115,6 +116,7 @@ class RecordingService:
         self._tasks = set()
         self._current = None
         self._cancel_move = Event()
+        self._cancel_cleanup = Event()
         self._wake = asyncio.Event()
         self._drained_for = None
         self._revision = 0
@@ -233,6 +235,7 @@ class RecordingService:
 
     def _pause_work(self):
         self._cancel_move.set()
+        self._cancel_cleanup.set()
         if self._lookup is not None:
             self._lookup.cancel()
 
@@ -490,6 +493,12 @@ class RecordingService:
         self.notify(state, name)
         self._wake.set()
 
+    def _confirmed(self, revision, recording):
+        # Capture freezes timestamps immediately. Only the later indexing step
+        # has seen both the OBS reply and the stop event for this revision.
+        match = self._auto.finished_match if revision == self._revision and self._auto else None
+        return replace(recording, automatic=match is not None and recording.matches == (match,))
+
     async def _index(self, library, rename, inbox):
         # A locked database must not delay observing the next start or stop.
         while True:
@@ -498,6 +507,7 @@ class RecordingService:
                 return
             revision, observed, kind = item
             name = ''
+            rec = None
             try:
                 rec = await observed
                 if rec is None:
@@ -505,7 +515,9 @@ class RecordingService:
                 else:
                     name = rec.path.name
                     if kind == 'remux':
-                        rec = replace(rec, remux=True)
+                        rec = replace(rec, remux=True, automatic=False)
+                    elif kind == 'stop':
+                        rec = self._confirmed(revision, rec)
                     state = await _retry_disk(library.remember, rec, rename, retry_access=True)
                     if state in ('linked', 'remux'):
                         for match in rec.matches:
@@ -517,6 +529,13 @@ class RecordingService:
                 state = 'error'
             if kind != 'split' and revision == self._revision:
                 self._ready(state, name)
+                if (kind == 'stop' and rec and rec.automatic and state in ('linked', 'waiting')
+                        and self._auto is not None and self.timeline.started is None):
+                    match, = rec.matches
+                    if self._account() == (match.account, match.server):
+                        self._cancel_cleanup = Event()
+                        signalBus.recordingRetentionRequested.emit(
+                            CleanupRequest(library.folder, match, rec.stamp, self._cancel_cleanup))
             elif self.idle and state == 'waiting':
                 self._wake.set()
 

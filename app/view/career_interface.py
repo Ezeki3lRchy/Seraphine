@@ -3,7 +3,7 @@ import time
 from html import escape
 from qasync import asyncSlot
 import pyperclip
-from PySide6.QtWidgets import (QHBoxLayout, QLabel, QVBoxLayout, QSpacerItem,
+from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QVBoxLayout, QSpacerItem,
                              QSizePolicy, QTableWidgetItem, QHeaderView,
                              QWidget, QFrame, QStackedWidget)
 from PySide6.QtCore import Qt, Signal, QTimer, QSignalBlocker, QUrl
@@ -18,8 +18,11 @@ from ..common.qfluentwidgets import (TableWidget, PushButton,
 from app.components.career_widgets import (RankCard, RecentSummaryCard, CareerGameRow,
                                             CareerRowPaintCache, tierText, timeAgo)
 from app.components.elided_text import ElidedText
-from app.components.history_filters import HistoryFilters
-from app.lol.history_filter import BOT_PUUID, HistoryFilter, historyParticipants, matchesHistory
+from app.components.history_filters import AdvancedHistoryDialog, HistoryFilters
+from app.lol.exceptions import RetryMaximumAttempts, SummonerGamesNotFound
+from app.lol.history_filter import (AdvancedHistoryFilter, BOT_PUUID, HistoryFilter, HistoryGroup,
+                                    historyParticipants, matchesAdvancedHistory,
+                                    matchesHistory)
 from app.components.performance_widget import PerformancePanel
 from app.components.play_style_widget import PlayStyleView
 from app.components.champion_stats_widget import ChampionStatsView
@@ -50,6 +53,9 @@ from ..components.seraphine_interface import SeraphineInterface
 TAG = "CareerInterface"
 # games asked from OP.GG's match list for a page (opgg_source.fetchPlayer takes 5 to 20)
 OPGG_LIST_LIMIT = 20
+HISTORY_PAGE_SIZE = 10
+HISTORY_SEARCH_PAGE_LIMIT = 12
+HISTORY_SEARCH_TIMEOUT = 90
 
 
 class NameLabel(QLabel):
@@ -114,6 +120,14 @@ class CareerInterface(SeraphineInterface):
         self.moreButton = PushButton(self.tr("Load more"))
         self.moreButton.clicked.connect(self.loadMore)
         self.historyOffset = 0
+        self.historyReady = False
+        self._historyHasMore = False
+        self._advancedDialog = None
+        self._historySearchTask = None
+        self._historySearchTarget = None
+        self._historySearchState = ''
+        self._historySearchPages = 0
+        self._historySearchNow = None
 
         self.tableLayout = QHBoxLayout()
         self.rankInfo = None
@@ -314,8 +328,10 @@ class CareerInterface(SeraphineInterface):
             setCustomStyleSheet(button, css, css)
             button.setFixedSize(button.fontMetrics().horizontalAdvance(label) + 22, 34)
         self.queueFilter.setCurrentItem('0')
-        self.queueFilter.currentItemChanged.connect(self.__updateGameInfo)
-        self.historyFilters.changed.connect(self.__updateGameInfo)
+        self.queueFilter.currentItemChanged.connect(self.__historyFilterChanged)
+        self.historyFilters.changed.connect(self.__historyFilterChanged)
+        self.historyFilters.advancedRequested.connect(self.__openAdvancedHistory)
+        self.historyFilters.stopRequested.connect(self.__stopHistorySearch)
         self.winsLabel.setToolTip(
             self.tr("Remakes or Customs do not count in statistics"))
         self.winsLabel.installEventFilter(
@@ -465,6 +481,8 @@ class CareerInterface(SeraphineInterface):
     def setLoadingPageEnabled(self, enable):
         if enable:
             self.historyReady = False
+            self.__closeAdvancedHistory()
+            self.__resetHistorySearch()
             self.historyFilters.closePopups()
         self.gameInfoArea.delegate.vScrollBar.resetValue(0)
         self.gameInfoArea.verticalScrollBar().setSliderPosition(0)
@@ -483,6 +501,7 @@ class CareerInterface(SeraphineInterface):
         self.kdaLabel.setVisible(False)
         self.recent20GamesLabel.setVisible(not enable)
         self.historyFilters.setVisible(not enable)
+        self.historyFilters.advanced.setEnabled(self.historyReady)
         # recent teammates need the full games of all rows, which an OP.GG page does not load
         self.recentTeamButton.setVisible(not enable and not self.isOpggPage())
         self.gameInfoArea.setVisible(not enable and self.careerMode == 'overview')
@@ -535,6 +554,8 @@ class CareerInterface(SeraphineInterface):
     def __clearPage(self):
         """No player is shown any more: stops the page's background work and forgets the player"""
         self.closeMatch()
+        self.__closeAdvancedHistory()
+        self.__resetHistorySearch()
         self.__cancelBackgroundTasks()
         self._pagingTask = None
         self.recentTeammatesInfo = None
@@ -582,6 +603,8 @@ class CareerInterface(SeraphineInterface):
 
     def hideEvent(self, e):
         super().hideEvent(e)
+        self.__closeAdvancedHistory()
+        self.__stopHistorySearch()
         self._rowPaintCache.clear()
         self.summaryCard.clearPaintCache()
 
@@ -1062,9 +1085,11 @@ class CareerInterface(SeraphineInterface):
         self.queueFilter.setCurrentItem('0')
         self.queueFilter.blockSignals(False)
         self.games = games
+        self.__resetHistorySearch()
         self._pagingTask = None
         self.historyOffset = cfg.get(cfg.careerGamesNumber)
-        self.moreButton.setVisible(bool(not opgg and games and games.get('games')))
+        self._historyHasMore = bool(not opgg and games.get('games'))
+        self.__syncHistoryPagination()
         self.moreButton.setEnabled(True)
         # after a failed list request of an OP.GG page the recent games are not known: the
         # summary card and the Performance panel, which would count 0 games, are left out
@@ -1130,6 +1155,7 @@ class CareerInterface(SeraphineInterface):
                                          (info.get('name'), info.get('tagLine'))))
         # Error paths also hide the spinner, sometimes with the previous profile still painted.
         self.historyReady = bool(games.get('games'))
+        self.historyFilters.advanced.setEnabled(self.historyReady)
 
     def __showOpggSeason(self, puuid, rankInfo, opgg):
         """
@@ -1295,6 +1321,10 @@ class CareerInterface(SeraphineInterface):
 
     def __onLolClientEnded(self):
         """Stop pending work when the League client closes."""
+        self.__closeAdvancedHistory()
+        self.__stopHistorySearch()
+        self._historyHasMore = False
+        self.__syncHistoryPagination()
         self.historyFilters.closePopups()
         self.closeMatch()
         self._loadSeq += 1
@@ -1348,12 +1378,176 @@ class CareerInterface(SeraphineInterface):
         self.viewSwitch.setCurrentItem('overview')
         self.__setCareerMode('overview')
 
+    def __openAdvancedHistory(self):
+        if not self.historyReady or self._advancedDialog is not None:
+            return
+        filters = self.historyFilters
+        dialog = AdvancedHistoryDialog(filters.advancedQuery, filters.champions.options,
+                                       filters.positions.options, self._historyHasMore, self.window())
+        if self._historySearchTarget is not None:
+            dialog.count.setValue(self._historySearchTarget)
+        self._advancedDialog = dialog
+        dialog.finished.connect(lambda result: self.__applyAdvancedHistory(dialog, result))
+        dialog.open()
+
+    def __closeAdvancedHistory(self):
+        if self._advancedDialog is not None:
+            dialog, self._advancedDialog = self._advancedDialog, None
+            dialog.reject()
+
+    def __applyAdvancedHistory(self, dialog, result):
+        if dialog is not self._advancedDialog:
+            return
+        self._advancedDialog = None
+        if result != QDialog.Accepted:
+            return
+        self.__resetHistorySearch()
+        options, requireAll = dialog.query()
+        groups = tuple(group for fields in options if (group := HistoryGroup(**fields)).hasConditions)
+        self.historyFilters.setAdvancedQuery(AdvancedHistoryFilter(groups, requireAll) if groups else None)
+        self._historySearchTarget = dialog.target
+        if dialog.target is not None:
+            self._historySearchState = 'searching'
+            self._historySearchNow = int(time.time() * 1000)
+            self._historySearchTask = asyncio.create_task(self.__collectHistory())
+        self.__syncHistoryPagination()
+        self.__updateGameInfo()
+
+    def __syncHistoryPagination(self):
+        self.moreButton.setVisible(self._historyHasMore and self._historySearchTarget is None)
+
+    def __cancelHistoryTask(self):
+        task, self._historySearchTask = self._historySearchTask, None
+        if task is not None:
+            if self._pagingTask is task:
+                self._pagingTask = None
+                self.moreButton.setEnabled(True)
+            task.cancel()
+
+    def __resetHistorySearch(self):
+        self.__cancelHistoryTask()
+        self._historySearchTarget = self._historySearchNow = None
+        self._historySearchState = ''
+        self._historySearchPages = 0
+        self.historyFilters.setSearchStatus('', False)
+        self.__syncHistoryPagination()
+
+    def __stopHistorySearch(self):
+        if self._historySearchTask is not None:
+            self.__cancelHistoryTask()
+            self._historySearchState = 'stopped'
+            self.__updateGameInfo(background=True)
+
+    def __historyFilterChanged(self):
+        self.__resetHistorySearch()
+        self.__updateGameInfo()
+
+    async def __fetchHistoryPage(self, history, puuid, current):
+        offset = self.historyOffset
+        page = await connector.getSummonerGamesByPuuidSlowly(puuid, offset, offset + HISTORY_PAGE_SIZE - 1)
+        if not current():
+            return None
+        seen = {g['gameId'] for g in history['games']}
+        fresh = []
+        for game in page['games']:
+            if game['gameId'] not in seen:
+                seen.add(game['gameId'])
+                fresh.append(game)
+        rows = await parseGamesDataConcurrently(fresh) if fresh else []
+        return (len(page['games']), rows) if current() else None
+
+    def __appendHistoryPage(self, history, count, rows, *, background=False):
+        self.historyOffset += count
+        history['games'].extend(rows)
+        self.__addFilterOptions(rows)
+        self.__updateGameInfo(background=background)
+
+    async def __findHistoryPages(self, history, puuid, current):
+        if self.isOpggPage():
+            return 'loaded'
+        filters = self.historyFilters
+        groups = filters.advancedQuery.groups if filters.advancedQuery else ()
+        needsPosition = filters.positions.selected or any(group.positions for group in groups)
+        if needsPosition or filters.champions.selected or filters.players.selected or any(
+                group.enemyChampions for group in groups):
+            # The ordinary initial/detail pass may still fill the selected positions or rosters.
+            # Stop only this wait when the user cancels the search.
+            for dependency in (self.detailsTask, self.moreDetailsTask):
+                if dependency is not None and not dependency.cancelled():
+                    await asyncio.shield(dependency)
+                if not current():
+                    return ''
+            if needsPosition and self.seasonTask is not None and not self.seasonTask.cancelled():
+                await asyncio.shield(self.seasonTask)
+
+        while current():
+            games, _, _ = self.__filteredHistory()
+            if len(games) >= self._historySearchTarget:
+                return 'found'
+            if not self._historyHasMore:
+                return 'exhausted'
+            if self._historySearchPages >= HISTORY_SEARCH_PAGE_LIMIT:
+                return 'limited'
+            page = await self.__fetchHistoryPage(history, puuid, current)
+            if page is None:
+                return ''
+            count, rows = page
+            if not rows:
+                self._historyHasMore = False
+                self.__syncHistoryPagination()
+                return 'exhausted'
+            # Commit a whole page only after details so stopping here can safely retry its offset.
+            await attachCareerDetails(rows, puuid, limit=connector.maxRefCnt)
+            if not current():
+                return ''
+            self._historySearchPages += 1
+            self.__appendHistoryPage(history, count, rows, background=True)
+        return ''
+
+    async def __collectHistory(self):
+        task = asyncio.current_task()
+        if task is not self._historySearchTask:
+            return
+        history, puuid = self.games, self.puuid
+
+        def current():
+            return self._historySearchTask is task and self.games is history
+
+        status = ''
+        try:
+            async with asyncio.timeout(HISTORY_SEARCH_TIMEOUT):
+                if self._pagingTask is not None:
+                    # A manual page can be in flight when Find matches is clicked.
+                    # Waiting keeps its offset/rows and leaves it running if this search stops.
+                    await asyncio.shield(self._pagingTask)
+                    if not current():
+                        return
+                self._pagingTask = task
+                self.moreButton.setEnabled(False)
+                status = await self.__findHistoryPages(history, puuid, current)
+        except asyncio.TimeoutError:
+            status = 'timedOut'
+        except (Exception, RetryMaximumAttempts, SummonerGamesNotFound) as e:
+            logger.warning(f"advanced history search failed: {type(e).__name__}", TAG)
+            status = 'failed'
+        except asyncio.CancelledError:
+            status = 'stopped'
+            raise
+        finally:
+            if current():
+                self._historySearchTask = None
+                if self._pagingTask is task:
+                    self._pagingTask = None
+                    self.moreButton.setEnabled(True)
+                self._historySearchState = status
+                self.__updateGameInfo(background=True)
+
     @asyncSlot()
     async def loadMore(self):
         # OP.GG lists at most the games already shown
-        if self._pagingTask is not None or self.isOpggPage():
+        if self._pagingTask is not None or self.isOpggPage() or self._historySearchTarget is not None:
             return
-        history, offset = self.games, self.historyOffset
+        history, puuid = self.games, self.puuid
         task = self._pagingTask = asyncio.current_task()
 
         def current():
@@ -1362,22 +1556,16 @@ class CareerInterface(SeraphineInterface):
 
         self.moreButton.setEnabled(False)
         try:
-            page = await connector.getSummonerGamesByPuuidSlowly(self.puuid, offset, offset + 9)
-            if not current():
+            page = await self.__fetchHistoryPage(history, puuid, current)
+            if page is None:
                 return
-            seen = {g['gameId'] for g in self.games['games']}
-            fresh = [g for g in page['games'] if g['gameId'] not in seen]
-            rows = await parseGamesDataConcurrently(fresh)
-            if not current():
-                return
-            self.moreButton.setVisible(bool(rows))
+            count, rows = page
+            self._historyHasMore = bool(rows)
+            self.__syncHistoryPagination()
             if rows:
-                self.historyOffset += len(page['games'])
-                self.games['games'].extend(rows)
-                self.__addFilterOptions(rows)
-                self.__updateGameInfo()
+                self.__appendHistoryPage(history, count, rows)
                 self.moreDetailsTask = asyncio.create_task(
-                    attachCareerDetails(rows, self.puuid, self.__onHistoryDetail, limit=connector.maxRefCnt))
+                    attachCareerDetails(rows, puuid, self.__onHistoryDetail, limit=connector.maxRefCnt))
                 await self.moreDetailsTask
                 if current():
                     self.summaryCard.updateGames(self.summaryCard.games)
@@ -1498,23 +1686,75 @@ class CareerInterface(SeraphineInterface):
 
     def __refreshActiveFilters(self):
         filters = self.historyFilters
-        if filters.champions.selected or filters.players.selected or filters.positions.selected:
+        if (filters.champions.selected or filters.players.selected or filters.positions.selected
+                or filters.advancedQuery or self._historySearchTarget is not None):
             self.__updateGameInfo(background=True)
 
-    def __updateGameInfo(self, *, background=False):
+    def __filteredHistory(self):
         filters = self.historyFilters
         state = HistoryFilter(
             winLoss=filters.result.currentData(), timeRange=filters.timeRange.currentData(),
             championIds=frozenset(filters.champions.selected), summonerPuuids=frozenset(filters.players.selected),
             positions=frozenset(filters.positions.selected) if not filters.positions.isHidden() else frozenset(),
             cleanSamples=filters.clean.isChecked())
-        now = int(time.time() * 1000)
-        games = [g for g in self.games.get('games', []) if matchesHistory(g, state, now)]
+        now = self._historySearchNow if self._historySearchNow is not None else int(time.time() * 1000)
         key = self.queueFilter.currentRouteKey()
         queues = {'430': (400, 430, 490), '1700': (1700, 1710)}
-        if key != '0':
-            ids = queues.get(key, (int(key),))
-            games = [game for game in games if game['queueId'] in ids]
+        queueIds = queues.get(key, (int(key),)) if key != '0' else ()
+        query = filters.advancedQuery
+        useAdvanced = query is not None or self._historySearchTarget is not None
+        games, unknown, seen = [], 0, set()
+        for game in self.games.get('games', []):
+            if queueIds and game['queueId'] not in queueIds:
+                continue
+            if not matchesHistory(game, state, now):
+                continue
+            if useAdvanced:
+                gameId = game['gameId']
+                if gameId in seen:
+                    continue
+                seen.add(gameId)
+                match = matchesAdvancedHistory(game, query) if query is not None else True
+                if match is None:
+                    unknown += 1
+                if match is not True:
+                    continue
+            games.append(game)
+        return games, unknown, state
+
+    def __updateHistoryStatus(self, games, unknown):
+        target = self._historySearchTarget
+        state = self._historySearchState
+        text = ''
+        if target is not None:
+            if state == 'searching':
+                text = self.tr("Searching… %1 of %2 matches · %3 pages checked")
+            elif state == 'loaded':
+                text = self.tr("Found %1 of %2 matches in the loaded history.")
+            elif state == 'exhausted':
+                text = self.tr("No more history from this source. Found %1 of %2 matches.")
+            elif state == 'limited':
+                text = self.tr("Search limit reached. Found %1 of %2 matches.")
+            elif state == 'stopped':
+                text = self.tr("Search stopped. Found %1 of %2 matches.")
+            elif state == 'timedOut':
+                text = self.tr("Search timed out. Found %1 of %2 matches.")
+            elif state == 'failed':
+                text = self.tr("Unable to load more history. Found %1 of %2 matches.")
+            else:
+                text = self.tr("Found %1 of %2 matches.")
+            text = text.replace('%1', str(min(len(games), target))).replace('%2', str(target)).replace(
+                '%3', str(self._historySearchPages))
+        if unknown:
+            text += (' ' if text else '') + self.tr("Matches skipped due to unavailable filter data: %1.").replace(
+                '%1', str(unknown))
+        self.historyFilters.setSearchStatus(text, state == 'searching')
+
+    def __updateGameInfo(self, *, background=False):
+        games, unknown, state = self.__filteredHistory()
+        self.__updateHistoryStatus(games, unknown)
+        if self._historySearchTarget is not None:
+            games = games[:self._historySearchTarget]
         hitGames, kills, deaths, assists, wins, losses = parseGames(games)
 
         if background and hitGames == self.summaryCard.games:
@@ -1563,13 +1803,14 @@ class CareerInterface(SeraphineInterface):
         self.kdaLabel.setText(kda)
 
         if not hitGames:
+            noFilters = state == HistoryFilter() and self.historyFilters.advancedQuery is None
             if opgg and opgg['listFailed']:
                 text = self.__listFailedText()
-            elif opgg and key == '0' and state == HistoryFilter():
+            elif opgg and self.queueFilter.currentRouteKey() == '0' and noFilters:
                 # with a listed game that could not be shown, the line below alone says so
                 text = "" if opgg['skipped'] else self.tr("OP.GG has no recent matches for this player.")
             else:
-                text = self.tr("No matches in this mode") if state == HistoryFilter() else self.tr("No matches fit these filters")
+                text = self.tr("No matches in this mode") if noFilters else self.tr("No matches fit these filters")
             if text:
                 self.gameInfoLayout.addWidget(QLabel(text), alignment=Qt.AlignCenter)
         if opgg and opgg['skipped']:

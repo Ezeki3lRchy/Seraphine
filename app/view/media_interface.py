@@ -18,11 +18,14 @@ from app.components.seraphine_interface import SeraphineInterface
 from app.lol.connector import connector
 from app.lol.recording_library import VIDEO_SUFFIXES
 from app.lol.recording_match import account_key, result_for
+from app.lol.recording_retention import GIB, RetentionLibrary
 from app.lol.recording_review import (LOCAL, PAGE_SIZE, Games, Moment, Profile, RemovalCommitError, ReviewLibrary,
                                       TrashError)
 from app.lol.recordings import _disk, _retry_disk
 from app.view.review_catalog import ReviewCatalog
 from app.view.review_removal import RemovalDialog
+from app.view.review_share import ShareDialog
+from app.view.review_retention import RetentionDialog, video_size
 
 
 # The list shows the champions and results found so far after every this many requests
@@ -75,6 +78,7 @@ class MediaInterface(SeraphineInterface):
         self._jobs = set()
         self._busy = False
         self._removing = False
+        self._cleanup_request = None
         self._closed = False
         self._pendingMatch = None
         self._reel = []
@@ -97,6 +101,8 @@ class MediaInterface(SeraphineInterface):
         signalBus.obsSettingsChanged.connect(self._settings)
         signalBus.obsDirectoryChanged.connect(self._followOBS)
         signalBus.recordingContext.connect(self._game)
+        if self.obs is not None:
+            signalBus.recordingRetentionRequested.connect(self._start_cleanup)
 
     def _theme(self):
         color = '#232428' if isDarkTheme() else '#f4f6f9'
@@ -119,6 +125,7 @@ class MediaInterface(SeraphineInterface):
         self.catalog.importData.connect(self._restore)
         self.catalog.setLocation(self.folder)
         self.catalog.openOBS.connect(self._openOBS)
+        self.catalog.storageCleanup.connect(self._storage_settings)
 
     def _openOBS(self):
         if self.stack.indexOf(self.obs) < 0:
@@ -140,6 +147,7 @@ class MediaInterface(SeraphineInterface):
             self.player.changeNote.connect(self._edit)
             self.player.shift.connect(self._adjust)
             self.player.exportChapters.connect(self._chapters)
+            self.player.shareVideo.connect(self._share)
             self.player.finished.connect(self._next)
 
     def _ownerChanged(self, data):
@@ -175,6 +183,8 @@ class MediaInterface(SeraphineInterface):
             if self.isVisible() and self.dialog is None:
                 self.reload()
         if self._gaming:
+            if isinstance(self.dialog, ShareDialog):
+                self.dialog.invalidate()
             self._stopLookup()
             # A clip can still be in the disk queue or waiting on the decoder.
             self._playRevision += 1
@@ -218,7 +228,9 @@ class MediaInterface(SeraphineInterface):
             self.reload()
 
     def hideEvent(self, event):
-        if isinstance(self.dialog, RemovalDialog):
+        if isinstance(self.dialog, (RetentionDialog, ShareDialog)):
+            self.dialog.invalidate()
+        elif isinstance(self.dialog, RemovalDialog):
             self.dialog.reject()
         if self.player:
             self.player.suspend()
@@ -234,7 +246,10 @@ class MediaInterface(SeraphineInterface):
     def _invalidate(self):
         self._reel.clear()
         if self.dialog is not None:
-            self.dialog.reject()
+            if isinstance(self.dialog, (RetentionDialog, ShareDialog)):
+                self.dialog.invalidate()
+            else:
+                self.dialog.reject()
             self.dialog = None
         self._stopLookup()
         if self.job and not self.job.done():
@@ -242,7 +257,9 @@ class MediaInterface(SeraphineInterface):
         self.job = None
         # Once confirmed, a removal must finish and notify every affected match
         # even when the active profile or folder changes mid-transaction.
-        self._busy = self._removing
+        if self._cleanup_request is not None:
+            self._cleanup_request.cancelled.set()
+        self._busy = self._removing or self._cleanup_request is not None
         if self.catalog:
             self.catalog.setEnabled(not self._busy)
 
@@ -295,7 +312,8 @@ class MediaInterface(SeraphineInterface):
 
     def _unlock(self):
         self._busy = False
-        self.catalog.setEnabled(True)
+        if self.catalog is not None:
+            self.catalog.setEnabled(True)
         if self.player:
             self.player.saving(False)
 
@@ -483,7 +501,133 @@ class MediaInterface(SeraphineInterface):
         if self.isVisible():
             self.reload()
 
+    def _storage_settings(self):
+        if self._closed or self._busy or self.dialog is not None or not self.isVisible():
+            return
+        folder, profile = self.folder, self.owner
+        if not folder or folder != _configured() or profile is None:
+            self._notice(self.tr("Open the configured OBS folder with the League client connected to set a storage limit."))
+            return
+        library = RetentionLibrary(folder)
+
+        def show(limit):
+            if self._closed or self.folder != folder or self.owner != profile or not self.isVisible() or self.dialog:
+                return
+            dialog = RetentionDialog(folder, limit, self)
+            dialog.previewRequested.connect(
+                lambda value: self._storage_action(dialog, library, profile, value * GIB, saving=False))
+            dialog.saveRequested.connect(
+                lambda value: self._storage_action(dialog, library, profile, value * GIB, saving=True))
+
+            def finished(_result):
+                if self.dialog is dialog:
+                    self.dialog = None
+
+            dialog.finished.connect(finished)
+            self.dialog = dialog
+            dialog.open()
+
+        self._run(lambda: library.limit(profile), show, self.tr("Could not read storage cleanup settings."), busy=True)
+
+    def _storage_action(self, dialog, library, profile, limit, *, saving):
+        if (self._closed or self._busy or self.dialog is not dialog or self.folder != library.folder
+                or self.owner != profile or self.folder != _configured()):
+            return
+        if not saving:
+            def preview_ready(preview):
+                if self.dialog is dialog:
+                    dialog.show_preview(preview)
+
+            self._run(lambda: library.preview(profile, limit), preview_ready,
+                      self.tr("Could not verify the indexed video sizes."), busy=True)
+            return
+        if not dialog.accepts_limit(limit):
+            return
+
+        def saved(_):
+            if self.dialog is dialog:
+                dialog.accept()
+            self._notice(self.tr("Storage limit saved. Cleanup will run after a new automatic recording.") if limit
+                         else self.tr("Automatic storage cleanup turned off."), True)
+
+        preview, cancelled = dialog.previewed, dialog.cancelled
+        dialog.saving(True)
+        self._run(lambda: library.configure(profile, limit, preview, cancelled=cancelled), saved,
+                  self.tr("Could not save the setting. Check access to the folder and the system trash."), busy=True)
+
+        def restore(_):
+            if self.dialog is dialog and shiboken6.isValid(dialog):
+                dialog.saving(False)
+
+        self.job.add_done_callback(restore)
+
+    def _cleanup_available(self, request):
+        return (not self._closed and self.obs is not None and not self._busy and self.dialog is None
+                and not self._gaming and not (self.player and self.player.review)
+                and self.owner == Profile(request.match.account, request.match.server)
+                and request.folder == _configured() and not request.cancelled.is_set()
+                and cfg.get(cfg.obsEnabled) is True and cfg.get(cfg.obsAutoRecord) is True)
+
+    def _start_cleanup(self, request):
+        if not self._cleanup_available(request):
+            return
+        task = asyncio.create_task(self._cleanup(request))
+        self._jobs.add(task)
+        task.add_done_callback(self._jobs.discard)
+
+    async def _cleanup(self, request):
+        library = RetentionLibrary(request.folder)
+        profile = Profile(request.match.account, request.match.server)
+        try:
+            # No media lock or interrupted catalogue reads while cleanup is off.
+            limit = await _retry_disk(library.limit, profile, delays=(0.1, 0.25))
+        except Exception as exc:
+            logger.warning(f"storage limit access: {type(exc).__name__}", "OBS")
+            return
+        if not limit or not self._cleanup_available(request):
+            return
+
+        # Cancel catalogue reads before taking the media guard. New opens wait
+        # until the cleanup releases it, including when the view was never opened.
+        if self.job and not self.job.done():
+            self.job.cancel()
+        self._stopLookup()
+        self._busy = True
+        self._cleanup_request = request
+        if self.catalog is not None:
+            self.catalog.setEnabled(False)
+        report = None
+        try:
+            report = await _disk(library.cleanup, request)
+            for match in report.removed:
+                signalBus.recordingLinksChanged.emit(match)
+        finally:
+            self._cleanup_request = None
+            if not self._closed and shiboken6.isValid(self):
+                self._unlock()
+        if self._closed or not shiboken6.isValid(self) or report is None:
+            return
+        if report.removed or report.problem or report.over_limit:
+            notices = {
+                'index': self.tr("A video moved to the system trash before the recording index could be updated."),
+                'trash': self.tr("Cleanup stopped because a video could not be moved to the system trash."),
+                'changed': self.tr("Cleanup stopped because a recording or its folder changed."),
+                'recovery': self.tr("Cleanup paused. Check the Seraphine-Recovery folder inside your recordings before continuing."),
+                'error': self.tr("Cleanup stopped because the recording library could not be updated."),
+            }
+            message = self.tr("Protected or unverified videos keep the library above the storage limit.") if report.over_limit else (
+                notices.get(report.problem, ''))
+            if report.removed:
+                prefix = self.tr("Moved %1 videos (%2) to the system trash.").replace('%1', str(len(report.removed)))
+                message = (prefix.replace('%2', video_size(report.bytes_moved)) + ' ' + message).strip()
+            self._notice(message, not report.problem and not report.over_limit)
+            self._dirty = True
+        if self._dirty and self.isVisible():
+            self.reload()
+
     def openItem(self, entry, advance=False):
+        if self._cleanup_request is not None:
+            return
         moment = entry if isinstance(entry, Moment) else None
         item = moment.item if moment else entry
         profile = Profile(item.match.account, item.match.server)
@@ -527,6 +671,17 @@ class MediaInterface(SeraphineInterface):
         self.player.release()
         self.stack.setCurrentWidget(self.catalog)
         self.reload()
+
+    def _share(self):
+        player = self.player
+        if (self._closed or self._busy or self._gaming or self.dialog is not None or not self.isVisible()
+                or player is None or not player.ready or not player.review or self.stack.currentWidget() is not player):
+            return
+        player.suspend()
+        dialog = ShareDialog(player.review, player.activeNote, player.duration, self._jobs, self)
+        dialog.finished.connect(lambda _: self._finishDialog(dialog))
+        self.dialog = dialog
+        dialog.open()
 
     def _external(self):
         item = self.player.review.item

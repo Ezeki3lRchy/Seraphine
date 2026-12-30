@@ -16,7 +16,8 @@ from .jungle import (SMITE_SPELL_ID, isAnalyzableGame, isJungleGame, jungleSampl
 from .chat_reveal import mergeHiddenTeammates, revealStats, isHiddenSlot
 from .match_build import (parseGameBuilds, buildItemIds, hasBuildEvents,
                           remapTimelineParticipants, statPerksFromSummary,
-                          parseTimelineSeries, parseTimelineEvents, timelineCoversDetail)
+                          parseTimelineSeries, parseTimelineEvents, timelineCoversDetail,
+                          mergeTimelineRecaps)
 from ..common.config import cfg
 from ..common.logger import logger
 from ..lol.connector import connector
@@ -1696,15 +1697,14 @@ async def loadGameBuildData(gameId):
 
     await gatherOrCancel(*(loadIcon(itemId) for itemId in buildItemIds(builds)))
 
-    # 事件条: 本地时间线的编号本来就是对局详情的; 没有事件时用 Riot 对局服务器的时间线, 前提是它的
-    # participants 对得上全部玩家 (否则换编号后会把击杀算到别人头上)
+    # Keep the LCU events. Reuse the server timeline fetched above to fill recap fields
+    # only if its roster maps to this match. Preserve the existing no-events fallback.
     events = parseTimelineEvents(localTimeline)
-    if not events:
-        if not sgpRequested:
-            sgpTimeline = await connector.getGameTimelineViaSgpQuietly(gameId)
-        if timelineCoversDetail(sgpTimeline, detail):
-            remapped = timeline if timeline is not localTimeline else remapTimelineParticipants(sgpTimeline, detail)
-            events = parseTimelineEvents(remapped)
+    if not events and not sgpRequested:
+        sgpTimeline = await connector.getGameTimelineViaSgpQuietly(gameId)
+    if timelineCoversDetail(sgpTimeline, detail):
+        remapped = timeline if timeline is not localTimeline else remapTimelineParticipants(sgpTimeline, detail)
+        events = mergeTimelineRecaps(events, parseTimelineEvents(remapped))
 
     return {'builds': builds, 'itemIcons': itemIcons, 'hasTimeline': hasBuildEvents(timeline),
-            'series': series, 'events': events}
+            'series': series, 'events': events, 'mapId': (detail or {}).get('mapId')}

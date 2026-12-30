@@ -47,6 +47,7 @@ class ReviewCatalog(QWidget):
     exportData = Signal()
     importData = Signal()
     openOBS = Signal()
+    storageCleanup = Signal()
 
     def __init__(self, offersOBS=False):
         super().__init__()
@@ -94,6 +95,10 @@ class ReviewCatalog(QWidget):
         self.location = CaptionLabel()
         self._locationText = ElidedText(self.location)
         location.addWidget(self.location, 1)
+        self.cleanup = PushButton(self.tr("Storage cleanup"))
+        self.cleanup.clicked.connect(self.storageCleanup.emit)
+        self.cleanup.setVisible(self._offersOBS)
+        location.addWidget(self.cleanup)
         self.scope = TransparentPushButton(FluentIcon.CLOSE, self.tr("Clear filter"))
         self.scope.clicked.connect(self.clearScope)
         self.scope.hide()
@@ -306,6 +311,7 @@ class ReviewCatalog(QWidget):
     def setLocation(self, folder):
         self._locationText.setText(str(folder) if folder else self.tr("Choose your OBS folder or add a local video."))
         self.restore.setEnabled(bool(folder))
+        self.cleanup.setEnabled(bool(folder))
 
     def _choose(self, value):
         if isinstance(value, Pattern):

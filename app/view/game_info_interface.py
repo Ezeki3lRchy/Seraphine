@@ -13,6 +13,7 @@ from ..common.qfluentwidgets import (SmoothScrollArea, TransparentTogglePushButt
                                      setCustomStyleSheet, isDarkTheme)
 
 from app.common.style_sheet import StyleSheet
+from app.common.config import cfg
 from app.common.signals import signalBus
 from app.components.profile_level_icon_widget import RoundLevelAvatar
 from app.components.animation_frame import ColorAnimationFrame
@@ -67,7 +68,7 @@ class GameInfoInterface(SeraphineInterface):
         # live item gold (hidden unless a game is running), above the player columns
         self.goldPanel = ItemGoldPanel()
         self.allyView = TeamColumnsView()
-        self.enemyView = TeamColumnsView()
+        self.enemyView = TeamColumnsView(enemy=True)
         signalBus.liveGameDataChanged.connect(self._syncJungleSide)
         self.allyScrollArea = SmoothScrollArea()
         self.enemyScrollArea = SmoothScrollArea()
@@ -503,8 +504,10 @@ class GameInfoInterface(SeraphineInterface):
 class TeamColumnsView(QFrame):
     """一队至多 5 列, 每名玩家一列"""
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, enemy=False):
         super().__init__(parent)
+        self._enemy = enemy
+        cfg.streamPrivacy.valueChanged.connect(self._syncStreamPrivacy)
 
         self.hBoxLayout = QHBoxLayout(self)
         self.hBoxLayout.setContentsMargins(0, 0, 0, 0)
@@ -558,7 +561,19 @@ class TeamColumnsView(QFrame):
             column.hideJungle()
             column.deleteLater()
 
+        self._syncStreamPrivacy(cfg.get(cfg.streamPrivacy))
         self.__relayout(columns)
+
+    def _syncStreamPrivacy(self, enabled):
+        for index, column in enumerate(self.items.values(), 1):
+            alias = None
+            if enabled:
+                if column.info.get('isSelf'):
+                    alias = self.tr("You")
+                else:
+                    label = self.tr("Enemy %1") if self._enemy else self.tr("Ally %1")
+                    alias = label.replace("%1", str(index))
+            column.setStreamAlias(alias)
 
     def updateOrder(self, order):
         if not all(i in self.items for i in order):
@@ -612,9 +627,7 @@ class PlayerColumn(QFrame):
         self.gameRows = []
         for game in self.gamesInfo:
             row = GameRow(game, self)
-            row.clicked.connect(
-                lambda gid=row.gameId: signalBus.gameInfoBarClicked.emit(
-                    info['puuid'], self.header.nameWithTag(), str(gid)))
+            row.clicked.connect(lambda gid=row.gameId: self._openGame(gid))
             self.gameRows.append(row)
 
         self.championsTitle = QLabel(self.tr("Recent champions"))
@@ -645,10 +658,22 @@ class PlayerColumn(QFrame):
 
         self.vBoxLayout.addStretch()
 
+    def _openGame(self, gameId):
+        if not cfg.get(cfg.streamPrivacy):
+            signalBus.gameInfoBarClicked.emit(self.info['puuid'], self.header.nameWithTag(), str(gameId))
+
     def updateChampion(self, championId, icon, aramInfo=None):
         self.header.updateChampion(championId, icon, aramInfo)
         if self.jungleSamples is not None:
             self.setJungleSamples(self.jungleSamples)
+
+    def setStreamAlias(self, alias):
+        self.header.setStreamAlias(alias)
+        # An open report and its cached title must follow the same privacy setting.
+        name = self.header.nameWithTag()
+        if self.jungleSection.samples is not None and self.jungleSection.player != name:
+            self.jungleSection.dismiss()
+            self.jungleSection.player = name
 
     def hideJungle(self):
         self.jungleKey = self.jungleSamples = None
@@ -880,6 +905,7 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
             if tierText(flex.get('tierKey'), flex.get('division')) else QPixmap()
 
         self.nameRect = QRect()
+        self._streamAlias = None
         self.premadeTeam = None
         self.savedNote = ''
         self.tips = []          # [(QRect, text)]
@@ -891,14 +917,34 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
     # ---------------- 对外 ----------------
 
     def nameWithTag(self):
+        if self._streamAlias is not None:
+            return self._streamAlias
         tag = self.info.get('tagLine')
         return f"{self.info['name']}#{tag}" if tag else self.info['name']
+
+    def setStreamAlias(self, alias):
+        if alias == self._streamAlias:
+            return
+        self._streamAlias = alias
+        self.setAccessibleName(alias or "")
+        self.setCursor(Qt.ArrowCursor)
+        self.tips.clear()
+        RichToolTip.hideText()
+        self._syncAvatarPrivacy()
+        self._cacheKey = None
+        self.update()
+
+    def _syncAvatarPrivacy(self):
+        private = self._streamAlias is not None
+        self.avatar.setVisible(not private or bool(self.championId))
+        self.avatar.progressRing.setVisible(not private)
 
     def updateChampion(self, championId, icon, aramInfo=None):
         self.avatar.updateIcon(icon)
         self.avatar.updateAramInfo(aramInfo)
 
         self.championId = championId
+        self._syncAvatarPrivacy()
         self.summary = summarizeGames(self.gamesInfo, championId)
         self._cacheKey = None
         self.__updateMasteryPill()
@@ -934,12 +980,12 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
         return super().event(e)
 
     def mouseMoveEvent(self, e):
-        self.setCursor(Qt.PointingHandCursor if self.nameRect.contains(e.position().toPoint())
-                       else Qt.ArrowCursor)
+        clickable = self._streamAlias is None and self.nameRect.contains(e.position().toPoint())
+        self.setCursor(Qt.PointingHandCursor if clickable else Qt.ArrowCursor)
         super().mouseMoveEvent(e)
 
     def mouseReleaseEvent(self, e):
-        if self.nameRect.contains(e.position().toPoint()):
+        if self._streamAlias is None and self.nameRect.contains(e.position().toPoint()):
             signalBus.toCareerInterface.emit(self.info['puuid'])
             e.accept()
             return
@@ -999,30 +1045,34 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
             return end
 
         # 名字 (预组队上一局的队友 / 对手着色) + tag
+        private = self._streamAlias is not None
+        savedNote = "" if private else self.savedNote
         fate = info.get("fateFlag")
         nameColor = QColor("#bf242a") if fate == "enemy" else \
             QColor("#057748") if fate == "ally" else ink
         nx = pad + self.AVATAR + 10
-        nameY = 7 if self.premadeTeam or self.savedNote else 14
-        lock = "" if info.get("isPublic", True) else " 🔒"
+        nameY = 7 if self.premadeTeam or savedNote else 14
+        lock = "" if private or info.get("isPublic", True) else " 🔒"
         nameFont = textFont(15, True)
         metrics = QFontMetrics(nameFont)
-        name = metrics.elidedText(info['name'], Qt.ElideRight, w - pad - nx - metrics.horizontalAdvance(lock)) + lock
+        displayName = self._streamAlias if private else info['name']
+        name = metrics.elidedText(displayName, Qt.ElideRight, w - pad - nx - metrics.horizontalAdvance(lock)) + lock
         p.setFont(nameFont)
         p.setPen(nameColor)
         p.drawText(QRectF(nx, nameY, w - pad - nx, 22), Qt.AlignLeft | Qt.AlignVCenter, name)
         self.nameRect = QRect(nx, nameY, metrics.horizontalAdvance(name) + 2, 22)
         nameTip = self.nameWithTag()
-        if info.get("recentlyChampionName"):
+        if not private and info.get("recentlyChampionName"):
             nameTip += "\n" + str(info["recentlyChampionName"])
         tips.append((self.nameRect, nameTip))
-        level = QCoreApplication.translate("GameRow", "Level: %1").replace("%1", str(info["level"]))
-        identity = [(level, textFont(12, True), ink, False)]
-        if info.get('tagLine'):
-            identity.append((f"  #{info['tagLine']}", textFont(12), muted, False))
-        line(nx, nameY + 22, 18, identity)
+        if not private:
+            level = QCoreApplication.translate("GameRow", "Level: %1").replace("%1", str(info["level"]))
+            identity = [(level, textFont(12, True), ink, False)]
+            if info.get('tagLine'):
+                identity.append((f"  #{info['tagLine']}", textFont(12), muted, False))
+            line(nx, nameY + 22, 18, identity)
 
-        if self.premadeTeam or self.savedNote:
+        if self.premadeTeam or savedNote:
             x = nx
             font = textFont(11, True)
             metrics = QFontMetrics(font)
@@ -1046,8 +1096,8 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
                 badge(self.tr("Team %1").replace("%1", team), color,
                       'black' if dark and team not in 'FG' else 'white',
                       self.tr("Premade team %1").replace("%1", team))
-            if self.savedNote:
-                badge(self.savedNote, '#49914d', 'white', f"<span>{html.escape(self.savedNote)}</span>")
+            if savedNote:
+                badge(savedNote, '#49914d', 'white', f"<span>{html.escape(savedNote)}</span>")
 
         # 单双排: 徽章 + 段位 + 胜点
         y = 74

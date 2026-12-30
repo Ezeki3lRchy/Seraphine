@@ -1791,10 +1791,17 @@ class LolClientConnector(QObject):
         await self.__post(f"/lol-champ-select/v1/session/swaps/{id}/accept")
         await self.__post(f"/lol-champ-select/v1/ongoing-swap/{id}/clear")
 
-    # 备战席交换
+    @retry(1, lane='state')
+    async def getBenchPickableChampions(self):
+        async with await self.__get("/lol-champ-select/v1/pickable-champions") as res:
+            return await res.json() if res.status == 200 else []
+
+    # One POST only. A retry may replace a champion the player just chose by hand.
     async def benchSwap(self, championId):
-        res = await self.__post(f"/lol-champ-select/v1/session/bench/swap/{championId}")
-        return await res.json()
+        if type(championId) is not int or championId <= 0:
+            raise ValueError("Invalid champion ID")
+        async with await self.__post(f"/lol-champ-select/v1/session/bench/swap/{championId}") as res:
+            return 200 <= res.status < 300
 
     # 获取当前选择英雄
     @retry(lane='state')

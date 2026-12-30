@@ -331,6 +331,8 @@ def startsNotCancelled(expr):
 
 def structure(rel, win):
     problems = []
+    if rel.get('concurrency') != {'group': 'release', 'queue': 'max', 'cancel-in-progress': False}:
+        problems.append('keep pending versions in one serial release queue')
     jobs = rel.get('jobs') or {}
     for name in PUBLISH_NEEDS + ('publish',):
         if name not in jobs:
@@ -775,6 +777,7 @@ def check(releasePath, buildWindowsPath, verifyWindowsPath=VERIFY_WINDOWS):
 _WIN_DOWNLOAD = """      - if: steps.gates.outputs.publish_win == 'true'
         uses: actions/download-artifact@"""
 SELF_TEST_CASES = {
+    'queue': ('  queue: max', '  queue: single', 'keep pending versions in one serial release queue'),
     'A': ('needs: [check, test-win, build-win, verify-full-win, delta-win,', 'needs: [check, test-win, build-win, delta-win,',
           'publish does not need verify-full-win'),
     'B': ('for f in out/Seraphine.7z out/Seraphine.dmg; do', 'for f in out/*; do',

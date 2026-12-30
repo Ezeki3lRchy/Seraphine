@@ -15,6 +15,7 @@ from app.common.config import (cfg, YEAR, AUTHOR, VERSION, FEEDBACK_URL, GITHUB_
                                BETA)
 from app.common.signals import signalBus
 from app.common import autostart
+from app.common.logger import logger
 from app.common.update_progress import progressText
 from app.lol import static_source
 from app.common.style_sheet import StyleSheet
@@ -241,7 +242,7 @@ class SettingInterface(SeraphineInterface):
         self.autostartCard.checkedChanged.connect(self.__onAutostartChanged)
         self.viewLogCard.clicked.connect(
             lambda: QDesktopServices.openUrl(
-                QUrl.fromLocalFile(os.path.join(os.getcwd(), 'log')))
+                QUrl.fromLocalFile(logger.directory))
         )
         return self.generalGroup, self.advancedGroup
 

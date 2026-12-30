@@ -1061,6 +1061,42 @@ OP.GG n’a pas de données pour les serveurs chinois.</translation>
         <source>The server returned abnormal content.</source>
         <translation>Le serveur a renvoyé une réponse inattendue.</translation>
     </message>
+    <message>
+        <source>Found %1 of %2 matches in the loaded history.</source>
+        <translation>%1 parties trouvées sur les %2 souhaitées dans l’historique chargé.</translation>
+    </message>
+    <message>
+        <source>Found %1 of %2 matches.</source>
+        <translation>%1 parties trouvées sur les %2 souhaitées.</translation>
+    </message>
+    <message>
+        <source>Matches skipped due to unavailable filter data: %1.</source>
+        <translation>%1 parties ignorées faute de données pour le filtrage.</translation>
+    </message>
+    <message>
+        <source>No more history from this source. Found %1 of %2 matches.</source>
+        <translation>Il n’y a plus d’historique pour cette source. %1 parties trouvées sur les %2 souhaitées.</translation>
+    </message>
+    <message>
+        <source>Search limit reached. Found %1 of %2 matches.</source>
+        <translation>Limite de recherche atteinte. %1 parties trouvées sur les %2 souhaitées.</translation>
+    </message>
+    <message>
+        <source>Search stopped. Found %1 of %2 matches.</source>
+        <translation>Recherche arrêtée. %1 parties trouvées sur les %2 souhaitées.</translation>
+    </message>
+    <message>
+        <source>Search timed out. Found %1 of %2 matches.</source>
+        <translation>Délai de recherche dépassé. %1 parties trouvées sur les %2 souhaitées.</translation>
+    </message>
+    <message>
+        <source>Searching… %1 of %2 matches · %3 pages checked</source>
+        <translation>Recherche… %1 parties sur %2 · %3 pages vérifiées</translation>
+    </message>
+    <message>
+        <source>Unable to load more history. Found %1 of %2 matches.</source>
+        <translation>Impossible de charger plus d’historique. %1 parties trouvées sur les %2 souhaitées.</translation>
+    </message>
 </context>
 <context>
     <name>ChampionHeaderCard</name>
@@ -1647,6 +1683,38 @@ OP.GG n’a pas de données pour les serveurs chinois.</translation>
         <source>Set your profile online status</source>
         <translation>Modifier le message affiché sur votre profil</translation>
     </message>
+    <message>
+        <source>Event and mission rewards</source>
+        <translation>Récompenses d’événements et de missions</translation>
+    </message>
+    <message>
+        <source>Friend management</source>
+        <translation>Gestion des amis</translation>
+    </message>
+    <message>
+        <source>Manage friends</source>
+        <translation>Gérer les amis</translation>
+    </message>
+    <message>
+        <source>Privacy</source>
+        <translation>Confidentialité</translation>
+    </message>
+    <message>
+        <source>Review and claim available rewards</source>
+        <translation>Consulter et récupérer les récompenses disponibles</translation>
+    </message>
+    <message>
+        <source>Rewards and friends</source>
+        <translation>Récompenses et amis</translation>
+    </message>
+    <message>
+        <source>Search friends and review removals</source>
+        <translation>Rechercher des amis et vérifier les suppressions</translation>
+    </message>
+    <message>
+        <source>Show rewards</source>
+        <translation>Voir les récompenses</translation>
+    </message>
 </context>
 <context>
     <name>ColorDialog</name>
@@ -2044,6 +2112,34 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
     <message>
         <source>Assist</source>
         <translation>Assistance</translation>
+    </message>
+    <message>
+        <source>Bot lane</source>
+        <translation>Voie du bas</translation>
+    </message>
+    <message>
+        <source>Click to open kill details.</source>
+        <translation>Cliquez pour ouvrir le détail de l’élimination.</translation>
+    </message>
+    <message>
+        <source>Mid lane</source>
+        <translation>Voie du milieu</translation>
+    </message>
+    <message>
+        <source>Review kills</source>
+        <translation>Revoir les éliminations</translation>
+    </message>
+    <message>
+        <source>Top lane</source>
+        <translation>Voie du haut</translation>
+    </message>
+    <message>
+        <source>Turret plate</source>
+        <translation>Plaque de tourelle</translation>
+    </message>
+    <message>
+        <source>Turret plate · {0}</source>
+        <translation>Plaque de tourelle · {0}</translation>
     </message>
 </context>
 <context>
@@ -3190,6 +3286,14 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <source>Clear</source>
         <translation>Effacer</translation>
     </message>
+    <message>
+        <source>Advanced filters</source>
+        <translation>Filtres avancés</translation>
+    </message>
+    <message>
+        <source>Stop search</source>
+        <translation>Arrêter la recherche</translation>
+    </message>
 </context>
 <context>
     <name>HomeInterface</name>
@@ -4146,6 +4250,30 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <source>Client tools</source>
         <translation>Outils du client</translation>
     </message>
+    <message>
+        <source>League account</source>
+        <translation>Compte LoL</translation>
+    </message>
+    <message>
+        <source>Could not open the log folder</source>
+        <translation>Impossible d’ouvrir le dossier des journaux</translation>
+    </message>
+    <message>
+        <source>Open log folder</source>
+        <translation>Ouvrir le dossier des journaux</translation>
+    </message>
+    <message>
+        <source>Previous session started at %1.</source>
+        <translation>La session précédente a démarré le %1.</translation>
+    </message>
+    <message>
+        <source>Seraphine did not exit normally last time</source>
+        <translation>Seraphine ne s’est pas fermé normalement la dernière fois</translation>
+    </message>
+    <message>
+        <source>This summary stays on this device.</source>
+        <translation>Ce résumé reste sur cet appareil.</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -4583,6 +4711,22 @@ Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et
     <message>
         <source>OP.GG window</source>
         <translation>Fenêtre OP.GG</translation>
+    </message>
+    <message>
+        <source>Configure</source>
+        <translation>Configurer</translation>
+    </message>
+    <message>
+        <source>Game chat</source>
+        <translation>Chat en jeu</translation>
+    </message>
+    <message>
+        <source>Preview presets or custom lines for game chat.</source>
+        <translation>Prévisualisez des messages prédéfinis ou personnalisés pour le chat.</translation>
+    </message>
+    <message>
+        <source>Quick messages</source>
+        <translation>Messages rapides</translation>
     </message>
 </context>
 <context>
@@ -7200,6 +7344,10 @@ Mac : Apple</translation>
         <source>Automatic stop is no longer available. Check your recording in OBS.</source>
         <translation>L’arrêt automatique est indisponible. Vérifiez l’enregistrement dans OBS.</translation>
     </message>
+    <message>
+        <source>OBS is still starting the recording. Waiting for confirmation…</source>
+        <translation>OBS démarre encore l’enregistrement. En attente de confirmation…</translation>
+    </message>
 </context>
 <context>
     <name>MediaInterface</name>
@@ -7310,6 +7458,58 @@ Mac : Apple</translation>
     <message>
         <source>Library entry deleted and original video moved to the system trash.</source>
         <translation>Entrée supprimée de la médiathèque et vidéo originale placée dans la Corbeille.</translation>
+    </message>
+    <message>
+        <source>A video moved to the system trash before the recording index could be updated.</source>
+        <translation>Une vidéo a été placée dans la Corbeille avant que l’index des enregistrements puisse être mis à jour.</translation>
+    </message>
+    <message>
+        <source>Automatic storage cleanup turned off.</source>
+        <translation>Le nettoyage automatique du stockage est désactivé.</translation>
+    </message>
+    <message>
+        <source>Cleanup paused. Check the Seraphine-Recovery folder inside your recordings before continuing.</source>
+        <translation>Nettoyage suspendu. Vérifiez le dossier Seraphine-Recovery dans vos enregistrements avant de continuer.</translation>
+    </message>
+    <message>
+        <source>Cleanup stopped because a recording or its folder changed.</source>
+        <translation>Le nettoyage s’est arrêté car un enregistrement ou son dossier a changé.</translation>
+    </message>
+    <message>
+        <source>Cleanup stopped because a video could not be moved to the system trash.</source>
+        <translation>Le nettoyage s’est arrêté car une vidéo n’a pas pu être placée dans la Corbeille.</translation>
+    </message>
+    <message>
+        <source>Cleanup stopped because the recording library could not be updated.</source>
+        <translation>Le nettoyage s’est arrêté car la médiathèque n’a pas pu être mise à jour.</translation>
+    </message>
+    <message>
+        <source>Could not read storage cleanup settings.</source>
+        <translation>Impossible de lire les paramètres de nettoyage du stockage.</translation>
+    </message>
+    <message>
+        <source>Could not save the setting. Check access to the folder and the system trash.</source>
+        <translation>Impossible d’enregistrer le paramètre. Vérifiez l’accès au dossier et à la Corbeille.</translation>
+    </message>
+    <message>
+        <source>Could not verify the indexed video sizes.</source>
+        <translation>Impossible de vérifier la taille des vidéos indexées.</translation>
+    </message>
+    <message>
+        <source>Moved %1 videos (%2) to the system trash.</source>
+        <translation>%1 vidéo(s) (%2) dans la Corbeille.</translation>
+    </message>
+    <message>
+        <source>Open the configured OBS folder with the League client connected to set a storage limit.</source>
+        <translation>Ouvrez le dossier OBS configuré avec le client LoL connecté pour fixer une limite de stockage.</translation>
+    </message>
+    <message>
+        <source>Protected or unverified videos keep the library above the storage limit.</source>
+        <translation>La médiathèque dépasse encore la limite à cause de vidéos protégées ou non vérifiées.</translation>
+    </message>
+    <message>
+        <source>Storage limit saved. Cleanup will run after a new automatic recording.</source>
+        <translation>Limite enregistrée. Le nettoyage s’exécutera après le prochain enregistrement automatique.</translation>
     </message>
 </context>
 <context>
@@ -7513,6 +7713,10 @@ Mac : Apple</translation>
     <message>
         <source>Note</source>
         <translation>Note</translation>
+    </message>
+    <message>
+        <source>Share video</source>
+        <translation>Partager la vidéo</translation>
     </message>
 </context>
 <context>
@@ -7847,6 +8051,10 @@ Mac : Apple</translation>
         <source>Record your matches with OBS or add an existing video. You can review it without the game client.</source>
         <translation>Enregistrez vos parties avec OBS ou ajoutez une vidéo existante. Le client du jeu est facultatif.</translation>
     </message>
+    <message>
+        <source>Storage cleanup</source>
+        <translation>Nettoyage du stockage</translation>
+    </message>
 </context>
 <context>
     <name>RemovalDialog</name>
@@ -7916,6 +8124,932 @@ Mac : Apple</translation>
     <message>
         <source>Close</source>
         <translation>Fermer</translation>
+    </message>
+</context>
+<context>
+    <name>AdvancedHistoryDialog</name>
+    <message>
+        <source>Add group</source>
+        <translation>Ajouter un groupe</translation>
+    </message>
+    <message>
+        <source>Advanced filters</source>
+        <translation>Filtres avancés</translation>
+    </message>
+    <message>
+        <source>Apply filters</source>
+        <translation>Appliquer les filtres</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Combine inclusion groups</source>
+        <translation>Combiner les groupes d’inclusion</translation>
+    </message>
+    <message>
+        <source>Conditions within a group must all match. A matching exclusion group removes the game.</source>
+        <translation>Toutes les conditions d’un groupe doivent être remplies. Une partie est écartée si elle correspond à un groupe d’exclusion.</translation>
+    </message>
+    <message>
+        <source>Find matches</source>
+        <translation>Rechercher les parties</translation>
+    </message>
+    <message>
+        <source>Find matches can load more pages from the League client.</source>
+        <translation>La recherche peut charger plus de pages depuis le client LoL.</translation>
+    </message>
+    <message>
+        <source>Find matches searches only the loaded history from this source.</source>
+        <translation>Pour cette source, la recherche porte uniquement sur l’historique déjà chargé.</translation>
+    </message>
+    <message>
+        <source>Match all inclusion groups</source>
+        <translation>Correspondre à tous les groupes d’inclusion</translation>
+    </message>
+    <message>
+        <source>Match any inclusion group</source>
+        <translation>Correspondre à au moins un groupe d’inclusion</translation>
+    </message>
+    <message>
+        <source>Target matches</source>
+        <translation>Nombre de parties souhaité</translation>
+    </message>
+</context>
+<context>
+    <name>AramBenchSwapCard</name>
+    <message>
+        <source>Auto swap from the ARAM bench</source>
+        <translation>Échange automatique depuis le banc en ARAM</translation>
+    </message>
+    <message>
+        <source>Bench swap delay (seconds)</source>
+        <translation>Délai avant l’échange (en secondes)</translation>
+    </message>
+    <message>
+        <source>Choose champions</source>
+        <translation>Choisir les champions</translation>
+    </message>
+    <message>
+        <source>Highest priority first. Drag to reorder in the champion picker.</source>
+        <translation>Priorité au premier choix. Faites glisser pour réorganiser.</translation>
+    </message>
+    <message>
+        <source>Preferred champions</source>
+        <translation>Champions préférés</translation>
+    </message>
+    <message>
+        <source>Swap only for a higher-priority champion after your first pick</source>
+        <translation>Après la sélection initiale, échange uniquement contre un champion plus haut dans la liste</translation>
+    </message>
+</context>
+<context>
+    <name>ClientActionsCard</name>
+    <message>
+        <source>Turn off Streamer privacy to manage friends.</source>
+        <translation>Désactivez la confidentialité en stream pour gérer vos amis.</translation>
+    </message>
+</context>
+<context>
+    <name>ClientActionsDialog</name>
+    <message>
+        <source>Accepted by the client</source>
+        <translation>Accepté par le client</translation>
+    </message>
+    <message>
+        <source>Action results</source>
+        <translation>Résultats</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Could not complete. Refresh before trying again.</source>
+        <translation>Impossible de terminer l’opération. Actualisez avant de réessayer.</translation>
+    </message>
+    <message>
+        <source>Could not load data from the League client. Refresh to try again.</source>
+        <translation>Impossible de charger les données du client LoL. Actualisez pour réessayer.</translation>
+    </message>
+    <message>
+        <source>Loading from the League client…</source>
+        <translation>Chargement depuis le client LoL…</translation>
+    </message>
+    <message>
+        <source>No confirmation from the client. Refresh to check what was applied.</source>
+        <translation>Le client n’a pas confirmé l’opération. Actualisez pour vérifier ce qui a été appliqué.</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Actualiser</translation>
+    </message>
+    <message>
+        <source>Refresh to see the current list.</source>
+        <translation>Actualisez pour afficher la liste à jour.</translation>
+    </message>
+    <message>
+        <source>Skipped or changed. Refresh to check.</source>
+        <translation>Ignoré ou modifié. Actualisez pour vérifier.</translation>
+    </message>
+    <message>
+        <source>Stop after current request</source>
+        <translation>Arrêter après la requête en cours</translation>
+    </message>
+    <message>
+        <source>The League account changed. Close and reopen this tool.</source>
+        <translation>Le compte LoL a changé. Fermez cet outil puis rouvrez-le.</translation>
+    </message>
+</context>
+<context>
+    <name>FriendsDialog</name>
+    <message>
+        <source>Group</source>
+        <translation>Groupe</translation>
+    </message>
+    <message>
+        <source>Last shared match</source>
+        <translation>Dernière partie ensemble</translation>
+    </message>
+    <message>
+        <source>Manage friends</source>
+        <translation>Gérer les amis</translation>
+    </message>
+    <message>
+        <source>Recent match data is unavailable. You can still search by Riot ID or group.</source>
+        <translation>Les données récentes sont indisponibles. La recherche par Riot ID ou groupe reste possible.</translation>
+    </message>
+    <message>
+        <source>Recently played together only</source>
+        <translation>Amis avec qui vous avez joué récemment</translation>
+    </message>
+    <message>
+        <source>Remove %1 selected friends from this account?</source>
+        <translation>Retirer du compte les amis sélectionnés (%1) ?</translation>
+    </message>
+    <message>
+        <source>Remove selected friends</source>
+        <translation>Retirer les amis sélectionnés</translation>
+    </message>
+    <message>
+        <source>Remove selected friends?</source>
+        <translation>Retirer les amis sélectionnés ?</translation>
+    </message>
+    <message>
+        <source>Review removal</source>
+        <translation>Vérifier la sélection</translation>
+    </message>
+    <message>
+        <source>Review removal (%1)</source>
+        <translation>Vérifier la sélection (%1)</translation>
+    </message>
+    <message>
+        <source>Riot ID</source>
+        <translation>Riot ID</translation>
+    </message>
+    <message>
+        <source>Search by Riot ID or group</source>
+        <translation>Rechercher par Riot ID ou groupe</translation>
+    </message>
+    <message>
+        <source>Shared matches use %1 recent games with available rosters.</source>
+        <translation>Les parties jouées ensemble sont calculées à partir de %1 parties récentes dont la liste des joueurs est disponible.</translation>
+    </message>
+    <message>
+        <source>The client did not return any friends.</source>
+        <translation>Le client n’a renvoyé aucun ami.</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryGroupEditor</name>
+    <message>
+        <source>All results</source>
+        <translation>Tous les résultats</translation>
+    </message>
+    <message>
+        <source>Clean samples</source>
+        <translation>Parties valides</translation>
+    </message>
+    <message>
+        <source>Exclude</source>
+        <translation>Exclure</translation>
+    </message>
+    <message>
+        <source>Group action</source>
+        <translation>Action du groupe</translation>
+    </message>
+    <message>
+        <source>Include</source>
+        <translation>Inclure</translation>
+    </message>
+    <message>
+        <source>Loss</source>
+        <translation>Défaite</translation>
+    </message>
+    <message>
+        <source>Match any selected champion on the opposing team</source>
+        <translation>Recherche les parties où l’équipe adverse compte au moins un des champions sélectionnés</translation>
+    </message>
+    <message>
+        <source>Matched games of at least 10 minutes, excluding remakes, aborted games and PvE</source>
+        <translation>Parties avec matchmaking de 10 minutes minimum, hors remakes, parties interrompues et JcE</translation>
+    </message>
+    <message>
+        <source>Opposing team champions</source>
+        <translation>Champions adverses</translation>
+    </message>
+    <message>
+        <source>Played champions</source>
+        <translation>Champions joués</translation>
+    </message>
+    <message>
+        <source>Positions</source>
+        <translation>Postes</translation>
+    </message>
+    <message>
+        <source>Remove group</source>
+        <translation>Retirer le groupe</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>Résultat</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>Victoire</translation>
+    </message>
+</context>
+<context>
+    <name>KillDamage</name>
+    <message>
+        <source>Magic</source>
+        <translation>Magiques</translation>
+    </message>
+    <message>
+        <source>No damage details were reported for this kill.</source>
+        <translation>Le détail des dégâts n’est pas disponible pour cette élimination.</translation>
+    </message>
+    <message>
+        <source>Only teamfight damage is included in this timeline.</source>
+        <translation>Cette chronologie ne contient que les dégâts infligés lors des combats d’équipe.</translation>
+    </message>
+    <message>
+        <source>Physical</source>
+        <translation>Physiques</translation>
+    </message>
+    <message>
+        <source>Some damage values are unavailable.</source>
+        <translation>Certaines valeurs de dégâts sont indisponibles.</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>Source</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>Cible</translation>
+    </message>
+    <message>
+        <source>True</source>
+        <translation>Bruts</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>Inconnu</translation>
+    </message>
+</context>
+<context>
+    <name>KillLocation</name>
+    <message>
+        <source>Summoner&apos;s Rift kill location</source>
+        <translation>Lieu de l’élimination dans la Faille de l’invocateur</translation>
+    </message>
+</context>
+<context>
+    <name>KillRecapDialog</name>
+    <message>
+        <source>A map preview is unavailable for this location.</source>
+        <translation>Aucun aperçu de la carte pour cet emplacement.</translation>
+    </message>
+    <message>
+        <source>Assists: {0}</source>
+        <translation>Assistances : {0}</translation>
+    </message>
+    <message>
+        <source>Choose a kill</source>
+        <translation>Choisir une élimination</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Damage breakdown for the victim</source>
+        <translation>Détail des dégâts pour la victime</translation>
+    </message>
+    <message>
+        <source>Dealt by victim</source>
+        <translation>Infligés par la victime</translation>
+    </message>
+    <message>
+        <source>Kill details</source>
+        <translation>Détail de l’élimination</translation>
+    </message>
+    <message>
+        <source>Kill location was not reported.</source>
+        <translation>Le lieu de l’élimination est inconnu.</translation>
+    </message>
+    <message>
+        <source>No assists were reported.</source>
+        <translation>Aucune assistance enregistrée.</translation>
+    </message>
+    <message>
+        <source>Position ({0}, {1})</source>
+        <translation>Coordonnées ({0}, {1})</translation>
+    </message>
+    <message>
+        <source>Received by victim</source>
+        <translation>Subis par la victime</translation>
+    </message>
+    <message>
+        <source>Summoner&apos;s Rift schematic</source>
+        <translation>Schéma de la Faille de l’invocateur</translation>
+    </message>
+    <message>
+        <source>Unknown player</source>
+        <translation>Joueur inconnu</translation>
+    </message>
+    <message>
+        <source>{0} killed {1}</source>
+        <translation>{0} a éliminé {1}</translation>
+    </message>
+    <message>
+        <source>{0} was executed</source>
+        <translation>{0} a été exécuté</translation>
+    </message>
+    <message>
+        <source>{0} was killed</source>
+        <translation>{0} a été éliminé</translation>
+    </message>
+</context>
+<context>
+    <name>QuickMessageDialog</name>
+    <message>
+        <source>Add a message before enabling the shortcut.</source>
+        <translation>Ajoutez un message avant d’activer le raccourci.</translation>
+    </message>
+    <message>
+        <source>All lines copied. Restart the sequence to use them again.</source>
+        <translation>Toutes les lignes ont été copiées. Relancez la séquence pour les réutiliser.</translation>
+    </message>
+    <message>
+        <source>Ally</source>
+        <translation>Alliés</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>Bas</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Copy next</source>
+        <translation>Copier la suite</translation>
+    </message>
+    <message>
+        <source>Copy shortcut</source>
+        <translation>Raccourci de copie</translation>
+    </message>
+    <message>
+        <source>Ctrl+Alt</source>
+        <translation>Ctrl+Alt</translation>
+    </message>
+    <message>
+        <source>Ctrl+Option</source>
+        <translation>Ctrl+Option</translation>
+    </message>
+    <message>
+        <source>Ctrl+Shift</source>
+        <translation>Ctrl+Maj</translation>
+    </message>
+    <message>
+        <source>Custom lines</source>
+        <translation>Texte personnalisé</translation>
+    </message>
+    <message>
+        <source>Custom messages are hidden while streamer privacy is on.</source>
+        <translation>Les messages personnalisés sont masqués en mode streamer.</translation>
+    </message>
+    <message>
+        <source>Enable the in-game shortcut</source>
+        <translation>Activer le raccourci en jeu</translation>
+    </message>
+    <message>
+        <source>Group for an objective</source>
+        <translation>Se regrouper pour un objectif</translation>
+    </message>
+    <message>
+        <source>Jungle</source>
+        <translation>Jungle</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>Message</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>Milieu</translation>
+    </message>
+    <message>
+        <source>Next message (%1 of %2)
+%3</source>
+        <translation>Prochain message (%1 sur %2)
+%3</translation>
+    </message>
+    <message>
+        <source>Next message preview</source>
+        <translation>Aperçu du prochain message</translation>
+    </message>
+    <message>
+        <source>No message available for this selection.</source>
+        <translation>Aucun message pour cette sélection.</translation>
+    </message>
+    <message>
+        <source>Opponent</source>
+        <translation>Adversaire</translation>
+    </message>
+    <message>
+        <source>Player by position</source>
+        <translation>Joueur par poste</translation>
+    </message>
+    <message>
+        <source>Press the shortcut with League in front to copy one line. Open the desired game chat, paste the line, and press Enter to send it.</source>
+        <translation>Au premier plan dans LoL, appuyez sur le raccourci pour copier une ligne. Ouvrez le chat souhaité, collez la ligne et appuyez sur Entrée.</translation>
+    </message>
+    <message>
+        <source>Quick messages</source>
+        <translation>Messages rapides</translation>
+    </message>
+    <message>
+        <source>Reset and regroup</source>
+        <translation>Rentrer et se regrouper</translation>
+    </message>
+    <message>
+        <source>Restart sequence</source>
+        <translation>Recommencer</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Save these settings before using this message.</source>
+        <translation>Enregistrez ces réglages avant d’utiliser ce message.</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>Support</translation>
+    </message>
+    <message>
+        <source>System shortcuts are unavailable here. You can still copy from this dialog.</source>
+        <translation>Raccourcis système indisponibles. Vous pouvez copier depuis cette fenêtre.</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>Cible</translation>
+    </message>
+    <message>
+        <source>Team item value</source>
+        <translation>Valeur des objets par équipe</translation>
+    </message>
+    <message>
+        <source>Team kill score</source>
+        <translation>Éliminations par équipe</translation>
+    </message>
+    <message>
+        <source>The game did not report a unique player in this position.</source>
+        <translation>Le jeu ne permet pas d’identifier un joueur unique à ce poste.</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Haut</translation>
+    </message>
+    <message>
+        <source>Use up to 12 lines with at most 240 UTF-8 bytes per line and no slash commands.</source>
+        <translation>12 lignes au maximum, 240 octets UTF-8 par ligne, sans commande commençant par une barre oblique.</translation>
+    </message>
+    <message>
+        <source>Write one message per line.</source>
+        <translation>Saisissez un message par ligne.</translation>
+    </message>
+</context>
+<context>
+    <name>QuickMessages</name>
+    <message>
+        <source>%1 | %2: %3 K/D/A, %4 item gold</source>
+        <translation>%1 | %2 K/D/A %3, objets %4 PO</translation>
+    </message>
+    <message>
+        <source>%1 | Item gold: our team %2, opponents %3</source>
+        <translation>%1 | Objets · alliés %2 PO, adversaires %3 PO</translation>
+    </message>
+    <message>
+        <source>%1 | Kills: our team %2, opponents %3</source>
+        <translation>%1 | Éliminations · alliés %2, adversaires %3</translation>
+    </message>
+    <message>
+        <source>All lines copied. Restart the sequence in Overlays.</source>
+        <translation>Tout est copié. Relancez la séquence dans les options de superposition.</translation>
+    </message>
+    <message>
+        <source>Copied line %1 of %2. Paste it into game chat.</source>
+        <translation>Ligne %1 sur %2 copiée. Collez-la dans le chat.</translation>
+    </message>
+    <message>
+        <source>Group for the next objective.</source>
+        <translation>On se regroupe pour le prochain objectif.</translation>
+    </message>
+    <message>
+        <source>Reset and regroup.</source>
+        <translation>On rentre à la base et on se regroupe.</translation>
+    </message>
+    <message>
+        <source>Shortcut unavailable. Choose another key in Overlays.</source>
+        <translation>Raccourci indisponible. Choisissez une autre touche dans les options de superposition.</translation>
+    </message>
+</context>
+<context>
+    <name>RetentionDialog</name>
+    <message>
+        <source>%1 indexed videos use %2. Moving %3 videos would leave %4 in the library.</source>
+        <translation>Les vidéos indexées (%1) occupent %2. Si %3 vidéos sont déplacées, il restera %4 dans la médiathèque.</translation>
+    </message>
+    <message>
+        <source>After an automatic OBS recording finishes, old eligible videos can move to the system trash. The limit covers indexed videos in this folder. It does not measure free disk space.</source>
+        <translation>Après un enregistrement automatique d’OBS, les anciennes vidéos admissibles peuvent être placées dans la Corbeille. La limite s’applique aux vidéos indexées dans ce dossier. Elle ne mesure pas l’espace libre du disque.</translation>
+    </message>
+    <message>
+        <source>Automatic cleanup is off. Preview the limit before enabling it.</source>
+        <translation>Le nettoyage automatique est désactivé. Prévisualisez l’effet de la limite avant de l’activer.</translation>
+    </message>
+    <message>
+        <source>Automatic cleanup is on. Preview the new limit before saving.</source>
+        <translation>Le nettoyage automatique est activé. Prévisualisez l’effet de la nouvelle limite avant de l’enregistrer.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Enable automatic cleanup</source>
+        <translation>Activer le nettoyage automatique</translation>
+    </message>
+    <message>
+        <source>Keeps the newest automatic recording, manual or imported videos, recordings from other profiles, and videos with saved review work.</source>
+        <translation>La médiathèque conserve le dernier enregistrement automatique, les vidéos enregistrées manuellement ou importées, les enregistrements d’autres profils et les vidéos dont la revue a été enregistrée.</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Prévisualiser</translation>
+    </message>
+    <message>
+        <source>Protected or unverified videos keep the library above this limit.</source>
+        <translation>La médiathèque dépasse encore cette limite à cause de vidéos protégées ou non vérifiées.</translation>
+    </message>
+    <message>
+        <source>Save limit</source>
+        <translation>Enregistrer la limite</translation>
+    </message>
+    <message>
+        <source>Saving storage settings…</source>
+        <translation>Enregistrement des paramètres de stockage…</translation>
+    </message>
+    <message>
+        <source>Storage cleanup</source>
+        <translation>Nettoyage du stockage</translation>
+    </message>
+    <message>
+        <source>Storage limit</source>
+        <translation>Limite de stockage</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>Désactiver</translation>
+    </message>
+    <message>
+        <source>Videos selected for cleanup</source>
+        <translation>Vidéos sélectionnées pour le nettoyage</translation>
+    </message>
+</context>
+<context>
+    <name>RewardsDialog</name>
+    <message>
+        <source>Choose a reward to review what you will receive.</source>
+        <translation>Sélectionnez une récompense pour voir ce que vous recevrez.</translation>
+    </message>
+    <message>
+        <source>Claim</source>
+        <translation>Récupérer</translation>
+    </message>
+    <message>
+        <source>Claim all listed event rewards together.</source>
+        <translation>Récupérer toutes les récompenses d’événement affichées en une fois.</translation>
+    </message>
+    <message>
+        <source>Claim rewards?</source>
+        <translation>Récupérer les récompenses ?</translation>
+    </message>
+    <message>
+        <source>Claim these rewards on this account?</source>
+        <translation>Récupérer ces récompenses sur ce compte ?</translation>
+    </message>
+    <message>
+        <source>Claimable rewards</source>
+        <translation>Récompenses disponibles</translation>
+    </message>
+    <message>
+        <source>Event</source>
+        <translation>Événement</translation>
+    </message>
+    <message>
+        <source>Event and mission rewards</source>
+        <translation>Récompenses d’événements et de missions</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>Mission</translation>
+    </message>
+    <message>
+        <source>Review claim</source>
+        <translation>Vérifier les récompenses</translation>
+    </message>
+    <message>
+        <source>Reward choices</source>
+        <translation>Choix de récompenses</translation>
+    </message>
+    <message>
+        <source>Select %1 reward groups.</source>
+        <translation>Sélectionnez un total de %1 groupes de récompenses.</translation>
+    </message>
+    <message>
+        <source>Select %1 to %2 reward groups.</source>
+        <translation>Sélectionnez entre %1 et %2 groupes de récompenses.</translation>
+    </message>
+    <message>
+        <source>Some rewards could not be verified. Only verified offers are shown.</source>
+        <translation>Certaines récompenses n’ont pas pu être vérifiées. Seules celles qui ont été vérifiées sont affichées.</translation>
+    </message>
+    <message>
+        <source>There are no claimable rewards.</source>
+        <translation>Aucune récompense à récupérer.</translation>
+    </message>
+</context>
+<context>
+    <name>ShareDialog</name>
+    <message>
+        <source>App password</source>
+        <translation>Mot de passe d’application</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Retour</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Check the picture and sound before sharing. Nothing uploads automatically.</source>
+        <translation>Vérifiez l’image et le son avant de partager. Aucun envoi automatique n’est effectué.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Copy link</source>
+        <translation>Copier le lien</translation>
+    </message>
+    <message>
+        <source>Copy video file</source>
+        <translation>Copier le fichier vidéo</translation>
+    </message>
+    <message>
+        <source>Could not confirm the change. Check permissions, files and links in Nextcloud.</source>
+        <translation>Impossible de confirmer la modification. Vérifiez les autorisations, les fichiers et les liens dans Nextcloud.</translation>
+    </message>
+    <message>
+        <source>Could not open the system player.</source>
+        <translation>Impossible d’ouvrir le lecteur par défaut.</translation>
+    </message>
+    <message>
+        <source>Could not share. Check the original file, saved range and selected destination.</source>
+        <translation>Impossible de partager la vidéo. Vérifiez le fichier d’origine, la plage enregistrée et la destination choisie.</translation>
+    </message>
+    <message>
+        <source>Enter a valid HTTPS server URL, user ID and app password.</source>
+        <translation>Saisissez une adresse de serveur HTTPS, un identifiant utilisateur et un mot de passe d’application valides.</translation>
+    </message>
+    <message>
+        <source>Entire original recording</source>
+        <translation>Enregistrement original complet</translation>
+    </message>
+    <message>
+        <source>Expiry requested for %1. Closing keeps the link active. Manage %2 in Nextcloud.</source>
+        <translation>Expiration demandée pour le %1. Le lien reste actif après la fermeture de la fenêtre. Gérez %2 dans Nextcloud.</translation>
+    </message>
+    <message>
+        <source>Export failed. Check the video and install FFmpeg with fd, H.264 and AAC support.</source>
+        <translation>Échec de l’exportation. Vérifiez la vidéo et installez FFmpeg avec la prise en charge de fd, H.264 et AAC.</translation>
+    </message>
+    <message>
+        <source>Export this range first. Only the saved MP4 will be shared.</source>
+        <translation>Exportez d’abord cette plage. Seul le MP4 enregistré sera partagé.</translation>
+    </message>
+    <message>
+        <source>Exporting clip…</source>
+        <translation>Exportation du clip…</translation>
+    </message>
+    <message>
+        <source>File copied. Paste it into a chat or folder.</source>
+        <translation>Fichier copié. Collez-le dans une conversation ou un dossier.</translation>
+    </message>
+    <message>
+        <source>Link password (optional)</source>
+        <translation>Mot de passe du lien (facultatif)</translation>
+    </message>
+    <message>
+        <source>Link revoked. The file remains in Nextcloud.</source>
+        <translation>Lien révoqué. Le fichier reste dans Nextcloud.</translation>
+    </message>
+    <message>
+        <source>Local network address</source>
+        <translation>Adresse du réseau local</translation>
+    </message>
+    <message>
+        <source>Local sharing stopped.</source>
+        <translation>Partage local arrêté.</translation>
+    </message>
+    <message>
+        <source>Nextcloud link</source>
+        <translation>Lien Nextcloud</translation>
+    </message>
+    <message>
+        <source>Nextcloud user ID</source>
+        <translation>Identifiant Nextcloud</translation>
+    </message>
+    <message>
+        <source>No private network address is available.</source>
+        <translation>Aucune adresse de réseau privé disponible.</translation>
+    </message>
+    <message>
+        <source>Preparing upload…</source>
+        <translation>Préparation de l’envoi…</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Prévisualiser</translation>
+    </message>
+    <message>
+        <source>QR unavailable for this address. Copy the link instead.</source>
+        <translation>Aucun code QR pour cette adresse. Copiez le lien.</translation>
+    </message>
+    <message>
+        <source>Remove audio from the exported clip</source>
+        <translation>Retirer l’audio du clip exporté</translation>
+    </message>
+    <message>
+        <source>Revoke link</source>
+        <translation>Révoquer le lien</translation>
+    </message>
+    <message>
+        <source>Revoking link…</source>
+        <translation>Révocation du lien…</translation>
+    </message>
+    <message>
+        <source>Same Wi-Fi</source>
+        <translation>Même Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Save clip as MP4</source>
+        <translation>Enregistrer le clip en MP4</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>Fichier enregistré dans %1</translation>
+    </message>
+    <message>
+        <source>Scan on the same network. Closing this window stops sharing.</source>
+        <translation>Scannez le code depuis le même réseau. Fermer cette fenêtre arrête le partage.</translation>
+    </message>
+    <message>
+        <source>Server URL (https://…)</source>
+        <translation>Adresse du serveur (https://…)</translation>
+    </message>
+    <message>
+        <source>Share link</source>
+        <translation>Lien de partage</translation>
+    </message>
+    <message>
+        <source>Share link QR code</source>
+        <translation>Code QR du lien de partage</translation>
+    </message>
+    <message>
+        <source>Share video</source>
+        <translation>Partager la vidéo</translation>
+    </message>
+    <message>
+        <source>Start local sharing</source>
+        <translation>Démarrer le partage local</translation>
+    </message>
+    <message>
+        <source>Starting local sharing…</source>
+        <translation>Démarrage du partage local…</translation>
+    </message>
+    <message>
+        <source>Stop sharing</source>
+        <translation>Arrêter le partage</translation>
+    </message>
+    <message>
+        <source>That file already exists. Choose a new name.</source>
+        <translation>Ce fichier existe déjà. Choisissez un autre nom.</translation>
+    </message>
+    <message>
+        <source>The full file includes all audio tracks and may contain several games.</source>
+        <translation>Le fichier complet inclut toutes les pistes audio et peut contenir plusieurs parties.</translation>
+    </message>
+    <message>
+        <source>The link stops after ten minutes or when you close this window.</source>
+        <translation>Le lien expire au bout de dix minutes ou à la fermeture de cette fenêtre.</translation>
+    </message>
+    <message>
+        <source>Upload and create link</source>
+        <translation>Envoyer et créer le lien</translation>
+    </message>
+    <message>
+        <source>Uploading… %1%</source>
+        <translation>Envoi en cours… %1 %</translation>
+    </message>
+    <message>
+        <source>Use a trusted private network only. Anyone on the same subnet with the link can download this video over unencrypted HTTP.</source>
+        <translation>Utilisez uniquement un réseau privé de confiance. Toute personne sur le même sous-réseau qui possède le lien peut télécharger cette vidéo par HTTP non chiffré.</translation>
+    </message>
+    <message>
+        <source>Use your Nextcloud account. Credentials stay in this window only.</source>
+        <translation>Utilisez votre compte Nextcloud. Les identifiants sont conservés uniquement dans cette fenêtre.</translation>
+    </message>
+    <message>
+        <source>Video to share</source>
+        <translation>Vidéo à partager</translation>
+    </message>
+    <message>
+        <source>Anyone with the link and any required password can download this copy. A seven-day expiry is requested. If interrupted, check files and links in Nextcloud.</source>
+        <translation>Toute personne disposant du lien et du mot de passe éventuel peut télécharger cette copie. Le délai d’expiration demandé est de sept jours. En cas d’interruption, vérifiez les fichiers et les liens dans Nextcloud.</translation>
+    </message>
+    <message>
+        <source>Upload cancelled. Check Nextcloud for this file.</source>
+        <translation>Envoi annulé. Vérifiez la présence de ce fichier dans Nextcloud.</translation>
+    </message>
+    <message>
+        <source>Waiting for Nextcloud to confirm the link…</source>
+        <translation>En attente de la confirmation du lien par Nextcloud…</translation>
+    </message>
+</context>
+<context>
+    <name>StreamPrivacyCard</name>
+    <message>
+        <source>Hide player identities and notes in Game Information and live item value.
+Also hide your sidebar identity and the Home account list.
+Career, Saved Players, Media and League itself can still show names.</source>
+        <translation>Masque les identités et les notes dans « Partie en cours » et la valeur des objets en direct.
+Masque aussi votre identité dans la barre latérale et la liste des comptes dans « Accueil ».
+Les noms peuvent rester visibles dans le profil, les joueurs enregistrés, la médiathèque et LoL.</translation>
+    </message>
+    <message>
+        <source>Streamer privacy</source>
+        <translation>Confidentialité en stream</translation>
+    </message>
+</context>
+<context>
+    <name>TeamColumnsView</name>
+    <message>
+        <source>Ally %1</source>
+        <translation>Allié %1</translation>
+    </message>
+    <message>
+        <source>Enemy %1</source>
+        <translation>Adversaire %1</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>Vous</translation>
     </message>
 </context>
 </TS>

@@ -1,7 +1,11 @@
 """Opt-in recording. Exercise the real OBS WebSocket, match transitions and disk paths offscreen."""
 import asyncio
 from contextlib import closing
+import heapq
+from itertools import count
 import sqlite3
+from threading import Event
+from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -180,6 +184,10 @@ class RecordingPolicyTest(unittest.TestCase):
                     c.reply('StopRecord', True)
                 self.loop.call_later.call_args.args[1]()
                 self.assertFalse(c.ready.is_set())
+                if missing == 'start':
+                    self.notify.assert_called_with('autoStartPending', '')
+                    self.loop.call_later.call_args.args[1]()
+                    self.notify.assert_called_with('autoStartFailed', '')
                 c.game('GameStart', self.next_match)
                 self.assertEqual(c.take(False), 'StartRecord')
 
@@ -202,6 +210,252 @@ class RecordingPolicyTest(unittest.TestCase):
         self.loop.call_later.call_args.args[1]()
         self.notify.assert_called_once_with('autoStopFailed', '')
         c.game('Lobby', None)
+        self.assertIsNone(c.take(True))
+
+
+class RecordingClock:
+    def __init__(self):
+        self.now = 0
+        self.timers = []
+        self.serial = count()
+
+    def call_later(self, delay, callback):
+        cancelled = Event()
+        heapq.heappush(self.timers, (self.now + delay, next(self.serial), callback, cancelled))
+        return SimpleNamespace(cancel=cancelled.set)
+
+    def advance(self, seconds):
+        deadline = self.now + seconds
+        while self.timers and self.timers[0][0] <= deadline:
+            self.now, _, callback, cancelled = heapq.heappop(self.timers)
+            if not cancelled.is_set():
+                callback()
+        self.now = deadline
+
+
+class SlowRecordingPolicyTest(unittest.TestCase):
+    def setUp(self):
+        self.clock = RecordingClock()
+        self.enterContext(patch.object(asyncio, 'get_running_loop', return_value=self.clock))
+        self.enterContext(patch.object(auto, 'monotonic', side_effect=lambda: self.clock.now))
+        self.match = Match('NA1', 121, 'player')
+        self.next_match = Match('NA1', 122, 'player')
+        self.notify = Mock()
+        self.control = auto.AutoRecording(self.notify)
+        self.control.observed('idle')
+
+    def request(self):
+        self.control.game('GameStart', self.match)
+        self.assertEqual(self.control.take(False), 'StartRecord')
+        self.assertIsNone(self.control.take(False))
+
+    def test_waiting_over_five_seconds_does_not_lose_an_attributable_start(self):
+        self.request()
+        self.control.observed('starting')
+        self.control.reply('StartRecord', True)
+        self.clock.advance(5)
+        self.notify.assert_called_once_with('autoStartPending', '')
+        self.assertIsNone(self.control.take(False))
+        self.clock.advance(20)
+        self.control.observed('start')
+        self.control.game('EndOfGame', None)
+        self.clock.advance(5)
+        self.assertEqual(self.control.take(True), 'StopRecord')
+        self.control.reply('StopRecord', True)
+        self.control.observed('stop')
+        self.assertEqual(self.control.finished_match, self.match)
+        self.clock.advance(30)
+        self.notify.assert_called_once()
+
+    def test_ack_before_starting_allows_a_six_second_confirmation(self):
+        self.request()
+        self.control.reply('StartRecord', True)
+        self.clock.advance(2)
+        self.control.observed('starting')
+        self.clock.advance(4)
+        self.control.observed('start')
+        self.control.game('EndOfGame', None)
+        self.clock.advance(5)
+        self.assertEqual(self.control.take(True), 'StopRecord')
+
+    def test_confirmation_after_the_post_roll_can_finish_the_original_attempt(self):
+        self.request()
+        self.control.observed('starting')
+        self.control.reply('StartRecord', True)
+        self.clock.advance(1)
+        self.control.game('EndOfGame', None)
+        self.clock.advance(5)
+        self.assertIsNone(self.control.take(False))
+        self.control.observed('start')
+        self.assertEqual(self.control.take(True), 'StopRecord')
+
+    def test_expiry_is_bounded_and_a_later_event_is_manual(self):
+        self.request()
+        self.control.observed('starting')
+        self.control.reply('StartRecord', True)
+        self.clock.advance(30)
+        self.assertEqual([call.args for call in self.notify.call_args_list],
+                         [('autoStartPending', ''), ('autoStartFailed', '')])
+        self.control.game('InProgress', self.match)
+        self.assertIsNone(self.control.take(False))
+        self.control.observed('start')
+        self.control.game('EndOfGame', None)
+        self.clock.advance(5)
+        self.assertIsNone(self.control.take(True))
+
+    def test_deadline_still_applies_if_the_event_loop_could_not_run_the_timer(self):
+        self.request()
+        self.control.observed('starting')
+        self.control.reply('StartRecord', True)
+        self.clock.now = 31
+        self.control.observed('start')
+        self.control.game('EndOfGame', None)
+        self.assertIsNone(self.control.take(True))
+        self.notify.assert_called_once_with('autoStartFailed', '')
+
+    def test_late_starting_state_is_not_evidence_for_a_slow_attempt(self):
+        self.request()
+        self.control.reply('StartRecord', True)
+        self.clock.now = 6
+        self.control.observed('starting')
+        self.control.observed('start')
+        self.control.game('EndOfGame', None)
+        self.assertIsNone(self.control.take(True))
+        self.notify.assert_called_once_with('autoStartFailed', '')
+
+    def test_gameflow_gap_during_or_after_late_confirmation_revokes_stop(self):
+        for confirmed in (False, True):
+            with self.subTest(confirmed=confirmed):
+                self.control = auto.AutoRecording(self.notify)
+                self.control.observed('idle')
+                self.request()
+                self.control.observed('starting')
+                self.control.reply('StartRecord', True)
+                self.clock.advance(6)
+                if confirmed:
+                    self.control.observed('start')
+                self.control.game('', None)
+                self.control.game('Reconnect', self.match)
+                if not confirmed:
+                    self.control.observed('start')
+                self.control.game('EndOfGame', None)
+                self.clock.advance(5)
+                self.assertIsNone(self.control.take(True))
+                self.notify.assert_called_with('autoDetached', '')
+
+    def test_manual_stop_and_restart_after_pending_is_not_an_automatic_recording(self):
+        self.request()
+        self.control.observed('starting')
+        self.control.reply('StartRecord', True)
+        self.clock.advance(5)
+        self.control.observed('stopping')
+        self.control.observed('stop')
+        self.control.observed('starting')
+        self.control.observed('start')
+        self.control.game('EndOfGame', None)
+        self.clock.advance(5)
+        self.assertIsNone(self.control.take(True))
+        self.notify.assert_called_with('autoDetached', '')
+
+    def test_duplicate_start_after_late_confirmation_revokes_stop(self):
+        self.request()
+        self.control.observed('starting')
+        self.control.reply('StartRecord', True)
+        self.clock.advance(6)
+        self.control.observed('start')
+        self.control.observed('start')
+        self.control.game('EndOfGame', None)
+        self.clock.advance(5)
+        self.assertIsNone(self.control.take(True))
+        self.notify.assert_called_with('autoDetached', '')
+
+    def test_two_starting_events_invalidate_the_attempt_before_its_reply(self):
+        self.request()
+        self.control.observed('starting')
+        self.control.observed('starting')
+        self.control.observed('start')
+        self.control.reply('StartRecord', True)
+        self.control.game('EndOfGame', None)
+        self.clock.advance(5)
+        self.assertIsNone(self.control.take(True))
+        self.notify.assert_called_once_with('autoDetached', '')
+
+    def test_new_match_cannot_inherit_pending_start(self):
+        self.request()
+        self.control.observed('starting')
+        self.control.reply('StartRecord', True)
+        self.clock.advance(5)
+        self.control.game('GameStart', self.next_match)
+        self.assertIsNone(self.control.take(False))
+        self.control.observed('start')
+        self.control.game('EndOfGame', None)
+        self.clock.advance(5)
+        self.assertIsNone(self.control.take(True))
+        self.notify.assert_called_with('autoDetached', '')
+
+    def test_active_snapshot_does_not_complete_pending_start(self):
+        self.request()
+        self.control.observed('starting')
+        self.control.reply('StartRecord', True)
+        self.clock.advance(5)
+        self.control.observed('active')
+        self.control.game('EndOfGame', None)
+        self.clock.advance(5)
+        self.assertIsNone(self.control.take(True))
+        self.notify.assert_called_with('autoDetached', '')
+
+    def test_practice_discovered_during_late_wait_revokes_pending_start(self):
+        self.request()
+        self.control.observed('starting')
+        self.control.reply('StartRecord', True)
+        self.clock.advance(5)
+        self.control.game('InProgress', self.match, practice=True)
+        self.control.observed('start')
+        self.control.game('EndOfGame', None)
+        self.clock.advance(5)
+        self.assertIsNone(self.control.take(True))
+
+
+class BufferedHotkeyTest(unittest.IsolatedAsyncioTestCase):
+    async def test_manual_restart_queued_just_after_status_reply_prevents_stop(self):
+        from app.lol import obs_client
+
+        c = auto.AutoRecording(Mock())
+        c.observed('idle')
+        c.game('InProgress', Match('NA1', 121, 'player'))
+        self.assertEqual(c.take(False), 'StartRecord')
+        c.observed('starting')
+        with patch.object(auto, 'monotonic', return_value=1):
+            c.reply('StartRecord', True)
+        with patch.object(auto, 'monotonic', return_value=26):
+            c.observed('start')
+        with patch.object(auto, '_POST_ROLL', 0):
+            c.game('EndOfGame', None)
+        await asyncio.wait_for(c.ready.wait(), 2)
+
+        # The status reply belongs to the old recording. OBS has already
+        # queued its stop and a hotkey start by the time we read the reply.
+        frames = asyncio.Queue()
+        commands = []
+
+        async def send(packet):
+            request = packet['d']
+            commands.append(request['requestType'])
+            frames.put_nowait((7, dict(request, requestStatus={'result': True, 'code': 100},
+                                       responseData={'outputActive': True})))
+            if request['requestType'] == 'GetRecordStatus':
+                for state in ('STOPPED', 'STARTING', 'STARTED'):
+                    event = {'outputState': 'OBS_WEBSOCKET_OUTPUT_' + state, 'outputPath': 'match.mkv'}
+                    frames.put_nowait((5, {'eventType': 'RecordStateChanged', 'eventData': event}))
+
+        def enqueue(kind, _path):
+            c.observed(kind)
+
+        ws = SimpleNamespace(send_json=send)
+        with patch.object(obs_client, '_receive', lambda _ws: frames.get()):
+            await obs_client._event_or_command(ws, enqueue, count(), c)
+        self.assertEqual(commands, ['GetRecordStatus'])
+        self.assertFalse(c.ready.is_set())
         self.assertIsNone(c.take(True))
 
 
@@ -246,6 +500,88 @@ class AutoRecordingTest(RecordingFixture):
         with self.assertRaises(asyncio.TimeoutError):
             await asyncio.wait_for(self.commands.get(), 0.14)
 
+    async def _starting(self):
+        await self.ws.send_json({'op': 5, 'd': {'eventType': 'RecordStateChanged',
+                                                'eventData': {'outputState': 'OBS_WEBSOCKET_OUTPUT_STARTING'}}})
+
+    async def test_slow_start_keeps_original_match_and_is_indexed_as_automatic(self):
+        self.enterContext(patch.object(auto, '_CONFIRM_TIMEOUT', 0.05))
+        self.enterContext(patch.object(auto, '_LATE_START_LIMIT', 2))
+        await self._connect()
+        self._game()
+        request = await self._command('StartRecord')
+        await self._starting()
+        await self._reply(request)
+        await self._expect('autoStartPending')
+        await self._hotkey()
+        self._lobby()
+        stop = await self._command('StopRecord')
+        original = self._video()
+        await self._hotkey(original)
+        await self._reply(stop, data={'outputPath': str(original)})
+        await self._expect('waiting')
+        await self._expect('saved')
+        with closing(sqlite3.connect(self.library.db)) as db:
+            self.assertEqual(db.execute('SELECT game_id FROM recording_matches').fetchall(), [(121,)])
+            self.assertEqual(db.execute('SELECT count(*) FROM recording_automatic').fetchone()[0], 1)
+        self.assertEqual(self.requests.count('StartRecord'), 1)
+        self.assertEqual(self.requests.count('StopRecord'), 1)
+
+    async def test_late_start_after_obs_reconnect_is_left_to_the_player(self):
+        self.enterContext(patch.object(auto, '_CONFIRM_TIMEOUT', 0.05))
+        self.enterContext(patch.object(auto, '_LATE_START_LIMIT', 2))
+        await self._connect()
+        self._game()
+        request = await self._command('StartRecord')
+        await self._reply(request)
+        await self._starting()
+        await self._expect('autoStartPending')
+        await self.ws.close()
+        await self._expect('autoDetached')
+        await self._expect('disconnected')
+        await self._expect('idle')
+        await self._hotkey()
+        self._lobby()
+        await self._quiet()
+        self.assertEqual(self.connections, 2)
+        self.assertEqual(self.requests.count('StartRecord'), 1)
+        self.assertNotIn('StopRecord', self.requests)
+
+    async def test_disabling_while_waiting_for_a_late_start_leaves_obs_alone(self):
+        self.enterContext(patch.object(auto, '_CONFIRM_TIMEOUT', 0.05))
+        self.enterContext(patch.object(auto, '_LATE_START_LIMIT', 2))
+        await self._connect()
+        self._game()
+        request = await self._command('StartRecord')
+        await self._starting()
+        await self._reply(request)
+        await self._expect('autoStartPending')
+        self.cfg.obsAutoRecord = False
+        self.service.configure()
+        await self._expect('autoDetached')
+        await self._expect('connecting')
+        await self._expect('idle')
+        await self._hotkey()
+        self._lobby()
+        await self._quiet()
+        self.assertEqual(self.requests.count('StartRecord'), 1)
+        self.assertNotIn('StopRecord', self.requests)
+
+    async def test_wrong_start_reply_does_not_authorize_stop(self):
+        await self._connect()
+        self._game()
+        request = await self._command('StartRecord')
+        await self._starting()
+        await self._reply(dict(request, requestId='stale-request'))
+        await self._expect('autoDetached')
+        await self._expect('disconnected')
+        await self._expect('idle')
+        await self._hotkey()
+        self._lobby()
+        await self._quiet()
+        self.assertEqual(self.requests.count('StartRecord'), 1)
+        self.assertNotIn('StopRecord', self.requests)
+
     async def test_loading_to_end_uses_normal_rename_and_one_match_link(self):
         await self._connect()
         self.service.context('ChampSelect', session())
@@ -269,6 +605,7 @@ class AutoRecordingTest(RecordingFixture):
         self.lookup.assert_awaited_once_with(121)
         with closing(sqlite3.connect(self.library.db)) as db:
             self.assertEqual(db.execute('SELECT game_id FROM recording_matches').fetchall(), [(121,)])
+            self.assertEqual(db.execute('SELECT count(*) FROM recording_automatic').fetchone()[0], 1)
         self.assertEqual(self.requests, ['GetRecordStatus', 'GetRecordStatus', 'StartRecord',
                                          'GetRecordStatus', 'StopRecord', 'GetProfileParameter'])
 
@@ -630,6 +967,18 @@ class AutoRecordingTest(RecordingFixture):
         self.service.context('InProgress', session())
         await self._quiet()
         self.assertEqual(self.requests.count('StartRecord'), 1)
+
+    async def test_manual_stop_racing_a_rejected_stop_command_never_grants_cleanup(self):
+        await self._connect()
+        self._game()
+        await self._start()
+        self._lobby()
+        command = await self._command('StopRecord')
+        await self._hotkey(self._video())
+        await self._reply(command, ok=False)
+        await self._expect('waiting')
+        with closing(sqlite3.connect(self.library.db)) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM recording_automatic').fetchone()[0], 0)
 
     async def test_stop_rejection_is_visible_and_does_not_loop(self):
         await self._connect()

@@ -226,6 +226,11 @@ class Config(QConfig):
         "Functions", "AutoAcceptCeilSwap", False, BoolValidator())
     autoAcceptChampTrade = ConfigItem(
         "Functions", "AutoAcceptChampTrade", False, BoolValidator())
+    enableAramBenchSwap = ConfigItem(
+        "Functions", "EnableAramBenchSwap", False, OptionsValidator([False, True]))
+    aramBenchChampions = ConfigItem("Functions", "AramBenchChampions", [])
+    aramBenchSwapDelay = RangeConfigItem(
+        "Functions", "AramBenchSwapDelay", 3, RangeValidator(1, 10))
 
     # 排位选人: 用 Riot Client 聊天房名单补出被 Riot 标为 HIDDEN 的队友.
     # 只进 config.json, 无设置界面 / 翻译.
@@ -299,6 +304,9 @@ class Config(QConfig):
     cooldownLedgerScale = RangeConfigItem(
         "Functions", "CooldownLedgerScale", 100, RangeValidator(80, 200))
 
+    # User-approved chat preset and keyboard chord. The shortcut is off until enabled.
+    quickMessages = ConfigItem("Functions", "QuickMessages", {})
+
     enableSilent = ConfigItem(
         "General", "EnableSilent", False, BoolValidator())
 
@@ -309,6 +317,8 @@ class Config(QConfig):
         "Personalization", "WindowSize", DEFAULT_WINDOW_SIZE,
         WindowSizeValidator(WINDOW_SIZES), QSizeSerializer())
 
+    streamPrivacy = ConfigItem("Personalization", "StreamPrivacy", False, BoolValidator())
+
     # Performance log (app/common/perf_log.py): only in config.json, no settings card
     perfLog = ConfigItem("Debug", "PerfLog", False, BoolValidator(), restart=True)
     # Separate request slots for champ-select actions and icon downloads
@@ -318,7 +328,7 @@ class Config(QConfig):
 
 YEAR = 2023
 AUTHOR = "Ezeki3lRchy"
-VERSION = "1.4.55"
+VERSION = "1.4.56"
 BETA = None
 FEEDBACK_URL = "https://github.com/Ezeki3lRchy/Seraphine/issues?q=is%3Aissue"
 GITHUB_URL = "https://github.com/Ezeki3lRchy/Seraphine"
