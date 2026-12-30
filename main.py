@@ -45,7 +45,7 @@ def _selftest():
                 'PySide6.QtMultimedia', 'PySide6.QtMultimediaWidgets',
                 'app.view.review_player', 'app.lol.recording_transfer',
                 'app.view.jungle_dialog', 'app.view.client_actions_dialogs',
-                'app.lol.recording_lan']
+                'app.lol.recording_lan', 'app.common.exit_diagnostics']
         if platform.IS_MACOS:
             # Foreground app detection is loaded only when Quick messages is enabled.
             from Cocoa import NSWorkspace  # noqa: F401
@@ -128,12 +128,21 @@ if not qasync.QtCore.__name__.startswith('PySide6'):
 
 from qasync import QApplication, QEventLoop
 import asyncio
-from app.common.config import cfg
+from app.common.config import BETA, VERSION, cfg
 from app.common import platform
 from app.common.error_policy import handleLoopException
 
 
 def main():
+    if sys.argv[1:] == ['--review'] or not single_instance.ownsLock():
+        return _run()
+
+    from app.common.exit_diagnostics import watch_session
+    with watch_session(platform.config_dir(), BETA or VERSION) as previous:
+        return _run(previous)
+
+
+def _run(previous=None):
     if cfg.get(cfg.dpiScale) == "Auto":
         QApplication.setHighDpiScaleFactorRoundingPolicy(
             Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
@@ -196,6 +205,8 @@ def main():
             from app.view.main_window import MainWindow
             w = MainWindow()
             w.show()
+            if previous is not None:
+                w.showPreviousExit(previous)
             listener = single_instance.Listener(w)
             w.closing.connect(listener.close)
             eventLoop.run_until_complete(appCloseEvent.wait())

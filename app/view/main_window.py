@@ -8,8 +8,8 @@ import pyperclip
 
 import asyncio
 from qasync import asyncClose, asyncSlot, asyncWrap
-from PySide6.QtCore import Qt, Signal, QSize, QTimer, QRect
-from PySide6.QtGui import QIcon, QImage, QGuiApplication
+from PySide6.QtCore import Qt, Signal, QSize, QTimer, QRect, QUrl
+from PySide6.QtGui import QDesktopServices, QIcon, QImage, QGuiApplication
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QWidget, QHBoxLayout
 
 from app.common.qfluentwidgets import (NavigationItemPosition, InfoBar, InfoBarPosition, Action,
@@ -1279,6 +1279,24 @@ class MainWindow(FluentWindow):
         self.setWindowState(self.windowState() & ~
                             Qt.WindowMinimized | Qt.WindowActive)
         self.showNormal()
+
+    def showPreviousExit(self, session):
+        details = self.tr("Previous session started at %1.").replace('%1', session.started)
+        privacy = self.tr("This summary stays on this device.")
+        bar = InfoBar.warning(
+            self.tr("Seraphine did not exit normally last time"),
+            f"Seraphine {session.version} · {session.platform}\n{details}\n{privacy}",
+            orient=Qt.Vertical, isClosable=True, duration=-1,
+            position=InfoBarPosition.BOTTOM_RIGHT, parent=self,
+        )
+        button = PushButton(self.tr("Open log folder"))
+
+        def openLogs():
+            if not QDesktopServices.openUrl(QUrl.fromLocalFile(logger.directory)):
+                button.setText(self.tr("Could not open the log folder"))
+
+        button.clicked.connect(openLogs)
+        bar.addWidget(button)
 
     def __initListener(self):
         self.processListener.start()
@@ -2560,7 +2578,7 @@ class MainWindow(FluentWindow):
 
         signalBus.terminateListeners.emit()
         logger.error("Abnormal exit", "Crash")
-        sys.exit()
+        sys.exit(1)
 
     def __onCurrentStackedChanged(self, index):
         widget: SmoothScrollArea = self.stackedWidget.view.currentWidget()

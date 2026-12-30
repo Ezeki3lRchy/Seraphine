@@ -33,6 +33,11 @@ def _serverName():
     return "Seraphine-" + hashlib.sha256(folder.encode("utf-8")).hexdigest()[:16]
 
 
+def ownsLock():
+    """A write error in claim() may let us start without exclusive access."""
+    return _lock is not None
+
+
 def claim():
     """True when this process is the Seraphine to run. False when another one runs: its
     window was shown, or the user was told that it does not answer."""

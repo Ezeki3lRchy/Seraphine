@@ -4242,6 +4242,26 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <source>League account</source>
         <translation>LoL 계정</translation>
     </message>
+    <message>
+        <source>Could not open the log folder</source>
+        <translation>로그 폴더를 열 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Open log folder</source>
+        <translation>로그 폴더 열기</translation>
+    </message>
+    <message>
+        <source>Previous session started at %1.</source>
+        <translation>지난번에는 %1에 시작했습니다.</translation>
+    </message>
+    <message>
+        <source>Seraphine did not exit normally last time</source>
+        <translation>지난번에 Seraphine이 정상적으로 종료되지 않았습니다</translation>
+    </message>
+    <message>
+        <source>This summary stays on this device.</source>
+        <translation>이 요약은 이 기기에만 저장됩니다.</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -7312,6 +7332,10 @@ Mac: Apple</translation>
         <source>Automatic stop is no longer available. Check your recording in OBS.</source>
         <translation>자동 중지를 사용할 수 없습니다. OBS에서 녹화 상태를 확인하세요.</translation>
     </message>
+    <message>
+        <source>OBS is still starting the recording. Waiting for confirmation…</source>
+        <translation>OBS에서 녹화를 시작하고 있습니다. 확인을 기다리는 중…</translation>
+    </message>
 </context>
 <context>
     <name>MediaInterface</name>
@@ -8962,10 +8986,6 @@ Mac: Apple</translation>
         <translation>업로드 중… %1%</translation>
     </message>
     <message>
-        <source>Uploads a copy and requests a read-only link for seven days. Anyone with the link and any required password can download it.</source>
-        <translation>사본을 업로드하고 7일간 유효한 읽기 전용 링크를 요청합니다. 링크와 필요한 비밀번호가 있으면 누구나 다운로드할 수 있습니다.</translation>
-    </message>
-    <message>
         <source>Use a trusted private network only. Anyone on the same subnet with the link can download this video over unencrypted HTTP.</source>
         <translation>신뢰할 수 있는 사설 네트워크에서만 사용하세요. 같은 서브넷에서 링크를 가진 사람은 누구나 암호화되지 않은 HTTP로 이 영상을 다운로드할 수 있습니다.</translation>
     </message>
@@ -8976,6 +8996,18 @@ Mac: Apple</translation>
     <message>
         <source>Video to share</source>
         <translation>공유할 영상</translation>
+    </message>
+    <message>
+        <source>Anyone with the link and any required password can download this copy. A seven-day expiry is requested. If interrupted, check files and links in Nextcloud.</source>
+        <translation>링크와 필요한 비밀번호가 있으면 누구나 이 사본을 다운로드할 수 있습니다. 만료 기간은 7일로 요청합니다. 도중에 중단되면 Nextcloud에서 파일과 링크를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Upload cancelled. Check Nextcloud for this file.</source>
+        <translation>업로드를 취소했습니다. Nextcloud에서 이 파일을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Waiting for Nextcloud to confirm the link…</source>
+        <translation>Nextcloud에서 링크를 확인하는 중…</translation>
     </message>
 </context>
 <context>

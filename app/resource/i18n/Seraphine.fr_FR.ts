@@ -4242,6 +4242,26 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <source>League account</source>
         <translation>Compte LoL</translation>
     </message>
+    <message>
+        <source>Could not open the log folder</source>
+        <translation>Impossible d’ouvrir le dossier des journaux</translation>
+    </message>
+    <message>
+        <source>Open log folder</source>
+        <translation>Ouvrir le dossier des journaux</translation>
+    </message>
+    <message>
+        <source>Previous session started at %1.</source>
+        <translation>La session précédente a démarré le %1.</translation>
+    </message>
+    <message>
+        <source>Seraphine did not exit normally last time</source>
+        <translation>Seraphine ne s’est pas fermé normalement la dernière fois</translation>
+    </message>
+    <message>
+        <source>This summary stays on this device.</source>
+        <translation>Ce résumé reste sur cet appareil.</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -7312,6 +7332,10 @@ Mac : Apple</translation>
         <source>Automatic stop is no longer available. Check your recording in OBS.</source>
         <translation>L’arrêt automatique est indisponible. Vérifiez l’enregistrement dans OBS.</translation>
     </message>
+    <message>
+        <source>OBS is still starting the recording. Waiting for confirmation…</source>
+        <translation>OBS démarre encore l’enregistrement. En attente de confirmation…</translation>
+    </message>
 </context>
 <context>
     <name>MediaInterface</name>
@@ -8962,10 +8986,6 @@ Mac : Apple</translation>
         <translation>Envoi en cours… %1 %</translation>
     </message>
     <message>
-        <source>Uploads a copy and requests a read-only link for seven days. Anyone with the link and any required password can download it.</source>
-        <translation>Une copie est envoyée et un lien en lecture seule est demandé pour sept jours. Toute personne ayant le lien et, si nécessaire, le mot de passe peut télécharger la vidéo.</translation>
-    </message>
-    <message>
         <source>Use a trusted private network only. Anyone on the same subnet with the link can download this video over unencrypted HTTP.</source>
         <translation>Utilisez uniquement un réseau privé de confiance. Toute personne sur le même sous-réseau qui possède le lien peut télécharger cette vidéo par HTTP non chiffré.</translation>
     </message>
@@ -8976,6 +8996,18 @@ Mac : Apple</translation>
     <message>
         <source>Video to share</source>
         <translation>Vidéo à partager</translation>
+    </message>
+    <message>
+        <source>Anyone with the link and any required password can download this copy. A seven-day expiry is requested. If interrupted, check files and links in Nextcloud.</source>
+        <translation>Toute personne disposant du lien et du mot de passe éventuel peut télécharger cette copie. Le délai d’expiration demandé est de sept jours. En cas d’interruption, vérifiez les fichiers et les liens dans Nextcloud.</translation>
+    </message>
+    <message>
+        <source>Upload cancelled. Check Nextcloud for this file.</source>
+        <translation>Envoi annulé. Vérifiez la présence de ce fichier dans Nextcloud.</translation>
+    </message>
+    <message>
+        <source>Waiting for Nextcloud to confirm the link…</source>
+        <translation>En attente de la confirmation du lien par Nextcloud…</translation>
     </message>
 </context>
 <context>

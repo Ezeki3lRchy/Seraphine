@@ -4462,6 +4462,26 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <source>League account</source>
         <translation>英雄联盟账号</translation>
     </message>
+    <message>
+        <source>Could not open the log folder</source>
+        <translation>无法打开日志文件夹</translation>
+    </message>
+    <message>
+        <source>Open log folder</source>
+        <translation>打开日志文件夹</translation>
+    </message>
+    <message>
+        <source>Previous session started at %1.</source>
+        <translation>上次启动时间为 %1。</translation>
+    </message>
+    <message>
+        <source>Seraphine did not exit normally last time</source>
+        <translation>Seraphine 上次未正常退出</translation>
+    </message>
+    <message>
+        <source>This summary stays on this device.</source>
+        <translation>这份摘要仅保存在本机。</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -6969,6 +6989,10 @@ Mac：Apple</translation>
     <message>
         <source>Automatic stop is no longer available. Check your recording in OBS.</source>
         <translation>已无法自动停录，请在 OBS 中检查录像状态。</translation>
+    </message>
+    <message>
+        <source>OBS is still starting the recording. Waiting for confirmation…</source>
+        <translation>OBS 仍在启动录制，正在等待确认…</translation>
     </message>
 </context>
 <context>
@@ -10142,10 +10166,6 @@ when they are used by Seraphine, which will cost more time</source>
         <translation>正在上传… %1%</translation>
     </message>
     <message>
-        <source>Uploads a copy and requests a read-only link for seven days. Anyone with the link and any required password can download it.</source>
-        <translation>上传一份副本，并请求创建有效期为七天的只读链接。持有链接和所需密码的人均可下载。</translation>
-    </message>
-    <message>
         <source>Use a trusted private network only. Anyone on the same subnet with the link can download this video over unencrypted HTTP.</source>
         <translation>请仅在可信的私有网络中使用。同一子网内持有链接的人可通过未加密的 HTTP 下载此视频。</translation>
     </message>
@@ -10156,6 +10176,18 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Video to share</source>
         <translation>要分享的视频</translation>
+    </message>
+    <message>
+        <source>Anyone with the link and any required password can download this copy. A seven-day expiry is requested. If interrupted, check files and links in Nextcloud.</source>
+        <translation>持有链接和所需密码的人均可下载这份副本。程序会申请 7 天有效期。如中途中断，请在 Nextcloud 中检查文件和链接。</translation>
+    </message>
+    <message>
+        <source>Upload cancelled. Check Nextcloud for this file.</source>
+        <translation>上传已取消。请在 Nextcloud 中检查这个文件。</translation>
+    </message>
+    <message>
+        <source>Waiting for Nextcloud to confirm the link…</source>
+        <translation>正在等待 Nextcloud 确认链接…</translation>
     </message>
 </context>
 <context>

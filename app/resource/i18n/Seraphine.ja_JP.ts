@@ -4242,6 +4242,26 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <source>League account</source>
         <translation>LoL アカウント</translation>
     </message>
+    <message>
+        <source>Could not open the log folder</source>
+        <translation>ログフォルダーを開けませんでした</translation>
+    </message>
+    <message>
+        <source>Open log folder</source>
+        <translation>ログフォルダーを開く</translation>
+    </message>
+    <message>
+        <source>Previous session started at %1.</source>
+        <translation>前回の起動時刻は %1 です。</translation>
+    </message>
+    <message>
+        <source>Seraphine did not exit normally last time</source>
+        <translation>前回、Seraphine は正常に終了しませんでした</translation>
+    </message>
+    <message>
+        <source>This summary stays on this device.</source>
+        <translation>この概要はこのデバイスにのみ保存されます。</translation>
+    </message>
 </context>
 <context>
     <name>MatchBuildView</name>
@@ -7312,6 +7332,10 @@ Mac：Apple</translation>
         <source>Automatic stop is no longer available. Check your recording in OBS.</source>
         <translation>自動停止ができなくなりました。OBS で録画状況を確認してください。</translation>
     </message>
+    <message>
+        <source>OBS is still starting the recording. Waiting for confirmation…</source>
+        <translation>OBS で録画を開始しています。開始の確認を待っています…</translation>
+    </message>
 </context>
 <context>
     <name>MediaInterface</name>
@@ -8962,10 +8986,6 @@ Mac：Apple</translation>
         <translation>アップロード中… %1%</translation>
     </message>
     <message>
-        <source>Uploads a copy and requests a read-only link for seven days. Anyone with the link and any required password can download it.</source>
-        <translation>コピーをアップロードし、7 日間有効な読み取り専用リンクをリクエストします。リンクと必要なパスワードを知っている人は誰でもダウンロードできます。</translation>
-    </message>
-    <message>
         <source>Use a trusted private network only. Anyone on the same subnet with the link can download this video over unencrypted HTTP.</source>
         <translation>信頼できるプライベートネットワークでのみ使用してください。同じサブネットでリンクを持つ人は、暗号化されていない HTTP 経由で動画をダウンロードできます。</translation>
     </message>
@@ -8976,6 +8996,18 @@ Mac：Apple</translation>
     <message>
         <source>Video to share</source>
         <translation>共有する動画</translation>
+    </message>
+    <message>
+        <source>Anyone with the link and any required password can download this copy. A seven-day expiry is requested. If interrupted, check files and links in Nextcloud.</source>
+        <translation>リンクと必要なパスワードを知っている人は誰でもこのコピーをダウンロードできます。有効期間は 7 日間で申請します。中断した場合は Nextcloud でファイルとリンクを確認してください。</translation>
+    </message>
+    <message>
+        <source>Upload cancelled. Check Nextcloud for this file.</source>
+        <translation>アップロードをキャンセルしました。Nextcloud でこのファイルを確認してください。</translation>
+    </message>
+    <message>
+        <source>Waiting for Nextcloud to confirm the link…</source>
+        <translation>Nextcloud によるリンクの確認を待っています…</translation>
     </message>
 </context>
 <context>
