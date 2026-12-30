@@ -1,0 +1,124 @@
+QFrame#teammateGraph {
+    background: #0b1117;
+    border: 1px solid #25333e;
+    border-radius: 7px;
+}
+
+QFrame#teammateDetails {
+    background: #101820;
+    border-left: 1px solid #25333e;
+    border-top-right-radius: 7px;
+    border-bottom-right-radius: 7px;
+}
+
+#teammateGraph QLabel {
+    background: transparent;
+    color: #a5b8c4;
+    font-size: 12px;
+}
+
+#teammateGraph QLabel#graphPlayer {
+    color: #edf5f8;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+#teammateGraph QLabel#graphPair {
+    color: #edf5f8;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#teammateGraph QLabel#graphEvidence, #teammateGraph QLabel#graphEmpty {
+    color: #c1d2da;
+    font-size: 13px;
+}
+
+#teammateGraph QPushButton, #teammateGraph QComboBox {
+    border: 1px solid #314450;
+    border-radius: 3px;
+    background: #101820;
+    color: #bbccd6;
+    font-size: 13px;
+    padding: 5px 10px;
+    min-height: 19px;
+}
+
+#teammateGraph QPushButton:checked {
+    color: #65e3e5;
+    border-color: #3a757e;
+    background: #142e36;
+}
+
+#teammateGraph QPushButton:hover, #teammateGraph QComboBox:hover {
+    background: #1b343f;
+    color: #e5f7fa;
+}
+
+#teammateGraph QPushButton:disabled, #teammateGraph QComboBox:disabled {
+    color: #81909a;
+    border-color: #23333c;
+}
+
+#teammateGraph QPushButton:focus, #teammateGraph QComboBox:focus, #teammateGraph QTableWidget:focus {
+    border: 1px solid #65e3e5;
+}
+
+#teammateGraph QComboBox QAbstractItemView {
+    color: #e1edf2;
+    background: #101820;
+    selection-background-color: #18404a;
+    selection-color: #76e2e6;
+}
+
+#teammateGraph QTableWidget, #teammateGraph QHeaderView {
+    border: 1px solid transparent;
+    color: #e1edf2;
+    background: #101820;
+    gridline-color: transparent;
+    font-size: 13px;
+    outline: 0;
+}
+
+#teammateGraph QHeaderView::section {
+    background: #101820;
+    padding: 3px 5px;
+    color: #a5b8c4;
+    font-size: 12px;
+    border: none;
+    border-bottom: 1px solid #25333e;
+}
+
+#teammateGraph QTableWidget::item {
+    padding: 1px 6px;
+    border: none;
+}
+
+#teammateGraph QTableWidget::item:hover {
+    background: #1b303b;
+}
+
+#teammateGraph QTableWidget::item:selected {
+    background: #14323a;
+    color: #70e6e9;
+}
+
+#teammateGraph QScrollBar:vertical {
+    width: 7px;
+    background: #101820;
+}
+
+#teammateGraph QScrollBar::handle:vertical {
+    background: #415865;
+    min-height: 18px;
+    border-radius: 3px;
+}
+
+#teammateGraph QScrollBar::add-line:vertical, #teammateGraph QScrollBar::sub-line:vertical {
+    height: 0;
+}
+
+QFrame#graphSeparator {
+    background: #25333e;
+    border: 0;
+}

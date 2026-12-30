@@ -18,10 +18,14 @@ Saved players: a short local list of players the user wants to open again with o
   is stored while the client's server is not known (clientRegion). With no client
   connected, the player's page is looked up on OP.GG in this region.
 - At most MAX_PLAYERS entries.
+- The graph keeps a separate sample for each saved account. The client server
+  distinguishes platforms that have no OP.GG region.
 Data module: no view layer. It reads the connected client's server from the connector.
 """
+import hashlib
 import json
 import os
+from pathlib import Path
 import time
 
 from app.common.platform import config_dir
@@ -96,6 +100,13 @@ def isFull():
     return count() >= MAX_PLAYERS
 
 
+def clientServer():
+    if not connector.hasClientData:
+        return None
+    server = connector.server or connector.clientPlatformId
+    return server.upper() if server else None
+
+
 def clientRegion():
     """
     The region to store on an entry: the OP.GG code of the connected client's server, ''
@@ -103,21 +114,26 @@ def clientRegion():
     a client found without one, the platform id the connector holds. None (store no
     region) when no client is connected and while neither is known
     """
-    if not connector.hasClientData:
-        return None
-    server = connector.server or connector.clientPlatformId
+    server = clientServer()
     if not server:
         return None
     return opgg_source.regionOfServer(server) or ''
 
 
-def _regionToStore(region):
-    """`region` as given, or the connected client's when it is None (None: store nothing)"""
+def _location(region):
+    """Use the connected platform only when the player came from that client."""
     if region is None:
-        return clientRegion()
+        server = clientServer()
+        return {'server': server, 'region': clientRegion()} if server else {}
     if region != '' and region not in opgg_source.LOOKUP_REGIONS:
         raise ValueError("not an OP.GG region")
-    return region
+    return {'region': region}
+
+
+def teammatePath(puuid):
+    """An account ID never supplies a path component directly."""
+    key = hashlib.sha256(puuid.encode('utf-8')).hexdigest()
+    return Path(storePath).with_suffix('.teams') / (key + '.json')
 
 
 def find(puuid):
@@ -149,9 +165,7 @@ def add(puuid, name, icon, rank=None, now=None, region=None):
         'rank': None if rank is None else list(rank),
         'unreachable': False,
     }
-    region = _regionToStore(region)
-    if region is not None:
-        entry['region'] = region
+    entry.update(_location(region))
     data = _load()
     data['players'].insert(0, entry)
     _save(data)
@@ -164,6 +178,7 @@ def remove(puuid):
     players = [entry for entry in data['players'] if entry['puuid'] != puuid]
     if len(players) == len(data['players']):
         return False
+    teammatePath(puuid).unlink(missing_ok=True)
     data['players'] = players
     _save(data)
     return True
@@ -206,9 +221,9 @@ def refresh(puuid, name, icon, rank, region=None):
     new = {'name': name, 'icon': icon, 'unreachable': False}
     if rank is not None:
         new['rank'] = list(rank)
-    region = _regionToStore(region)
-    if region is not None:
-        new['region'] = region
+    new.update(_location(region))
+    if 'region' in new and 'server' not in new and entry.get('region') != new['region']:
+        entry.pop('server', None)
     if all(entry.get(key) == value for key, value in new.items()):
         return False
     entry.update(new)

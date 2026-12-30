@@ -4,6 +4,7 @@ Click a row to open that player's Career page, drag rows to reorder, click the t
 the note, x to remove. The list itself is local and works without the client
 (app/lol/saved_players.py). A row only asks for its player (signalBus.toCareerInterface);
 the main window decides how the player is opened, also when no client is connected.
+Graph is built on first use and reads match history only while that view is open.
 """
 import asyncio
 import os
@@ -15,7 +16,7 @@ from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QLabel, QWidget
 from app.common.logger import logger
 from app.common.qfluentwidgets import (SmoothScrollArea, LineEdit, TransparentToolButton,
                                        TransparentPushButton, IconWidget, FluentIcon,
-                                       ToolTipFilter, ToolTipPosition)
+                                       SegmentedWidget, ToolTipFilter, ToolTipPosition)
 from app.common.signals import signalBus
 from app.common.style_sheet import StyleSheet
 from app.components.career_widgets import timeAgo
@@ -220,12 +221,19 @@ class SavedPlayersInterface(SeraphineInterface):
         super().__init__(parent)
         self.clientConnected = False
         self.iconTasks = []
+        self.graph = None
+        # Unknown phase is distinct from the client's idle phase "None".
+        self.graphBusy = True
 
         self.vBoxLayout = QVBoxLayout(self)
         self.headerLayout = QHBoxLayout()
         self.titleLabel = QLabel(self.tr("Saved players"))
         self.countLabel = QLabel()
         self.filterEdit = LineEdit()
+        self.viewSwitch = SegmentedWidget()
+        self.viewSwitch.addItem('list', self.tr("List"), icon=FluentIcon.MENU)
+        self.viewSwitch.addItem('graph', self.tr("Graph"), icon=FluentIcon.PEOPLE)
+        self.viewSwitch.setCurrentItem('list')
 
         self.scrollArea = SmoothScrollArea()
         self.scrollWidget = QWidget()
@@ -239,8 +247,12 @@ class SavedPlayersInterface(SeraphineInterface):
         self.__initLayout()
 
         self.filterEdit.textChanged.connect(self.rebuild)
+        self.viewSwitch.currentItemChanged.connect(self._showView)
         self.list.orderChanged.connect(saved_players.reorder)
         signalBus.savedPlayersChanged.connect(self.rebuild)
+        signalBus.initialGameStatus.connect(self._phaseChanged)
+        signalBus.gameStatusChanged.connect(self._phaseChanged)
+        signalBus.clientPlatformReady.connect(self._platformReady)
         self.rebuild()
 
     def __initWidget(self):
@@ -270,6 +282,7 @@ class SavedPlayersInterface(SeraphineInterface):
         self.headerLayout.addWidget(self.countLabel, alignment=Qt.AlignBottom)
         self.headerLayout.addStretch(1)
         self.headerLayout.addWidget(self.filterEdit, alignment=Qt.AlignVCenter)
+        self.headerLayout.addWidget(self.viewSwitch, alignment=Qt.AlignVCenter)
 
         self.scrollLayout.setContentsMargins(0, 0, 8, 0)
         self.scrollLayout.setSpacing(0)
@@ -285,13 +298,44 @@ class SavedPlayersInterface(SeraphineInterface):
 
     def setClientConnected(self, connected):
         self.clientConnected = connected
-        if connected:
+        if not connected:
+            self.graphBusy = True
+        if self.graph:
+            self.graph.setAvailability(connected, self.graphBusy)
+        if connected and not self.scrollArea.isHidden():
+            self.__loadMissingIcons()
+
+    def _phaseChanged(self, phase):
+        self.graphBusy = phase not in ('None', 'Lobby', 'EndOfGame')
+        if self.graph:
+            self.graph.setAvailability(self.clientConnected, self.graphBusy)
+
+    def _platformReady(self):
+        if self.clientConnected and self.graph and self.graph.isVisible():
+            self.graph.reload()
+
+    def _showView(self, key):
+        graph = key == 'graph'
+        if graph and self.graph is None:
+            from app.view.teammate_graph_panel import TeammateGraphPanel
+            self.graph = TeammateGraphPanel(self)
+            self.graph.hide()
+            self.graph.setAvailability(self.clientConnected, self.graphBusy)
+            self.vBoxLayout.addWidget(self.graph, 1)
+        self.filterEdit.setVisible(not graph)
+        self.scrollArea.setVisible(not graph)
+        self.hintLabel.setVisible(not graph and bool(self.list.items))
+        if self.graph:
+            self.graph.setVisible(graph)
+        if graph:
+            self.__cancelIconTasks()
+        elif self.isVisible():
             self.__loadMissingIcons()
 
     def showEvent(self, e):
         super().showEvent(e)
         # with a client the icons are loaded when it connects and on every rebuild
-        if not self.clientConnected:
+        if not self.clientConnected and not self.scrollArea.isHidden():
             self.__loadMissingIcons()
 
     def rebuild(self):
@@ -322,9 +366,11 @@ class SavedPlayersInterface(SeraphineInterface):
             self.emptyLabel.setText(self.tr("No saved player matches the filter."))
         self.emptyLabel.setVisible(not shown)
         self.list.setVisible(bool(shown))
-        self.hintLabel.setVisible(bool(shown))
+        self.hintLabel.setVisible(bool(shown) and not self.scrollArea.isHidden())
 
-        if self.clientConnected or self.isVisible():
+        if self.graph and not self.graph.isHidden():
+            self.graph.reload()
+        elif self.clientConnected or self.isVisible():
             self.__loadMissingIcons()
 
     def rows(self):

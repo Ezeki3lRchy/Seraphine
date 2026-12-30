@@ -5723,6 +5723,14 @@ Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et
 <context>
     <name>SavedPlayersInterface</name>
     <message>
+        <source>List</source>
+        <translation>Liste</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>Graphe</translation>
+    </message>
+    <message>
         <source>Saved players</source>
         <translation>Joueurs enregistrés</translation>
     </message>
@@ -6377,6 +6385,173 @@ Le chargement pourra prendre plus de temps.</translation>
     <message>
         <source>Loser</source>
         <translation>Défaite</translation>
+    </message>
+</context>
+<context>
+    <name>TeammateGraphPanel</name>
+    <message>
+        <source>Player %1</source>
+        <translation>Joueur %1</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>Serveur</translation>
+    </message>
+    <message>
+        <source>Saved players</source>
+        <translation>Joueurs enregistrés</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Actualiser</translation>
+    </message>
+    <message>
+        <source>Check the last 20 matches of each saved player on this server.</source>
+        <translation>Consulter les 20 dernières parties de chaque joueur enregistré sur ce serveur.</translation>
+    </message>
+    <message>
+        <source>Matches together</source>
+        <translation>Parties ensemble</translation>
+    </message>
+    <message>
+        <source>Days together</source>
+        <translation>Jours ensemble</translation>
+    </message>
+    <message>
+        <source>Career</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
+        <source>Frequent teammates</source>
+        <translation>Coéquipiers fréquents</translation>
+    </message>
+    <message>
+        <source>Teammate</source>
+        <translation>Coéquipier</translation>
+    </message>
+    <message>
+        <source>Matches</source>
+        <translation>Parties</translation>
+    </message>
+    <message>
+        <source>Days</source>
+        <translation>Jours</translation>
+    </message>
+    <message>
+        <source>Refresh stopped. Showing the matches already loaded.</source>
+        <translation>Actualisation arrêtée. Les parties déjà chargées restent visibles.</translation>
+    </message>
+    <message>
+        <source>Loading saved matches…</source>
+        <translation>Chargement des parties enregistrées…</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Arrêter</translation>
+    </message>
+    <message>
+        <source>Stop loading more matches</source>
+        <translation>Arrêter le chargement des parties</translation>
+    </message>
+    <message>
+        <source>Checking saved players · %1 of %2</source>
+        <translation>Vérification des joueurs · %1 sur %2</translation>
+    </message>
+    <message>
+        <source>Refresh paused during queue, champion select and play.</source>
+        <translation>Actualisation suspendue en file d’attente, en sélection de champion et en partie.</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Hors ligne</translation>
+    </message>
+    <message>
+        <source>Updated %1</source>
+        <translation>Mise à jour le %1</translation>
+    </message>
+    <message>
+        <source>Some histories are incomplete.</source>
+        <translation>Certains historiques sont incomplets.</translation>
+    </message>
+    <message>
+        <source>1 match</source>
+        <translation>1 partie</translation>
+    </message>
+    <message>
+        <source>%1 matches</source>
+        <translation>%1 parties</translation>
+    </message>
+    <message>
+        <source>Save a player on Career or Search to start a graph.</source>
+        <translation>Enregistrez un joueur depuis Profil ou Rechercher pour afficher le graphe.</translation>
+    </message>
+    <message>
+        <source>Connect the League client to load your first matches.</source>
+        <translation>Connectez le client League pour charger les premières parties.</translation>
+    </message>
+    <message>
+        <source>No saved players on this server.</source>
+        <translation>Aucun joueur enregistré sur ce serveur.</translation>
+    </message>
+    <message>
+        <source>Looking for repeat teammates…</source>
+        <translation>Recherche de coéquipiers récurrents…</translation>
+    </message>
+    <message>
+        <source>No usable team records yet. Refresh with the League client connected.</source>
+        <translation>Aucune composition d’équipe disponible. Connectez le client League et actualisez.</translation>
+    </message>
+    <message>
+        <source>No repeat teammates found for this player.</source>
+        <translation>Aucun coéquipier récurrent pour ce joueur.</translation>
+    </message>
+    <message>
+        <source>No pair has played on the same team twice in these matches.</source>
+        <translation>Aucun duo n’a joué deux fois dans la même équipe sur ces parties.</translation>
+    </message>
+    <message>
+        <source>Seen in %1 matches</source>
+        <translation>Présent dans %1 parties</translation>
+    </message>
+    <message>
+        <source>Thicker lines mean more days together</source>
+        <translation>Trait épais = plus de jours ensemble</translation>
+    </message>
+    <message>
+        <source>Thicker lines mean more matches together</source>
+        <translation>Trait épais = plus de parties ensemble</translation>
+    </message>
+    <message>
+        <source>★ Saved   ·   %1   ·   At least 2 matches</source>
+        <translation>★ Enregistré   ·   %1   ·   2 parties minimum</translation>
+    </message>
+    <message>
+        <source>Showing %1 of %2 links</source>
+        <translation>%1 liens sur %2</translation>
+    </message>
+    <message>
+        <source>%1 matches · 1 day</source>
+        <translation>%1 parties · 1 jour</translation>
+    </message>
+    <message>
+        <source>%1 matches · %2 days</source>
+        <translation>%1 parties · %2 jours</translation>
+    </message>
+    <message>
+        <source>%1 also played on their team once.</source>
+        <translation>%1 faisait aussi partie de leur équipe une fois.</translation>
+    </message>
+    <message>
+        <source>%1 also played on their team in %2 matches.</source>
+        <translation>%1 a aussi joué dans leur équipe pendant %2 parties.</translation>
+    </message>
+    <message>
+        <source>Last played together on %1.</source>
+        <translation>Dernière partie ensemble le %1.</translation>
+    </message>
+    <message>
+        <source>%1 and %2 played together in %3 of these %4 matches.</source>
+        <translation>%1 et %2 ont joué ensemble dans %3 de ces %4 parties.</translation>
     </message>
 </context>
 <context>

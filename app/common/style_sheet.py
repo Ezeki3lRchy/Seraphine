@@ -20,6 +20,7 @@ class StyleSheet(StyleSheetBase, Enum):
     JUNGLE_ROUTES = 'jungle_routes'
     CARD_PAGE = 'card_page'
     SAVED_PLAYERS_INTERFACE = 'saved_players_interface'
+    TEAMMATE_GRAPH = 'teammate_graph'
     GAME_SETTINGS_INTERFACE = 'game_settings_interface'
 
     OPGG_TIER_INTERFACE = 'opgg_tier_interface'

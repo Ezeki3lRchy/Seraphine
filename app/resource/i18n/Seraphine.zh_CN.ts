@@ -6436,6 +6436,14 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>SavedPlayersInterface</name>
     <message>
+        <source>List</source>
+        <translation>列表</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>关系图</translation>
+    </message>
+    <message>
         <location filename="../../view/saved_players_interface.py" line="221"/>
         <source>Saved players</source>
         <translation>收藏的玩家</translation>
@@ -7686,6 +7694,173 @@ when they are used by Seraphine, which will cost more time</source>
         <location filename="../../view/search_interface.py" line="310"/>
         <source>Rift Herald / Horde killed</source>
         <translation>击杀峡谷先锋 / 虚空巢虫</translation>
+    </message>
+</context>
+<context>
+    <name>TeammateGraphPanel</name>
+    <message>
+        <source>Player %1</source>
+        <translation>玩家 %1</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>大区</translation>
+    </message>
+    <message>
+        <source>Saved players</source>
+        <translation>收藏的玩家</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <source>Check the last 20 matches of each saved player on this server.</source>
+        <translation>查看本区每位收藏玩家最近 20 局的同队记录。</translation>
+    </message>
+    <message>
+        <source>Matches together</source>
+        <translation>同队局数</translation>
+    </message>
+    <message>
+        <source>Days together</source>
+        <translation>同队天数</translation>
+    </message>
+    <message>
+        <source>Career</source>
+        <translation>生涯</translation>
+    </message>
+    <message>
+        <source>Frequent teammates</source>
+        <translation>常同队的玩家</translation>
+    </message>
+    <message>
+        <source>Teammate</source>
+        <translation>队友</translation>
+    </message>
+    <message>
+        <source>Matches</source>
+        <translation>局数</translation>
+    </message>
+    <message>
+        <source>Days</source>
+        <translation>天数</translation>
+    </message>
+    <message>
+        <source>Refresh stopped. Showing the matches already loaded.</source>
+        <translation>已停止刷新，显示已加载的对局。</translation>
+    </message>
+    <message>
+        <source>Loading saved matches…</source>
+        <translation>正在读取本地对局…</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Stop loading more matches</source>
+        <translation>停止加载对局</translation>
+    </message>
+    <message>
+        <source>Checking saved players · %1 of %2</source>
+        <translation>正在查看收藏玩家的战绩 · %1 / %2</translation>
+    </message>
+    <message>
+        <source>Refresh paused during queue, champion select and play.</source>
+        <translation>排队、选人和游戏期间暂停刷新。</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>离线</translation>
+    </message>
+    <message>
+        <source>Updated %1</source>
+        <translation>更新于 %1</translation>
+    </message>
+    <message>
+        <source>Some histories are incomplete.</source>
+        <translation>部分玩家的战绩不完整。</translation>
+    </message>
+    <message>
+        <source>1 match</source>
+        <translation>1 局</translation>
+    </message>
+    <message>
+        <source>%1 matches</source>
+        <translation>共 %1 局</translation>
+    </message>
+    <message>
+        <source>Save a player on Career or Search to start a graph.</source>
+        <translation>在生涯或战绩查询页收藏玩家后，即可查看关系图。</translation>
+    </message>
+    <message>
+        <source>Connect the League client to load your first matches.</source>
+        <translation>请连接英雄联盟客户端，首次加载对局。</translation>
+    </message>
+    <message>
+        <source>No saved players on this server.</source>
+        <translation>这个大区没有收藏的玩家。</translation>
+    </message>
+    <message>
+        <source>Looking for repeat teammates…</source>
+        <translation>正在查找多次同队的玩家…</translation>
+    </message>
+    <message>
+        <source>No usable team records yet. Refresh with the League client connected.</source>
+        <translation>暂时没有可用的同队记录，请连接英雄联盟客户端后刷新。</translation>
+    </message>
+    <message>
+        <source>No repeat teammates found for this player.</source>
+        <translation>这些对局中没有和这位玩家同队两次以上的队友。</translation>
+    </message>
+    <message>
+        <source>No pair has played on the same team twice in these matches.</source>
+        <translation>这些对局中没有两次或更多次同队的玩家组合。</translation>
+    </message>
+    <message>
+        <source>Seen in %1 matches</source>
+        <translation>在 %1 局中出现</translation>
+    </message>
+    <message>
+        <source>Thicker lines mean more days together</source>
+        <translation>线越粗，同队天数越多</translation>
+    </message>
+    <message>
+        <source>Thicker lines mean more matches together</source>
+        <translation>线越粗，同队局数越多</translation>
+    </message>
+    <message>
+        <source>★ Saved   ·   %1   ·   At least 2 matches</source>
+        <translation>★ 已收藏   ·   %1   ·   至少同队 2 局</translation>
+    </message>
+    <message>
+        <source>Showing %1 of %2 links</source>
+        <translation>显示 %1 / %2 条连线</translation>
+    </message>
+    <message>
+        <source>%1 matches · 1 day</source>
+        <translation>%1 局 · 1 天</translation>
+    </message>
+    <message>
+        <source>%1 matches · %2 days</source>
+        <translation>%1 局 · %2 天</translation>
+    </message>
+    <message>
+        <source>%1 also played on their team once.</source>
+        <translation>其中 1 局，%1 也在同一队。</translation>
+    </message>
+    <message>
+        <source>%1 also played on their team in %2 matches.</source>
+        <translation>其中 %2 局，%1 也在同一队。</translation>
+    </message>
+    <message>
+        <source>Last played together on %1.</source>
+        <translation>最近一次同队是 %1。</translation>
+    </message>
+    <message>
+        <source>%1 and %2 played together in %3 of these %4 matches.</source>
+        <translation>这 %4 局中，%1 和 %2 同队 %3 局。</translation>
     </message>
 </context>
 <context>

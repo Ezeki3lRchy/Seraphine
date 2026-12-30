@@ -1425,6 +1425,7 @@ class MainWindow(FluentWindow):
         folder, status = await asyncio.gather(connector.getInstallFolder(),
                                               connector.getGameStatus(fallback=None))
         if self._gameStatusSeq == statusSeq:
+            signalBus.initialGameStatus.emit(status)
             self.__syncUpdaterGameStatus('None' if status is None else status)
 
         self.__setLolInstallFolder(folder)

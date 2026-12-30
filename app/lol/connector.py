@@ -1288,6 +1288,7 @@ class LolClientConnector(QObject):
             # the client session ended while the request ran: its answer is not kept
             return None
         self.clientPlatformId = platformId
+        signalBus.clientPlatformReady.emit()
         return platformId
 
     async def getSGPtokenQuietly(self, fresh=False):

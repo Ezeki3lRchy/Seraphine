@@ -5723,6 +5723,14 @@ You start every timer yourself; nothing is detected. Times are approximate: they
 <context>
     <name>SavedPlayersInterface</name>
     <message>
+        <source>List</source>
+        <translation>リスト</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>関係図</translation>
+    </message>
+    <message>
         <source>Saved players</source>
         <translation>保存したプレイヤー</translation>
     </message>
@@ -6377,6 +6385,173 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Loser</source>
         <translation>敗北</translation>
+    </message>
+</context>
+<context>
+    <name>TeammateGraphPanel</name>
+    <message>
+        <source>Player %1</source>
+        <translation>プレイヤー %1</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>サーバー</translation>
+    </message>
+    <message>
+        <source>Saved players</source>
+        <translation>保存したプレイヤー</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>Check the last 20 matches of each saved player on this server.</source>
+        <translation>このサーバーに保存した各プレイヤーの直近20試合を確認します。</translation>
+    </message>
+    <message>
+        <source>Matches together</source>
+        <translation>共闘試合数</translation>
+    </message>
+    <message>
+        <source>Days together</source>
+        <translation>共闘日数</translation>
+    </message>
+    <message>
+        <source>Career</source>
+        <translation>戦績</translation>
+    </message>
+    <message>
+        <source>Frequent teammates</source>
+        <translation>よく組む味方</translation>
+    </message>
+    <message>
+        <source>Teammate</source>
+        <translation>味方</translation>
+    </message>
+    <message>
+        <source>Matches</source>
+        <translation>試合数</translation>
+    </message>
+    <message>
+        <source>Days</source>
+        <translation>日数</translation>
+    </message>
+    <message>
+        <source>Refresh stopped. Showing the matches already loaded.</source>
+        <translation>更新を停止しました。読み込み済みの試合を表示しています。</translation>
+    </message>
+    <message>
+        <source>Loading saved matches…</source>
+        <translation>保存済みの試合を読み込み中…</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Stop loading more matches</source>
+        <translation>試合の読み込みを停止</translation>
+    </message>
+    <message>
+        <source>Checking saved players · %1 of %2</source>
+        <translation>保存したプレイヤーの戦績を確認中 · %1 / %2</translation>
+    </message>
+    <message>
+        <source>Refresh paused during queue, champion select and play.</source>
+        <translation>マッチング中、チャンピオン選択中、試合中は更新を停止します。</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>オフライン</translation>
+    </message>
+    <message>
+        <source>Updated %1</source>
+        <translation>更新日時 %1</translation>
+    </message>
+    <message>
+        <source>Some histories are incomplete.</source>
+        <translation>一部の戦績が取得できませんでした。</translation>
+    </message>
+    <message>
+        <source>1 match</source>
+        <translation>1試合</translation>
+    </message>
+    <message>
+        <source>%1 matches</source>
+        <translation>%1試合</translation>
+    </message>
+    <message>
+        <source>Save a player on Career or Search to start a graph.</source>
+        <translation>戦績または検索画面でプレイヤーを保存すると、関係図を表示できます。</translation>
+    </message>
+    <message>
+        <source>Connect the League client to load your first matches.</source>
+        <translation>初回はリーグクライアントに接続して試合を読み込んでください。</translation>
+    </message>
+    <message>
+        <source>No saved players on this server.</source>
+        <translation>このサーバーに保存したプレイヤーはいません。</translation>
+    </message>
+    <message>
+        <source>Looking for repeat teammates…</source>
+        <translation>同じチームで繰り返しプレイした味方を検索中…</translation>
+    </message>
+    <message>
+        <source>No usable team records yet. Refresh with the League client connected.</source>
+        <translation>チームの記録がありません。リーグクライアントに接続して更新してください。</translation>
+    </message>
+    <message>
+        <source>No repeat teammates found for this player.</source>
+        <translation>このプレイヤーと2回以上同じチームになった味方はいません。</translation>
+    </message>
+    <message>
+        <source>No pair has played on the same team twice in these matches.</source>
+        <translation>この戦績に2回以上同じチームになった組み合わせはありません。</translation>
+    </message>
+    <message>
+        <source>Seen in %1 matches</source>
+        <translation>%1試合に参加</translation>
+    </message>
+    <message>
+        <source>Thicker lines mean more days together</source>
+        <translation>線が太いほど同じチームでプレイした日数が多い</translation>
+    </message>
+    <message>
+        <source>Thicker lines mean more matches together</source>
+        <translation>線が太いほど同じチームでプレイした試合数が多い</translation>
+    </message>
+    <message>
+        <source>★ Saved   ·   %1   ·   At least 2 matches</source>
+        <translation>★ 保存済み   ·   %1   ·   2試合以上</translation>
+    </message>
+    <message>
+        <source>Showing %1 of %2 links</source>
+        <translation>%2本中%1本の線を表示</translation>
+    </message>
+    <message>
+        <source>%1 matches · 1 day</source>
+        <translation>%1試合 · 1日</translation>
+    </message>
+    <message>
+        <source>%1 matches · %2 days</source>
+        <translation>%1試合 · %2日</translation>
+    </message>
+    <message>
+        <source>%1 also played on their team once.</source>
+        <translation>そのうち1試合で%1も同じチームでした。</translation>
+    </message>
+    <message>
+        <source>%1 also played on their team in %2 matches.</source>
+        <translation>そのうち%2試合で%1も同じチームでした。</translation>
+    </message>
+    <message>
+        <source>Last played together on %1.</source>
+        <translation>最後に同じチームになった日付は%1です。</translation>
+    </message>
+    <message>
+        <source>%1 and %2 played together in %3 of these %4 matches.</source>
+        <translation>この%4試合のうち、%1と%2は%3試合で同じチームでした。</translation>
     </message>
 </context>
 <context>

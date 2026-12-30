@@ -445,6 +445,15 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
 - **Saved players**: click the star next to a player's name on the Career or Search page to save them; the **Saved players** page in the sidebar lists them (up to 100) with their last-seen rank and a short note of your own, and a click opens that player's Career page without typing their Riot ID.
   Drag rows to reorder, filter by name or note.
   The list is stored on this computer only (`saved_players.json` next to `config.json`) and stays readable with the client closed; a player whose region is known then opens from OP.GG, any other player needs the client, and a player the current client cannot load (another server, or a deleted account) keeps their last known name.
+- **Saved players → Graph** shows who played on the same team in at least two distinct matches, including teammates you have not saved.
+  Open the graph with the League client connected to check the last 20 matches per saved player on that server.
+  It skips Arena, bot games, custom games and remakes.
+  Switch between **Matches together** and **Days together** (local dates), select a player to see all their repeat teammates, or select a line to see the pair's shared matches and other teammates in those games.
+  The graph shows up to 12 players and 16 links at a time and does not assume that teammates queued together.
+  **Refresh** checks again, and **Stop** or leaving the graph stops loading.
+  Checks pause during matchmaking, champion select and play.
+  Each player's recent team rosters, names, IDs and match dates stay on this computer in `saved_players.teams` next to the list so you can reopen the graph offline.
+  Removing a saved player deletes their own sample, although they can still appear in another saved player's matches.
 - **Peak LP**: the Solo/Duo and Flex rank cards in Career show LP beside this season's peak, such as "Grandmaster 812 LP".
   The LP comes from OP.GG, because the League client gives only the name of the peak rank.
   If the player is at that rank now with more LP than OP.GG's number, the card shows the current LP.
