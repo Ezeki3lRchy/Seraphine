@@ -1,6 +1,7 @@
 """Review a video locally, then choose whether and where to share it."""
 import asyncio
 from pathlib import Path
+import re
 from threading import Event
 
 from PySide6.QtCore import QMimeData, Qt, QTimer, QUrl
@@ -9,6 +10,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QHBoxLayout, 
                                QStackedWidget, QVBoxLayout, QWidget)
 import shiboken6
 
+from app.common.logger import logger
 from app.common.qfluentwidgets import (BodyLabel, CheckBox, ComboBox, FluentIcon, LineEdit,
                                        PrimaryPushButton, PushButton, SubtitleLabel, isDarkTheme)
 from app.common.share_qr import qr_matrix
@@ -77,7 +79,7 @@ class ShareDialog(QDialog):
         self._jobs = jobs
         self._task = self._picker = self._lan = self._account = self._link = None
         self._cancel = Event()
-        self._closed = False
+        self._closed = self._committing = False
         self._remote = ''
         self._expiry = QTimer(self)
         self._expiry.setSingleShot(True)
@@ -156,7 +158,8 @@ class ShareDialog(QDialog):
                 edit.setEchoMode(QLineEdit.Password)
             layout.addWidget(edit)
         layout.addWidget(_description(self.tr(
-            "Uploads a copy and requests a read-only link for seven days. Anyone with the link and any required password can download it.")))
+            "Anyone with the link and any required password can download this copy. "
+            "A seven-day expiry is requested. If interrupted, check files and links in Nextcloud.")))
         self.publish = _button(self.tr("Upload and create link"), self._publish, primary=True)
         layout.addWidget(self.publish)
 
@@ -288,27 +291,43 @@ class ShareDialog(QDialog):
             self.status.setText(self.tr("Enter a valid HTTPS server URL, user ID and app password."))
             return
         access = self.access.text()
+        self._remote = ''
 
         def progress(sent, size):
-            if self._alive():
+            if self._alive() and not self._committing:
                 self.status.setText(self.tr("Uploading… %1%").replace('%1', str(sent * 100 // size)))
 
         async def upload():
             video = await self._video()
-            self._link = await account.publish(video, link_password=access, progress=progress,
-                                               prepared=lambda name: setattr(self, '_remote', name))
-            if self._alive():
-                self.password.clear()
-                self.access.clear()
-                self._account = account
-                self._show_link(self._link.url, self.tr(
-                    "Expiry requested for %1. Closing keeps the link active. Manage %2 in Nextcloud."
-                ).replace('%1', self._link.expires.isoformat()).replace('%2', self._link.filename))
+            link = await account.publish(video, link_password=access, progress=progress,
+                                         prepared=lambda name: setattr(self, '_remote', name),
+                                         creating=self._wait_for_link)
+            if not self._alive():
+                # A game, account change or shutdown interrupted the dialog.
+                # Never surface the previous user's URL in the new profile.
+                await account.revoke(link)
+                return
+            self.password.clear()
+            self.access.clear()
+            self._account, self._link = account, link
+            self._show_link(link.url, self.tr(
+                "Expiry requested for %1. Closing keeps the link active. Manage %2 in Nextcloud."
+            ).replace('%1', link.expires.isoformat()).replace('%2', link.filename))
 
         self._run(upload, self.tr("Preparing upload…"))
 
+    def _wait_for_link(self):
+        if not self._alive() or self._task.cancelling():
+            raise asyncio.CancelledError
+        self._committing = True
+        self.closeButton.setEnabled(False)
+        self.closeButton.setText(self.tr("Close"))
+        self.status.setText(self.tr("Waiting for Nextcloud to confirm the link…") + ' ' + self._remote)
+
     def _revoke(self):
         async def revoke():
+            self._wait_for_link()
+            self.status.setText(self.tr("Revoking link…"))
             await self._account.revoke(self._link)
             if self._alive():
                 self._account = self._link = None
@@ -376,6 +395,12 @@ class ShareDialog(QDialog):
     def _alive(self):
         return not self._closed and shiboken6.isValid(self)
 
+    def _unconfirmed_link(self):
+        # Never expose the previous profile's link or log a server response.
+        # Only the random filename from Nextcloud.publish can be used for recovery.
+        if self._committing and re.fullmatch(r'Seraphine-[0-9a-f]{24}\.[a-z0-9]{2,4}', self._remote):
+            logger.error(f"Check files and links in Nextcloud for {self._remote}", "Media")
+
     def _run(self, operation, message=''):
         if self._task or not self._alive():
             return
@@ -388,6 +413,9 @@ class ShareDialog(QDialog):
             error = ''
             try:
                 await operation()
+            except asyncio.CancelledError:
+                self._unconfirmed_link()
+                raise
             except FileExistsError:
                 if self._alive():
                     error = self.tr("That file already exists. Choose a new name.")
@@ -399,12 +427,18 @@ class ShareDialog(QDialog):
                     error = self.tr("Could not confirm the change. Check permissions, files and links in Nextcloud.")
                     if self._remote:
                         error += ' ' + self._remote
+                else:
+                    self._unconfirmed_link()
             except Exception:
                 if self._alive():
                     error = self.tr("Could not share. Check the original file, saved range and selected destination.")
+                else:
+                    self._unconfirmed_link()
             finally:
                 self._task = None
+                self._committing = False
                 if self._alive():
+                    self.closeButton.setEnabled(True)
                     self.pages.setEnabled(True)
                     self.back.setEnabled(True)
                     self.closeButton.setText(self.tr("Close"))
@@ -420,6 +454,20 @@ class ShareDialog(QDialog):
         return job
 
     def done(self, result):
+        if self._closed or self._committing:
+            return
+        if self._task and self._remote and self.pages.currentWidget() is self.network:
+            self._task.cancel()
+            self.password.clear()
+            self.access.clear()
+            self.status.setText(self.tr("Upload cancelled. Check Nextcloud for this file.") + ' ' + self._remote)
+            return
+        self._finish(result)
+
+    def invalidate(self):
+        self._finish(QDialog.Rejected)
+
+    def _finish(self, result):
         if self._closed:
             return
         self._closed = True
@@ -427,7 +475,7 @@ class ShareDialog(QDialog):
         self._expiry.stop()
         if self._picker:
             self._picker.reject()
-        if self._task:
+        if self._task and not self._committing:
             self._task.cancel()
         if self._lan:
             self._track(self._lan.close())

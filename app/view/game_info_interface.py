@@ -573,7 +573,7 @@ class TeamColumnsView(QFrame):
                 else:
                     label = self.tr("Enemy %1") if self._enemy else self.tr("Ally %1")
                     alias = label.replace("%1", str(index))
-            column.header.setStreamAlias(alias)
+            column.setStreamAlias(alias)
 
     def updateOrder(self, order):
         if not all(i in self.items for i in order):
@@ -666,6 +666,14 @@ class PlayerColumn(QFrame):
         self.header.updateChampion(championId, icon, aramInfo)
         if self.jungleSamples is not None:
             self.setJungleSamples(self.jungleSamples)
+
+    def setStreamAlias(self, alias):
+        self.header.setStreamAlias(alias)
+        # An open report and its cached title must follow the same privacy setting.
+        name = self.header.nameWithTag()
+        if self.jungleSection.samples is not None and self.jungleSection.player != name:
+            self.jungleSection.dismiss()
+            self.jungleSection.player = name
 
     def hideJungle(self):
         self.jungleKey = self.jungleSamples = None

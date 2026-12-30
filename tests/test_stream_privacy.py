@@ -103,6 +103,30 @@ class StreamPrivacyTest(LayoutTestCase):
         self.assertEqual(navigation.count(), 1)
         self.assertEqual(navigation.at(0), [original['puuid']])
 
+    def test_privacy_covers_open_and_reopened_player_reports(self):
+        from tests.test_jungle_routes import history
+
+        page = gi.GameInfoInterface()
+        self.show(page, 640)
+        page.updateEnemySummoners(team(dict(player(2), name="RealName", tagLine="HIDDEN", championId=64)))
+        column = page.enemyView.items[2]
+        samples = history()
+        column.setJungleSamples(samples)
+        card = column.jungleSection
+        self.addCleanup(card.dismiss)
+        card.showRoutes()
+        self.assertIn("RealName#HIDDEN", card.dialog.windowTitle())
+
+        for private, name in [(True, "Enemy 1"), (False, "RealName#HIDDEN")]:
+            self.setPrivate(private)
+            self.assertIsNone(card.dialog)
+            self.assertIs(card.samples, samples)
+            card.showRoutes()
+            self.assertEqual(card.dialog.windowTitle(), f"Jungle routes · {name}")
+            dialog = card.dialog
+            page.enemyView._syncStreamPrivacy(private)
+            self.assertIs(card.dialog, dialog)
+
     def test_private_mode_applies_to_late_cards_and_preserves_champion_icons(self):
         self.setPrivate(True)
         page = gi.GameInfoInterface()

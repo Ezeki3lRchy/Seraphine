@@ -184,7 +184,7 @@ class MediaInterface(SeraphineInterface):
                 self.reload()
         if self._gaming:
             if isinstance(self.dialog, ShareDialog):
-                self.dialog.reject()
+                self.dialog.invalidate()
             self._stopLookup()
             # A clip can still be in the disk queue or waiting on the decoder.
             self._playRevision += 1
@@ -228,9 +228,9 @@ class MediaInterface(SeraphineInterface):
             self.reload()
 
     def hideEvent(self, event):
-        if isinstance(self.dialog, RetentionDialog):
+        if isinstance(self.dialog, (RetentionDialog, ShareDialog)):
             self.dialog.invalidate()
-        elif isinstance(self.dialog, (RemovalDialog, ShareDialog)):
+        elif isinstance(self.dialog, RemovalDialog):
             self.dialog.reject()
         if self.player:
             self.player.suspend()
@@ -246,7 +246,7 @@ class MediaInterface(SeraphineInterface):
     def _invalidate(self):
         self._reel.clear()
         if self.dialog is not None:
-            if isinstance(self.dialog, RetentionDialog):
+            if isinstance(self.dialog, (RetentionDialog, ShareDialog)):
                 self.dialog.invalidate()
             else:
                 self.dialog.reject()

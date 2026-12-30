@@ -134,7 +134,7 @@ class _Share:
                 await response.prepare(request)
                 remaining = 0 if request.method == 'HEAD' else end - start
                 while remaining:
-                    block = await _disk(stream.read, min(remaining, _BLOCK))
+                    block = await _disk(video.read_block, stream, min(remaining, _BLOCK))
                     if not block or self._closing:
                         raise OSError('Download stopped')
                     await response.write(block)

@@ -119,6 +119,23 @@ class DownloadTest(unittest.IsolatedAsyncioTestCase):
         async with self.client.head(b.url) as reply:
             self.assertEqual(reply.status, 200)
 
+    async def test_modified_block_is_discarded_before_network_write(self):
+        share = await self.share()
+        read = Video.read_block
+        seen = []
+
+        def change(video, stream, size):
+            seen.append(stream.tell())
+            with video.path.open('ab') as editor:
+                editor.write(b'edited')
+            return read(video, stream, size)
+
+        with patch.object(Video, 'read_block', change):
+            with self.assertRaises((aiohttp.ClientPayloadError, aiohttp.ClientConnectionError)):
+                async with self.client.get(share.url) as response:
+                    await response.read()
+        self.assertEqual(seen, [0])
+
     async def test_link_expires_even_without_a_qt_window(self):
         with patch.object(lan, '_LIFETIME', .15):
             share = await self.share()

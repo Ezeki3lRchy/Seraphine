@@ -1,4 +1,5 @@
 """Opt-in uploads to the player's own Nextcloud. Credentials live only in the open dialog."""
+import asyncio
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 import json
@@ -13,6 +14,7 @@ from .recordings import _disk
 
 _SHARES = '/ocs/v2.php/apps/files_sharing/api/v1/shares'
 _RESPONSE_LIMIT = 256 * 1024
+_LINK_TIMEOUT = 30
 
 
 class CloudError(RuntimeError):
@@ -74,7 +76,7 @@ class Nextcloud:
                 raise CloudError
             return ocs.get('data')
 
-    async def publish(self, video, *, link_password, progress, prepared):
+    async def publish(self, video, *, link_password, progress, prepared, creating=None):
         """Upload under a fresh neutral name. Only share a verified, newly created file."""
         try:
             size = await _disk(video.verify)
@@ -89,7 +91,7 @@ class Nextcloud:
                     async def blocks():
                         nonlocal sent
                         while sent < size:
-                            block = await _disk(stream.read, min(1024 * 1024, size - sent))
+                            block = await _disk(video.read_block, stream, min(1024 * 1024, size - sent))
                             if not block:
                                 raise CloudError
                             sent += len(block)
@@ -104,7 +106,12 @@ class Nextcloud:
                 form = {'path': '/' + filename, 'shareType': '3', 'permissions': '1', 'expireDate': expires.isoformat()}
                 if link_password:
                     form['password'] = link_password
-                data = await self._share(session, 'POST', '', form)
+                # Once sent, the request may take effect even if the connection
+                # drops. Do not present cancellation as a way to revoke a link.
+                if creating is not None:
+                    creating()
+                async with asyncio.timeout(_LINK_TIMEOUT):
+                    data = await self._share(session, 'POST', '', form)
                 public = data['url']
                 link_id = str(data['id'])
                 addr = _https(public)
@@ -121,7 +128,7 @@ class Nextcloud:
         if not re.fullmatch('[1-9][0-9]{0,18}', link.share_id):
             raise ValueError('Invalid link ID')
         try:
-            async with self._session() as session:
+            async with self._session() as session, asyncio.timeout(_LINK_TIMEOUT):
                 await self._share(session, 'DELETE', '/' + link.share_id)
         except Exception:
             raise CloudError from None

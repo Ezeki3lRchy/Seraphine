@@ -96,6 +96,15 @@ class LocalShareTests(ReviewFixture):
         self.assertFalse(list(self.root.glob('.seraphine-*')))
         self.assertEqual(self.library.review(self.game).notes, (self.note,))
 
+    def test_recheck_an_open_descriptor_after_reading_before_sending_any_changed_bytes(self):
+        video = replace(self.selection, note=None).ready()
+        with video.open() as stream:
+            self.assertEqual(video.read_block(stream, 3), b'ori')
+            with video.path.open('ab') as editor:
+                editor.write(b'edited')
+            with self.assertRaises(ValueError):
+                video.read_block(stream, 3)
+
     def test_linked_file_cannot_be_read_for_upload(self):
         original = replace(self.selection, note=None).ready()
         try:
@@ -222,6 +231,20 @@ class CloudShareTests(ReviewFixture):
             cloud.data[key] = value
             with self.assertRaises(CloudError):
                 self.publish(cloud)
+
+    def test_changed_block_never_reaches_cloud_or_creates_a_share(self):
+        cloud = Cloud()
+        read = type(self.video).read_block
+
+        def change(video, stream, size):
+            with video.path.open('ab') as editor:
+                editor.write(b'edited')
+            return read(video, stream, size)
+
+        with patch.object(type(self.video), 'read_block', change), self.assertRaises(CloudError):
+            self.publish(cloud)
+        self.assertEqual([call[0] for call in cloud.calls], ['PUT'])
+        self.assertEqual(cloud.reply.received, b'')
 
     def test_stale_source_stops_before_creating_a_session(self):
         self.video.path.write_bytes(b'replaced')

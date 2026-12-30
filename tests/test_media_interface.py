@@ -1290,6 +1290,140 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(dialog.url.text(), '')
             self.assertIs(dialog.pages.currentWidget(), dialog.local)
 
+    async def _cloud_upload(self):
+        self.add()
+        player = await self.open_one()
+        player.share.click()
+        dialog = self.view.dialog
+        dialog.cloud.click()
+        dialog.server.setText('https://cloud.invalid')
+        dialog.user.setText('test')
+        dialog.password.setText('private')
+        dialog.publish.click()
+        return dialog
+
+    async def test_wait_for_created_link_even_if_close_or_escape_is_pressed(self):
+        from app.lol.recording_cloud import Nextcloud
+        from tests.test_recording_share import Cloud
+
+        entered, finish = asyncio.Event(), asyncio.Event()
+        cloud = Cloud()
+
+        async def request(account, session, method, suffix, data=None):
+            self.assertEqual(method, 'POST')
+            entered.set()
+            await finish.wait()
+            return cloud.data
+
+        with patch.object(Nextcloud, '_session', return_value=cloud), patch.object(Nextcloud, '_share', request):
+            dialog = await self._cloud_upload()
+            await asyncio.wait_for(entered.wait(), 5)
+            try:
+                self.assertFalse(dialog.closeButton.isEnabled())
+                dialog.reject()
+                dialog.close()
+                self.assertIs(self.view.dialog, dialog)
+                self.assertTrue(dialog.isVisible())
+            finally:
+                finish.set()
+                await self.drain()
+            self.assertEqual(dialog.url.text(), cloud.data['url'])
+            self.assertTrue(dialog.closeButton.isEnabled())
+            self.assertTrue(dialog.revoke.isVisible())
+
+    async def test_profile_change_discards_the_dialog_and_revokes_only_the_late_link(self):
+        from app.lol.recording_cloud import Nextcloud
+        from tests.test_recording_share import Cloud
+
+        entered, finish = asyncio.Event(), asyncio.Event()
+        cloud = Cloud()
+        requests = []
+
+        async def request(account, session, method, suffix, data=None):
+            requests.append((method, suffix))
+            if method == 'POST':
+                entered.set()
+                await finish.wait()
+                return cloud.data
+
+        with patch.object(Nextcloud, '_session', return_value=cloud), patch.object(Nextcloud, '_share', request):
+            await self._cloud_upload()
+            await asyncio.wait_for(entered.wait(), 5)
+            try:
+                signalBus.recordingOwnerChanged.emit({'puuid': 'other'})
+                self.assertIsNone(self.view.dialog)
+            finally:
+                finish.set()
+                await self.drain()
+            self.assertEqual(requests, [('POST', ''), ('DELETE', '/428')])
+
+    async def test_lost_reply_after_profile_change_logs_only_the_random_remote_filename(self):
+        from app.lol.recording_cloud import CloudError, Nextcloud
+        from app.view import review_share
+        from tests.test_recording_share import Cloud
+
+        entered, finish = asyncio.Event(), asyncio.Event()
+        remote = []
+
+        async def request(account, session, method, suffix, data=None):
+            remote.append(data['path'].removeprefix('/'))
+            entered.set()
+            await finish.wait()
+            raise CloudError('private server information')
+
+        with patch.object(Nextcloud, '_session', return_value=Cloud()), patch.object(Nextcloud, '_share', request), \
+                patch.object(review_share.logger, 'error') as log:
+            await self._cloud_upload()
+            await asyncio.wait_for(entered.wait(), 5)
+            try:
+                signalBus.recordingOwnerChanged.emit({'puuid': 'other'})
+                self.assertIsNone(self.view.dialog)
+            finally:
+                finish.set()
+                await self.drain()
+            self.assertRegex(remote[0], r'^Seraphine-[0-9a-f]{24}\.[a-z0-9]{2,4}$')
+            log.assert_called_once_with(f"Check files and links in Nextcloud for {remote[0]}", "Media")
+
+    async def test_lost_create_reply_exposes_only_the_remote_filename_for_recovery(self):
+        from app.lol import recording_cloud
+        from tests.test_recording_share import Cloud
+
+        async def request(*_args, **_kwargs):
+            await asyncio.Event().wait()
+
+        with patch.object(recording_cloud.Nextcloud, '_session', return_value=Cloud()), \
+                patch.object(recording_cloud.Nextcloud, '_share', request), \
+                patch.object(recording_cloud, '_LINK_TIMEOUT', 0.05):
+            dialog = await self._cloud_upload()
+            await self.drain()
+            self.assertTrue(dialog.closeButton.isEnabled())
+            self.assertEqual(dialog.url.text(), '')
+            self.assertRegex(dialog.status.text(), r'Seraphine-[0-9a-f]{24}\.')
+            self.assertNotIn('private', dialog.status.text())
+            self.assertNotIn('https://', dialog.status.text())
+
+    async def test_cancel_during_upload_shows_the_remote_filename_without_creating_a_link(self):
+        from app.lol.recording_cloud import Nextcloud
+
+        entered = asyncio.Event()
+
+        async def slow_upload(*_args, **kwargs):
+            kwargs['prepared']('Seraphine-check.mp4')
+            entered.set()
+            await asyncio.Event().wait()
+
+        with patch.object(Nextcloud, 'publish', slow_upload):
+            dialog = await self._cloud_upload()
+            await asyncio.wait_for(entered.wait(), 5)
+            dialog.closeButton.click()
+            await self.drain()
+            self.assertIs(self.view.dialog, dialog)
+            self.assertIn('Seraphine-check.mp4', dialog.status.text())
+            self.assertEqual(dialog.password.text(), '')
+            self.assertEqual(dialog.url.text(), '')
+            dialog.reject()
+            self.assertIsNone(self.view.dialog)
+
     async def test_share_cancelled_on_profile_change_cannot_publish_a_late_link(self):
         from app.view import review_share
 

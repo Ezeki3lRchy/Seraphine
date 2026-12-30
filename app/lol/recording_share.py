@@ -33,9 +33,20 @@ class Video:
     def open(self):
         self.verify()
         with self.path.open('rb') as stream:
-            if _identity(os.fstat(stream.fileno())) != self.stamp:
-                raise ValueError("Video replaced")
+            self._check_open_file(stream)
             yield stream
+
+    def _check_open_file(self, stream):
+        info = os.fstat(stream.fileno())
+        if info.st_nlink != 1 or _identity(info) != self.stamp:
+            raise ValueError("Video changed during transfer")
+
+    def read_block(self, stream, size):
+        # A video editor can rewrite an already-open file. Discard a changed
+        # block before returning its bytes to either network transport.
+        data = stream.read(size)
+        self._check_open_file(stream)
+        return data
 
 
 def ffmpeg_path():

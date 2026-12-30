@@ -44,7 +44,11 @@ def _selftest():
                 'qfluentwidgets.components.widgets.scroll_bar',
                 'PySide6.QtMultimedia', 'PySide6.QtMultimediaWidgets',
                 'app.view.review_player', 'app.lol.recording_transfer',
-                'app.view.jungle_dialog']
+                'app.view.jungle_dialog', 'app.view.client_actions_dialogs',
+                'app.lol.recording_lan']
+        if platform.IS_MACOS:
+            # Foreground app detection is loaded only when Quick messages is enabled.
+            from Cocoa import NSWorkspace  # noqa: F401
         if platform.IS_WINDOWS:
             lazy += ['py7zr', 'app.common.update_archive', 'win32api', 'win32gui', 'win32con', 'win32crypt', 'win32process',
                      'pywintypes', 'winreg']
