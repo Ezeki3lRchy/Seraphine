@@ -74,6 +74,8 @@ on:
 
 concurrency:
   group: release
+  # A newer manual Mac release must not displace a pending Windows build.
+  queue: max
   cancel-in-progress: false
 
 permissions:
