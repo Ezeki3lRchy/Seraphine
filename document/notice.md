@@ -6,6 +6,11 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.54
+- In **Game Information → Enemy** or **Ally**, click the jungler’s **Jungle routes** card to explore their recent games. Filter by side, champion and estimated opening camp, then select an area or a game number.
+- **By game** shows the first 14 minutes of position samples, kills and assists. Dashed lines connect consecutive samples. Gaps and returns to base break the line. An uncertain starting camp stays unknown.
+- **Objectives** shows when the jungler’s team first took a dragon, Void Grub, Rift Herald or Baron in the first 30 minutes of each game. Select an event through 14:00 to return to that game’s map. The report uses completed games and does not track live enemy positions.
+
 ### v1.4.53
 - **Auto-record matches** now skips Practice Tool. You can still record practice sessions manually in OBS.
   If the client cannot confirm the game mode, Seraphine waits and lets you know.
