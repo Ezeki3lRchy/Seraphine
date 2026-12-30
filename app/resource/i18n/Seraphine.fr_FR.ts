@@ -6699,6 +6699,10 @@ Mac : Apple</translation>
         <translation>L’outil d’entraînement est exclu. L’enregistrement s’arrête 5 secondes après la partie. Après un arrêt manuel, il ne reprend pas automatiquement pendant cette partie.</translation>
     </message>
     <message>
+        <source>Game mode unknown. Waiting to auto-record. You can start recording manually in OBS.</source>
+        <translation>Mode de jeu inconnu. L’enregistrement automatique est en attente. Vous pouvez lancer l’enregistrement dans OBS.</translation>
+    </message>
+    <message>
         <source>OBS is not connected. Check the server and password.</source>
         <translation>OBS n’est pas connecté. Vérifiez le serveur et le mot de passe.</translation>
     </message>

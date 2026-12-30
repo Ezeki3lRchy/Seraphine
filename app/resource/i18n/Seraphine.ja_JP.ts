@@ -6699,6 +6699,10 @@ Mac：Apple</translation>
         <translation>プラクティスツールでは自動録画しません。試合終了の 5 秒後に停止します。手動で停止した場合、その試合中は自動で再開しません。</translation>
     </message>
     <message>
+        <source>Game mode unknown. Waiting to auto-record. You can start recording manually in OBS.</source>
+        <translation>ゲームモードを確認できないため、自動録画は待機中です。OBS で手動録画を開始できます。</translation>
+    </message>
+    <message>
         <source>OBS is not connected. Check the server and password.</source>
         <translation>OBS に接続されていません。サーバーとパスワードを確認してください。</translation>
     </message>

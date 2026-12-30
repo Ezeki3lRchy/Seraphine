@@ -386,6 +386,29 @@ class AutoRecordingTest(RecordingFixture):
             read.assert_awaited_once_with()
         self.assertEqual(self.requests.count('StartRecord'), 1)
 
+    async def test_failed_or_inconclusive_mode_check_waits_for_explicit_evidence(self):
+        await self._connect()
+        for game_id, answer in ((121, None), (122, {'gameData': {'gameId': 122}})):
+            ambiguous = session(game_id)
+            ambiguous['gameData']['queue'] = {'id': 0}
+            self.service.context('GameStart', ambiguous)
+            with patch.object(rec.connector, 'getGameflowSessionQuietly', return_value=answer) as read:
+                self.service.context('InProgress', None)
+                await self.service._probe
+                self.service.context('InProgress', ambiguous)
+                await self._quiet()
+                read.assert_awaited_once_with()
+            self.assertEqual(self.states.qsize(), 1)
+            await self._expect('autoModeUnknown')
+            if game_id == 121:
+                self.service.context('InProgress', dict(ambiguous, map={'gameMode': 'PRACTICETOOL'}))
+                await self._quiet()
+                self._lobby()
+            else:
+                self.service.context('InProgress', dict(ambiguous, map={'gameMode': 'CLASSIC'}))
+                await self._start()
+        self.assertEqual(self.requests, ['GetRecordStatus', 'GetRecordStatus', 'StartRecord'])
+
     async def test_unbound_practice_survives_a_connection_gap_but_not_a_ranked_queue(self):
         await self._connect()
         early = {'gameData': {'queue': {'id': 3140}}}
@@ -429,7 +452,7 @@ class AutoRecordingTest(RecordingFixture):
 
     async def test_early_incomplete_roster_gets_one_automatic_refresh(self):
         await self._connect()
-        self.service.context('GameStart', {'gameData': {'gameId': 121, 'teamOne': []}})
+        self.service.context('GameStart', {'gameData': {'gameId': 121, 'teamOne': [], 'queue': {'id': 420}}})
         with patch.object(rec.connector, 'getGameflowSessionQuietly', new=AsyncMock(return_value=session())) as retry:
             self.service.context('InProgress', None)
             await self._start()
@@ -440,7 +463,9 @@ class AutoRecordingTest(RecordingFixture):
     async def test_game_id_missing_at_load_can_be_confirmed_in_game(self):
         await self._connect()
         self.service.context('GameStart', {'gameData': {}})
-        with patch.object(rec.connector, 'getGameflowSessionQuietly', new=AsyncMock(return_value=session())) as retry:
+        aram = session()
+        aram['gameData']['queue'] = {'id': 450}
+        with patch.object(rec.connector, 'getGameflowSessionQuietly', return_value=aram) as retry:
             self.service.context('InProgress', None)
             await self._start()
             self.service.context('InProgress', None)

@@ -162,7 +162,7 @@ class RecordingService:
         if self._tasks and self.timeline.phase in _READY:
             self._wake.set()
 
-    def _remember_game(self, session, expected, *, refreshed=False):
+    def _remember_game(self, session, expected):
         # The mode and the roster can arrive separately. Retain a confirmed
         # Practice Tool ID through reconnects, even if a later snapshot omits the mode.
         practice = practice_tool(session)
@@ -171,7 +171,7 @@ class RecordingService:
         if practice and expected is not None:
             self._practice_match = expected
         self._practice_without_id = practice is True and expected is None
-        if refreshed or practice is not None or expected == self._practice_match:
+        if practice is not None or expected == self._practice_match:
             self._awaiting_mode = False
         elif expected != self._candidate:
             self._awaiting_mode = True
@@ -269,7 +269,7 @@ class RecordingService:
             match = identify(session, player)
             found = match or candidate(session, player)
             if found and (found == expected or (expected is None and self._early_unknown and self._auto)):
-                self._remember_game(session, found, refreshed=True)
+                self._remember_game(session, found)
                 self._early_unknown = False
                 if match:
                     self.timeline.game('InProgress', match)
@@ -279,6 +279,12 @@ class RecordingService:
         finally:
             if self._probe is asyncio.current_task():
                 self._probe = None
+                # Never treat a timeout or another ID-only answer as permission
+                # to record. A later gameflow snapshot can still resolve the mode.
+                if (self._auto and self._awaiting_mode and self.timeline.match
+                        and self.timeline.started is None and self.timeline.phase == 'InProgress'
+                        and self.timeline.match != self._auto.handled):
+                    self.notify('autoModeUnknown', '')
 
     def configure(self, password=''):
         self._cancel(reconfigure=True)

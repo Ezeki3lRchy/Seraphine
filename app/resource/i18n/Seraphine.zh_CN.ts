@@ -6545,6 +6545,10 @@ Mac：Apple</translation>
         <translation>训练模式不自动录制。对局结束 5 秒后自动停录。手动停止后，本局不会再次自动开录。</translation>
     </message>
     <message>
+        <source>Game mode unknown. Waiting to auto-record. You can start recording manually in OBS.</source>
+        <translation>暂时无法确认对局模式，自动录制正在等待。你可以在 OBS 中手动开录。</translation>
+    </message>
+    <message>
         <source>OBS is not connected. Check the server and password.</source>
         <translation>未连接 OBS，请检查 WebSocket 服务和密码。</translation>
     </message>

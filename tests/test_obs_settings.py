@@ -175,7 +175,7 @@ class ObsSettingsTest(unittest.TestCase):
         with patch('app.view.obs_settings.signalBus', bus), patch('app.view.obs_settings.InfoBar.warning') as warning:
             card = ObsSettingsCard()
             self.addCleanup(card.deleteLater)
-            for state in ('autoUnavailable', 'autoStartFailed', 'autoStopFailed', 'autoDetached'):
+            for state in ('autoUnavailable', 'autoModeUnknown', 'autoStartFailed', 'autoStopFailed', 'autoDetached'):
                 warning.reset_mock()
                 bus.obsStatusChanged.emit(state, '')
                 warning.assert_called_once()
