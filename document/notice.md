@@ -6,6 +6,20 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.56
+- **Career → Advanced filters** combines results, roles and champions and lets you exclude matches.
+  In a match timeline, choose **Review kills** for participants, location and damage when recorded.
+- **Automation** can swap to a preferred ARAM bench champion.
+  **Quick messages** copies a preset to the clipboard for you to paste and send.
+  **Client tools** adds reward review, friend management and streamer privacy.
+- **Media library** can export a selected range with FFmpeg, share a video on trusted Wi-Fi or publish a link through your own Nextcloud.
+  Optional storage cleanup previews eligible automatic recordings and moves the oldest to Trash first.
+- **OBS** now waits up to 30 seconds for a confirmed slow start while the recording still belongs to this match.
+  Check OBS manually if the connection drops or the recording cannot be identified.
+- After an unexpected exit, the next normal launch shows the previous start time, version and platform once.
+  You can open the local log folder or dismiss the notice.
+  No logs or memory dumps are sent.
+
 ### v1.4.55
 - Open **Saved players → Graph** to see who played on the same team in at least two matches.
   Select a player or a link and compare **Matches together** with **Days together**.

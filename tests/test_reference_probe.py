@@ -82,7 +82,7 @@ class ReferenceProbeTest(unittest.TestCase):
             ('Outplayed', OUTPLAYED_HOME, 'Release notes'),
             ('CommunityDragon', DRAGON_HOME, 'Asset data'),
         ))
-        self.put('app/common/error_policy.py', 'sys.excepthook = report\n')
+        self.put('app/common/exit_diagnostics.py', 'def watch_session(): pass\n')
 
     def put(self, relative, content):
         path = self.root / relative
@@ -144,7 +144,7 @@ class ReferenceProbeTest(unittest.TestCase):
         self.assertEqual(topic['id'], 'REF-diagnostics')
         self.assertEqual(topic['local'], 'Related code found')
         self.assertIn('technical-review.md#ref-diagnostics', self.read('roadmap.md'))
-        self.assertIn('app/common/error_policy.py', self.read('technical-review.md'))
+        self.assertIn('app/common/exit_diagnostics.py', self.read('technical-review.md'))
         self.assertIn('**Acceptance**', self.read('technical-review.md'))
         previous_history = sorted((self.folder / 'history').glob('*.md'))
         first_pending = self.state()

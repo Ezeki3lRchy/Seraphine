@@ -319,6 +319,9 @@ When enabled, Seraphine starts recording once it confirms that you are playing, 
 It skips Practice Tool, champion select, spectator sessions and replays.
 If the client has not reported the mode, Seraphine checks once in game and alerts you if the mode is still unclear.
 It keeps recording through a game reconnect and requests a stop five seconds after the match ends.
+If OBS accepts the request and reports that it is starting but has not confirmed recording after five seconds, Seraphine shows a waiting message.
+It waits up to 30 seconds from acceptance while the connection and match still agree.
+If confirmation times out or the recording can no longer be identified, check OBS and stop it manually if needed.
 
 Your hotkeys still work.
 You can still record a Practice Tool session manually in OBS.
@@ -421,6 +424,8 @@ Anyone on that subnet with the link can download it, so use a trusted network an
 Uploading creates a separate file and requests a read-only link with a seven-day expiry and an optional password, subject to server policy.
 Revoking the link leaves the remote file in your account.
 If an upload is interrupted or you close the window, check the server for remaining files and links.
+During link creation or revocation, wait for Nextcloud to reply before closing.
+If a profile change or shutdown interrupts confirmation, check the local log for the generated filename and use it to find the file in Nextcloud.
 The QR code is generated locally.
 
 ### Limit storage used by OBS recordings
@@ -543,6 +548,17 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
   It downloads item, rune, spell and champion data and their icons from CommunityDragon.
   It saves the remembered account (name, tag, region and player id) and the last lookup region in `config.json`, and copies of the game data in the `static` folder next to it.
   **Settings → General → Delete cache** removes those copies.
+
+## After an unexpected exit
+
+If the last session ended without a clean shutdown, the next normal launch of the same version shows a one-time notice.
+It lists the version, platform and **previous start time** in UTC.
+A forced quit or power loss can leave the same trace, so the notice does not identify a cause.
+**Open log folder** opens the local logs for inspection.
+Dismiss the notice with ×.
+The session file in the configuration folder contains only these three fields and is removed on a clean exit.
+This check never reads or uploads logs and collects no memory dump.
+Offline review, version checks and self-tests leave the session file alone.
 
 ## FAQ 🧐
 
