@@ -85,6 +85,7 @@ class QuickMessages(QObject):
         self._panel = None
         self._submit = submit or chat.request_chat
         self._lastSample = None
+        self._gamePid = None
         self._spectator = False
         self._panelReady = False
         self._submitting = False
@@ -137,6 +138,7 @@ class QuickMessages(QObject):
                 or (self.game_id and game_id and self.game_id != game_id)):
             self.game = None
             self._lastSample = None
+            self._gamePid = None
             self._spectator = False
             self.cycle.reset()
             self.game_id = None
@@ -201,8 +203,14 @@ class QuickMessages(QObject):
         self._registered = self._failed = None
 
     def _updateShortcut(self):
-        self._panelStatus()
         current_pid = self._front() if self._ready() else None
+        if current_pid is not None:
+            # An Alt+Tab does not replace the game. A new process must prove
+            # participation again, even if gameflow stayed in InProgress.
+            if self._gamePid is not None and self._gamePid != current_pid:
+                self._lastSample = None
+            self._gamePid = current_pid
+        self._panelStatus()
         if current_pid is None:
             self._unregister()
             self._hideFeedback()

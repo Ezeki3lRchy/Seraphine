@@ -141,6 +141,26 @@ class OneClickChatTest(unittest.TestCase):
         self.assertIsNone(self.messages._panel)
         self.submit.assert_not_called()
 
+    def test_a_replacement_game_process_needs_its_own_live_player_sample(self):
+        self.openPanel()
+        self.foreground.return_value = None
+        self.messages._updateShortcut()
+        self.foreground.return_value = 42
+        self.messages._updateShortcut()
+        self.press()
+        self.assertTrue(self.messages._panel.rows[0].isEnabled())
+        self.foreground.return_value = 43
+        self.messages._updateShortcut()
+        self.press()
+        replacement = self.messages._panel
+        self.assertTrue(replacement.isVisible())
+        self.assertFalse(replacement.rows[0].isEnabled())
+        replacement.selected.emit(0)
+        self.submit.assert_not_called()
+        signalBus.livePlayerSampled.emit(True)
+        QTest.mouseClick(replacement.rows[0], Qt.LeftButton)
+        self.submit.assert_called_once_with(43, '先撤')
+
     def test_discard_pending_shortcut_and_hide_panel_on_privacy_or_new_game(self):
         p = self.openPanel()
         self.register.call_args.args[1]()
