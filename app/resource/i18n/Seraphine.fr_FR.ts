@@ -4737,12 +4737,12 @@ Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et
         <translation>Chat en jeu</translation>
     </message>
     <message>
-        <source>Preview presets or custom lines for game chat.</source>
-        <translation>Prévisualisez des messages prédéfinis ou personnalisés pour le chat.</translation>
-    </message>
-    <message>
         <source>Quick messages</source>
         <translation>Messages rapides</translation>
+    </message>
+    <message>
+        <source>Copy messages or open the one-click chat panel in a match.</source>
+        <translation>En partie, copiez un message ou ouvrez le panneau de chat en un clic.</translation>
     </message>
 </context>
 <context>
@@ -8665,6 +8665,81 @@ Mac : Apple</translation>
         <source>Write one message per line.</source>
         <translation>Saisissez un message par ligne.</translation>
     </message>
+    <message>
+        <source>Fall back. Do not chase.</source>
+        <translation>Repliez-vous, ne poursuivez pas.</translation>
+    </message>
+    <message>
+        <source>Group for dragon.</source>
+        <translation>Regroupons-nous au dragon.</translation>
+    </message>
+    <message>
+        <source>I will set up vision.</source>
+        <translation>Je pose des balises.</translation>
+    </message>
+    <message>
+        <source>Nice try. Next fight!</source>
+        <translation>Bien tenté, on se reprend au prochain combat !</translation>
+    </message>
+    <message>
+        <source>One message per line. One click every 5 seconds.</source>
+        <translation>Un message par ligne. Un clic toutes les 5 secondes.</translation>
+    </message>
+    <message>
+        <source>One-click chat (experimental)</source>
+        <translation>Chat en un clic (expérimental)</translation>
+    </message>
+    <message>
+        <source>Panel shortcut</source>
+        <translation>Raccourci du panneau</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Aperçu</translation>
+    </message>
+    <message>
+        <source>Preview only. Nothing will be sent.</source>
+        <translation>Aperçu seulement. Aucun envoi.</translation>
+    </message>
+    <message>
+        <source>Preview panel</source>
+        <translation>Aperçu du panneau</translation>
+    </message>
+    <message>
+        <source>Push this wave, then recall.</source>
+        <translation>Poussons cette vague puis rentrons à la base.</translation>
+    </message>
+    <message>
+        <source>Shortcut action</source>
+        <translation>Action du raccourci</translation>
+    </message>
+    <message>
+        <source>System shortcuts are unavailable here. You can still preview the panel.</source>
+        <translation>Les raccourcis système sont indisponibles. L’aperçu reste accessible.</translation>
+    </message>
+    <message>
+        <source>Use the shortcut to toggle the panel. Click a line to send it to the current channel. Close chat first to avoid sending a draft. Do not switch windows during input. The game may block or restrict simulated input.</source>
+        <translation>Le raccourci ouvre ou ferme le panneau. Cliquez pour envoyer une phrase au canal actif. Fermez le chat au préalable pour éviter d’envoyer un brouillon. Ne changez pas de fenêtre pendant la saisie. Le jeu peut bloquer ou limiter la saisie simulée.</translation>
+    </message>
+    <message>
+        <source>Wait for me.</source>
+        <translation>Attendez-moi.</translation>
+    </message>
+</context>
+<context>
+    <name>QuickMessagePanel</name>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>One-click chat</source>
+        <translation>Chat en un clic</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Aperçu</translation>
+    </message>
 </context>
 <context>
     <name>QuickMessages</name>
@@ -8699,6 +8774,30 @@ Mac : Apple</translation>
     <message>
         <source>Shortcut unavailable. Choose another key in Quick messages.</source>
         <translation>Raccourci indisponible. Choisissez une autre touche dans « Messages rapides ».</translation>
+    </message>
+    <message>
+        <source>Check game chat. Wait 5 seconds.</source>
+        <translation>Vérifiez le chat. Patientez 5 s.</translation>
+    </message>
+    <message>
+        <source>Close game chat before clicking a line.</source>
+        <translation>Fermez le chat avant de cliquer.</translation>
+    </message>
+    <message>
+        <source>Input blocked. Check game chat.</source>
+        <translation>Saisie bloquée. Vérifiez le chat.</translation>
+    </message>
+    <message>
+        <source>Release the shortcut keys first.</source>
+        <translation>Relâchez les touches du raccourci.</translation>
+    </message>
+    <message>
+        <source>Wait for the cooldown.</source>
+        <translation>Patientez avant de réessayer.</translation>
+    </message>
+    <message>
+        <source>macOS Accessibility permission is required.</source>
+        <translation>Autorisez l’accessibilité sur macOS.</translation>
     </message>
 </context>
 <context>

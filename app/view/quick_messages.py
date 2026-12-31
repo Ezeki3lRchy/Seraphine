@@ -1,12 +1,14 @@
-"""Preview and copy chat lines using the current match's local game data."""
+"""Copy match information or explicitly select a saved line in an opt-in chat panel."""
 from dataclasses import dataclass
 import sys
+import time
 
 from PySide6.QtCore import QObject, QTimer, Qt, Signal
 from PySide6.QtGui import QCursor, QGuiApplication
 from PySide6.QtWidgets import QDialog, QFormLayout, QHBoxLayout, QLabel, QVBoxLayout
 
 from app.common import quick_message_hotkey as hotkey
+from app.common import quick_message_input as chat
 from app.common.config import cfg
 from app.common.qfluentwidgets import (BodyLabel, CheckBox, ComboBox, FluentStyleSheet, FluentSystemColor,
                                        PlainTextEdit, PrimaryPushButton, PushButton, StrongBodyLabel,
@@ -14,6 +16,7 @@ from app.common.qfluentwidgets import (BodyLabel, CheckBox, ComboBox, FluentStyl
                                        themeColor)
 from app.common.signals import signalBus
 from app.components.design_tokens import contrastWithWhite, palette, pillColor
+from app.components.quick_message_panel import QuickMessagePanel
 from app.lol.quick_messages import (Game, MessageCycle, PLAYING, PRESETS, ROLES, SIDES,
                                     custom_lines)
 
@@ -27,6 +30,13 @@ class Preferences:
     side: str = 'enemy'
     role: str = 'JUNGLE'
     text: str = ''
+    oneClick: bool = False
+
+    def customLines(self):
+        lines = custom_lines(self.text)
+        if self.oneClick and not all(map(chat.valid_line, lines)):
+            raise ValueError("Invalid one-click message")
+        return lines
 
     @classmethod
     def read(cls, value):
@@ -40,7 +50,7 @@ class Preferences:
         return cls(source.get('enabled') is True, choice('key', hotkey.KEYS, cls.key),
                    choice('modifier', hotkey.MODIFIERS, cls.modifier), choice('preset', PRESETS, cls.preset),
                    choice('side', SIDES, cls.side), choice('role', ROLES, cls.role),
-                   text if isinstance(text, str) else '')
+                   text if isinstance(text, str) else '', source.get('oneClick') is True)
 
 
 def _put(index, options, select, labels):
@@ -52,7 +62,7 @@ def _put(index, options, select, labels):
 class QuickMessages(QObject):
     changed = Signal()
 
-    def __init__(self, window, *, clipboard=None, foreground=None, registrar=None):
+    def __init__(self, window, *, clipboard=None, foreground=None, registrar=None, submit=None):
         super().__init__(window)
         self.window = window
         self.preferences = Preferences.read(cfg.get(cfg.quickMessages))
@@ -71,6 +81,14 @@ class QuickMessages(QObject):
         self._closed = False
         self._dialog = None
         self._toast = None
+        self._panel = None
+        self._submit = submit or chat.request_chat
+        self._lastSample = None
+        self._cooldown = QTimer(self)
+        self._cooldown.setSingleShot(True)
+        self._cooldown.setTimerType(Qt.PreciseTimer)
+        self._cooldown.setInterval(5000)
+        self._cooldown.timeout.connect(self._panelStatus)
 
         self._watch = QTimer(self)
         self._watch.setInterval(350)
@@ -87,6 +105,7 @@ class QuickMessages(QObject):
 
     def close(self):
         self._closed = True
+        self._cooldown.stop()
         self._watch.stop()
         self._unregister()
         self._hideFeedback()
@@ -111,6 +130,8 @@ class QuickMessages(QObject):
 
     def setPhase(self, phase, session):
         active = phase in PLAYING
+        if phase != 'InProgress' or self.phase != phase:
+            self._lastSample = None
         details = session.get('gameData') if isinstance(session, dict) else None
         game_id = details.get('gameId') if isinstance(details, dict) else None
         if (not active or self.phase not in PLAYING or (phase == 'GameStart' and self.phase == 'InProgress')
@@ -133,6 +154,7 @@ class QuickMessages(QObject):
         if game is None and self.game is not None:
             self._hideFeedback()
         self.game = game
+        self._lastSample = time.monotonic() if self.phase == 'InProgress' and game is not None else None
         self._updateWatch()
         self.changed.emit()
 
@@ -140,7 +162,12 @@ class QuickMessages(QObject):
         return not self._closed and self.phase in PLAYING and self.game is not None and bool(self.lines())
 
     def _ready(self):
-        return self.preferences.enabled and self._canCopy()
+        if not self.preferences.enabled or not self._canCopy():
+            return False
+        # A one-click submission also needs a recent sample from active play.
+        # The existing live poller normally publishes every three seconds.
+        return not self.preferences.oneClick or (
+            self.phase == 'InProgress' and self._lastSample is not None and time.monotonic() - self._lastSample < 12)
 
     def _updateWatch(self):
         if self._ready():
@@ -152,6 +179,7 @@ class QuickMessages(QObject):
             self._unregister()
 
     def _unregister(self):
+        self._closePanel()
         if self._registered is not None:
             self._handler.close()
             self._epoch += 1
@@ -185,11 +213,69 @@ class QuickMessages(QObject):
         if (pid is None or pid != self._registered or epoch != self._epoch
                 or pid != self._front() or not self._ready()):
             return
+        if self.preferences.oneClick:
+            if self._dialog is None:
+                self._togglePanel()
+            return
         copied = self.copyNext()
         if copied is not None:
             self._feedback(self.copiedText(copied))
         else:
             self._feedback(self.tr("All lines copied. Restart the sequence in Quick messages."))
+
+    def _closePanel(self):
+        if self._panel is not None:
+            panel, self._panel = self._panel, None
+            panel.hide()
+            panel.deleteLater()
+
+    def _togglePanel(self):
+        if self._panel is not None and self._panel.isVisible():
+            self._panel.hide()
+            return
+        if self._panel is None:
+            self._panel = QuickMessagePanel(self.lines())
+            self._panel.selected.connect(self._selectLine)
+        self._panelStatus()
+        self._panel.present()
+
+    def _panelStatus(self):
+        if self._panel is None:
+            return
+        if self._cooldown.isActive():
+            self._panel.setStatus(self.tr("Wait for the cooldown."), busy=True)
+        else:
+            self._panel.setStatus(self.tr("Close game chat before clicking a line."))
+
+    def _selectLine(self, index):
+        panel = self._panel
+        if (panel is None or self.sender() is not panel or not panel.isVisible()
+                or self._cooldown.isActive() or self._dialog is not None):
+            return
+        pid = self._registered
+        if (pid is None or not self.preferences.oneClick or not self._ready()
+                or pid != self._front()):
+            self._unregister()
+            return
+        lines = self.lines()
+        if not 0 <= index < len(lines):
+            return
+        # Never queue missed clicks. A short/partial native write may already
+        # have affected chat, so failures also consume the cooldown.
+        self._cooldown.start()
+        outcome = self._submit(pid, lines[index])
+        if self._panel is not panel:
+            return
+        if outcome == chat.Result.MODIFIERS:
+            self._cooldown.stop()
+            panel.setStatus(self.tr("Release the shortcut keys first."))
+        elif outcome == chat.Result.PERMISSION:
+            self._cooldown.stop()
+            panel.setStatus(self.tr("macOS Accessibility permission is required."))
+        elif outcome == chat.Result.REQUESTED:
+            panel.setStatus(self.tr("Check game chat. Wait 5 seconds."), busy=True)
+        else:
+            panel.setStatus(self.tr("Input blocked. Check game chat."), busy=True)
 
     def copiedText(self, copied):
         position, length = copied
@@ -221,11 +307,11 @@ class QuickMessages(QObject):
 
     def lines(self, preferences=None):
         prefs = preferences or self.preferences
-        if prefs.preset == 'custom':
+        if prefs.oneClick or prefs.preset == 'custom':
             if self.stream:
                 return ()
             try:
-                return custom_lines(prefs.text)
+                return prefs.customLines()
             except ValueError:
                 return ()
         if prefs.preset == 'objective':
@@ -252,7 +338,7 @@ class QuickMessages(QObject):
                  .replace('%2', target.champion)),)
 
     def copyNext(self):
-        if not self._canCopy():
+        if self.preferences.oneClick or not self._canCopy():
             return None
         copied = self.cycle.copy(self.lines(), self._clipboard.setText)
         if copied is not None:
@@ -266,6 +352,7 @@ class QuickMessages(QObject):
     def edit(self):
         if self._closed:
             return
+        self._closePanel()
         if self._dialog is not None:
             self._dialog.raise_()
             return
@@ -282,6 +369,7 @@ class QuickMessageDialog(QDialog):
     def __init__(self, messages, parent):
         super().__init__(parent)
         self.messages = messages
+        self._previewPanel = None
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.setWindowFlag(Qt.WindowContextHelpButtonHint, False)
         self.setWindowTitle(self.tr("Quick messages"))
@@ -293,11 +381,10 @@ class QuickMessageDialog(QDialog):
         layout.setContentsMargins(24, 20, 24, 20)
         layout.setSpacing(12)
         layout.addWidget(SubtitleLabel(self.windowTitle()))
-        info = BodyLabel(self.tr("Press the shortcut with League in front to copy one line. "
-                                 "Open the desired game chat, paste the line, and press Enter to send it."))
-        info.setWordWrap(True)
-        info.setTextColor(palette(False)['muted'], palette(True)['muted'])
-        layout.addWidget(info)
+        self.info = BodyLabel()
+        self.info.setWordWrap(True)
+        self.info.setTextColor(palette(False)['muted'], palette(True)['muted'])
+        layout.addWidget(self.info)
 
         p = messages.preferences
         form = QFormLayout()
@@ -306,6 +393,11 @@ class QuickMessageDialog(QDialog):
                  'CheckBox:focus { border-color: %s; }')
         setCustomStyleSheet(self.enable, focus % '#126dad', focus % '#7acbff')
         self.enable.setChecked(p.enabled)
+        self._otherEnabled = False
+        self.action = ComboBox()
+        _put(self.action, ('copy', 'panel'), 'panel' if p.oneClick else 'copy',
+             {'copy': self.tr("Copy next"), 'panel': self.tr("One-click chat (experimental)")})
+        self._row(form, self.tr("Shortcut action"), self.action)
         form.addRow(self.enable)
         self.preset = ComboBox()
         _put(self.preset, PRESETS, p.preset, {
@@ -313,9 +405,7 @@ class QuickMessageDialog(QDialog):
             'score': self.tr("Team kill score"), 'items': self.tr("Team item value"),
             'player': self.tr("Player by position"), 'custom': self.tr("Custom lines"),
         })
-        message = BodyLabel(self.tr("Message"))
-        message.setBuddy(self.preset)
-        form.addRow(message, self.preset)
+        self.messageLabel = self._row(form, self.tr("Message"), self.preset)
         self.side, self.role = ComboBox(), ComboBox()
         _put(self.side, SIDES, p.side, {'ally': self.tr("Ally"), 'enemy': self.tr("Opponent")})
         _put(self.role, ROLES, p.role, {
@@ -335,20 +425,24 @@ class QuickMessageDialog(QDialog):
         keys = QHBoxLayout()
         keys.addWidget(self.modifier)
         keys.addWidget(self.key)
-        shortcut = BodyLabel(self.tr("Copy shortcut"))
-        shortcut.setBuddy(self.modifier)
-        form.addRow(shortcut, keys)
+        self.shortcut = BodyLabel()
+        self.shortcut.setBuddy(self.modifier)
+        form.addRow(self.shortcut, keys)
+        # Multi-line guidance can otherwise compress the combo boxes below
+        # the text and arrow's painted height when switching action.
+        for combo in (self.action, self.preset, self.side, self.role, self.modifier, self.key):
+            combo.setMinimumHeight(32)
         layout.addLayout(form)
 
         self.editor = PlainTextEdit()
         self.editor.setPlaceholderText(self.tr("Write one message per line."))
         self.editor.setAccessibleName(self.tr("Custom lines"))
         self.editor.setPlainText('' if messages.stream else p.text)
-        self.editor.setMaximumHeight(112)
         layout.addWidget(self.editor)
 
         self.preview = StrongBodyLabel()
         self.preview.setTextFormat(Qt.PlainText)
+        self.preview.setMinimumWidth(0)
         self.preview.setWordWrap(True)
         self.preview.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
         self.preview.setAccessibleName(self.tr("Next message preview"))
@@ -366,8 +460,11 @@ class QuickMessageDialog(QDialog):
         self.restart.clicked.connect(messages.resetCycle)
         self.copy = PushButton(self.tr("Copy next"))
         self.copy.clicked.connect(self._copy)
+        self.tryPanel = PushButton(self.tr("Preview panel"))
+        self.tryPanel.clicked.connect(self._tryPanel)
         actions.addWidget(self.restart)
         actions.addWidget(self.copy)
+        actions.addWidget(self.tryPanel)
         actions.addStretch(1)
         cancel = PushButton(self.tr("Cancel"))
         cancel.clicked.connect(self.reject)
@@ -377,7 +474,7 @@ class QuickMessageDialog(QDialog):
         actions.addWidget(self.save)
         layout.addLayout(actions)
 
-        for button in (self.restart, self.copy):
+        for button in (self.restart, self.copy, self.tryPanel):
             setCustomStyleSheet(button, 'PushButton:disabled { color: #696969; }',
                                 'PushButton:disabled { color: #aaa; }')
         qconfig.themeChangedFinished.connect(self._updateAccent)
@@ -385,12 +482,61 @@ class QuickMessageDialog(QDialog):
         self._updateAccent()
 
         self._hiddenText = p.text if messages.stream else None
+        self.action.currentIndexChanged.connect(self._actionChanged)
         for picker in (self.preset, self.side, self.role, self.modifier, self.key):
             picker.currentIndexChanged.connect(self.refresh)
         self.enable.toggled.connect(self.refresh)
+        self.editor.textChanged.connect(self._discardPreview)
         self.editor.textChanged.connect(self.refresh)
+        self.finished.connect(self._discardPreview)
         messages.changed.connect(self.refresh)
         self.refresh()
+
+    @staticmethod
+    def _row(form, title, field):
+        label = BodyLabel(title)
+        label.setBuddy(field)
+        form.addRow(label, field)
+        return label
+
+    def _actionChanged(self):
+        self._discardPreview()
+        self.lastCopy.clear()
+        # A previously enabled copy shortcut never opts into simulated input.
+        previous = self.enable.isChecked()
+        self.enable.setChecked(self._otherEnabled)
+        self._otherEnabled = previous
+        if (self.action.currentData() == 'panel' and not self.messages.stream
+                and not self.editor.toPlainText().strip()):
+            self.editor.setPlainText('\n'.join((
+                self.tr("Group for dragon."), self.tr("I will set up vision."),
+                self.tr("Wait for me."), self.tr("Fall back. Do not chase."),
+                self.tr("Push this wave, then recall."), self.tr("Nice try. Next fight!"))))
+        self.refresh()
+
+    def _discardPreview(self):
+        if self._previewPanel is not None:
+            self._previewPanel.hide()
+            self._previewPanel.deleteLater()
+            self._previewPanel = None
+
+    def _tryPanel(self):
+        # The preview never shares a click handler with the live panel.
+        lines = self.messages.lines(self._preferences())
+        if not lines or self.action.currentData() != 'panel':
+            return
+        self._discardPreview()
+        panel = self._previewPanel = QuickMessagePanel(lines, preview=True, parent=self)
+        panel.setStatus(self.tr("Preview only. Nothing will be sent."))
+        panel.selected.connect(self._previewSelected)
+        panel.present()
+
+    def _previewSelected(self, index):
+        if self._previewPanel is None or self.sender() is not self._previewPanel:
+            return
+        lines = self.messages.lines(self._preferences())
+        if 0 <= index < len(lines):
+            self.preview.setText(self.tr("Preview") + '\n' + lines[index])
 
     def _updateAccent(self):
         # A custom accent can be bright in Light or deep blue in Dark.
@@ -422,15 +568,28 @@ class QuickMessageDialog(QDialog):
     def _preferences(self):
         return Preferences(self.enable.isChecked(), self.key.currentData(), self.modifier.currentData(),
                            self.preset.currentData(), self.side.currentData(), self.role.currentData(),
-                           self._hiddenText if self._hiddenText is not None else self.editor.toPlainText())
+                           self._hiddenText if self._hiddenText is not None else self.editor.toPlainText(),
+                           self.action.currentData() == 'panel')
 
     def refresh(self, *_):
         prefs = self._preferences()
-        custom = prefs.preset == 'custom'
-        player = prefs.preset == 'player'
+        direct = prefs.oneClick
+        custom = direct or prefs.preset == 'custom'
+        player = not direct and prefs.preset == 'player'
+        self.info.setText(
+            self.tr("Use the shortcut to toggle the panel. Click a line to send it to the current channel. "
+                    "Close chat first to avoid sending a draft. Do not switch windows during input. "
+                    "The game may block or restrict simulated input.")
+            if direct else self.tr("Press the shortcut with League in front to copy one line. "
+                                   "Open the desired game chat, paste the line, and press Enter to send it."))
+        self.shortcut.setText(self.tr("Panel shortcut") if direct else self.tr("Copy shortcut"))
+        self.tryPanel.setVisible(direct)
+        for widget in (self.messageLabel, self.preset, self.restart, self.copy, self.lastCopy):
+            widget.setVisible(not direct)
         for widget in (self.side, self.role, self.target_row):
             widget.setVisible(player)
         if self.messages.stream and self._hiddenText is None:
+            self._discardPreview()
             self._hiddenText = self.editor.toPlainText()
             self.editor.blockSignals(True)
             self.editor.clear()
@@ -441,6 +600,8 @@ class QuickMessageDialog(QDialog):
             self.editor.blockSignals(False)
             self._hiddenText = None
         self.editor.setVisible(custom and not self.messages.stream)
+        if custom:
+            self.editor.setFixedHeight(min(168, self.editor.fontMetrics().lineSpacing() * 6 + 22) if direct else 112)
         prefs = self._preferences()
         current = prefs == self.messages.preferences
         status, can_save = '', True
@@ -448,24 +609,27 @@ class QuickMessageDialog(QDialog):
             status = self.tr("Custom messages are hidden while streamer privacy is on.")
         elif custom:
             try:
-                if prefs.enabled and not custom_lines(prefs.text):
+                if not prefs.customLines() and prefs.enabled:
                     status = self.tr("Add a message before enabling the shortcut.")
                     can_save = False
             except ValueError:
                 status = self.tr("Use up to 12 lines with at most 240 UTF-8 bytes per line and no slash commands.")
                 can_save = False
         if prefs.enabled and not hotkey.supported():
-            status = status or self.tr("System shortcuts are unavailable here. You can still copy from this dialog.")
+            status = status or (self.tr("System shortcuts are unavailable here. You can still preview the panel.")
+                                if direct else self.tr("System shortcuts are unavailable here. You can still copy from this dialog."))
         lines = self.messages.lines(prefs)
         pos = self.messages.cycle.position(lines) if current else 0
-        if pos < len(lines):
+        if direct:
+            preview = self.tr("One message per line. One click every 5 seconds.")
+        elif pos < len(lines):
             preview = (self.tr("Next message (%1 of %2)\n%3").replace('%1', str(pos + 1))
                        .replace('%2', str(len(lines))).replace('%3', lines[pos]))
         elif lines:
             preview = self.tr("All lines copied. Restart the sequence to use them again.")
         else:
             preview = self.tr("No message available for this selection.")
-        if prefs.preset == 'player' and self.messages.game is not None and not lines:
+        if player and self.messages.game is not None and not lines:
             status = status or self.tr("The game did not report a unique player in this position.")
         if not current:
             status = status or self.tr("Save these settings before using this message.")
@@ -473,8 +637,23 @@ class QuickMessageDialog(QDialog):
         self.status.setVisible(bool(status))
         self.preview.setText(preview)
         self.save.setEnabled(can_save)
+        self.tryPanel.setEnabled(direct and bool(lines))
         self.copy.setEnabled(current and pos < len(lines) and self.messages._canCopy())
         self.restart.setEnabled(current and len(lines) > 1 and pos > 0)
+        self._fitText()
+
+    def _fitText(self):
+        # The wrapped labels change height as the user switches mode. Qt's
+        # default minimum for a wrapping label only reserves a single line.
+        margins = self.layout().contentsMargins()
+        width = self.width() - margins.left() - margins.right()
+        for label in (self.info, self.preview, self.status, self.lastCopy):
+            if not label.isHidden():
+                label.setMinimumHeight(max(0, label.heightForWidth(width)))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._fitText()
 
     def _save(self):
         if self.save.isEnabled():

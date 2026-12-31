@@ -57,6 +57,6 @@ class OverlaysInterface(CardPage):
 
         if self.quickMessages is not None:
             card = PushSettingCard(self.tr("Configure"), FluentIcon.CHAT, self.tr("Quick messages"),
-                                   self.tr("Preview presets or custom lines for game chat."), self)
+                                   self.tr("Copy messages or open the one-click chat panel in a match."), self)
             card.clicked.connect(self.quickMessages.edit)
             self.addGroup(self.tr("Game chat"), card)

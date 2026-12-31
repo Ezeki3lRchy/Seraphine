@@ -4737,12 +4737,12 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <translation>ゲーム内チャット</translation>
     </message>
     <message>
-        <source>Preview presets or custom lines for game chat.</source>
-        <translation>定型文や自作のメッセージを確認します。</translation>
-    </message>
-    <message>
         <source>Quick messages</source>
         <translation>クイックメッセージ</translation>
+    </message>
+    <message>
+        <source>Copy messages or open the one-click chat panel in a match.</source>
+        <translation>試合中にメッセージをコピーしたり、ワンクリックチャットを開いたりできます。</translation>
     </message>
 </context>
 <context>
@@ -8665,6 +8665,81 @@ Mac：Apple</translation>
         <source>Write one message per line.</source>
         <translation>1 行に 1 件ずつ入力してください。</translation>
     </message>
+    <message>
+        <source>Fall back. Do not chase.</source>
+        <translation>追わずに下がろう</translation>
+    </message>
+    <message>
+        <source>Group for dragon.</source>
+        <translation>ドラゴンに集合しよう</translation>
+    </message>
+    <message>
+        <source>I will set up vision.</source>
+        <translation>視界を取るよ</translation>
+    </message>
+    <message>
+        <source>Nice try. Next fight!</source>
+        <translation>ドンマイ、次の集団戦で！</translation>
+    </message>
+    <message>
+        <source>One message per line. One click every 5 seconds.</source>
+        <translation>1行に1件入力。送信間隔は5秒です。</translation>
+    </message>
+    <message>
+        <source>One-click chat (experimental)</source>
+        <translation>ワンクリックチャット（試験版）</translation>
+    </message>
+    <message>
+        <source>Panel shortcut</source>
+        <translation>パネルのキー</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>プレビュー</translation>
+    </message>
+    <message>
+        <source>Preview only. Nothing will be sent.</source>
+        <translation>プレビュー専用です。送信はされません。</translation>
+    </message>
+    <message>
+        <source>Preview panel</source>
+        <translation>パネルをプレビュー</translation>
+    </message>
+    <message>
+        <source>Push this wave, then recall.</source>
+        <translation>このウェーブを押してからリコールしよう</translation>
+    </message>
+    <message>
+        <source>Shortcut action</source>
+        <translation>ショートカットの動作</translation>
+    </message>
+    <message>
+        <source>System shortcuts are unavailable here. You can still preview the panel.</source>
+        <translation>システムのショートカットは使用できません。パネルのプレビューは可能です。</translation>
+    </message>
+    <message>
+        <source>Use the shortcut to toggle the panel. Click a line to send it to the current channel. Close chat first to avoid sending a draft. Do not switch windows during input. The game may block or restrict simulated input.</source>
+        <translation>ショートカットでパネルを開閉し、クリックで現在のチャンネルに送信します。下書きの誤送信を防ぐため、先にチャットを閉じてください。入力中にウィンドウを切り替えないでください。ゲームが自動入力をブロックまたは制限する場合があります。</translation>
+    </message>
+    <message>
+        <source>Wait for me.</source>
+        <translation>着くまで待って</translation>
+    </message>
+</context>
+<context>
+    <name>QuickMessagePanel</name>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>One-click chat</source>
+        <translation>ワンクリックチャット</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>プレビュー</translation>
+    </message>
 </context>
 <context>
     <name>QuickMessages</name>
@@ -8699,6 +8774,30 @@ Mac：Apple</translation>
     <message>
         <source>Shortcut unavailable. Choose another key in Quick messages.</source>
         <translation>使えないキーです。「クイックメッセージ」で別のキーを選んでください。</translation>
+    </message>
+    <message>
+        <source>Check game chat. Wait 5 seconds.</source>
+        <translation>チャットを確認してください。待ち時間は5秒です。</translation>
+    </message>
+    <message>
+        <source>Close game chat before clicking a line.</source>
+        <translation>チャットを閉じてから選択してください。</translation>
+    </message>
+    <message>
+        <source>Input blocked. Check game chat.</source>
+        <translation>入力できません。チャットを確認してください。</translation>
+    </message>
+    <message>
+        <source>Release the shortcut keys first.</source>
+        <translation>先にキーを離してください。</translation>
+    </message>
+    <message>
+        <source>Wait for the cooldown.</source>
+        <translation>再使用までお待ちください。</translation>
+    </message>
+    <message>
+        <source>macOS Accessibility permission is required.</source>
+        <translation>macOS のアクセシビリティ権限が必要です。</translation>
     </message>
 </context>
 <context>

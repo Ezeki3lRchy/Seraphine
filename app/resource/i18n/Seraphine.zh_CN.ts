@@ -5143,12 +5143,12 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <translation>游戏聊天</translation>
     </message>
     <message>
-        <source>Preview presets or custom lines for game chat.</source>
-        <translation>预览游戏聊天的预设或自定义消息。</translation>
-    </message>
-    <message>
         <source>Quick messages</source>
         <translation>快捷消息</translation>
+    </message>
+    <message>
+        <source>Copy messages or open the one-click chat panel in a match.</source>
+        <translation>在对局中复制消息或打开一键喊话面板。</translation>
     </message>
 </context>
 <context>
@@ -9845,6 +9845,81 @@ when they are used by Seraphine, which will cost more time</source>
         <source>Write one message per line.</source>
         <translation>每行写一条消息。</translation>
     </message>
+    <message>
+        <source>Fall back. Do not chase.</source>
+        <translation>先撤，别追了</translation>
+    </message>
+    <message>
+        <source>Group for dragon.</source>
+        <translation>先集合再打小龙</translation>
+    </message>
+    <message>
+        <source>I will set up vision.</source>
+        <translation>我来做视野</translation>
+    </message>
+    <message>
+        <source>Nice try. Next fight!</source>
+        <translation>没关系，下一波再打</translation>
+    </message>
+    <message>
+        <source>One message per line. One click every 5 seconds.</source>
+        <translation>每行一句，每次喊话间隔 5 秒。</translation>
+    </message>
+    <message>
+        <source>One-click chat (experimental)</source>
+        <translation>一键喊话（实验性）</translation>
+    </message>
+    <message>
+        <source>Panel shortcut</source>
+        <translation>面板快捷键</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>预览</translation>
+    </message>
+    <message>
+        <source>Preview only. Nothing will be sent.</source>
+        <translation>仅供预览，点选不会发送。</translation>
+    </message>
+    <message>
+        <source>Preview panel</source>
+        <translation>预览面板</translation>
+    </message>
+    <message>
+        <source>Push this wave, then recall.</source>
+        <translation>推完这波回城</translation>
+    </message>
+    <message>
+        <source>Shortcut action</source>
+        <translation>快捷键功能</translation>
+    </message>
+    <message>
+        <source>System shortcuts are unavailable here. You can still preview the panel.</source>
+        <translation>当前无法使用系统快捷键，仍可预览面板。</translation>
+    </message>
+    <message>
+        <source>Use the shortcut to toggle the panel. Click a line to send it to the current channel. Close chat first to avoid sending a draft. Do not switch windows during input. The game may block or restrict simulated input.</source>
+        <translation>按快捷键开关面板，点击短句即可尝试发到当前频道。请先关闭游戏聊天框，否则可能误发草稿。输入时请勿切换窗口。模拟输入可能被游戏拦截或受游戏规则限制。</translation>
+    </message>
+    <message>
+        <source>Wait for me.</source>
+        <translation>等我到了一起开</translation>
+    </message>
+</context>
+<context>
+    <name>QuickMessagePanel</name>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>One-click chat</source>
+        <translation>一键喊话</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>预览</translation>
+    </message>
 </context>
 <context>
     <name>QuickMessages</name>
@@ -9879,6 +9954,30 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Shortcut unavailable. Choose another key in Quick messages.</source>
         <translation>快捷键不可用。请在「快捷消息」中更换按键。</translation>
+    </message>
+    <message>
+        <source>Check game chat. Wait 5 seconds.</source>
+        <translation>请查看游戏聊天。冷却 5 秒。</translation>
+    </message>
+    <message>
+        <source>Close game chat before clicking a line.</source>
+        <translation>先关闭游戏聊天框，再点击短句。</translation>
+    </message>
+    <message>
+        <source>Input blocked. Check game chat.</source>
+        <translation>输入受阻，请检查游戏聊天。</translation>
+    </message>
+    <message>
+        <source>Release the shortcut keys first.</source>
+        <translation>请先松开快捷键。</translation>
+    </message>
+    <message>
+        <source>Wait for the cooldown.</source>
+        <translation>请等冷却结束。</translation>
+    </message>
+    <message>
+        <source>macOS Accessibility permission is required.</source>
+        <translation>需要 macOS 辅助功能权限。</translation>
     </message>
 </context>
 <context>

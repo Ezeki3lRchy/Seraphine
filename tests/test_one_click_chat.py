@@ -1,0 +1,272 @@
+"""Exercise the editor, panel and game lifecycle with fake input and fake game data."""
+import unittest
+from unittest.mock import Mock
+
+from PySide6.QtCore import QCoreApplication, QEvent, Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QWidget
+
+from app.common.config import cfg
+from app.common.quick_message_input import Result
+from app.common.qfluentwidgets import Theme, qconfig, setTheme
+from app.view.quick_messages import Preferences, QuickMessages
+from tests.test_quick_messages import live_summary
+
+
+class OneClickChatTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        self.addCleanup(cfg.set, cfg.quickMessages, cfg.get(cfg.quickMessages), save=False)
+        self.addCleanup(cfg.set, cfg.streamPrivacy, cfg.get(cfg.streamPrivacy), save=False)
+        cfg.set(cfg.streamPrivacy, False, save=False)
+        self.config = dict(enabled=True, text='先撤\n回城😀\n等我', oneClick=True, preset='score')
+        cfg.set(cfg.quickMessages, self.config, save=False)
+        self.window = QWidget()
+        self.addCleanup(QCoreApplication.sendPostedEvents, None, QEvent.DeferredDelete)
+        self.addCleanup(self.window.deleteLater)
+        self.native = Mock()
+        self.native.register.return_value = True
+        self.register = Mock(return_value=self.native)
+        self.foreground = Mock(return_value=42)
+        self.submit = Mock(return_value=Result.REQUESTED)
+        self.clipboard = Mock()
+        self.messages = QuickMessages(self.window, registrar=self.register, foreground=self.foreground,
+                                      clipboard=self.clipboard, submit=self.submit)
+        self.addCleanup(self.messages.close)
+
+    def start(self, game_id=1):
+        self.messages.setPhase('InProgress', {'gameData': {'gameId': game_id}})
+        self.messages.sample(live_summary())
+
+    def press(self):
+        self.register.call_args.args[1]()
+        self.app.processEvents()
+
+    def openPanel(self):
+        self.start()
+        self.press()
+        panel = self.messages._panel
+        self.assertTrue(panel.isVisible())
+        return panel
+
+    def test_no_upgrade_opt_in_and_malformed_setting_cannot_select_chat(self):
+        for v in (None, 1, 'true', {}, ['enabled']):
+            self.assertFalse(Preferences.read({'enabled': True, 'oneClick': v}).oneClick)
+        cfg.set(cfg.quickMessages, {'enabled': True, 'preset': 'custom', 'text': 'copy me'}, save=False)
+        self.start()
+        self.press()
+        self.clipboard.setText.assert_called_once_with('copy me')
+        self.submit.assert_not_called()
+        self.assertIsNone(self.messages._panel)
+
+    def test_shortcut_only_toggles_one_click_picks_any_line_and_cooldown_survives_reopen(self):
+        p = self.openPanel()
+        self.submit.assert_not_called()
+        self.assertEqual(self.messages.lines(), ('先撤', '回城😀', '等我'))
+        QTest.mouseClick(p.rows[1], Qt.LeftButton)
+        self.submit.assert_called_once_with(42, '回城😀')
+        self.assertTrue(p.isVisible())
+        self.assertTrue(self.messages._cooldown.isActive())
+        self.assertGreaterEqual(self.messages._cooldown.interval(), 5000)
+        p.selected.emit(1)
+        p.selected.emit(2)
+        self.press()
+        self.assertFalse(p.isVisible())
+        self.press()
+        q = self.messages._panel
+        q.selected.emit(2)
+        self.assertEqual(self.submit.call_count, 1)
+        self.messages._cooldown.stop()
+        self.messages._cooldown.timeout.emit()
+        self.assertEqual(self.submit.call_count, 1)
+        q.selected.emit(1)
+        self.assertEqual([c.args for c in self.submit.call_args_list], [(42, '回城😀')] * 2)
+        self.assertFalse(self.clipboard.mock_calls)
+
+    def test_hidden_panel_invalid_rows_and_reconfiguration_do_not_send(self):
+        p = self.openPanel()
+        p.selected.emit(-1)
+        p.selected.emit(3)
+        p.hide()
+        p.selected.emit(0)
+        self.press()
+        active = self.messages._panel
+        cfg.set(cfg.quickMessages, dict(self.config, text='不同的话'), save=False)
+        active.selected.emit(0)
+        self.assertFalse(active.isVisible())
+        self.submit.assert_not_called()
+
+    def test_recheck_foreground_on_click_and_on_watcher_tick(self):
+        p = self.openPanel()
+        self.foreground.return_value = 43
+        p.selected.emit(0)
+        self.assertFalse(p.isVisible())
+        self.messages._updateShortcut()
+        self.press()
+        self.foreground.return_value = None
+        self.messages._updateShortcut()
+        self.assertIsNone(self.messages._panel)
+        self.submit.assert_not_called()
+
+    def test_discard_pending_shortcut_and_hide_panel_on_privacy_or_new_game(self):
+        p = self.openPanel()
+        self.register.call_args.args[1]()
+        cfg.set(cfg.streamPrivacy, True, save=False)
+        self.assertFalse(p.isVisible())
+        p.selected.emit(0)
+        cfg.set(cfg.streamPrivacy, False, save=False)
+        self.app.processEvents()
+        self.assertIsNone(self.messages._panel)
+        self.press()
+        current = self.messages._panel
+        self.messages.setPhase('InProgress', {'gameData': {'gameId': 2}})
+        self.assertFalse(current.isVisible())
+        current.selected.emit(0)
+        self.assertFalse(self.messages._watch.isActive())
+        self.submit.assert_not_called()
+
+    def test_sample_loss_reconnect_and_shutdown_invalidate_clicks(self):
+        for action in ('spectating', 'sample lost', 'reconnect', 'end', 'close'):
+            with self.subTest(action=action):
+                p = self.openPanel()
+                if action == 'spectating':
+                    self.messages.sample(dict(live_summary(), localKnown=False))
+                elif action == 'sample lost':
+                    self.messages.sample(None)
+                elif action == 'reconnect':
+                    self.messages.setPhase('Reconnect', None)
+                elif action == 'end':
+                    self.messages.setPhase('EndOfGame', None)
+                else:
+                    self.messages.close()
+                self.assertFalse(p.isVisible())
+                p.selected.emit(0)
+                self.assertFalse(self.messages._watch.isActive())
+        self.submit.assert_not_called()
+
+    def test_old_live_sample_cannot_authorize_input(self):
+        p = self.openPanel()
+        self.messages._lastSample -= 60
+        p.selected.emit(0)
+        self.assertFalse(p.isVisible())
+        self.submit.assert_not_called()
+
+    def test_reconnect_requires_a_new_sample_in_active_play(self):
+        self.openPanel()
+        self.messages.setPhase('Reconnect', None)
+        self.messages.sample(live_summary())
+        self.messages.setPhase('InProgress', None)
+        self.assertIsNone(self.messages._registered)
+        self.assertFalse(self.messages._watch.isActive())
+        self.messages.sample(live_summary())
+        self.assertEqual(self.messages._registered, 42)
+        self.assertIsNone(self.messages._panel)
+        self.submit.assert_not_called()
+
+    def test_partial_failure_has_no_fallback_and_modifiers_never_submit(self):
+        p = self.openPanel()
+        self.submit.return_value = Result.MODIFIERS
+        p.selected.emit(0)
+        self.assertFalse(self.messages._cooldown.isActive())
+        self.submit.return_value = Result.PERMISSION
+        p.selected.emit(0)
+        self.submit.return_value = Result.BLOCKED
+        p.selected.emit(2)
+        self.assertTrue(self.messages._cooldown.isActive())
+        p.selected.emit(2)
+        self.assertEqual(self.submit.call_count, 3)
+        self.assertFalse(self.clipboard.mock_calls)
+
+    def test_editor_preview_is_inert_and_privacy_clears_visible_content(self):
+        self.start()
+        self.messages.edit()
+        d = self.messages._dialog
+        self.assertFalse(d.preset.isVisible())
+        self.assertTrue(d.editor.isVisible())
+        self.assertTrue(d.tryPanel.isVisible())
+        self.assertFalse(d.copy.isVisible())
+        d.tryPanel.click()
+        panel = d._previewPanel
+        self.assertTrue(panel.isVisible())
+        QTest.mouseClick(panel.rows[1], Qt.LeftButton)
+        self.assertIn('回城😀', d.preview.text())
+        self.press()
+        self.assertIsNone(self.messages._panel)
+        cfg.set(cfg.streamPrivacy, True, save=False)
+        self.assertFalse(panel.isVisible())
+        self.assertFalse(d.editor.toPlainText())
+        self.assertNotIn('回城', d.preview.text())
+        self.assertFalse(d.tryPanel.isEnabled())
+        cfg.set(cfg.streamPrivacy, False, save=False)
+        self.assertEqual(d.editor.toPlainText(), self.config['text'])
+        for text in ('/all test', '／all test', 'safe\n/mute all'):
+            d.editor.setPlainText(text)
+            self.assertFalse(d.save.isEnabled())
+            self.assertFalse(d.tryPanel.isEnabled())
+        self.submit.assert_not_called()
+        self.assertFalse(self.clipboard.mock_calls)
+
+    def test_switching_action_keeps_draft_and_setting_until_save(self):
+        self.addCleanup(setTheme, qconfig.themeMode.value, save=False)
+        cfg.set(cfg.quickMessages, {'enabled': True, 'preset': 'custom', 'text': 'line 1\nline 2'}, save=False)
+        self.messages.edit()
+        d = self.messages._dialog
+        d.action.setCurrentIndex(1)
+        self.assertTrue(d.tryPanel.isVisible())
+        self.assertFalse(d.enable.isChecked())
+        self.app.processEvents()
+        for combo in (d.action, d.modifier, d.key):
+            self.assertGreaterEqual(combo.height(), 32)
+        self.assertLess(d.editor.geometry().bottom(), d.preview.geometry().top())
+        d.editor.setPlainText('更改\n草稿')
+        for theme in (Theme.LIGHT, Theme.DARK):
+            setTheme(theme, save=False)
+            d.action.setCurrentIndex(0)
+            self.assertTrue(d.copy.isVisible())
+            self.assertTrue(d.enable.isChecked())
+            d.action.setCurrentIndex(1)
+            self.assertEqual(d.editor.toPlainText(), '更改\n草稿')
+        self.assertFalse(self.messages.preferences.oneClick)
+        d.enable.setChecked(True)
+        d.save.click()
+        self.assertTrue(self.messages.preferences.oneClick)
+        self.assertEqual(self.messages.lines(), ('更改', '草稿'))
+        self.submit.assert_not_called()
+
+    def test_new_panel_has_editable_defaults_and_cancel_keeps_off(self):
+        cfg.set(cfg.quickMessages, {}, save=False)
+        self.messages.edit()
+        d = self.messages._dialog
+        d.action.setCurrentIndex(1)
+        self.assertGreaterEqual(len(d.editor.toPlainText().splitlines()), 3)
+        d.enable.setChecked(True)
+        d.editor.clear()
+        self.assertFalse(d.save.isEnabled())
+        d.reject()
+        self.assertEqual(self.messages.preferences, Preferences())
+
+    def test_a_panel_click_after_rebinding_cannot_target_a_new_line(self):
+        p = self.openPanel()
+        QTest.mousePress(p.rows[0], Qt.LeftButton)
+        cfg.set(cfg.quickMessages, dict(self.config, text='new content', key='F9'), save=False)
+        QTest.mouseRelease(p.rows[0], Qt.LeftButton)
+        self.assertIsNone(self.messages._panel)
+        self.submit.assert_not_called()
+
+    def test_configured_panel_preview_works_without_a_match_and_its_editor_remains_local(self):
+        self.messages.edit()
+        d = self.messages._dialog
+        d.tryPanel.click()
+        q = d._previewPanel
+        QTest.mouseClick(q.rows[0], Qt.LeftButton)
+        self.assertIn('先撤', d.preview.text())
+        d.editor.setPlainText('updated')
+        self.assertFalse(q.isVisible())
+        self.assertIsNone(d._previewPanel)
+        d.reject()
+        self.assertEqual(self.messages.preferences.text, self.config['text'])
+        self.submit.assert_not_called()
+        self.assertFalse(self.clipboard.mock_calls)

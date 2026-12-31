@@ -229,11 +229,13 @@ The detail depends on the recorded timeline and distinguishes missing damage fro
   After the first pick the tool waits 1–10 seconds (3 by default) and checks for a higher-ranked eligible champion before acting.
   A manual change cancels further automatic swaps for that lobby.
 - Select **Quick messages** below **Game Information** in the sidebar, or click the two chat bubbles when the sidebar is collapsed.
-  Under **Message**, choose **Custom lines** and enter up to 12 messages, one per line.
-  Check **Enable the in-game shortcut** and click **Save**.
   **Overlays → Game chat → Quick messages → Configure** opens the same editor.
-  With League in front during play, **Ctrl+Shift+F8** by default copies one line to the clipboard.
-  Paste it into the desired channel and press Enter yourself.
+  Choose a **Shortcut action**, check **Enable the in-game shortcut** and click **Save**. The shortcut is off by default. The default key combination is **Ctrl+Shift+F8**.
+  - **Copy next** (default) copies one line while League is in front. Pick a preset or **Custom lines**, then paste the copied line in the desired channel and press Enter.
+  - **One-click chat (experimental)** opens or closes a panel during play. Edit up to 12 lines of 240 UTF-8 bytes each. Slash commands are excluded. **Preview panel** lets you try your lines without sending anything.
+    In borderless or windowed mode, choose the chat channel in League and **close the chat box** before clicking a line. The panel stays open. Each click requests one message, with a five-second cooldown and no queued repeats. Switching away from League or enabling **Streamer privacy** closes the panel.
+
+    This action simulates keyboard input. An open chat box could submit an existing draft. Keep the game in front and avoid switching windows while sending. The app cannot see the channel, check for a draft or confirm delivery. macOS requires Accessibility permission. The game may ignore simulated keys, and [Riot's rules](https://www.riotgames.com/en/terms-of-service) restrict unauthorized automation and chat spam. Use **Copy next** if unsure.
 - In **Client tools**, review available event and mission rewards and confirm the selected reward before claiming it.
   Search friends by Riot ID or group and review the exact names before removing anyone.
   The recent filter uses available lineups from up to 20 matches.

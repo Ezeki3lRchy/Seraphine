@@ -4737,12 +4737,12 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <translation>게임 채팅</translation>
     </message>
     <message>
-        <source>Preview presets or custom lines for game chat.</source>
-        <translation>게임 채팅에 쓸 기본 문구나 직접 작성한 메시지를 미리 봅니다.</translation>
-    </message>
-    <message>
         <source>Quick messages</source>
         <translation>빠른 메시지</translation>
+    </message>
+    <message>
+        <source>Copy messages or open the one-click chat panel in a match.</source>
+        <translation>게임 중 메시지를 복사하거나 원클릭 채팅 패널을 엽니다.</translation>
     </message>
 </context>
 <context>
@@ -8665,6 +8665,81 @@ Mac: Apple</translation>
         <source>Write one message per line.</source>
         <translation>한 줄에 메시지 하나를 작성하세요.</translation>
     </message>
+    <message>
+        <source>Fall back. Do not chase.</source>
+        <translation>더 쫓지 말고 빠져요</translation>
+    </message>
+    <message>
+        <source>Group for dragon.</source>
+        <translation>용 앞에 모여요</translation>
+    </message>
+    <message>
+        <source>I will set up vision.</source>
+        <translation>제가 시야 잡을게요</translation>
+    </message>
+    <message>
+        <source>Nice try. Next fight!</source>
+        <translation>괜찮아요. 다음 한타에서 이겨요!</translation>
+    </message>
+    <message>
+        <source>One message per line. One click every 5 seconds.</source>
+        <translation>한 줄에 한 문구씩 입력하세요. 5초에 한 번 전송할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>One-click chat (experimental)</source>
+        <translation>원클릭 채팅 (실험적 기능)</translation>
+    </message>
+    <message>
+        <source>Panel shortcut</source>
+        <translation>패널 단축키</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>미리 보기</translation>
+    </message>
+    <message>
+        <source>Preview only. Nothing will be sent.</source>
+        <translation>미리 보기입니다. 메시지는 전송되지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Preview panel</source>
+        <translation>패널 미리 보기</translation>
+    </message>
+    <message>
+        <source>Push this wave, then recall.</source>
+        <translation>이 웨이브 밀고 귀환해요</translation>
+    </message>
+    <message>
+        <source>Shortcut action</source>
+        <translation>단축키 동작</translation>
+    </message>
+    <message>
+        <source>System shortcuts are unavailable here. You can still preview the panel.</source>
+        <translation>시스템 단축키를 사용할 수 없지만 패널은 미리 볼 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Use the shortcut to toggle the panel. Click a line to send it to the current channel. Close chat first to avoid sending a draft. Do not switch windows during input. The game may block or restrict simulated input.</source>
+        <translation>단축키로 패널을 열고 닫습니다. 문구를 클릭하면 현재 채널로 전송을 시도합니다. 작성 중인 글이 전송되지 않도록 먼저 채팅창을 닫으세요. 입력 중에는 창을 전환하지 마세요. 모의 입력은 게임에서 차단되거나 규정에 따라 제한될 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Wait for me.</source>
+        <translation>저 도착하면 같이 싸워요</translation>
+    </message>
+</context>
+<context>
+    <name>QuickMessagePanel</name>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+    <message>
+        <source>One-click chat</source>
+        <translation>원클릭 채팅</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>미리 보기</translation>
+    </message>
 </context>
 <context>
     <name>QuickMessages</name>
@@ -8699,6 +8774,30 @@ Mac: Apple</translation>
     <message>
         <source>Shortcut unavailable. Choose another key in Quick messages.</source>
         <translation>사용할 수 없는 단축키입니다. 빠른 메시지에서 다른 키를 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Check game chat. Wait 5 seconds.</source>
+        <translation>채팅을 확인하세요. 대기시간은 5초입니다.</translation>
+    </message>
+    <message>
+        <source>Close game chat before clicking a line.</source>
+        <translation>채팅창을 닫고 문구를 클릭하세요.</translation>
+    </message>
+    <message>
+        <source>Input blocked. Check game chat.</source>
+        <translation>입력이 차단되었습니다. 채팅을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Release the shortcut keys first.</source>
+        <translation>먼저 단축키에서 손을 떼세요.</translation>
+    </message>
+    <message>
+        <source>Wait for the cooldown.</source>
+        <translation>대기시간이 끝나면 다시 선택하세요.</translation>
+    </message>
+    <message>
+        <source>macOS Accessibility permission is required.</source>
+        <translation>macOS 손쉬운 사용 권한이 필요합니다.</translation>
     </message>
 </context>
 <context>

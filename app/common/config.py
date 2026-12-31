@@ -304,7 +304,7 @@ class Config(QConfig):
     cooldownLedgerScale = RangeConfigItem(
         "Functions", "CooldownLedgerScale", 100, RangeValidator(80, 200))
 
-    # User-approved chat preset and keyboard chord. The shortcut is off until enabled.
+    # In-game shortcut, copy preset and custom lines. One-click chat is a separate opt-in.
     quickMessages = ConfigItem("Functions", "QuickMessages", {})
 
     enableSilent = ConfigItem(
