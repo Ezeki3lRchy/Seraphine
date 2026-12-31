@@ -4046,6 +4046,22 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Players and matches</source>
+        <translation>战绩与玩家</translation>
+    </message>
+    <message>
+        <source>Match tools</source>
+        <translation>对局助手</translation>
+    </message>
+    <message>
+        <source>Recordings and tools</source>
+        <translation>录像与工具</translation>
+    </message>
+    <message>
+        <source>Quick messages</source>
+        <translation>快捷消息</translation>
+    </message>
+    <message>
         <source>Game settings</source>
         <translation>游戏设置</translation>
     </message>
@@ -9845,8 +9861,8 @@ when they are used by Seraphine, which will cost more time</source>
         <translation>%1 | 击杀 我方 %2，敌方 %3</translation>
     </message>
     <message>
-        <source>All lines copied. Restart the sequence in Overlays.</source>
-        <translation>已复制完所有行。可在「悬浮窗」里从头开始。</translation>
+        <source>All lines copied. Restart the sequence in Quick messages.</source>
+        <translation>已复制完所有行。打开「快捷消息」，点击「从头开始」。</translation>
     </message>
     <message>
         <source>Copied line %1 of %2. Paste it into game chat.</source>
@@ -9861,8 +9877,8 @@ when they are used by Seraphine, which will cost more time</source>
         <translation>回城补给，再集合。</translation>
     </message>
     <message>
-        <source>Shortcut unavailable. Choose another key in Overlays.</source>
-        <translation>快捷键不可用。请到「悬浮窗」更换按键。</translation>
+        <source>Shortcut unavailable. Choose another key in Quick messages.</source>
+        <translation>快捷键不可用。请在「快捷消息」中更换按键。</translation>
     </message>
 </context>
 <context>

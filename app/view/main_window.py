@@ -394,6 +394,7 @@ class MainWindow(FluentWindow):
 
         self.navigationInterface.addSeparator(NavigationItemPosition.TOP)
 
+        self.navigationInterface.addItemHeader(self.tr("Players and matches"), pos)
         self.addSubInterface(
             self.startInterface, Icon.HOME, self.tr("Start"), pos)
         self.addSubInterface(
@@ -403,17 +404,25 @@ class MainWindow(FluentWindow):
             onClick=self.__focusSearch, selectable=False, position=pos, tooltip=self.tr("Search"))
         self.addSubInterface(
             self.savedPlayersInterface, Icon.STAR, self.tr("Saved players"), pos)
-        self.addSubInterface(
-            self.gameInfoInterface, Icon.GAME, self.tr("Game Information"), pos)
-        self.addSubInterface(
-            self.mediaInterface, FluentIcon.LIBRARY, self.tr("Media library"), pos)
 
         self.navigationInterface.addSeparator(pos)
-
+        self.navigationInterface.addItemHeader(self.tr("Match tools"), pos)
         self.addSubInterface(
-            self.automationInterface, FluentIcon.ROBOT, self.tr("Automation"), pos)
+            self.gameInfoInterface, Icon.GAME, self.tr("Game Information"), pos)
+        messages = self.tr("Quick messages")
+        shortcut = self.navigationInterface.addItem(
+            routeKey='quickMessages', icon=FluentIcon.CHAT, text=messages, tooltip=messages,
+            onClick=self.quickMessages.edit, selectable=False, position=pos)
+        shortcut.setAccessibleName(messages)
         self.addSubInterface(
             self.overlaysInterface, Icon.DUALSCREEN, self.tr("Overlays"), pos)
+        self.addSubInterface(
+            self.automationInterface, FluentIcon.ROBOT, self.tr("Automation"), pos)
+
+        self.navigationInterface.addSeparator(pos)
+        self.navigationInterface.addItemHeader(self.tr("Recordings and tools"), pos)
+        self.addSubInterface(
+            self.mediaInterface, FluentIcon.LIBRARY, self.tr("Media library"), pos)
         self.addSubInterface(
             self.gameSettingsInterface, Icon.SLIDERS,
             self.tr("Game settings"), pos)
@@ -421,6 +430,7 @@ class MainWindow(FluentWindow):
             self.clientToolsInterface, Icon.WRENCH, self.tr("Client tools"), pos)
 
         pos = NavigationItemPosition.BOTTOM
+        self.navigationInterface.addSeparator(pos)
 
         for key, action in (('startOBS', self.startObsAction), ('startOBSSteam', self.startObsAction.viaSteam)):
             button = self.navigationInterface.addItem(
@@ -449,8 +459,7 @@ class MainWindow(FluentWindow):
             tooltip=self.tr("Notice"),
         )
 
-        self.navigationInterface.insertSeparator(
-            4, NavigationItemPosition.BOTTOM)
+        self.navigationInterface.addSeparator(pos)
 
         self.avatarWidget = NavigationAvatarWidget(
             avatar="app/resource/images/game.png", name=self.tr("Start LOL"))

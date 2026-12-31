@@ -169,7 +169,7 @@ class QuickMessages(QObject):
                 self._registered = current_pid
             else:
                 self._failed = current_pid
-                self._feedback(self.tr("Shortcut unavailable. Choose another key in Overlays."))
+                self._feedback(self.tr("Shortcut unavailable. Choose another key in Quick messages."))
             self.changed.emit()
 
     def _nativeActivated(self):
@@ -186,7 +186,7 @@ class QuickMessages(QObject):
         if copied is not None:
             self._feedback(self.copiedText(copied))
         else:
-            self._feedback(self.tr("All lines copied. Restart the sequence in Overlays."))
+            self._feedback(self.tr("All lines copied. Restart the sequence in Quick messages."))
 
     def copiedText(self, copied):
         position, length = copied

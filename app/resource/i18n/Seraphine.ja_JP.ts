@@ -3939,6 +3939,22 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Players and matches</source>
+        <translation>プレイヤーと戦績</translation>
+    </message>
+    <message>
+        <source>Match tools</source>
+        <translation>試合サポート</translation>
+    </message>
+    <message>
+        <source>Recordings and tools</source>
+        <translation>録画とツール</translation>
+    </message>
+    <message>
+        <source>Quick messages</source>
+        <translation>クイックメッセージ</translation>
+    </message>
+    <message>
         <source>Game settings</source>
         <translation>ゲーム設定</translation>
     </message>
@@ -8665,8 +8681,8 @@ Mac：Apple</translation>
         <translation>%1 | キル 味方 %2、敵 %3</translation>
     </message>
     <message>
-        <source>All lines copied. Restart the sequence in Overlays.</source>
-        <translation>すべてコピーしました。「オーバーレイ」で最初に戻せます。</translation>
+        <source>All lines copied. Restart the sequence in Quick messages.</source>
+        <translation>すべてコピーしました。「クイックメッセージ」で最初に戻せます。</translation>
     </message>
     <message>
         <source>Copied line %1 of %2. Paste it into game chat.</source>
@@ -8681,8 +8697,8 @@ Mac：Apple</translation>
         <translation>一度リコールしてから集合しよう。</translation>
     </message>
     <message>
-        <source>Shortcut unavailable. Choose another key in Overlays.</source>
-        <translation>使えないキーです。「オーバーレイ」で別のキーを選んでください。</translation>
+        <source>Shortcut unavailable. Choose another key in Quick messages.</source>
+        <translation>使えないキーです。「クイックメッセージ」で別のキーを選んでください。</translation>
     </message>
 </context>
 <context>

@@ -3939,6 +3939,22 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Players and matches</source>
+        <translation>Joueurs et parties</translation>
+    </message>
+    <message>
+        <source>Match tools</source>
+        <translation>Outils de partie</translation>
+    </message>
+    <message>
+        <source>Recordings and tools</source>
+        <translation>Enregistrements et outils</translation>
+    </message>
+    <message>
+        <source>Quick messages</source>
+        <translation>Messages rapides</translation>
+    </message>
+    <message>
         <source>Game settings</source>
         <translation>Paramètres du jeu</translation>
     </message>
@@ -8665,8 +8681,8 @@ Mac : Apple</translation>
         <translation>%1 | Éliminations · alliés %2, adversaires %3</translation>
     </message>
     <message>
-        <source>All lines copied. Restart the sequence in Overlays.</source>
-        <translation>Tout est copié. Relancez la séquence dans les options de superposition.</translation>
+        <source>All lines copied. Restart the sequence in Quick messages.</source>
+        <translation>Tout est copié. Relancez la séquence dans « Messages rapides ».</translation>
     </message>
     <message>
         <source>Copied line %1 of %2. Paste it into game chat.</source>
@@ -8681,8 +8697,8 @@ Mac : Apple</translation>
         <translation>On rentre à la base et on se regroupe.</translation>
     </message>
     <message>
-        <source>Shortcut unavailable. Choose another key in Overlays.</source>
-        <translation>Raccourci indisponible. Choisissez une autre touche dans les options de superposition.</translation>
+        <source>Shortcut unavailable. Choose another key in Quick messages.</source>
+        <translation>Raccourci indisponible. Choisissez une autre touche dans « Messages rapides ».</translation>
     </message>
 </context>
 <context>

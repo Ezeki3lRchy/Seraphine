@@ -3939,6 +3939,22 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Players and matches</source>
+        <translation>플레이어 및 전적</translation>
+    </message>
+    <message>
+        <source>Match tools</source>
+        <translation>게임 도우미</translation>
+    </message>
+    <message>
+        <source>Recordings and tools</source>
+        <translation>녹화 및 도구</translation>
+    </message>
+    <message>
+        <source>Quick messages</source>
+        <translation>빠른 메시지</translation>
+    </message>
+    <message>
         <source>Game settings</source>
         <translation>게임 설정</translation>
     </message>
@@ -8665,8 +8681,8 @@ Mac: Apple</translation>
         <translation>%1 | 킬 아군 %2, 적군 %3</translation>
     </message>
     <message>
-        <source>All lines copied. Restart the sequence in Overlays.</source>
-        <translation>모든 줄을 복사했습니다. 오버레이에서 다시 시작하세요.</translation>
+        <source>All lines copied. Restart the sequence in Quick messages.</source>
+        <translation>모든 줄을 복사했습니다. 빠른 메시지에서 순서를 다시 시작하세요.</translation>
     </message>
     <message>
         <source>Copied line %1 of %2. Paste it into game chat.</source>
@@ -8681,8 +8697,8 @@ Mac: Apple</translation>
         <translation>귀환하고 다시 모이자.</translation>
     </message>
     <message>
-        <source>Shortcut unavailable. Choose another key in Overlays.</source>
-        <translation>사용할 수 없는 단축키입니다. 오버레이에서 다른 키를 선택하세요.</translation>
+        <source>Shortcut unavailable. Choose another key in Quick messages.</source>
+        <translation>사용할 수 없는 단축키입니다. 빠른 메시지에서 다른 키를 선택하세요.</translation>
     </message>
 </context>
 <context>

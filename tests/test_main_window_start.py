@@ -74,15 +74,67 @@ print('size chosen', flush=True)
 # every page is in the sidebar, in this order, and opens
 items = window.navigationInterface.panel.items
 scroll = window.navigationInterface.panel.scrollLayout
-texts = [w.text() for i in range(scroll.count()) if hasattr(w := scroll.itemAt(i).widget(), 'text')]
-assert texts == ['Start', 'Career', 'Search', 'Saved players', 'Game Information', 'Media library',
-                 'Automation', 'Overlays', 'Game settings', 'Client tools'], texts
+from app.common.qfluentwidgets import NavigationItemHeader, NavigationTreeWidget, PushSettingCard
+from PySide6.QtTest import QTest
+contents = [scroll.itemAt(i).widget() for i in range(scroll.count())]
+texts = [w.text() for w in contents if isinstance(w, (NavigationItemHeader, NavigationTreeWidget))]
+assert texts == ['Players and matches', 'Start', 'Career', 'Search', 'Saved players',
+                 'Match tools', 'Game Information', 'Quick messages', 'Overlays', 'Automation',
+                 'Recordings and tools', 'Media library', 'Game settings', 'Client tools'], texts
+
+# No client or prior visit to Overlays needed. Closing leaves the current page and settings alone.
+nav = window.navigationInterface
+entry = nav.widget('quickMessages')
+assert entry.isVisible() and entry.isEnabled() and entry.toolTip() == entry.accessibleName() == 'Quick messages'
+before = cfg.get(cfg.quickMessages)
+entry.click()
+app.processEvents()
+dialog = window.quickMessages._dialog
+assert dialog.isVisible() and dialog.windowTitle() == entry.text()
+assert window.stackedWidget.currentWidget() is settings and not window.overlaysInterface.groups
+entry.click()
+assert window.quickMessages._dialog is dialog
+dialog.reject()
+assert window.quickMessages._dialog is None and cfg.get(cfg.quickMessages) == before
+
+headers = [w for w in contents if isinstance(w, NavigationItemHeader)]
+def check_sidebar(show_headers):
+    QTest.qWait(300)  # wait for the navigation rail's expand/collapse animation
+    assert all(w.isVisible() == show_headers for w in headers)
+    assert nav.panel.scrollArea.verticalScrollBar().maximum() == 0
+    assert entry.isVisible() and nav.widget('settingInterface').isVisible()
+window.setFixedSize(WINDOW_SIZES[1])
+nav.expand(useAni=False)
+check_sidebar(True)
+window.setFixedSize(1280, 672)
+check_sidebar(False)
+nav.panel.collapse()
+check_sidebar(False)
+assert entry.isCompacted
+entry.click()
+assert window.quickMessages._dialog.isVisible() and window.stackedWidget.currentWidget() is settings
+window.quickMessages._dialog.reject()
+nav.expand(useAni=False)
+check_sidebar(False)
+window.setFixedSize(WINDOW_SIZES[1])
+check_sidebar(True)
+
 for name in ('automation', 'overlays', 'clientTools'):
     page = getattr(window, f'{name}Interface')
     assert not page.groups, name
     items[f'{name}Interface'].widget.clicked.emit(True)
     app.processEvents()
     assert window.stackedWidget.currentWidget() is page and page.groups[0].isVisible(), name
+
+# The old Game chat card still opens the very same editor and controller.
+legacy = next(card for card in window.overlaysInterface.findChildren(PushSettingCard)
+              if card.titleLabel.text() == entry.text())
+legacy.button.click()
+opened = window.quickMessages._dialog
+assert opened.isVisible() and opened.messages is window.quickMessages
+entry.click()
+assert window.quickMessages._dialog is opened
+opened.reject()
 
 # Media library starts a disk read when shown. Use the same running loop as the app.
 async def check_media():

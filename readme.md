@@ -227,8 +227,11 @@ The detail depends on the recorded timeline and distinguishes missing damage fro
 - Under **Automation → Auto swap from the ARAM bench**, choose up to six champions in order, then enable the switch.
   After the first pick the tool waits 1–10 seconds (3 by default) and checks for a higher-ranked eligible champion before acting.
   A manual change cancels further automatic swaps for that lobby.
-- Open **Overlays → Game chat → Quick messages → Configure** to preview a preset or enter up to 12 lines.
-  With the shortcut enabled and League in front during play, **Ctrl+Shift+F8** by default copies one line to the clipboard.
+- Select **Quick messages** below **Game Information** in the sidebar, or click the two chat bubbles when the sidebar is collapsed.
+  Under **Message**, choose **Custom lines** and enter up to 12 messages, one per line.
+  Check **Enable the in-game shortcut** and click **Save**.
+  **Overlays → Game chat → Quick messages → Configure** opens the same editor.
+  With League in front during play, **Ctrl+Shift+F8** by default copies one line to the clipboard.
   Paste it into the desired channel and press Enter yourself.
 - In **Client tools**, review available event and mission rewards and confirm the selected reward before claiming it.
   Search friends by Riot ID or group and review the exact names before removing anyone.

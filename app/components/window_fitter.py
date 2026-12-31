@@ -2,8 +2,8 @@ from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QTimer
 from PySide6.QtGui import QGuiApplication
 
 from app.common.config import cfg
-from app.common.qfluentwidgets import NavigationTreeWidget
-from app.common.window_size import fittingSize
+from app.common.qfluentwidgets import NavigationItemHeader, NavigationTreeWidget
+from app.common.window_size import DEFAULT_WINDOW_SIZE, fittingSize
 
 
 class SidebarFitter(QObject):
@@ -11,21 +11,35 @@ class SidebarFitter(QObject):
 
     def __init__(self, panel):
         super().__init__(panel)
+        self.headers = panel.findChildren(NavigationItemHeader)
+        self.rows = [item.widget for item in panel.items.values() if isinstance(item.widget, NavigationTreeWidget)]
         panel.installEventFilter(self)
+        panel.scrollWidget.installEventFilter(self)  # group labels animate inside the scroll area
         self._fit(panel)
 
-    def eventFilter(self, panel, event):
+    def eventFilter(self, obj, event):
         # Fluent restores each row to 36 px when the sidebar opens or collapses.
         if event.type() in (QEvent.Resize, QEvent.LayoutRequest):
-            self._fit(panel)
+            self._fit(self.parent())
         return False
 
-    @staticmethod
-    def _fit(panel):
-        height = 33 if panel.height() < 720 else 36
-        for item in panel.items.values():
-            row = item.widget
-            if isinstance(row, NavigationTreeWidget) and row.height() != height:
+    def _fit(self, panel):
+        # Dividers keep the groups distinct when the labels would crowd out a route.
+        for header in self.headers:
+            show = panel.height() >= DEFAULT_WINDOW_SIZE.height() and not header.isCompacted
+            if header.isHidden() == show:
+                header.setVisible(show)
+
+        # Reserve the actual title bar, Back/Menu, avatar, dividers and layout gaps.
+        # macOS insets the panel below the traffic lights, Windows uses different spacing.
+        layout = panel.vBoxLayout
+        available = panel.contentsRect().marginsRemoved(layout.contentsMargins()).height()
+        available -= panel.topLayout.sizeHint().height() + 2 * layout.spacing()
+        available -= panel.scrollLayout.sizeHint().height() + panel.bottomLayout.sizeHint().height()
+        available += sum(row.height() for row in self.rows)
+        height = max(29, min(36, available // len(self.rows)))
+        for row in self.rows:
+            if row.height() != height or row.itemWidget.height() != height:
                 row.setFixedHeight(height)
                 row.itemWidget.setFixedHeight(height)
 
