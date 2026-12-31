@@ -520,6 +520,10 @@ class LiveClientPoller:
         try:
             while True:
                 active = False
+                # Python 3.12 on Windows can give consecutive requests and
+                # foreground changes the same coarse monotonic clock tick.
+                # Keep the recording clock separate and unchanged.
+                playerStart = time.perf_counter()
                 before = time.monotonic()
                 try:
                     data = await self.fetch()
@@ -537,7 +541,7 @@ class LiveClientPoller:
                     logger.warning(f"live client poll failed: {type(e).__name__}, "
                                    f"status={getattr(e, 'status', None)}", TAG)
                     summary = None
-                self.__publish(summary, active, before)
+                self.__publish(summary, active, playerStart)
                 await asyncio.sleep(self.interval)
         except asyncio.CancelledError:
             pass

@@ -45,7 +45,7 @@ class OneClickChatTest(unittest.TestCase):
     def start(self, game_id=1):
         self.messages.setPhase('InProgress', {'gameData': {'gameId': game_id}})
         self.messages.sample(live_summary())
-        signalBus.livePlayerSampled.emit(True, time.monotonic())
+        signalBus.livePlayerSampled.emit(True, time.perf_counter())
 
     def press(self):
         self.register.call_args.args[1]()
@@ -115,7 +115,7 @@ class OneClickChatTest(unittest.TestCase):
                 self.assertFalse(p.rows[0].isEnabled())
                 p.selected.emit(0)
                 self.submit.assert_not_called()
-                signalBus.livePlayerSampled.emit(True, time.monotonic())
+                signalBus.livePlayerSampled.emit(True, time.perf_counter())
                 self.assertTrue(p.rows[0].isEnabled())
                 self.submit.assert_not_called()
                 QTest.mouseClick(p.rows[0], Qt.LeftButton)
@@ -161,7 +161,7 @@ class OneClickChatTest(unittest.TestCase):
         self.assertFalse(replacement.rows[0].isEnabled())
         replacement.selected.emit(0)
         self.submit.assert_not_called()
-        signalBus.livePlayerSampled.emit(True, time.monotonic())
+        signalBus.livePlayerSampled.emit(True, time.perf_counter())
         QTest.mouseClick(replacement.rows[0], Qt.LeftButton)
         self.submit.assert_called_once_with(43, '先撤')
 
@@ -204,6 +204,13 @@ class OneClickChatTest(unittest.TestCase):
 
         loop.run_until_complete(scenario())
 
+    def test_a_poll_on_the_exact_process_boundary_cannot_confirm_a_player(self):
+        p = self.openPanel()
+        signalBus.livePlayerSampled.emit(True, self.messages._playerSince)
+        self.assertFalse(p.rows[0].isEnabled())
+        p.selected.emit(0)
+        self.submit.assert_not_called()
+
     def test_discard_pending_shortcut_and_hide_panel_on_privacy_or_new_game(self):
         p = self.openPanel()
         self.register.call_args.args[1]()
@@ -229,7 +236,7 @@ class OneClickChatTest(unittest.TestCase):
                 if action == 'spectating':
                     self.messages.setPhase('InProgress', {'isSpectating': True})
                     self.messages.setPhase('InProgress', None)
-                    signalBus.livePlayerSampled.emit(True, time.monotonic())
+                    signalBus.livePlayerSampled.emit(True, time.perf_counter())
                 elif action == 'reconnect':
                     self.messages.setPhase('Reconnect', None)
                 elif action == 'end':
@@ -243,12 +250,12 @@ class OneClickChatTest(unittest.TestCase):
 
     def test_sample_loss_keeps_the_panel_visible_but_suspends_input(self):
         p = self.openPanel()
-        signalBus.livePlayerSampled.emit(False, time.monotonic())
+        signalBus.livePlayerSampled.emit(False, time.perf_counter())
         self.assertTrue(p.isVisible())
         self.assertFalse(p.rows[0].isEnabled())
         p.selected.emit(0)
         self.submit.assert_not_called()
-        signalBus.livePlayerSampled.emit(True, time.monotonic())
+        signalBus.livePlayerSampled.emit(True, time.perf_counter())
         self.assertTrue(p.rows[0].isEnabled())
         self.submit.assert_not_called()
 
@@ -263,14 +270,14 @@ class OneClickChatTest(unittest.TestCase):
         self.openPanel()
         self.messages.setPhase('Reconnect', None)
         self.messages.sample(live_summary())
-        signalBus.livePlayerSampled.emit(True, time.monotonic())
+        signalBus.livePlayerSampled.emit(True, time.perf_counter())
         self.messages.setPhase('InProgress', None)
         self.press()
         p = self.messages._panel
         self.assertFalse(p.rows[0].isEnabled())
         p.selected.emit(0)
         self.messages.sample(live_summary())
-        signalBus.livePlayerSampled.emit(True, time.monotonic())
+        signalBus.livePlayerSampled.emit(True, time.perf_counter())
         self.assertEqual(self.messages._registered, 42)
         self.assertTrue(p.rows[0].isEnabled())
         self.submit.assert_not_called()

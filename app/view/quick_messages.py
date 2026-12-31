@@ -85,7 +85,7 @@ class QuickMessages(QObject):
         self._panel = None
         self._submit = submit or chat.request_chat
         self._lastSample = None
-        self._playerSince = time.monotonic()
+        self._playerSince = time.perf_counter()
         self._gamePid = None
         self._spectator = False
         self._panelReady = False
@@ -169,18 +169,19 @@ class QuickMessages(QObject):
     def _resetPlayer(self):
         # Reject late replies from a poll that started in the previous
         # process, match, or gameflow phase.
-        self._playerSince = time.monotonic()
+        self._playerSince = time.perf_counter()
         self._lastSample = None
 
     def _playerSample(self, present, started):
         if self._closed:
             return
-        verified = present and started >= self._playerSince and self.phase == 'InProgress' and not self._spectator
+        # A tie cannot prove that the poll began after the change.
+        verified = present and started > self._playerSince and self.phase == 'InProgress' and not self._spectator
         self._lastSample = started if verified else None
         self._panelStatus()
 
     def _canSubmit(self):
-        return self._lastSample is not None and time.monotonic() - self._lastSample < 12
+        return self._lastSample is not None and 0 <= time.perf_counter() - self._lastSample < 12
 
     def _canCopy(self):
         return not self._closed and self.phase in PLAYING and self.game is not None and bool(self.lines())
