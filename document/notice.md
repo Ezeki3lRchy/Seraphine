@@ -6,6 +6,10 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.64
+- Fixed Windows Quick messages shortcuts, including **Ctrl+Shift+F8**. One-click chat can now open the panel in custom and bot matches before both rosters are available. The panel shows when it is waiting to identify the local player.
+- Removed the five-second delay between manual selections. Each click requests one message. Seraphine does not repeat or queue messages. Game chat rules still apply.
+
 ### v1.4.63
 - **Quick messages → Shortcut action → One-click chat (experimental)** adds a clickable panel for up to 12 custom lines. Enable the shortcut separately and save. In a match, **Ctrl+Shift+F8** opens or closes the panel by default. Previewing it in settings never sends a message.
 - A click requests one message through simulated keyboard input. Choose the channel and close chat first to avoid submitting a draft. Keep League in front. Game rules may restrict this input and delivery cannot be confirmed. Clicks during the five-second cooldown are ignored.
