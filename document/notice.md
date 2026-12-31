@@ -6,6 +6,11 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.59
+- Open **Quick messages** directly below **Game Information** in the sidebar to edit your messages and shortcut.
+  With the shortcut enabled, **Ctrl+Shift+F8** by default copies one line during play. Paste it into chat and press Enter to send.
+- The sidebar groups players, match tools and recordings. On shorter windows, dividers replace the group names to keep the controls in view.
+
 ### v1.4.58
 - On Windows, **Start → My accounts → Log in** checks the selected account while Riot Client opens League. This reduces the wait when account details arrive late.
 - The account list updates in place and shows the current step. A slow profile picture no longer delays the controls or the initial ready check.
