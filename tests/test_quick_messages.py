@@ -2,16 +2,19 @@ import ctypes
 import unittest
 from unittest.mock import Mock, patch
 
-from PySide6.QtCore import QCoreApplication
-from PySide6.QtWidgets import QApplication, QWidget
+from PySide6.QtCore import QCoreApplication, QEvent, QPoint
+from PySide6.QtGui import QColor, QPalette
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QWidget
 
 from app.common.config import cfg
 from app.common import quick_message_hotkey as hotkey
-from app.common.qfluentwidgets import PushSettingCard
+from app.common.qfluentwidgets import PushSettingCard, Theme, qconfig, setTheme, setThemeColor
 from app.common.signals import signalBus
+from app.components.design_tokens import contrastWithWhite
 from app.lol.quick_messages import Game, MessageCycle, custom_lines
 from app.view.overlays_interface import OverlaysInterface
 from app.view.quick_messages import Preferences, QuickMessageDialog, QuickMessages
+from tests.layout_case import LayoutTestCase
 
 
 def live_summary():
@@ -242,3 +245,125 @@ class QuickMessagesTest(unittest.TestCase):
         self.assertFalse(dialog.copy.isEnabled())
         self.assertIsNone(self.messages.copyNext())
         dialog.reject()
+
+
+class QuickMessageThemeTest(LayoutTestCase):
+    def setUp(self):
+        self.addCleanup(setTheme, qconfig.themeMode.value, save=False)
+        self.addCleanup(setThemeColor, cfg.get(cfg.themeColor), save=False)
+        self.addCleanup(self.app.setPalette, self.app.palette())
+        self.window = QWidget()
+        self.addCleanup(self.app.sendPostedEvents, None, QEvent.DeferredDelete)
+        self.addCleanup(self.window.deleteLater)
+        self.messages = QuickMessages(self.window, clipboard=Mock(), foreground=lambda: None)
+        self.addCleanup(self.messages.close)
+        self.messages.preferences = Preferences(preset='custom', text='Group mid')
+        self.messages.stream = False
+
+    def checkContrast(self, widget, background, role=QPalette.WindowText):
+        group = QPalette.Active if widget.isEnabled() else QPalette.Disabled
+        foreground = widget.palette().color(group, role)
+        self.assertEqual(foreground.alpha(), 255, (widget, role))
+        a, b = sorted((contrastWithWhite(foreground), contrastWithWhite(background)))
+        self.assertGreaterEqual(b / a, 4.5, (widget, role, foreground.name(), background.name()))
+
+    def checkDialog(self, dialog, dark):
+        self.app.processEvents()
+        # The editor and pickers are translucent. Sample the composed dialog,
+        # not a detached child rendered without the actual parent background.
+        image = dialog.grab().toImage()
+
+        def background(widget):
+            point = widget.mapTo(dialog, QPoint(6, widget.height() // 2))
+            return image.pixelColor(point * image.devicePixelRatio())
+
+        surface = image.pixelColor(5, 5)
+        self.assertEqual(surface.lightness() < 128, dark, surface.name())
+        for label in dialog.findChildren(QLabel):
+            if label.isVisible() and label.text():
+                self.checkContrast(label, surface)
+        self.checkContrast(dialog.enable, surface)
+        for button in dialog.findChildren(QPushButton):
+            if button.isVisible() and button.text():
+                self.checkContrast(button, background(button), QPalette.ButtonText)
+        if dialog.editor.isVisible():
+            self.checkContrast(dialog.editor, background(dialog.editor), QPalette.Text)
+            self.checkContrast(dialog.editor, background(dialog.editor), QPalette.PlaceholderText)
+
+    def test_editor_tracks_the_app_even_when_the_system_palette_disagrees(self):
+        for theme, background, foreground in ((Theme.DARK, 'white', 'black'), (Theme.LIGHT, 'black', 'white')):
+            with self.subTest(theme=theme):
+                palette = self.app.palette()
+                palette.setColor(QPalette.Window, QColor(background))
+                palette.setColor(QPalette.WindowText, QColor(foreground))
+                self.app.setPalette(palette)
+                setTheme(theme, save=False)
+                self.messages.edit()
+                dialog = self.messages._dialog
+                try:
+                    dialog.editor.setPlainText('Unsaved draft')
+                    self.checkDialog(dialog, theme == Theme.DARK)
+                    dialog.preset.setCurrentIndex(dialog.preset.findData('player'))
+                    self.assertTrue(dialog.target_row.isVisible())
+                    self.checkDialog(dialog, theme == Theme.DARK)
+                    setTheme(Theme.LIGHT if theme == Theme.DARK else Theme.DARK, save=False)
+                    self.checkDialog(dialog, theme != Theme.DARK)
+                    dialog.preset.setCurrentIndex(dialog.preset.findData('custom'))
+                    self.checkDialog(dialog, theme != Theme.DARK)
+                    self.assertEqual(dialog.editor.toPlainText(), 'Unsaved draft')
+                    self.assertIn('Unsaved draft', dialog.preview.text())
+                finally:
+                    dialog.reject()
+                    self.app.sendPostedEvents(None, QEvent.DeferredDelete)
+
+    def test_follow_system_restyles_an_open_dialog_without_resetting_the_draft(self):
+        # Use the same lazy stylesheet refresh as the main window's system theme listener.
+        setTheme(Theme.LIGHT, save=False)
+        self.addCleanup(setTheme, Theme.LIGHT, save=False)
+        self.messages.edit()
+        dialog = self.messages._dialog
+        dialog.enable.setChecked(True)
+        dialog.editor.setPlainText('/invalid')
+        self.assertFalse(dialog.save.isEnabled())
+        for theme in (Theme.DARK, Theme.LIGHT):
+            with patch('darkdetect.theme', return_value=theme.value):
+                qconfig.theme = Theme.AUTO
+                qconfig.themeChanged.emit(Theme.AUTO)
+                setTheme(Theme.AUTO, save=False, lazy=True)
+            self.checkDialog(dialog, theme == Theme.DARK)
+            self.assertEqual(dialog.editor.toPlainText(), '/invalid')
+            self.assertFalse(dialog.save.isEnabled())
+            self.assertTrue(dialog.status.isVisible())
+
+    def test_save_and_selection_stay_readable_when_accent_changes(self):
+        self.messages.edit()
+        dialog = self.messages._dialog
+        for theme in (Theme.LIGHT, Theme.DARK):
+            setTheme(theme, save=False)
+            for color in ('#ffeb3b', '#0000ff', '#009faa', '#052882', '#ffffff', '#000000'):
+                with self.subTest(theme=theme, color=color):
+                    setThemeColor(color, save=False)
+                    self.app.processEvents()
+                    self.checkDialog(dialog, theme == Theme.DARK)
+                    for field in (dialog.preview, dialog.editor):
+                        self.checkContrast(field, field.palette().color(QPalette.Highlight), QPalette.HighlightedText)
+
+    def test_pressed_save_changes_ink_when_the_accent_lightens(self):
+        setTheme(Theme.LIGHT, save=False)
+        setThemeColor('#005bbb', save=False)
+        self.messages.edit()
+        button = self.messages._dialog.save
+        self.app.processEvents()
+        # The palette describes the idle state even when Qt paints the pressed state.
+        # Look for light then dark text inside the button, excluding the border.
+        for pressed in (False, True):
+            button.setDown(pressed)
+            image = button.grab().toImage()
+            center = image.rect().adjusted(6, 6, -6, -6)
+            greens = [image.pixelColor(x, y).green()
+                      for x in range(center.left(), center.right())
+                      for y in range(center.top(), center.bottom())]
+            if pressed:
+                self.assertLess(min(greens), 70)
+            else:
+                self.assertGreater(max(greens), 165)

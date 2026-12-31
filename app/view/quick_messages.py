@@ -4,13 +4,16 @@ import sys
 
 from PySide6.QtCore import QObject, QTimer, Qt, Signal
 from PySide6.QtGui import QCursor, QGuiApplication
-from PySide6.QtWidgets import QCheckBox, QDialog, QFormLayout, QHBoxLayout, QLabel, QVBoxLayout
+from PySide6.QtWidgets import QDialog, QFormLayout, QHBoxLayout, QLabel, QVBoxLayout
 
 from app.common import quick_message_hotkey as hotkey
 from app.common.config import cfg
-from app.common.qfluentwidgets import (BodyLabel, ComboBox, PlainTextEdit, PrimaryPushButton,
-                                       PushButton, SubtitleLabel)
+from app.common.qfluentwidgets import (BodyLabel, CheckBox, ComboBox, FluentStyleSheet, FluentSystemColor,
+                                       PlainTextEdit, PrimaryPushButton, PushButton, StrongBodyLabel,
+                                       SubtitleLabel, ThemeColor, isDarkTheme, qconfig, setCustomStyleSheet,
+                                       themeColor)
 from app.common.signals import signalBus
+from app.components.design_tokens import contrastWithWhite, palette, pillColor
 from app.lol.quick_messages import (Game, MessageCycle, PLAYING, PRESETS, ROLES, SIDES,
                                     custom_lines)
 
@@ -283,6 +286,8 @@ class QuickMessageDialog(QDialog):
         self.setWindowFlag(Qt.WindowContextHelpButtonHint, False)
         self.setWindowTitle(self.tr("Quick messages"))
         self.setMinimumWidth(525)
+        # A native QDialog otherwise keeps the OS background behind Fluent's themed text.
+        FluentStyleSheet.DIALOG.apply(self)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 20, 24, 20)
@@ -291,11 +296,15 @@ class QuickMessageDialog(QDialog):
         info = BodyLabel(self.tr("Press the shortcut with League in front to copy one line. "
                                  "Open the desired game chat, paste the line, and press Enter to send it."))
         info.setWordWrap(True)
+        info.setTextColor(palette(False)['muted'], palette(True)['muted'])
         layout.addWidget(info)
 
         p = messages.preferences
         form = QFormLayout()
-        self.enable = QCheckBox(self.tr("Enable the in-game shortcut"))
+        self.enable = CheckBox(self.tr("Enable the in-game shortcut"))
+        focus = ('CheckBox { border: 2px solid transparent; border-radius: 4px; padding: 2px; }'
+                 'CheckBox:focus { border-color: %s; }')
+        setCustomStyleSheet(self.enable, focus % '#126dad', focus % '#7acbff')
         self.enable.setChecked(p.enabled)
         form.addRow(self.enable)
         self.preset = ComboBox()
@@ -304,7 +313,9 @@ class QuickMessageDialog(QDialog):
             'score': self.tr("Team kill score"), 'items': self.tr("Team item value"),
             'player': self.tr("Player by position"), 'custom': self.tr("Custom lines"),
         })
-        form.addRow(self.tr("Message"), self.preset)
+        message = BodyLabel(self.tr("Message"))
+        message.setBuddy(self.preset)
+        form.addRow(message, self.preset)
         self.side, self.role = ComboBox(), ComboBox()
         _put(self.side, SIDES, p.side, {'ally': self.tr("Ally"), 'enemy': self.tr("Opponent")})
         _put(self.role, ROLES, p.role, {
@@ -314,7 +325,8 @@ class QuickMessageDialog(QDialog):
         targets = QHBoxLayout()
         targets.addWidget(self.side)
         targets.addWidget(self.role)
-        self.target_row = QLabel(self.tr("Target"))
+        self.target_row = BodyLabel(self.tr("Target"))
+        self.target_row.setBuddy(self.side)
         form.addRow(self.target_row, targets)
         self.modifier, self.key = ComboBox(), ComboBox()
         alt = self.tr("Ctrl+Option") if sys.platform == 'darwin' else self.tr("Ctrl+Alt")
@@ -323,7 +335,9 @@ class QuickMessageDialog(QDialog):
         keys = QHBoxLayout()
         keys.addWidget(self.modifier)
         keys.addWidget(self.key)
-        form.addRow(self.tr("Copy shortcut"), keys)
+        shortcut = BodyLabel(self.tr("Copy shortcut"))
+        shortcut.setBuddy(self.modifier)
+        form.addRow(shortcut, keys)
         layout.addLayout(form)
 
         self.editor = PlainTextEdit()
@@ -333,7 +347,7 @@ class QuickMessageDialog(QDialog):
         self.editor.setMaximumHeight(112)
         layout.addWidget(self.editor)
 
-        self.preview = BodyLabel()
+        self.preview = StrongBodyLabel()
         self.preview.setTextFormat(Qt.PlainText)
         self.preview.setWordWrap(True)
         self.preview.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
@@ -343,6 +357,7 @@ class QuickMessageDialog(QDialog):
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         self.lastCopy = BodyLabel()
+        self.lastCopy.setTextColor(*FluentSystemColor.SUCCESS_FOREGROUND.value)
         self.lastCopy.setWordWrap(True)
         layout.addWidget(self.lastCopy)
 
@@ -362,6 +377,13 @@ class QuickMessageDialog(QDialog):
         actions.addWidget(self.save)
         layout.addLayout(actions)
 
+        for button in (self.restart, self.copy):
+            setCustomStyleSheet(button, 'PushButton:disabled { color: #696969; }',
+                                'PushButton:disabled { color: #aaa; }')
+        qconfig.themeChangedFinished.connect(self._updateAccent)
+        cfg.themeColor.valueChanged.connect(self._updateAccent)
+        self._updateAccent()
+
         self._hiddenText = p.text if messages.stream else None
         for picker in (self.preset, self.side, self.role, self.modifier, self.key):
             picker.currentIndexChanged.connect(self.refresh)
@@ -369,6 +391,33 @@ class QuickMessageDialog(QDialog):
         self.editor.textChanged.connect(self.refresh)
         messages.changed.connect(self.refresh)
         self.refresh()
+
+    def _updateAccent(self):
+        # A custom accent can be bright in Light or deep blue in Dark.
+        def ink(fill):
+            return 'white' if contrastWithWhite(fill.name()) >= 4.5 else 'black'
+
+        accent = themeColor()
+        # Match the normal, hover and pressed fills in FluentStyleSheet.BUTTON.
+        hover, press = ((ThemeColor.DARK_1, ThemeColor.DARK_2) if isDarkTheme()
+                        else (ThemeColor.LIGHT_1, ThemeColor.LIGHT_3))
+        button = (f'PrimaryPushButton:enabled {{ color: {ink(accent)}; }}'
+                  f'PrimaryPushButton:enabled:hover {{ color: {ink(hover.color())}; }}'
+                  f'PrimaryPushButton:enabled:pressed {{ color: {ink(press.color())}; }}')
+        setCustomStyleSheet(self.save, button + 'PrimaryPushButton:disabled { color: #535353; }',
+                            button + 'PrimaryPushButton:disabled { color: #aaa; }')
+        # The tick is white in Light and black in Dark. Reuse the adjusted
+        # fills for selections so even a white accent is visible on white.
+        light = pillColor(accent, minContrast=4.6)
+        dark = accent.lighter(140) if ink(accent) == 'white' else accent
+        self.enable.setCheckedColor(light, dark)
+        fill = dark if isDarkTheme() else light
+        selection = f'selection-background-color: {fill.name()}; selection-color: {ink(fill)};'
+        setCustomStyleSheet(self.editor,
+                            f'PlainTextEdit {{ {selection} placeholder-text-color: #646464; }}',
+                            f'PlainTextEdit {{ {selection} placeholder-text-color: #b8b8b8; }}')
+        preview = f'StrongBodyLabel {{ {selection} }}'
+        setCustomStyleSheet(self.preview, preview, preview)
 
     def _preferences(self):
         return Preferences(self.enable.isChecked(), self.key.currentData(), self.modifier.currentData(),
