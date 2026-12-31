@@ -2,7 +2,7 @@
 import asyncio
 import time
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from PySide6.QtCore import QCoreApplication, QEvent, Qt
 from PySide6.QtTest import QTest
@@ -14,6 +14,7 @@ from app.common.qfluentwidgets import Theme, qconfig, setTheme
 from app.common.signals import signalBus
 from app.lol.live_client import LiveClientPoller
 from app.view.quick_messages import Preferences, QuickMessages
+from tests.layout_case import LayoutTestCase, LOCALES
 from tests.test_live_client import load as live_payload
 from tests.test_quick_messages import live_summary
 
@@ -101,6 +102,209 @@ class OneClickChatTest(unittest.TestCase):
         active.selected.emit(0)
         self.assertFalse(active.isVisible())
         self.submit.assert_not_called()
+
+    def test_save_then_ctrl_shift_f8_during_game_start_only_opens_the_panel(self):
+        cfg.set(cfg.quickMessages, {}, save=False)
+        self.foreground.return_value = None
+        self.messages.setPhase('GameStart', {'gameData': {'gameId': 1}})
+        self.messages.edit()
+        d = self.messages._dialog
+        d.action.setCurrentIndex(d.action.findData('panel'))
+        d.editor.setPlainText('Group mid')
+        d.enable.setChecked(True)
+        d.save.click()
+        self.assertIsNone(self.messages._dialog)
+        self.assertTrue(self.messages._watch.isActive())
+        self.native.register.assert_not_called()
+        self.foreground.return_value = 42
+        self.messages._onAppStateChanged(Qt.ApplicationInactive)
+        self.app.processEvents()
+        self.native.register.assert_called_once_with('F8', 'shift')
+        self.press()
+        panel = self.messages._panel
+        self.assertTrue(panel.isVisible())
+        self.assertEqual(panel.rows[0].text, 'Group mid')
+        signalBus.livePlayerSampled.emit(True, time.perf_counter())
+        self.assertFalse(panel.rows[0].isEnabled())
+        panel.selected.emit(0)
+        self.messages.setPhase('InProgress', None)
+        self.assertTrue(panel.isVisible())
+        self.assertFalse(panel.rows[0].isEnabled())
+        signalBus.livePlayerSampled.emit(True, time.perf_counter())
+        self.assertTrue(panel.rows[0].isEnabled())
+        self.submit.assert_not_called()
+        self.assertFalse(self.clipboard.mock_calls)
+        self.press()
+        self.assertFalse(panel.isVisible())
+
+    def test_reopened_unchanged_editor_does_not_swallow_the_game_shortcut(self):
+        self.start()
+        self.foreground.return_value = None
+        self.messages._updateShortcut()
+        self.messages.edit()
+        self.foreground.return_value = 42
+        self.messages._updateShortcut()
+        self.press()
+        self.assertIsNone(self.messages._dialog)
+        self.assertTrue(self.messages._panel.isVisible())
+        self.submit.assert_not_called()
+
+    def test_editor_dismissal_cannot_open_the_panel_after_a_focus_change(self):
+        self.start()
+        self.messages.edit()
+        self.messages._dialog.finished.connect(lambda: setattr(self.foreground, 'return_value', None))
+        self.press()
+        self.assertIsNone(self.messages._dialog)
+        self.assertIsNone(self.messages._panel)
+        self.submit.assert_not_called()
+
+    def test_pending_focus_check_respects_privacy_replay_and_match_end(self):
+        for action in ('privacy', 'replay', 'end'):
+            with self.subTest(action=action):
+                self.foreground.return_value = None
+                cfg.set(cfg.streamPrivacy, False, save=False)
+                self.messages.setPhase('GameStart', {'gameData': {'gameId': 1}})
+                self.messages._onAppStateChanged(Qt.ApplicationInactive)
+                self.foreground.return_value = 42
+                if action == 'privacy':
+                    cfg.set(cfg.streamPrivacy, True, save=False)
+                elif action == 'replay':
+                    self.messages.setPhase('GameStart', {'gameData': {'isReplay': True}})
+                else:
+                    self.messages.setPhase('EndOfGame', None)
+                self.app.processEvents()
+                self.assertFalse(self.messages._watch.isActive())
+                self.native.register.assert_not_called()
+                self.assertIsNone(self.messages._panel)
+        self.submit.assert_not_called()
+
+    def test_shortcut_keeps_a_draft_or_preview_local_and_explains_why(self):
+        self.start()
+        self.messages.edit()
+        d = self.messages._dialog
+        self.messages._feedback = Mock()
+        d.tryPanel.click()
+        self.press()
+        self.assertTrue(d._previewPanel.isVisible())
+        self.messages._feedback.assert_called_once()
+        self.assertIsNone(self.messages._panel)
+        d.editor.setPlainText('Unsaved')
+        self.messages._feedback.reset_mock()
+        self.press()
+        self.messages._feedback.assert_called_once()
+        self.assertTrue(d.isVisible())
+        self.assertEqual(d.editor.toPlainText(), 'Unsaved')
+        self.assertEqual(self.messages.preferences.text, self.config['text'])
+        self.assertIsNone(self.messages._panel)
+        self.submit.assert_not_called()
+        self.assertFalse(self.clipboard.mock_calls)
+
+    def test_temporary_shortcut_conflict_recovers_in_the_same_game_without_repeated_toasts(self):
+        self.messages._feedback = Mock()
+        self.native.register.side_effect = [False, False, True]
+        now = time.perf_counter()
+        with patch('app.view.quick_messages.time.perf_counter', return_value=now) as clock:
+            self.messages.setPhase('InProgress', None)
+            self.messages._updateShortcut()
+            self.native.register.assert_called_once_with('F8', 'shift')
+            self.assertIsNone(self.messages._registered)
+            for step in (1, 2):
+                clock.return_value = now + 5 * step
+                self.messages._updateShortcut()
+        self.messages._feedback.assert_called_once()
+        self.assertEqual(self.messages._registered, 42)
+        self.assertIsNone(self.messages._panel)
+        self.press()
+        self.assertTrue(self.messages._panel.isVisible())
+        self.submit.assert_not_called()
+
+    def test_save_and_open_on_return_does_not_depend_on_a_registered_shortcut(self):
+        self.foreground.return_value = None
+        self.native.register.return_value = False
+        self.start()
+        self.messages.edit()
+        d = self.messages._dialog
+        self.assertTrue(d.openInGame.isVisible())
+        d.enable.setChecked(False)
+        self.assertFalse(d.openInGame.isEnabled())
+        d.enable.setChecked(True)
+        d.editor.setPlainText('A new line')
+        d.openInGame.click()
+        self.assertIsNone(self.messages._dialog)
+        self.assertIsNone(self.messages._panel)
+        self.foreground.return_value = 42
+        self.messages._updateShortcut()
+        self.assertIsNone(self.messages._registered)
+        panel = self.messages._panel
+        self.assertTrue(panel.isVisible())
+        self.assertEqual(panel.rows[0].text, 'A new line')
+        self.assertFalse(panel.rows[0].isEnabled())  # sample predated the first known process
+        panel.selected.emit(0)
+        self.submit.assert_not_called()
+        signalBus.livePlayerSampled.emit(True, time.perf_counter())
+        self.assertTrue(panel.rows[0].isEnabled())
+        QTest.mouseClick(panel.rows[0], Qt.LeftButton)
+        self.submit.assert_called_once_with(42, 'A new line')
+        self.submit.reset_mock()
+        self.native.register.return_value = True
+        self.messages._retryAt = 0
+        self.messages._updateShortcut()
+        self.assertIs(self.messages._panel, panel)
+        self.assertTrue(panel.isVisible())
+        self.press()
+        self.assertFalse(panel.isVisible())
+        self.foreground.return_value = None
+        self.messages._updateShortcut()
+        self.foreground.return_value = 42
+        self.messages._updateShortcut()
+        self.assertIsNone(self.messages._panel)
+        self.submit.assert_not_called()
+
+    def test_open_request_survives_a_transient_loss_of_focus_during_registration(self):
+        self.foreground.return_value = None
+        self.start()
+        self.messages.edit()
+        self.messages._dialog.openInGame.click()
+        self.foreground.side_effect = [42, None, 42, 42]
+        self.messages._updateShortcut()
+        self.assertIsNone(self.messages._panel)
+        self.messages._updateShortcut()
+        self.assertTrue(self.messages._panel.isVisible())
+        self.submit.assert_not_called()
+
+    def test_delayed_open_request_expires_or_is_cancelled_when_the_context_changes(self):
+        self.foreground.return_value = None
+        self.messages.edit()
+        self.assertFalse(self.messages._dialog.openInGame.isVisible())
+        self.messages._dialog.reject()
+        for reason in ('timeout', 'privacy', 'match', 'spectator', 'editor', 'disabled'):
+            with self.subTest(reason=reason):
+                self.messages.setPhase('Lobby', None)
+                self.foreground.return_value = None
+                cfg.set(cfg.quickMessages, self.config, save=False)
+                self.start()
+                self.messages.edit()
+                self.messages._dialog.openInGame.click()
+                if reason == 'privacy':
+                    cfg.set(cfg.streamPrivacy, True, save=False)
+                    cfg.set(cfg.streamPrivacy, False, save=False)
+                elif reason == 'match':
+                    self.start(game_id=2)
+                elif reason == 'spectator':
+                    self.messages.setPhase('InProgress', {'isSpectating': True})
+                    self.messages.setPhase('InProgress', {'isSpectating': False})
+                elif reason == 'editor':
+                    self.messages.edit()
+                    self.messages._dialog.reject()
+                elif reason == 'disabled':
+                    cfg.set(cfg.quickMessages, {}, save=False)
+                    cfg.set(cfg.quickMessages, self.config, save=False)
+                self.foreground.return_value = 42
+                elapsed = 60 if reason == 'timeout' else 0
+                with patch('app.view.quick_messages.time.perf_counter', return_value=time.perf_counter() + elapsed):
+                    self.messages._updateShortcut()
+                self.assertIsNone(self.messages._panel)
+                self.submit.assert_not_called()
 
     def test_custom_or_ai_game_hotkey_works_before_a_two_team_scoreboard_exists(self):
         for queue in (0, 830, 840, 850, 3140):
@@ -407,3 +611,35 @@ class OneClickChatTest(unittest.TestCase):
             self.assertLessEqual(d.preview.fontMetrics().horizontalAdvance(d.preview.text()), d.preview.width())
             self.assertLess(d.preview.geometry().bottom(), d.save.geometry().top())
         self.submit.assert_not_called()
+
+
+class InGameEditorLayoutTest(LayoutTestCase):
+    def test_translated_actions_fit_when_a_game_starts_with_the_editor_open(self):
+        window = QWidget()
+        self.addCleanup(self.app.sendPostedEvents, None, QEvent.DeferredDelete)
+        self.addCleanup(window.deleteLater)
+        messages = QuickMessages(window, clipboard=Mock(), foreground=lambda: None, submit=Mock())
+        self.addCleanup(messages.close)
+        messages.preferences = Preferences(enabled=True, text='Group mid', oneClick=True)
+        for code in LOCALES:
+            with self.subTest(code=code), self.translated(code):
+                messages.setPhase('Lobby', None)
+                messages.edit()
+                d = messages._dialog
+                self.app.processEvents()
+                self.assertFalse(d.openInGame.isVisible())
+                messages.setPhase('InProgress', None)
+                self.app.processEvents()
+                self.assertTrue(d.openInGame.isVisible())
+                if code != 'en_US':
+                    self.assertNotEqual(d.openInGame.text(), 'Save and open in game')
+                row = d._actions
+                buttons = [row.itemAt(i).widget() for i in range(row.count())]
+                right = -1
+                for b in buttons:
+                    if b is not None and b.isVisible():
+                        self.assertLess(right, b.x())
+                        self.assertTrue(d.rect().contains(b.geometry()))
+                        self.assertGreaterEqual(b.width(), b.sizeHint().width())
+                        right = b.geometry().right()
+                d.reject()

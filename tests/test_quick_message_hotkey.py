@@ -1,6 +1,7 @@
 """Exercise the native hotkey ABI with the real Python MSG type on every OS."""
 import ctypes
 from ctypes import wintypes
+import sys
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -26,8 +27,9 @@ class WindowsHotkeyTest(unittest.TestCase):
             self.binding = hotkey._WindowsHotkey(self.window, self.notify)
         self.addCleanup(self.binding.close)
 
-    def dispatch(self, kind=b'windows_dispatcher_MSG', *, message=0x0312, hwnd=None, identifier=None):
+    def dispatch(self, kind=b'windows_dispatcher_MSG', *, message=0x0312, hwnd=None, identifier=None, tick=100):
         native = wintypes.MSG()
+        native.time = tick
         native.hWnd = self.hwnd if hwnd is None else hwnd
         native.message = message
         native.wParam = self.identifier if identifier is None else identifier
@@ -45,6 +47,21 @@ class WindowsHotkeyTest(unittest.TestCase):
             self.notify.reset_mock()
             self.assertEqual(self.dispatch(kind), (True, 0))
             self.notify.assert_called_once_with()
+
+    @unittest.skipUnless(sys.platform == 'win32', 'Windows message dispatcher')
+    def test_qt_dispatcher_delivers_one_notification_per_posted_hotkey(self):
+        import win32gui
+
+        # A message-only window on this test thread. No key is registered
+        # with Windows and no keyboard input is generated.
+        self.hwnd = win32gui.CreateWindowEx(0, 'STATIC', '', 0, 0, 0, 0, 0, -3, 0, 0, None)
+        self.addCleanup(win32gui.DestroyWindow, self.hwnd)
+        self.window.winId.return_value = self.hwnd
+        self.register()
+        for count in (1, 2):
+            win32gui.PostMessage(self.hwnd, 0x0312, self.identifier, 0x770006)
+            self.app.processEvents()
+            self.assertEqual(self.notify.call_count, count)
 
     def test_wrong_window_old_chord_and_other_native_messages_pass_through(self):
         self.register()
@@ -64,3 +81,75 @@ class WindowsHotkeyTest(unittest.TestCase):
         self.identifier = self.api.RegisterHotKey.call_args.args[1]
         self.assertEqual(self.dispatch(), (False, 0))
         self.notify.assert_not_called()
+
+    @patch.object(hotkey, '_windows_tick', return_value=80)
+    def test_missing_windows_message_and_either_delivery_order_toggle_once_per_press(self, _tick):
+        self.register()
+        keys = set()
+        self.api.GetAsyncKeyState.side_effect = lambda vk: -32768 if vk in keys else 1
+        with patch.object(hotkey, '_windows_foreground_pid', return_value=42):
+            self.binding.watchPanel(42)
+            for count, order in enumerate(('state-only', 'message-first', 'state-first'), 1):
+                keys.update((0x11, 0x10, 0x77))
+                if order == 'message-first':
+                    self.dispatch()
+                self.binding._checkPanelKey()
+                if order == 'state-first':
+                    self.dispatch()
+                self.binding._checkPanelKey()
+                self.assertEqual(self.notify.call_count, count)
+                keys.clear()
+                self.binding._checkPanelKey()
+
+    @patch.object(hotkey, '_windows_tick', return_value=0xFFFFFFF0)
+    def test_late_message_for_a_sampled_press_is_ignored_even_after_release_and_tick_wrap(self, _tick):
+        self.register()
+        keys = set()
+        self.api.GetAsyncKeyState.side_effect = lambda vk: -32768 if vk in keys else 0
+        with patch.object(hotkey, '_windows_foreground_pid', return_value=42) as front:
+            self.binding.watchPanel(42)
+            keys.update((0x11, 0x10, 0x77))
+            self.binding._checkPanelKey()
+            keys.clear()
+            self.binding._checkPanelKey()
+            self.dispatch(tick=0xFFFFFFE0)
+            self.notify.assert_called_once_with()
+            front.return_value = None
+            self.dispatch(tick=2)
+            front.return_value = 42
+            self.notify.assert_called_once_with()
+            self.dispatch(tick=20)
+            self.assertEqual(self.notify.call_count, 2)
+
+    @patch.object(hotkey, '_windows_tick', return_value=80)
+    def test_only_the_selected_chord_in_the_registered_foreground_game_can_open_the_panel(self, _tick):
+        self.assertTrue(self.binding.register('F10', 'alt'))
+        keys = set()
+        self.api.GetAsyncKeyState.side_effect = lambda vk: -32768 if vk in keys else 0
+        with patch.object(hotkey, '_windows_foreground_pid', return_value=42) as front:
+            self.binding.watchPanel(42)
+            for chord in ((0x11, 0x10, 0x79), (0x11, 0x12, 0x77), (0x12, 0x79),
+                          (0x11, 0x12, 0x79, 0x5B), (0x11, 0x12, 0x79, 0x10)):
+                keys.update(chord)
+                self.binding._checkPanelKey()
+                keys.clear()
+                self.binding._checkPanelKey()
+                self.notify.assert_not_called()
+            self.api.GetAsyncKeyState.reset_mock()
+            keys.update((0x11, 0x12, 0x79))
+            front.return_value = 43
+            self.binding._checkPanelKey()
+            self.api.GetAsyncKeyState.assert_not_called()
+            self.notify.assert_not_called()
+            front.return_value = 42
+            self.binding._checkPanelKey()  # already held when returning to League
+            self.notify.assert_not_called()
+            keys.clear()
+            self.binding._checkPanelKey()
+            keys.update((0x11, 0x12, 0x79))
+            self.binding._checkPanelKey()
+            self.notify.assert_called_once_with()
+            self.binding.close()
+            self.api.GetAsyncKeyState.reset_mock()
+            self.binding._checkPanelKey()
+            self.api.GetAsyncKeyState.assert_not_called()

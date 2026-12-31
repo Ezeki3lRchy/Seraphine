@@ -8702,6 +8702,10 @@ Mac: Apple</translation>
         <translation>미리 보기입니다. 메시지는 전송되지 않습니다.</translation>
     </message>
     <message>
+        <source>Save and open in game</source>
+        <translation>저장 후 게임에서 열기</translation>
+    </message>
+    <message>
         <source>Preview panel</source>
         <translation>패널 미리 보기</translation>
     </message>
@@ -8770,6 +8774,10 @@ Mac: Apple</translation>
     <message>
         <source>Reset and regroup.</source>
         <translation>귀환하고 다시 모이자.</translation>
+    </message>
+    <message>
+        <source>Save or cancel in Quick messages before opening the in-game panel.</source>
+        <translation>게임 내 패널을 열기 전에 빠른 메시지에서 저장 또는 취소를 선택하세요.</translation>
     </message>
     <message>
         <source>Shortcut unavailable. Choose another key in Quick messages.</source>

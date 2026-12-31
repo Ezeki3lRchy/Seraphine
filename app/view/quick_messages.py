@@ -79,10 +79,12 @@ class QuickMessages(QObject):
         self._registered = None
         self._epoch = 0
         self._failed = None
+        self._retryAt = 0.0
         self._closed = False
         self._dialog = None
         self._toast = None
         self._panel = None
+        self._openUntil = None
         self._submit = submit or chat.request_chat
         self._lastSample = None
         self._playerSince = time.perf_counter()
@@ -94,6 +96,7 @@ class QuickMessages(QObject):
         self._watch = QTimer(self)
         self._watch.setInterval(350)
         self._watch.timeout.connect(self._updateShortcut)
+        QGuiApplication.instance().applicationStateChanged.connect(self._onAppStateChanged)
         self._hideToast = QTimer(self)
         self._hideToast.setSingleShot(True)
         self._hideToast.setInterval(2100)
@@ -107,6 +110,7 @@ class QuickMessages(QObject):
 
     def close(self):
         self._closed = True
+        self._openUntil = None
         self._watch.stop()
         self._unregister()
         self._hideFeedback()
@@ -117,6 +121,7 @@ class QuickMessages(QObject):
             self._dialog.reject()
 
     def _configChanged(self, data):
+        self._openUntil = None
         self.preferences = Preferences.read(data)
         self.cycle.reset()
         self._unregister()
@@ -140,6 +145,7 @@ class QuickMessages(QObject):
         if reset:
             self.game = None
             self._gamePid = None
+            self._openUntil = None
             self._spectator = False
             self.cycle.reset()
             self.game_id = None
@@ -186,13 +192,16 @@ class QuickMessages(QObject):
     def _canCopy(self):
         return not self._closed and self.phase in PLAYING and self.game is not None and bool(self.lines())
 
+    def inPanelGame(self):
+        return not self._closed and self.phase in ('GameStart', 'InProgress') and not self._spectator
+
     def _ready(self):
         if self._closed or not self.preferences.enabled:
             return False
         if self.preferences.oneClick:
             # Opening the panel does not require opponents, gold, or a full
             # scoreboard. Input is gated separately by fresh player evidence.
-            return self.phase == 'InProgress' and not self._spectator and bool(self.lines())
+            return self.inPanelGame() and bool(self.lines())
         return self._canCopy()
 
     def _updateWatch(self):
@@ -201,8 +210,15 @@ class QuickMessages(QObject):
                 self._watch.start()
             self._updateShortcut()
         else:
+            self._openUntil = None
             self._watch.stop()
             self._unregister()
+
+    def _onAppStateChanged(self, state):
+        # Check as soon as the player switches from the editor back to League.
+        # The regular watcher also covers switches between other applications.
+        if state == Qt.ApplicationInactive and self._watch.isActive():
+            QTimer.singleShot(0, self, self._updateShortcut)
 
     def _unregister(self):
         self._closePanel()
@@ -210,31 +226,56 @@ class QuickMessages(QObject):
             self._handler.close()
             self._epoch += 1
         self._registered = self._failed = None
+        self._retryAt = 0.0
 
     def _updateShortcut(self):
         current_pid = self._front() if self._ready() else None
         if current_pid is not None:
             # An Alt+Tab does not replace the game. A new process must prove
             # participation again, even if gameflow stayed in InProgress.
-            if self._gamePid is not None and self._gamePid != current_pid:
+            if self._gamePid != current_pid:
                 self._resetPlayer()
+                if self._gamePid is not None:
+                    self._openUntil = None
             self._gamePid = current_pid
         self._panelStatus()
         if current_pid is None:
             self._unregister()
             self._hideFeedback()
-        elif current_pid != self._registered and current_pid != self._failed:
+            return
+        if current_pid != self._registered:
+            self._register(current_pid)
+        if self._openUntil is not None:
+            if time.perf_counter() >= self._openUntil:
+                self._openUntil = None
+            elif (self._dialog is None and self.preferences.oneClick and self._ready()
+                  and current_pid == self._front()):
+                self._openUntil = None
+                self._togglePanel()
+
+    def _register(self, pid):
+        # Retrying a failed registration must not close a manually opened panel.
+        retrying = pid == self._failed
+        if retrying and time.perf_counter() < self._retryAt:
+            return
+        if not retrying:
             self._unregister()
-            if self._handler is None:
-                # Keep native callbacks short and process clipboard/UI on the Qt queue.
-                self._handler = self._factory(self.window, self._nativeActivated)
-            prefs = self.preferences
-            if self._handler is not None and self._handler.register(prefs.key, prefs.modifier):
-                self._registered = current_pid
-            else:
-                self._failed = current_pid
+        if self._handler is None:
+            self._handler = self._factory(self.window, self._nativeActivated)
+        prefs = self.preferences
+        if self._handler is not None and self._handler.register(prefs.key, prefs.modifier):
+            self._registered = pid
+            self._failed = None
+            if prefs.oneClick and sys.platform == 'win32':
+                self._handler.watchPanel(pid)
+            if retrying:
+                self._hideFeedback()
+        else:
+            self._failed = pid
+            self._retryAt = time.perf_counter() + 2
+            if not retrying:
                 self._feedback(self.tr("Shortcut unavailable. Choose another key in Quick messages."))
-            self.changed.emit()
+        self.changed.emit()
 
     def _nativeActivated(self):
         # Capture the registration state so a queued press cannot affect a new match or a new preset.
@@ -247,8 +288,14 @@ class QuickMessages(QObject):
                 or pid != self._front() or not self._ready()):
             return
         if self.preferences.oneClick:
-            if self._dialog is None:
-                self._togglePanel()
+            if self._dialog is not None:
+                if not self._dialog.closeIfUnchanged():
+                    self._feedback(self.tr("Save or cancel in Quick messages before opening the in-game panel."))
+                    return
+                # Closing a modal dialog can move focus back to its parent.
+                if pid != self._front() or epoch != self._epoch or not self._ready():
+                    return
+            self._togglePanel()
             return
         copied = self.copyNext()
         if copied is not None:
@@ -261,6 +308,12 @@ class QuickMessages(QObject):
             panel, self._panel = self._panel, None
             panel.hide()
             panel.deleteLater()
+
+    def openOnReturn(self):
+        # A single explicit request for this match, independent of OS hotkey delivery.
+        if self._dialog is None and self.preferences.oneClick and self._ready():
+            self._openUntil = time.perf_counter() + 30
+            self._updateShortcut()
 
     def _togglePanel(self):
         if self._panel is not None and self._panel.isVisible():
@@ -289,7 +342,9 @@ class QuickMessages(QObject):
         if (panel is None or self.sender() is not panel or not panel.isVisible()
                 or self._submitting or self._dialog is not None):
             return
-        pid = self._registered
+        # A manual open also requires the same foreground game and fresh player
+        # evidence. It does not require the OS to have granted the shortcut.
+        pid = self._gamePid
         if (pid is None or not self.preferences.oneClick or not self._ready()
                 or pid != self._front()):
             self._unregister()
@@ -330,12 +385,14 @@ class QuickMessages(QObject):
                                  | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput)
             self._toast.setAttribute(Qt.WA_ShowWithoutActivating)
             self._toast.setAttribute(Qt.WA_MacAlwaysShowToolWindow)
+            self._toast.setWordWrap(True)
             self._toast.setStyleSheet(
                 "QLabel{color:#f8fafc;background:#202832;border:1px solid #627084;border-radius:7px;padding:10px}")
         self._toast.setText(text)
-        self._toast.adjustSize()
         screen = QGuiApplication.screenAt(QCursor.pos()) or self.window.screen()
         area = screen.availableGeometry()
+        width = min(460, area.width() - 44, self._toast.fontMetrics().horizontalAdvance(text) + 28)
+        self._toast.resize(width, self._toast.heightForWidth(width))
         self._toast.move(max(area.left(), area.right() - self._toast.width() - 22), area.top() + 48)
         self._toast.show()
         self._hideToast.start()
@@ -392,6 +449,7 @@ class QuickMessages(QObject):
     def edit(self):
         if self._closed:
             return
+        self._openUntil = None
         self._closePanel()
         if self._dialog is not None:
             self._dialog.raise_()
@@ -495,16 +553,19 @@ class QuickMessageDialog(QDialog):
         self.lastCopy.setWordWrap(True)
         layout.addWidget(self.lastCopy)
 
-        actions = QHBoxLayout()
+        actions = self._actions = QHBoxLayout()
         self.restart = PushButton(self.tr("Restart sequence"))
         self.restart.clicked.connect(messages.resetCycle)
         self.copy = PushButton(self.tr("Copy next"))
         self.copy.clicked.connect(self._copy)
         self.tryPanel = PushButton(self.tr("Preview panel"))
         self.tryPanel.clicked.connect(self._tryPanel)
+        self.openInGame = PushButton(self.tr("Save and open in game"))
+        self.openInGame.clicked.connect(self._saveAndOpen)
         actions.addWidget(self.restart)
         actions.addWidget(self.copy)
         actions.addWidget(self.tryPanel)
+        actions.addWidget(self.openInGame)
         actions.addStretch(1)
         cancel = PushButton(self.tr("Cancel"))
         cancel.clicked.connect(self.reject)
@@ -514,7 +575,7 @@ class QuickMessageDialog(QDialog):
         actions.addWidget(self.save)
         layout.addLayout(actions)
 
-        for button in (self.restart, self.copy, self.tryPanel):
+        for button in (self.restart, self.copy, self.tryPanel, self.openInGame):
             setCustomStyleSheet(button, 'PushButton:disabled { color: #696969; }',
                                 'PushButton:disabled { color: #aaa; }')
         qconfig.themeChangedFinished.connect(self._updateAccent)
@@ -559,6 +620,14 @@ class QuickMessageDialog(QDialog):
             self._previewPanel.hide()
             self._previewPanel.deleteLater()
             self._previewPanel = None
+
+    def closeIfUnchanged(self):
+        # Never discard a draft or turn a visible preview into a live panel.
+        if (self._preferences() != self.messages.preferences
+                or (self._previewPanel is not None and self._previewPanel.isVisible())):
+            return False
+        self.reject()
+        return True
 
     def _tryPanel(self):
         # The preview never shares a click handler with the live panel.
@@ -629,6 +698,7 @@ class QuickMessageDialog(QDialog):
                                    "Open the desired game chat, paste the line, and press Enter to send it."))
         self.shortcut.setText(self.tr("Panel shortcut") if direct else self.tr("Copy shortcut"))
         self.tryPanel.setVisible(direct)
+        self.openInGame.setVisible(direct and self.messages.inPanelGame())
         for widget in (self.messageLabel, self.preset, self.restart, self.copy, self.lastCopy):
             widget.setVisible(not direct)
         for widget in (self.side, self.role, self.target_row):
@@ -683,8 +753,12 @@ class QuickMessageDialog(QDialog):
         self.preview.setText(preview)
         self.save.setEnabled(can_save)
         self.tryPanel.setEnabled(direct and bool(lines))
+        self.openInGame.setEnabled(direct and prefs.enabled and can_save and bool(lines))
         self.copy.setEnabled(current and pos < len(lines) and self.messages._canCopy())
         self.restart.setEnabled(current and len(lines) > 1 and pos > 0)
+        # The in-game action row needs more than 525 px in some translations.
+        margins = self.layout().contentsMargins()
+        self.setMinimumWidth(max(525, self._actions.sizeHint().width() + margins.left() + margins.right()))
         self._fitText()
 
     def _fitText(self):
@@ -704,6 +778,11 @@ class QuickMessageDialog(QDialog):
         if self.save.isEnabled():
             cfg.set(cfg.quickMessages, vars(self._preferences()))
             self.accept()
+
+    def _saveAndOpen(self):
+        if self.openInGame.isEnabled() and self.openInGame.isVisible():
+            self._save()
+            self.messages.openOnReturn()
 
     def _copy(self):
         if self._preferences() == self.messages.preferences and (copied := self.messages.copyNext()) is not None:

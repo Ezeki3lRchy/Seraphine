@@ -8702,6 +8702,10 @@ Mac：Apple</translation>
         <translation>プレビュー専用です。送信はされません。</translation>
     </message>
     <message>
+        <source>Save and open in game</source>
+        <translation>保存してゲーム内で開く</translation>
+    </message>
+    <message>
         <source>Preview panel</source>
         <translation>パネルをプレビュー</translation>
     </message>
@@ -8770,6 +8774,10 @@ Mac：Apple</translation>
     <message>
         <source>Reset and regroup.</source>
         <translation>一度リコールしてから集合しよう。</translation>
+    </message>
+    <message>
+        <source>Save or cancel in Quick messages before opening the in-game panel.</source>
+        <translation>ゲーム内パネルを開く前に、「クイックメッセージ」で「保存」または「キャンセル」を押してください。</translation>
     </message>
     <message>
         <source>Shortcut unavailable. Choose another key in Quick messages.</source>

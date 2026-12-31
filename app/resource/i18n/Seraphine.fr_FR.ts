@@ -8702,6 +8702,10 @@ Mac : Apple</translation>
         <translation>Aperçu seulement. Aucun envoi.</translation>
     </message>
     <message>
+        <source>Save and open in game</source>
+        <translation>Enregistrer et ouvrir en jeu</translation>
+    </message>
+    <message>
         <source>Preview panel</source>
         <translation>Aperçu du panneau</translation>
     </message>
@@ -8770,6 +8774,10 @@ Mac : Apple</translation>
     <message>
         <source>Reset and regroup.</source>
         <translation>On rentre à la base et on se regroupe.</translation>
+    </message>
+    <message>
+        <source>Save or cancel in Quick messages before opening the in-game panel.</source>
+        <translation>Dans « Messages rapides », cliquez sur « Enregistrer » ou « Annuler » avant d’ouvrir le panneau en jeu.</translation>
     </message>
     <message>
         <source>Shortcut unavailable. Choose another key in Quick messages.</source>

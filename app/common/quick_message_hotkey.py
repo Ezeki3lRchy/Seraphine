@@ -7,7 +7,7 @@ import sys
 
 import psutil
 
-from PySide6.QtCore import QAbstractNativeEventFilter, QCoreApplication
+from PySide6.QtCore import QAbstractNativeEventFilter, QCoreApplication, QTimer
 from PySide6.QtGui import QGuiApplication
 
 
@@ -28,17 +28,27 @@ def supported():
     return sys.platform in _GAME_PROCESS_NAMES and QGuiApplication.platformName() not in _SKIP_PLATFORMS
 
 
+def _windows_tick():
+    return ctypes.windll.kernel32.GetTickCount() & 0xFFFFFFFF
+
+
+def _windows_foreground_pid():
+    try:
+        import win32gui
+        import win32process
+        hwnd = win32gui.GetForegroundWindow()
+        return win32process.GetWindowThreadProcessId(hwnd)[1] if hwnd else None
+    except Exception:
+        # A window can disappear between the two calls (pywintypes.error).
+        return None
+
+
 def foreground_game():
     if not supported():
         return None
     try:
         if sys.platform == 'win32':
-            import win32gui
-            import win32process
-            hwnd = win32gui.GetForegroundWindow()
-            if not hwnd:
-                return None
-            _, pid = win32process.GetWindowThreadProcessId(hwnd)
+            pid = _windows_foreground_pid()
         else:
             from Cocoa import NSWorkspace
             app = NSWorkspace.sharedWorkspace().frontmostApplication()
@@ -64,9 +74,16 @@ class _WindowsHotkey(QAbstractNativeEventFilter):
         self._api = ctypes.windll.user32
         self._api.RegisterHotKey.argtypes = (wintypes.HWND, ctypes.c_int, wintypes.UINT, wintypes.UINT)
         self._api.UnregisterHotKey.argtypes = (wintypes.HWND, ctypes.c_int)
+        self._api.GetAsyncKeyState.restype = ctypes.c_short
         self._notify = notify
         self._window = window
         self._state = None
+        self._sampleTick = None
+        self._panelPid = None
+        self._held = False
+        self._timer = QTimer()
+        self._timer.setInterval(25)
+        self._timer.timeout.connect(self._checkPanelKey)
 
     def register(self, key, modifier):
         self.close()
@@ -75,10 +92,44 @@ class _WindowsHotkey(QAbstractNativeEventFilter):
         if not self._api.RegisterHotKey(hwnd, identifier, modifiers, _WINDOWS_KEYS[key]):
             return False
         self._state = hwnd, identifier
+        self._key = _WINDOWS_KEYS[key]
+        self._shift = modifier == 'shift'
         QCoreApplication.instance().installNativeEventFilter(self)
         return True
 
+    def watchPanel(self, pid):
+        """Supplement WM_HOTKEY for the opt-in panel only, never for clipboard actions."""
+        if self._state is None or not pid:
+            return
+        self._panelPid = pid
+        # Don't treat a key already held while switching windows as a new press.
+        self._held = True
+        self._checkPanelKey()
+        self._timer.start()
+
+    def _down(self, vk):
+        return bool(self._api.GetAsyncKeyState(vk) & 0x8000)
+
+    def _checkPanelKey(self):
+        if self._panelPid is None or _windows_foreground_pid() != self._panelPid:
+            self._held = True
+            return
+        # Only the selected function key and its modifiers. A release rearms
+        # both paths so one press cannot open and immediately close the panel.
+        if not self._down(self._key):
+            self._held = False
+        elif not self._held:
+            self._held = True
+            if (self._down(0x11) and self._down(0x10) == self._shift
+                    and self._down(0x12) != self._shift and not self._down(0x5B) and not self._down(0x5C)):
+                self._sampleTick = _windows_tick()
+                self._notify()
+
     def close(self):
+        self._timer.stop()
+        self._sampleTick = None
+        self._panelPid = None
+        self._held = False
         if self._state is not None:
             self._api.UnregisterHotKey(*self._state)
             self._state = None
@@ -89,6 +140,14 @@ class _WindowsHotkey(QAbstractNativeEventFilter):
             return False, 0
         msg = self._type.from_address(int(message))
         if msg.message == self._message and (msg.hWnd, msg.wParam) == self._state:
+            if self._panelPid is not None:
+                if self._held or _windows_foreground_pid() != self._panelPid:
+                    return True, 0
+                # A delayed WM_HOTKEY may arrive after we observed the release.
+                # MSG.time and GetTickCount both wrap at 32 bits.
+                if self._sampleTick is not None and ctypes.c_int32(msg.time - self._sampleTick).value <= 0:
+                    return True, 0
+                self._held = True
             self._notify()
             return True, 0
         return False, 0

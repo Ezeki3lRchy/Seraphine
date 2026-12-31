@@ -9882,6 +9882,10 @@ when they are used by Seraphine, which will cost more time</source>
         <translation>仅供预览，点选不会发送。</translation>
     </message>
     <message>
+        <source>Save and open in game</source>
+        <translation>保存并在游戏中打开</translation>
+    </message>
+    <message>
         <source>Preview panel</source>
         <translation>预览面板</translation>
     </message>
@@ -9950,6 +9954,10 @@ when they are used by Seraphine, which will cost more time</source>
     <message>
         <source>Reset and regroup.</source>
         <translation>回城补给，再集合。</translation>
+    </message>
+    <message>
+        <source>Save or cancel in Quick messages before opening the in-game panel.</source>
+        <translation>请先在「快捷消息」中点击「保存」或「取消」，再打开局内面板。</translation>
     </message>
     <message>
         <source>Shortcut unavailable. Choose another key in Quick messages.</source>
