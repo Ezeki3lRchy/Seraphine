@@ -25,7 +25,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QLocale, Qt, QTranslator
 from PySide6.QtGui import QFontDatabase
-from PySide6.QtWidgets import QApplication, QWidget
+from PySide6.QtWidgets import QApplication, QLabel, QWidget
 
 from app.common.config import cfg
 from app.common.qfluentwidgets import FluentTranslator
@@ -436,13 +436,19 @@ class LedgerSettingsTest(unittest.TestCase):
     def assertDescriptionFits(self, page):
         card = page.cooldownLedgerCard
         label = card.contentLabel
-        hint = label.sizeHint()
-        self.assertGreaterEqual(label.width(), hint.width(), label.text())
-        self.assertGreaterEqual(label.height(), hint.height(), label.text())
-        self.assertEqual(label.text().count("\n"), 1)  # two lines
+        # Measure a label without a fixed height at the actual width available beside the switch.
+        # A wrapping QLabel's sizeHint() can describe a much narrower column.
+        probe = QLabel()
+        probe.setTextFormat(Qt.PlainText)
+        probe.setFont(label.font())
+        probe.setText(label.text())
+        probe.setWordWrap(label.wordWrap())
+        self.assertGreaterEqual(label.width(), probe.minimumSizeHint().width(), label.text())
+        required = probe.heightForWidth(label.width()) if probe.wordWrap() else probe.sizeHint().height()
+        self.assertGreaterEqual(label.height(), required, label.text())
+        self.assertEqual(label.text().count("\n"), 1)
         self.assertLessEqual(card.titleLabel.geometry().bottom(), label.geometry().top())
-        # the card grew with its second line: the same room above and below the text as the
-        # one-line cards have (18 px on the item value overlay card), not squeezed to the edge
+        self.assertLess(label.geometry().right(), card.switchButton.x())
         self.assertGreaterEqual(card.titleLabel.y(), 14)
         self.assertGreaterEqual(card.height() - 1 - label.geometry().bottom(), 14)
 
@@ -452,8 +458,11 @@ class LedgerSettingsTest(unittest.TestCase):
     def test_overlay_descriptions_fit(self):
         for locale in (None, QLocale("zh_CN"), QLocale("ja_JP"), QLocale("ko_KR"), QLocale("fr_FR")):
             page = self.buildPage(locale)
-            with self.subTest(locale=locale and locale.name(), card="cooldownLedgerCard"):
-                self.assertDescriptionFits(page)
+            for width in (1000, 884, 1100, 1000):
+                with self.subTest(locale=locale and locale.name(), width=width, card="cooldownLedgerCard"):
+                    page.resize(width, 800)
+                    self.app.processEvents()
+                    self.assertDescriptionFits(page)
             for name in ('goldOverlayCard', 'goldOverlayOpacityCard', 'goldOverlayLockCard',
                          'cooldownLedgerScaleCard'):
                 label = getattr(page, name).contentLabel

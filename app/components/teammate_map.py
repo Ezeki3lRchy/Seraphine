@@ -265,7 +265,7 @@ class TeammateMap(QWidget):
                 highlight = pair == active or self._hover == pair
                 painter.fillRect(box, _BACKGROUND)
                 painter.setPen(_HIGHLIGHT if highlight else QColor('#a3c2ce' if player in pair else '#a8bac6'))
-                painter.setFont(numberFont(14 if highlight else 13))
+                painter.setFont(numberFont(14))
                 painter.drawText(box, Qt.AlignCenter, str(self.weights[pair]))
             for key, point in self.points.items():
                 focus = key == player

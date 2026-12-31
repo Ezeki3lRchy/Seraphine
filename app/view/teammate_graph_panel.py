@@ -17,6 +17,7 @@ from app.common.logger import logger
 from app.common.qfluentwidgets import Theme
 from app.common.signals import signalBus
 from app.common.style_sheet import StyleSheet
+from app.components.design_tokens import textFont
 from app.components.elided_text import ElidedText
 from app.components.teammate_map import TeammateMap
 from app.lol import saved_players, teammate_samples as samples
@@ -133,9 +134,7 @@ class TogetherChart(QWidget):
         if not self.bars:
             return
         with QPainter(self) as painter:
-            font = self.font()
-            font.setPixelSize(12)
-            painter.setFont(font)
+            painter.setFont(textFont(14))
             width = self.width() / len(self.bars)
             bar = min(14, width * .46)
             scale = 43 / max(n for n, _ in self.bars)

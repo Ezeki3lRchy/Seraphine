@@ -1,7 +1,7 @@
 # coding:utf-8
 import os
 
-from app.common.qfluentwidgets import (SettingCardGroup, SwitchSettingCard, ComboBoxSettingCard,
+from app.common.qfluentwidgets import (SwitchSettingCard, ComboBoxSettingCard,
                                        PushSettingCard, ExpandLayout, InfoBar,
                                        setTheme, PrimaryPushSettingCard, HyperlinkCard,
                                        TeachingTip, TeachingTipTailPosition, TeachingTipView, PushButton,
@@ -23,7 +23,7 @@ from app.components.seraphine_interface import SeraphineInterface
 from app.components.setting_cards import (LineEditSettingCard, GameTabColorSettingCard,
                                           LooseSwitchSettingCard, ProxySettingCard,
                                           DeathsNumberColorSettingCard, ThemeColorSettingCard,
-                                          WindowSizeSettingCard)
+                                          ReadableSettingCardGroup, WindowSizeSettingCard)
 from app.components.message_box import MultiPathSettingMsgBox
 
 
@@ -104,9 +104,9 @@ class SettingInterface(SeraphineInterface):
         self.verticalScrollBar().setValue(0)
 
     def _buildHistory(self):
-        self.careerGroup = SettingCardGroup(self.tr("Career"),
+        self.careerGroup = ReadableSettingCardGroup(self.tr("Career"),
                                             self.scrollWidget)
-        self.gameInfoGroup = SettingCardGroup(self.tr("Game Information"),
+        self.gameInfoGroup = ReadableSettingCardGroup(self.tr("Game Information"),
                                               self.scrollWidget)
 
         self.careerGamesCount = LineEditSettingCard(
@@ -143,7 +143,7 @@ class SettingInterface(SeraphineInterface):
         return self.careerGroup, self.gameInfoGroup
 
     def _buildGeneral(self):
-        self.generalGroup = SettingCardGroup(self.tr("General"),
+        self.generalGroup = ReadableSettingCardGroup(self.tr("General"),
                                              self.scrollWidget)
 
         self.lolFolderCard = PushSettingCard(self.tr("Choose folder"),
@@ -170,7 +170,7 @@ class SettingInterface(SeraphineInterface):
             parent=self.generalGroup)
         self._autostartSyncing = False
 
-        self.advancedGroup = SettingCardGroup(self.tr("Advanced"), self.scrollWidget)
+        self.advancedGroup = ReadableSettingCardGroup(self.tr("Advanced"), self.scrollWidget)
 
         self.apiConcurrencyCount = LineEditSettingCard(
             cfg.apiConcurrencyNumber,
@@ -247,7 +247,7 @@ class SettingInterface(SeraphineInterface):
         return self.generalGroup, self.advancedGroup
 
     def _buildAppearance(self):
-        self.personalizationGroup = SettingCardGroup(
+        self.personalizationGroup = ReadableSettingCardGroup(
             self.tr("Personalization"), self.scrollWidget)
 
         self.micaCard = SwitchSettingCard(
@@ -320,7 +320,7 @@ class SettingInterface(SeraphineInterface):
         return (self.personalizationGroup,)
 
     def _buildUpdate(self):
-        self.updateGroup = SettingCardGroup(
+        self.updateGroup = ReadableSettingCardGroup(
             self.tr("Update"), self.scrollWidget)
 
         self.checkUpdateCard = SwitchSettingCard(
@@ -364,7 +364,7 @@ class SettingInterface(SeraphineInterface):
                 "Using a proxy when connecting to GitHub"),
             cfg.enableProxy, cfg.proxyAddr, self.updateGroup)
 
-        self.aboutGroup = SettingCardGroup(self.tr("About"), self.scrollWidget)
+        self.aboutGroup = ReadableSettingCardGroup(self.tr("About"), self.scrollWidget)
 
         self.feedbackCard = PrimaryPushSettingCard(
             self.tr('Provide feedback'), Icon.FEEDBACK,

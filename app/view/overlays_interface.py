@@ -37,12 +37,6 @@ class OverlaysInterface(CardPage):
                     "You start every timer yourself; nothing is detected. Times are approximate: "
                     "they use the level and items you last saw."),
             cfg.enableCooldownLedger)
-        # two explicit lines (a setting card's description does not wrap): one line taller,
-        # measured with the card's stylesheet font
-        ledgerText = self.cooldownLedgerCard.contentLabel
-        ledgerText.ensurePolished()
-        self.cooldownLedgerCard.setFixedHeight(
-            self.cooldownLedgerCard.height() + ledgerText.fontMetrics().lineSpacing())
         self.cooldownLedgerScaleCard = SliderSettingCard(
             cfg.cooldownLedgerScale, FluentIcon.ZOOM, self.tr("Cooldown ledger size"),
             self.tr("Size of the cooldown ledger panel, in percent of its normal size"))

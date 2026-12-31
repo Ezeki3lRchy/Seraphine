@@ -51,7 +51,7 @@ class TierGraphCard(QWidget):
     LABEL_ROOM = 38        # 点上方两行标注
     PLOT_H = 190
     X_LABEL_H = 24
-    AXIS_W = 52
+    AXIS_W = 64
     POINT_GAP = 66         # 相邻点的最小间距 (放得下 "D 3 / 100 LP")
 
     def __init__(self, parent=None):
@@ -114,7 +114,7 @@ class TierGraphCard(QWidget):
 
     def segmentRects(self):
         """[(kind, key, rect)], 右对齐在标题行里, 两组之间留 10px"""
-        metrics = QFontMetrics(textFont(12, True))
+        metrics = QFontMetrics(textFont(14, True))
         y = (self.HEADER_H - self.SEG_H) / 2 + 3
         groups = (('queue', list(self.queueLabels.items())),
                   ('period', list(self.periodLabels.items())))
@@ -273,7 +273,7 @@ class TierGraphCard(QWidget):
     def drawHeader(self, p, pal):
         titleColor = pal['ink']
         drawText(p, QRectF(18, 0, 300, self.HEADER_H), self.tr("Tier graph"),
-                 textFont(13, True), titleColor)
+                 textFont(14, True), titleColor)
 
         # 展开 / 收起的箭头
         cx, cy = self.width() - PAD - 8, self.HEADER_H / 2
@@ -313,7 +313,7 @@ class TierGraphCard(QWidget):
                     p.setBrush(QColor('#474E5B') if dark else pal['sheet'])
                     p.drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), 5, 5)
                 color = pal['ink'] if selected or self.hover == (kind, key) else pal['muted']
-                drawText(p, rect, labels[key], textFont(12, selected), color, Qt.AlignCenter)
+                drawText(p, rect, labels[key], textFont(14, selected), color, Qt.AlignCenter)
 
         p.setPen(QPen(pal['hairline'], 1))
         p.drawLine(QPointF(PAD, self.HEADER_H + 0.5),
@@ -327,7 +327,7 @@ class TierGraphCard(QWidget):
                  Qt.AlignCenter)
         drawText(p, QRectF(area.left(), area.center().y() + 2, area.width(), 20),
                  self.tr("Seraphine records your rank each time you view it."),
-                 textFont(12), pal['muted'], Qt.AlignCenter)
+                 textFont(14), pal['muted'], Qt.AlignCenter)
 
     def drawPlot(self, p, pal, points):
         plot = self.plotRect()
@@ -341,7 +341,7 @@ class TierGraphCard(QWidget):
             p.setPen(QPen(pal['hairline'], 1, Qt.DashLine))
             p.drawLine(QPointF(plot.left(), yy), QPointF(plot.right(), yy))
             drawText(p, QRectF(PAD, yy - 9, self.AXIS_W - 10, 18), tickLabel(value),
-                     numberFont(11, 500), pal['muted'], Qt.AlignRight | Qt.AlignVCenter)
+                     numberFont(14, 500), pal['muted'], Qt.AlignRight | Qt.AlignVCenter)
 
         color = LINE_COLORS[isDarkTheme()]
         centers = [QPointF(x(i), y(pt['value'])) for i, pt in enumerate(points)]
@@ -368,13 +368,13 @@ class TierGraphCard(QWidget):
         for i, (pt, c) in enumerate(zip(points, centers)):
             self.drawDot(p, c, color, pal)
             box = QRectF(c.x() - self.POINT_GAP / 2, c.y() - 40, self.POINT_GAP, 18)
-            drawText(p, box, pt['label'], numberFont(13, 700 if i == last else 600),
+            drawText(p, box, pt['label'], numberFont(14, 700 if i == last else 600),
                      pal['ink'], Qt.AlignCenter)
-            drawText(p, box.translated(0, 16), f"{pt['lp']} LP", numberFont(11, 500),
+            drawText(p, box.translated(0, 16), f"{pt['lp']} LP", numberFont(14, 500),
                      pal['muted'], Qt.AlignCenter)
             date = datetime.datetime.fromtimestamp(pt['timestamp']).strftime('%m/%d')
             drawText(p, QRectF(c.x() - 30, plot.bottom() + 6, 60, 16), date,
-                     numberFont(11, 500), pal['ink'] if i == last else pal['muted'],
+                     numberFont(14, 500), pal['ink'] if i == last else pal['muted'],
                      Qt.AlignCenter)
 
     def drawDot(self, p, center, color, pal):

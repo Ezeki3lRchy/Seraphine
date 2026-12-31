@@ -2,7 +2,7 @@ from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QTimer
 from PySide6.QtGui import QGuiApplication
 
 from app.common.config import cfg
-from app.common.qfluentwidgets import NavigationItemHeader, NavigationTreeWidget
+from app.common.qfluentwidgets import NavigationItemHeader, NavigationTreeWidget, setFont
 from app.common.window_size import DEFAULT_WINDOW_SIZE, fittingSize
 
 
@@ -12,6 +12,8 @@ class SidebarFitter(QObject):
     def __init__(self, panel):
         super().__init__(panel)
         self.headers = panel.findChildren(NavigationItemHeader)
+        for header in self.headers:
+            setFont(header, 14)
         self.rows = [item.widget for item in panel.items.values() if isinstance(item.widget, NavigationTreeWidget)]
         panel.installEventFilter(self)
         panel.scrollWidget.installEventFilter(self)  # group labels animate inside the scroll area

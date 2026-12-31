@@ -71,7 +71,7 @@ def grayPixmap(path, darken=False):
 
 def tooltipHtml(title, body=""):
     body = f"<br>{body}" if body else ""
-    return (f"<table width={TOOLTIP_WIDTH}><tr><td style='font-size:12px'>"
+    return (f"<table width={TOOLTIP_WIDTH}><tr><td style='font-size:14px'>"
             f"<b style='font-size:14px'>{html.escape(title)}</b>{body}</td></tr></table>")
 
 
@@ -149,7 +149,7 @@ class DetailModeBar(QWidget):
     # ---------------- 几何 ----------------
 
     def modeRects(self):
-        font = QFontMetrics(textFont(13, True))
+        font = QFontMetrics(textFont(14, True))
         x, y = 3, (self.HEIGHT - self.SEG_H) / 2 + 3
         rects = []
         for label in self.labels:
@@ -261,7 +261,7 @@ class DetailModeBar(QWidget):
                 p.setBrush(QColor('#474E5B') if dark else pal['sheet'])
                 p.drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), 5, 5)
             color = ink if selected or self.hover == ('mode', i) else muted
-            drawText(p, rect, label, textFont(13, selected), color, Qt.AlignCenter)
+            drawText(p, rect, label, textFont(14, selected), color, Qt.AlignCenter)
 
         players = self.playerRects()
         if not players:
@@ -271,7 +271,7 @@ class DetailModeBar(QWidget):
         left, right = track.right() + 20, players[0][1].left() - 12
         name = self.selectedName()
         if name and right - left > 40:
-            font = textFont(13, True)
+            font = textFont(14, True)
             name = QFontMetrics(font).elidedText(name, Qt.ElideRight, int(right - left))
             drawText(p, QRectF(left, 0, right - left, self.HEIGHT), name, font, ink,
                      Qt.AlignRight | Qt.AlignVCenter)
@@ -369,12 +369,12 @@ class MessageCard(BuildCard):
         color = pal['muted'] if self.quiet else pal['ink']
         if self.detail:
             drawText(p, QRectF(PAD, h / 2 - 21, w - 2 * PAD, 20), self.text,
-                     textFont(13, not self.quiet), color, Qt.AlignCenter)
-            drawText(p, QRectF(PAD, h / 2 + 1, w - 2 * PAD, 20), self.detail, textFont(12),
+                     textFont(14, not self.quiet), color, Qt.AlignCenter)
+            drawText(p, QRectF(PAD, h / 2 + 1, w - 2 * PAD, 20), self.detail, textFont(14),
                      pal['muted'], Qt.AlignCenter)
         else:
             drawText(p, QRectF(PAD, 0, w - 2 * PAD, h), self.text,
-                     textFont(13, not self.quiet), color, Qt.AlignCenter)
+                     textFont(14, not self.quiet), color, Qt.AlignCenter)
 
 
 class ItemBuildCard(BuildCard):
@@ -406,7 +406,7 @@ class ItemBuildCard(BuildCard):
 
     def layoutGroups(self, width):
         """[(group, x, y, slotW)], [(arrowX, y)], 内容底部 y"""
-        metrics = QFontMetrics(textFont(12))
+        metrics = QFontMetrics(textFont(14))
         right = width - PAD
         x, y = PAD, TITLE_H
         placed, arrows = [], []
@@ -429,7 +429,7 @@ class ItemBuildCard(BuildCard):
     def drawContent(self, p, pal):
         if not self.groups:
             drawText(p, QRectF(PAD, TITLE_H, self.width() - 2 * PAD, 20),
-                     self.tr("No purchases recorded."), textFont(12), pal['muted'])
+                     self.tr("No purchases recorded."), textFont(14), pal['muted'])
             return
 
         placed, arrows, _ = self.layoutGroups(self.width())
@@ -442,7 +442,7 @@ class ItemBuildCard(BuildCard):
                 self.drawItem(p, pal, rect, item)
                 self.hits.append((rect.toRect(), itemTooltipHtml(item['itemId'])))
             drawText(p, QRectF(x, y + self.ICON + 4, slotW + 8, self.LABEL_H),
-                     self.minuteText(group['minute']), textFont(12), pal['muted'])
+                     self.minuteText(group['minute']), textFont(14), pal['muted'])
 
     def drawItem(self, p, pal, rect, item):
         icon = self.icons.get(item['itemId'])
@@ -536,7 +536,7 @@ class SkillOrderCard(BuildCard):
         sequence, order = self.skills['sequence'], self.skills['order']
         if not sequence:
             drawText(p, QRectF(PAD, TITLE_H, self.width() - 2 * PAD, 20),
-                     self.tr("No skill level-ups recorded."), textFont(12), pal['muted'])
+                     self.tr("No skill level-ups recorded."), textFont(14), pal['muted'])
             return
 
         inline, cell, sx, top = self.geometry(self.width())
@@ -555,11 +555,11 @@ class SkillOrderCard(BuildCard):
         # 逐级序列: 上面等级号, 下面字母; 没升到的级数画空格
         for level in range(self.LEVELS):
             cx = sx + level * (cell + self.CELL_GAP)
-            drawText(p, QRectF(cx - 4, top, cell + 8, 16), str(level + 1), numberFont(12, 400),
+            drawText(p, QRectF(cx - 4, top, cell + 8, 18), str(level + 1), numberFont(14, 400),
                      pal['muted'], Qt.AlignCenter)
             rect = QRectF(cx, top + 20, cell, cell)
             if level < len(sequence):
-                self.drawBadge(p, pal, rect, sequence[level], 13)
+                self.drawBadge(p, pal, rect, sequence[level], 14)
             else:
                 p.setPen(QPen(pal['hairline'], 1))
                 p.setBrush(Qt.NoBrush)
@@ -596,7 +596,7 @@ class RunesCard(BuildCard):
         return n * size + max(n - 1, 0) * gap
 
     def columnWidth(self, tree, sizes):
-        metrics = QFontMetrics(textFont(13, True))
+        metrics = QFontMetrics(textFont(14, True))
         header = 24 + 8 + metrics.horizontalAdvance(tree.get('name', ''))
         rows = [self.rowWidth(len(row), size, gap) for row, (size, gap) in zip(tree['rows'], sizes)]
         return max([header] + rows)
@@ -612,7 +612,7 @@ class RunesCard(BuildCard):
             self.hits.append((rect.toRect(), tooltipHtml(tree.get('name', ''))))
             textX = x + 32
         drawText(p, QRectF(textX, top, colW, self.HEADER), tree.get('name', ''),
-                 textFont(13, True), pal['ink'])
+                 textFont(14, True), pal['ink'])
 
         ring = STYLE_COLORS.get(tree.get('id'), pal['gold'])
         for row, (size, gap), y in zip(tree['rows'], sizes, rowTops):

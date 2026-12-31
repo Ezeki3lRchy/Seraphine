@@ -11,10 +11,14 @@ QFrame#teammateDetails {
     border-bottom-right-radius: 7px;
 }
 
+#teammateGraph QLabel, #teammateGraph QPushButton, #teammateGraph QComboBox,
+#teammateGraph QTableWidget, #teammateGraph QHeaderView {
+    font: 14px 'Segoe UI', 'Microsoft YaHei', 'PingFang SC';
+}
+
 #teammateGraph QLabel {
     background: transparent;
     color: #a5b8c4;
-    font-size: 12px;
 }
 
 #teammateGraph QLabel#graphPlayer {
@@ -25,13 +29,11 @@ QFrame#teammateDetails {
 
 #teammateGraph QLabel#graphPair {
     color: #edf5f8;
-    font-size: 14px;
     font-weight: bold;
 }
 
 #teammateGraph QLabel#graphEvidence, #teammateGraph QLabel#graphEmpty {
     color: #c1d2da;
-    font-size: 13px;
 }
 
 #teammateGraph QPushButton, #teammateGraph QComboBox {
@@ -39,7 +41,6 @@ QFrame#teammateDetails {
     border-radius: 3px;
     background: #101820;
     color: #bbccd6;
-    font-size: 13px;
     padding: 5px 10px;
     min-height: 19px;
 }
@@ -76,7 +77,6 @@ QFrame#teammateDetails {
     color: #e1edf2;
     background: #101820;
     gridline-color: transparent;
-    font-size: 13px;
     outline: 0;
 }
 
@@ -84,7 +84,6 @@ QFrame#teammateDetails {
     background: #101820;
     padding: 3px 5px;
     color: #a5b8c4;
-    font-size: 12px;
     border: none;
     border-bottom: 1px solid #25333e;
 }

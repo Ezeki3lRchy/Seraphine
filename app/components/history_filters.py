@@ -179,7 +179,7 @@ class HistoryFilters(QWidget):
         self.advanced.setEnabled(False)
         self.advanced.clicked.connect(self.advancedRequested)
         self.advancedQuery = None
-        self.searchStatus = CaptionLabel()
+        self.searchStatus = BodyLabel()
         self.searchStatus.setWordWrap(True)
         self.stopSearch = PushButton(self.tr("Stop search"))
         self.stopSearch.clicked.connect(self.stopRequested)

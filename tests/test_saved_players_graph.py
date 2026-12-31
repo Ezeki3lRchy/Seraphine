@@ -186,6 +186,8 @@ class GraphPageTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(panel.canvas.isVisible())
         self.assertTrue(panel.details.isVisible())
         self.assertEqual(panel.graph.gameCount, 3)
+        for widget in (panel.status, panel.legend, panel.evidence, panel.table, panel.gamesButton):
+            self.assertEqual(widget.font().pixelSize(), 14, widget.objectName())
         self.assertEqual(panel.table.rowCount(), 4)
         self.assertEqual(panel.player, PUUID)
         self.assertEqual(panel.nameText.fullText, 'Mira#NA  ★')

@@ -257,7 +257,7 @@ class ChampionStatsView(QFrame):
         """(columns that fit at their base width, columns dropped for width, base widths)"""
         prof = self.profile()
         total = prof['total'] if prof else {}
-        fm = QFontMetrics(textFont(11, True))
+        fm = QFontMetrics(textFont(14, True))
         # a translated title wider than the base widens its column (room for the sort mark)
         base = {k: max(w, fm.horizontalAdvance(self.columnTitle(k)) + 14) for k, w in COLUMNS}
         keys = [k for k, _ in COLUMNS if (k not in NEEDS or total.get(NEEDS[k]))
@@ -305,7 +305,7 @@ class ChampionStatsView(QFrame):
             return self._chips
         out = []
         if self.state == 'ready':
-            fm = QFontMetrics(textFont(12))
+            fm = QFontMetrics(textFont(14))
             x = self.width() - self.MARGIN
             for q in reversed(champion_stats.QUEUE_FILTERS):
                 prof = self.profiles.get(q)
@@ -320,15 +320,15 @@ class ChampionStatsView(QFrame):
 
     def titleRuns(self, pal):
         """the title line: season / sample, cap note, hidden-columns note (its runs index)"""
-        runs = [(self.titleText(), textFont(13, True), pal['ink'])]
+        runs = [(self.titleText(), textFont(14, True), pal['ink'])]
         if self.state == 'ready' and self.capped:
             runs.append(("  ·  " + self.tr("only the newest %1").replace(
-                "%1", str(len(self.games))), textFont(12), pal['muted']))
+                "%1", str(len(self.games))), textFont(14), pal['muted']))
         hidden = self.hiddenColumns()
         if hidden:
-            runs.append(("  ·  ", textFont(12), pal['muted']))
+            runs.append(("  ·  ", textFont(14), pal['muted']))
             runs.append((self.tr("+%1 columns hidden").replace("%1", str(len(hidden))),
-                         textFont(12, True), pal['gold']))
+                         textFont(14, True), pal['gold']))
         return runs
 
     def hiddenNoteRect(self):
@@ -860,7 +860,7 @@ class ChampionStatsView(QFrame):
 
     def __sortMarkCenter(self, key, cellRect):
         """where a header's sort triangle goes, right of its (shifted) title"""
-        titleFont = textFont(11, True)
+        titleFont = textFont(14, True)
         tw = QFontMetrics(titleFont).horizontalAdvance(self.columnTitle(key))
         cy = cellRect.top() + (3 + 9 if self.columnSub(key) else cellRect.height() / 2)
         if key == 'champion':
@@ -886,16 +886,16 @@ class ChampionStatsView(QFrame):
 
         if self.state != 'ready':
             text, hint = self.emptyTexts()
-            drawText(p, QRectF(m, self.TITLE_H - 4, w - 2 * m, 26), text, textFont(13, True),
+            drawText(p, QRectF(m, self.TITLE_H - 4, w - 2 * m, 26), text, textFont(14, True),
                      pal['muted'], Qt.AlignCenter)
             if hint:
-                drawText(p, QRectF(m, self.TITLE_H + 22, w - 2 * m, 20), hint, textFont(12),
+                drawText(p, QRectF(m, self.TITLE_H + 22, w - 2 * m, 20), hint, textFont(14),
                          pal['muted'], Qt.AlignCenter)
             return
 
         note = self.note()
         if note and top < self.TITLE_H + self.NOTE_H:
-            font = textFont(12)
+            font = textFont(14)
             drawText(p, QRectF(m, self.TITLE_H - 8, w - 2 * m, 20),
                      QFontMetrics(font).elidedText(note, Qt.ElideRight, int(w - 2 * m)),
                      font, pal['muted'])
@@ -926,7 +926,7 @@ class ChampionStatsView(QFrame):
             h = rect.height()
             p.drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), h / 2, h / 2)
             color = pal['sheet'] if selected else (pal['ink'] if n else tint(pal['muted'], 120))
-            drawText(p, rect, text, textFont(12), color, Qt.AlignCenter)
+            drawText(p, rect, text, textFont(14), color, Qt.AlignCenter)
 
         runs = self.titleRuns(pal)
         room = self._titleRoom()
@@ -939,7 +939,7 @@ class ChampionStatsView(QFrame):
     # ----- rows -----
 
     def _draw_header(self, p, pal, cols, rect, row, champ):
-        titleFont, subFont = textFont(11, True), textFont(11)
+        titleFont, subFont = textFont(14, True), textFont(14)
         for key, x, w in cols:
             active = key == self.sortKey
             color = pal['ink'] if active else tint(pal['ink'], 190)
@@ -973,10 +973,10 @@ class ChampionStatsView(QFrame):
         p.setBrush(tint(pal['gold'], 26))
         p.drawRoundedRect(rect.adjusted(0, 4, 0, -2), 8, 8)
         x, cw = cols[0][1], cols[0][2]
-        drawRuns(p, x + 12, rect.top() + 9, 20, ((self.tr("All champions"), textFont(13, True),
+        drawRuns(p, x + 12, rect.top() + 9, 20, ((self.tr("All champions"), textFont(14, True),
                                                   pal['ink']),))
         drawText(p, QRectF(x + 12, rect.top() + 29, cw - 16, 15),
-                 self.tr("%1 champions").replace("%1", str(row['champions'])), textFont(11),
+                 self.tr("%1 champions").replace("%1", str(row['champions'])), textFont(14),
                  tint(pal['ink'], 175))
         self.__cells(p, pal, cols, rect.adjusted(0, 2, 0, 0), row, False, 15)
 
@@ -997,7 +997,7 @@ class ChampionStatsView(QFrame):
             p.setOpacity(0.5)
         drawChampion(p, self.icons.get(row['championId']), icon, pal['gold'], 1.4)
         p.restore()
-        nameFont = textFont(13, True)
+        nameFont = textFont(14, True)
         textX = icon.right() + 10
         room = x + cw - textX - 6
         name = self.championName(row['championId'])
@@ -1008,7 +1008,9 @@ class ChampionStatsView(QFrame):
         if row['matchups']:
             sub = self.tr("%1 matchups").replace("%1", str(len(row['matchups']))) \
                 if len(row['matchups']) != 1 else self.tr("1 matchup")
-            drawText(p, QRectF(textX, rect.top() + 26, room, 16), sub, textFont(11),
+            subFont = textFont(14)
+            sub = QFontMetrics(subFont).elidedText(sub, Qt.ElideRight, int(room))
+            drawText(p, QRectF(textX, rect.top() + 26, room, 18), sub, subFont,
                      faded(pal['ink'] if open_ else tint(pal['ink'], 175), dim))
         self.__cells(p, pal, cols, rect, row, dim, 15)
 
@@ -1020,7 +1022,7 @@ class ChampionStatsView(QFrame):
         x, cw = cols[0][1], cols[0][2]
         p.setPen(QPen(tint(pal['gold'], 150), 2))
         p.drawLine(QPointF(x + 12, rect.top()), QPointF(x + 12, rect.bottom()))
-        vs = textFont(11)
+        vs = textFont(14)
         vx = x + 30
         drawText(p, QRectF(vx, rect.top(), 20, rect.height()), self.tr("vs"), vs,
                  tint(pal['ink'], 175))
@@ -1031,13 +1033,13 @@ class ChampionStatsView(QFrame):
             p.setOpacity(0.5)
         drawChampion(p, self.icons.get(row['opponentId']), icon, tint(pal['muted'], 200), 1.1)
         p.restore()
-        font = textFont(12)
+        font = textFont(14)
         room = x + cw - icon.right() - 14
         drawText(p, QRectF(icon.right() + 8, rect.top(), room, rect.height()),
                  QFontMetrics(font).elidedText(self.championName(row['opponentId']),
                                                Qt.ElideRight, int(room)), font,
                  faded(pal['ink'], dim))
-        self.__cells(p, pal, cols, rect, row, dim, 13)
+        self.__cells(p, pal, cols, rect, row, dim, 14)
 
     def _draw_foot(self, p, pal, cols, rect, row, champ):
         p.setPen(Qt.NoPen)
@@ -1052,7 +1054,7 @@ class ChampionStatsView(QFrame):
             text = self.tr("Show fewer") if champ['championId'] in self.showAll else \
                 self.tr("Show %1 more").replace("%1", str(total - self.MATCHUP_LIMIT))
             end = drawRuns(p, x + 30, rect.top(), rect.height(),
-                           ((text, textFont(11, True), pal['gold']),))
+                           ((text, textFont(14, True), pal['gold']),))
             self.__chevron(p, pal['gold'], QPointF(end + 9, rect.center().y()),
                            champ['championId'] not in self.showAll, 3.0)
         if champ['unknownOpponent']:
@@ -1061,7 +1063,7 @@ class ChampionStatsView(QFrame):
                 .replace("%1", self.gamesText(champ['unknownOpponent']))
             right = cols[-1][1] + cols[-1][2] - 8
             left = x + cw
-            small = textFont(11)
+            small = textFont(14)
             drawText(p, QRectF(left, rect.top(), right - left, rect.height()),
                      QFontMetrics(small).elidedText(note, Qt.ElideLeft, int(right - left)),
                      small, pal['muted'], Qt.AlignRight | Qt.AlignVCenter)
@@ -1090,7 +1092,7 @@ class ChampionStatsView(QFrame):
     def __cells(self, p, pal, cols, rect, row, dim, mainSize):
         """every data column of one row: main figure, optional second line below"""
         mainFont = numberFont(mainSize, 600)
-        subFont = numberFont(12 if mainSize >= 15 else 11, 500)
+        subFont = numberFont(14, 500)
         subColor = faded(tint(pal['ink'], 175), dim)
         compact = rect.height() < self.ROW_H - 4
         for key, x, w in cols[1:]:
@@ -1111,7 +1113,7 @@ class ChampionStatsView(QFrame):
             if key == 'winRate':
                 self.__winBar(p, QRectF(cell.left(), below, cell.width(), 12), row, dim)
             elif sub:
-                drawText(p, QRectF(cell.left(), below, cell.width(), 15),
+                drawText(p, QRectF(cell.left(), below, cell.width(), 17),
                          QFontMetrics(subFont).elidedText(sub, Qt.ElideRight, int(cell.width())),
                          subFont, subColor, Qt.AlignHCenter | Qt.AlignVCenter)
 

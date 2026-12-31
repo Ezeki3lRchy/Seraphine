@@ -118,7 +118,7 @@ SummonerName[pressed=true] {
 }
 
 #secondaryLabel {
-    font: 13px 'Segoe UI', 'Microsoft YaHei';
+    font: 14px 'Segoe UI', 'Microsoft YaHei';
     color: rgba(0, 0, 0, 0.6);
 }
 
@@ -160,10 +160,10 @@ CareerGameRow #kdaSlash {
 }
 
 #playerLabel {
-    font: 12px 'Segoe UI', 'Microsoft YaHei';
+    font: 14px 'Segoe UI', 'Microsoft YaHei';
     color: rgba(0, 0, 0, 0.6);
 }
 
 #selfPlayerLabel {
-    font: bold 12px 'Segoe UI', 'Microsoft YaHei';
+    font: bold 14px 'Segoe UI', 'Microsoft YaHei';
 }

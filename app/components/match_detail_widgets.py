@@ -86,14 +86,17 @@ class DetailTeamHeader(QWidget):
         x, _ = cols['icons']
         result = {'win': self.tr("Victory"), 'lose': self.tr("Defeat"),
                   'remake': self.tr("Remake")}[self.type]
-        end = drawRuns(p, x, 0, h, ((result, textFont(13, True), stripeColor(self.type, pal)),))
-        drawText(p, QRectF(end + 6, 0, 200, h), f"({self.teamName})", textFont(12), pal['muted'])
+        end = drawRuns(p, x, 0, h, ((result, textFont(14, True), stripeColor(self.type, pal)),))
+        font = textFont(14)
+        teamW = int(cols['score'][0] - end - 14)
+        team = QFontMetrics(font).elidedText(f"({self.teamName})", Qt.ElideRight, teamW)
+        drawText(p, QRectF(end + 6, 0, teamW, h), team, font, pal['muted'])
 
         for key, title in (('score', self.tr("Score")), ('kda', "KDA"),
                            ('damage', self.tr("Damage")), ('wards', self.tr("Wards")),
                            ('cs', self.tr("CS")), ('items', self.tr("Items"))):
             cx, cw = cols[key]
-            drawText(p, QRectF(cx, 0, cw, h), title, textFont(12), pal['muted'], Qt.AlignCenter)
+            drawText(p, QRectF(cx, 0, cw, h), title, font, pal['muted'], Qt.AlignCenter)
 
 
 class DetailPlayerRow(QWidget):
@@ -241,11 +244,11 @@ class DetailPlayerRow(QWidget):
         # 名字 + 段位 (没有段位时名字居中)
         nx, nw = cols['name']
         rank = tierText(s.get('tierKey'), s.get('division'))
-        nameFont = textFont(13, bool(s.get('isCurrent')))
+        nameFont = textFont(14, bool(s.get('isCurrent')))
         metrics = QFontMetrics(nameFont)
-        # 名字 + #tag (tag 小一号灰色; 名字太长时先省略名字, 保住 tag)
+        # 名字 + #tag (灰色; 名字太长时先省略名字, 保住 tag)
         tag = f"#{s['tagLine']}" if s.get('tagLine') else ""
-        tagFont = textFont(11)
+        tagFont = textFont(14)
         tagMetrics = QFontMetrics(tagFont)
         # the tag's real width rounded up, so that a short tag is drawn whole; at most 56
         tagW = min(math.ceil(QFontMetricsF(tagFont).horizontalAdvance(tag)), 56) if tag else 0
@@ -255,13 +258,15 @@ class DetailPlayerRow(QWidget):
         drawText(p, nameBox, name, nameFont, ink)
         nameW = metrics.horizontalAdvance(name)
         if tag:
-            drawText(p, QRectF(nx + nameW + 2, nameBox.top() + 1, tagW, nameBox.height()),
+            drawText(p, QRectF(nx + nameW + 2, nameBox.top(), tagW, nameBox.height()),
                      tagMetrics.elidedText(tag, Qt.ElideRight, tagW), tagFont, muted)
         self.nameRect = QRect(int(nx), int(nameBox.center().y() - 10),
                               nameW + (tagW + 2 if tag else 0) + 2, 20)
         if rank:
             drawRoundedPixmap(p, self.emblem, QRectF(nx - 2, h / 2 + 1, 18, 18), 0)
-            drawText(p, QRectF(nx + 18, h / 2 + 1, nw - 26, 18), rank, textFont(12), muted)
+            rankFont = textFont(14)
+            rank = QFontMetrics(rankFont).elidedText(rank, Qt.ElideRight, int(nw - 26))
+            drawText(p, QRectF(nx + 18, h / 2 + 1, nw - 26, 18), rank, rankFont, muted)
             self.rankRect = QRect(int(nx), int(h / 2 + 1), int(nw - 8), 18)
         else:
             self.rankRect = QRect()
@@ -275,9 +280,9 @@ class DetailPlayerRow(QWidget):
                          opScoreColor(s['opScore']), Qt.AlignCenter)
             badge = s.get('badge')
             tag = badge or ordinal(s['scoreRank'])
-            tagFont = textFont(11, True)
+            tagFont = textFont(14, True)
             tagW = QFontMetrics(tagFont).horizontalAdvance(tag) + 14
-            drawTag(p, QRectF(cx + (cw - tagW) / 2, h / 2 + 2, tagW, 16), tag,
+            drawTag(p, QRectF(cx + (cw - tagW) / 2, h / 2 + 1, tagW, 18), tag,
                     TAG_COLORS[badge] if badge else TAG_COLORS['rank'], tagFont, pal)
             self.scoreRect = QRect(int(cx), 0, int(cw), h)
         else:
@@ -285,16 +290,20 @@ class DetailPlayerRow(QWidget):
 
         # K / D / A (参团率) + KDA
         kx, kw = cols['kda']
-        bold, thin = numberFont(13), numberFont(13, 300)
+        bold, thin = numberFont(14), numberFont(14, 300)
         runs = [(str(s['kills']), bold, ink), ("/", thin, muted),
                 (str(s['deaths']), bold, deathsColor()), ("/", thin, muted),
                 (str(s['assists']), bold, ink)]
-        if s.get('kp') is not None:
-            runs.append((f" ({round(s['kp'] * 100)}%)", numberFont(12, 400), muted))
-        drawRuns(p, kx + (kw - runsWidth(runs)) / 2, top.top(), top.height(), runs)
         kda = (s['kills'] + s['assists']) / max(s['deaths'], 1)
-        drawText(p, line(bottom, kx, kw), f"{kda:.2f}:1", numberFont(12),
-                 kdaColor(kda) or muted, Qt.AlignCenter)
+        ratio = [(f"{kda:.2f}:1", bold, kdaColor(kda) or muted)]
+        if s.get('kp') is not None:
+            participation = (f" ({round(s['kp'] * 100)}%)", numberFont(14, 400), muted)
+            if runsWidth(runs + [participation]) <= kw - 4:
+                runs.append(participation)
+            else:
+                ratio.append(participation)
+        drawRuns(p, kx + (kw - runsWidth(runs)) / 2, top.top(), top.height(), runs)
+        drawRuns(p, kx + (kw - runsWidth(ratio)) / 2, bottom.top(), bottom.height(), ratio)
 
         # 伤害 / 承伤: 数字 + 条
         dx, dw = cols['damage']
@@ -303,7 +312,7 @@ class DetailPlayerRow(QWidget):
                 ((s.get('demage', 0), self.maxDealt, resultColor('lose'), ink),
                  (s.get('damageTaken', 0), self.maxTaken, muted, muted))):
             bx = dx + i * half
-            drawText(p, line(top, bx, half), f"{value:,}", numberFont(12, 400), textColor,
+            drawText(p, line(top, bx, half), f"{value:,}", numberFont(14, 400), textColor,
                      Qt.AlignCenter)
             barW = min(half - 12, 64)
             bar = QRectF(bx + (half - barW) / 2, h / 2 + 5, barW, 6)
@@ -318,20 +327,20 @@ class DetailPlayerRow(QWidget):
 
         # 视野: 控制守卫 / 插眼 · 排眼
         wx, ww = cols['wards']
-        drawText(p, line(top, wx, ww), str(s.get('controlWards', 0)), numberFont(13), ink,
+        drawText(p, line(top, wx, ww), str(s.get('controlWards', 0)), numberFont(14), ink,
                  Qt.AlignCenter)
         # OP.GG gives no wards killed: its games show the wards placed alone
         wards = str(s.get('wardsPlaced', 0)) if s.get('source') == 'opgg' \
             else f"{s.get('wardsPlaced', 0)} / {s.get('wardsKilled', 0)}"
-        drawText(p, line(bottom, wx, ww), wards, numberFont(12, 400), muted, Qt.AlignCenter)
+        drawText(p, line(bottom, wx, ww), wards, numberFont(14, 400), muted, Qt.AlignCenter)
 
         # 补刀 / 每分钟
         csx, csw = cols['cs']
-        drawText(p, line(top, csx, csw), str(s.get('cs', 0)), numberFont(13), ink,
+        drawText(p, line(top, csx, csw), str(s.get('cs', 0)), numberFont(14), ink,
                  Qt.AlignCenter)
         if self.minutes >= 1:
             drawText(p, line(bottom, csx, csw), f"{s.get('cs', 0) / self.minutes:.1f}/m",
-                     numberFont(12, 400), muted, Qt.AlignCenter)
+                     numberFont(14, 400), muted, Qt.AlignCenter)
 
         # 物品 (空格画发丝线框)
         ix, _ = cols['items']
@@ -439,7 +448,7 @@ class TeamCompareBar(QWidget):
                 if pixmap and not pixmap.isNull():
                     p.drawPixmap(QRectF(ex, h / 2 - 9, 18, 18).toRect(), pixmap)
                 drawText(p, QRectF(ex + 21, h / 2 - 10, 16, 20), str(team.get(count, 0)),
-                         numberFont(13), pal['ink'])
+                         numberFont(14), pal['ink'])
 
         objectives(team1, PAD_L, False)
         objectives(team2, w - PAD_R, True)
@@ -462,9 +471,9 @@ class TeamCompareBar(QWidget):
                               rect.height()), color2)
             p.restore()
             inner = rect.adjusted(8, 0, -8, 0)
-            drawText(p, inner, f"{v1:,}", numberFont(13), white)
-            drawText(p, inner, f"{v2:,}", numberFont(13), white, Qt.AlignRight | Qt.AlignVCenter)
-            drawText(p, inner, label, textFont(12, True), white, Qt.AlignCenter)
+            drawText(p, inner, f"{v1:,}", numberFont(14), white)
+            drawText(p, inner, f"{v2:,}", numberFont(14), white, Qt.AlignRight | Qt.AlignVCenter)
+            drawText(p, inner, label, textFont(14, True), white, Qt.AlignCenter)
 
 
 def teamMaxima(teams):

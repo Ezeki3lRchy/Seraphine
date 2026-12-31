@@ -15,7 +15,10 @@ from app.common.qfluentwidgets import BodyLabel, SmoothScrollArea, FlowLayout
 
 
 TIER_WIDTH = 52
-COUNTERS_WIDTH = 84
+# Three 22 px icons, two 2 px gaps, and 2 px on each side.
+MIN_COUNTERS_WIDTH = 74
+MIN_RATE_WIDTH = 68
+RATE_HEADER_PADDING = 14
 
 
 class TierInterface(QFrame):
@@ -28,6 +31,9 @@ class TierInterface(QFrame):
         self.__initLayout()
 
         StyleSheet.OPGG_TIER_INTERFACE.apply(self)
+        label = self.tierList.titleBar.countersLabel
+        label.ensurePolished()
+        label.setFixedWidth(max(MIN_COUNTERS_WIDTH, label.sizeHint().width()))
 
     def __initWidget(self):
         pass
@@ -93,7 +99,8 @@ class TierListWidget(QFrame):
         self.scrollArea.delegate.vScrollBar.resetValue(0)
         self.scrollArea.verticalScrollBar().setSliderPosition(0)
 
-        self.items = [ListItem(0, x, self.titleBar.rateWidths) for x in data]
+        counterWidth = self.titleBar.countersLabel.width()
+        self.items = [ListItem(0, x, self.titleBar.rateWidths, counterWidth) for x in data]
         self.__update()
         self.titleBar.resetSelected()
 
@@ -188,15 +195,25 @@ class ListTitleBar(QFrame):
         self.championLabel.setObjectName("championLabel")
 
         self.rankLabel.setFixedWidth(TIER_WIDTH)
-        self.countersLabel.setFixedWidth(COUNTERS_WIDTH)
-        # Sorting makes the selected header bold. Reserve its width in every row.
-        self.rankLabel.setFont(textFont(12))
-        metrics = QFontMetrics(textFont(12, True))
+        # Measure the selected (bold) labels so there is still room for champion names.
+        self.rankLabel.setFont(textFont(14))
+        metrics = QFontMetrics(textFont(14, True))
         rates = (self.winRateLabel, self.pickRateLabel, self.banRateLabel)
-        self.rateWidths = tuple(max(68, metrics.horizontalAdvance(b.text()) + 14) for b in rates)
-        for button, width in zip(rates, self.rateWidths):
-            button.setFont(textFont(12))
+        rateWidths = []
+        for button in rates:
+            title = button.text()
+            width = metrics.horizontalAdvance(title) + RATE_HEADER_PADDING
+            if width > MIN_RATE_WIDTH:
+                lines = title.rsplit(maxsplit=1)
+                if len(lines) == 2:
+                    button.setAccessibleName(title)
+                    button.setText("\n".join(lines))
+                    width = max(metrics.horizontalAdvance(line) for line in lines) + RATE_HEADER_PADDING
+            width = max(MIN_RATE_WIDTH, width)
+            button.setFont(textFont(14))
             button.setFixedWidth(width)
+            rateWidths.append(width)
+        self.rateWidths = tuple(rateWidths)
 
         self.rankLabel.clicked.connect(
             lambda: self.__onSortButtonClicked("rank"))
@@ -229,7 +246,7 @@ class ListTitleBar(QFrame):
 
 
 class ListItem(ColorAnimationFrame):
-    def __init__(self, number, info, rateWidths, parent: QWidget = None):
+    def __init__(self, number, info, rateWidths, counterWidth, parent: QWidget = None):
         super().__init__(type=f"tier{info['tier']}", parent=parent)
         # super().__init__(type="default", parent=parent)
 
@@ -280,10 +297,10 @@ class ListItem(ColorAnimationFrame):
             icon = BodyLabel("--")
             self.countersLayout.addWidget(icon)
 
-        self.__initWidget(rateWidths)
+        self.__initWidget(rateWidths, counterWidth)
         self.__initLayout()
 
-    def __initWidget(self, rateWidths):
+    def __initWidget(self, rateWidths, counterWidth):
         self.numberLabel.setFixedWidth(30)
         self.numberLabel.setAlignment(Qt.AlignCenter)
         self.winRateLabel.setAlignment(Qt.AlignCenter)
@@ -292,7 +309,7 @@ class ListItem(ColorAnimationFrame):
 
         for label, width in zip((self.winRateLabel, self.pickRateLabel, self.banRateLabel), rateWidths):
             label.setFixedWidth(width)
-        self.countersLabel.setFixedWidth(COUNTERS_WIDTH)
+        self.countersLabel.setFixedWidth(counterWidth)
 
         self.nameLabel.setContentsMargins(0, 0, 0, 2)
         # self.tierLabel.setContentsMargins(0, 0, 0, 2)

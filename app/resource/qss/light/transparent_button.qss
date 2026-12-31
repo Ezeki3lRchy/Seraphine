@@ -35,7 +35,7 @@ PrimaryButton {
     background-color: --ThemeColorPrimary;
     border: 1px solid --ThemeColorLight1;
     border-bottom: 1px solid --ThemeColorDark1;
-    font: 13px 'Segoe UI', 'Microsoft YaHei';
+    font: 14px 'Segoe UI', 'Microsoft YaHei';
 }
 
 PrimaryButton:hover {

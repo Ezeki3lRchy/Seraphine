@@ -6,6 +6,11 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.60
+- At 100% zoom, player names in match rows, match statistics, Saved players details and settings descriptions use 14 px text.
+- Long settings descriptions wrap within their cards.
+- Your window size and zoom settings stay the same.
+
 ### v1.4.59
 - Open **Quick messages** directly below **Game Information** in the sidebar to edit your messages and shortcut.
   With the shortcut enabled, **Ctrl+Shift+F8** by default copies one line during play. Paste it into chat and press Enter to send.

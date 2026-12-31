@@ -323,7 +323,7 @@ class CareerInterface(SeraphineInterface):
         ]:
             self.queueFilter.addItem(key, label)
             button = self.queueFilter.items[key]
-            setFont(button, 13, QFont.DemiBold)
+            setFont(button, 14, QFont.DemiBold)
             css = "SegmentedItem { padding: 0 6px; }"
             setCustomStyleSheet(button, css, css)
             button.setFixedSize(button.fontMetrics().horizontalAdvance(label) + 22, 34)

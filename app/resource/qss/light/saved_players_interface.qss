@@ -15,7 +15,7 @@ QLabel {
 }
 
 #savedCountLabel, #savedHintLabel, #savedEmptyLabel, #savedSubLabel {
-    font: 13px 'Segoe UI', 'Microsoft YaHei';
+    font: 14px 'Segoe UI', 'Microsoft YaHei';
     color: rgb(96, 96, 96);
 }
 

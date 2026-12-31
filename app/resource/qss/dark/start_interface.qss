@@ -39,12 +39,12 @@ QLabel#accountName {
 }
 
 QLabel#accountRank {
-    font: 13px 'Segoe UI', 'Microsoft YaHei';
+    font: 14px 'Segoe UI', 'Microsoft YaHei';
     color: white;
 }
 
 QLabel#accountState,
 QLabel#accountHint {
-    font: 13px 'Segoe UI', 'Microsoft YaHei';
+    font: 14px 'Segoe UI', 'Microsoft YaHei';
     color: rgb(170, 170, 170);
 }

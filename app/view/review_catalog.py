@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 from shiboken6 import isValid
 
 from app.common.config import cfg
-from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, ComboBox, FluentIcon, IconWidget,
+from app.common.qfluentwidgets import (BodyLabel, ComboBox, FluentIcon, IconWidget,
                                        LineEdit, Pivot, PrimaryPushButton, PushButton, TitleLabel,
                                        TransparentPushButton)
 from app.components.elided_text import ElidedComboBox, ElidedText
@@ -92,7 +92,7 @@ class ReviewCatalog(QWidget):
         location = QHBoxLayout()
         folder = tool(FluentIcon.FOLDER, self.tr("Choose a library folder"), self.chooseFolder.emit)
         location.addWidget(folder)
-        self.location = CaptionLabel()
+        self.location = BodyLabel()
         self._locationText = ElidedText(self.location)
         location.addWidget(self.location, 1)
         self.cleanup = PushButton(self.tr("Storage cleanup"))
@@ -139,7 +139,7 @@ class ReviewCatalog(QWidget):
         find.addWidget(self.search, 1)
         layout.addLayout(find)
 
-        self.explanation = CaptionLabel()
+        self.explanation = BodyLabel()
         self.explanation.setTextFormat(Qt.PlainText)
         self.explanation.setWordWrap(True)
         self.explanation.hide()
@@ -157,7 +157,7 @@ class ReviewCatalog(QWidget):
         self.emptyIcon.setFixedSize(40, 40)
         center.addWidget(self.emptyIcon, 0, Qt.AlignHCenter)
         self.emptyTitle = BodyLabel()
-        self.emptyText = CaptionLabel()
+        self.emptyText = BodyLabel()
         for label in (self.emptyTitle, self.emptyText):
             label.setWordWrap(True)
             label.setTextFormat(Qt.PlainText)
@@ -178,7 +178,7 @@ class ReviewCatalog(QWidget):
         layout.addWidget(self.empty, 1)
 
         footer = QHBoxLayout()
-        self.count = CaptionLabel()
+        self.count = BodyLabel()
         footer.addWidget(self.count, 1)
         self.reel = PushButton(FluentIcon.PLAY, self.tr("Play these clips"))
         self.reel.clicked.connect(lambda: self.playPage.emit(self.entries))

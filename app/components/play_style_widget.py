@@ -85,6 +85,9 @@ class PlayStyleView(QFrame):
     ACTIVITY_H = 212
     STATE_H = 150
     CHIP_H = 28
+    TILE_PADDING = 14
+    HELP_GAP = 6
+    HELP_SIZE = 16
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -243,7 +246,9 @@ class PlayStyleView(QFrame):
 
         rateKeys = self.rateKeys(prof)
         if rateKeys:
-            rects, y = self._grid(y, len(rateKeys), self.STAT_H, 160, inner)
+            headings = self.rateHeadings()
+            minimum = max(160, *(self.tileTitleWidth(*headings[key]) for key in rateKeys))
+            rects, y = self._grid(y, len(rateKeys), self.STAT_H, minimum, inner)
             out.append(('rates', rects))
 
         cards = [k for k, ok in (('positions', prof['positions']['known'] > 0),
@@ -275,6 +280,20 @@ class PlayStyleView(QFrame):
         if r['damageShare'] is not None:
             keys.append('damageShare')
         return keys
+
+    def rateHeadings(self):
+        return {
+            'kp': (self.tr("Kill participation"), True),
+            'damage': (self.tr("Damage / min"), False),
+            'cs': (self.tr("CS / min"), False),
+            'gold': (self.tr("Gold / min"), False),
+            'vision': (self.tr("Vision / min"), True),
+            'damageShare': (self.tr("Team damage share"), True),
+        }
+
+    def tileTitleWidth(self, title, help_):
+        width = QFontMetrics(textFont(14)).horizontalAdvance(title) + 2 * self.TILE_PADDING
+        return width + (self.HELP_GAP + self.HELP_SIZE if help_ else 2)
 
     # ---------------- interaction ----------------
 
@@ -482,11 +501,11 @@ class PlayStyleView(QFrame):
 
         # title: season label + sample (+ cap note)
         title = self.titleText()
-        titleFont = textFont(13, True)
+        titleFont = textFont(14, True)
         runs = [(title, titleFont, pal['ink'])]
         if self.state == 'ready' and self.capped:
             runs.append(("  ·  " + self.tr("capped at the newest %1").replace(
-                "%1", str(len(self.games))), textFont(12), pal['muted']))
+                "%1", str(len(self.games))), textFont(14), pal['muted']))
         room = max(chipsLeft - m - 12, 40)
         if runsWidth(runs) > room:
             runs = [(QFontMetrics(titleFont).elidedText(title, Qt.ElideRight, int(room)),
@@ -499,7 +518,7 @@ class PlayStyleView(QFrame):
             text = self.tr("Loading the season sample...") if self.state == 'loading' else \
                 self.notice or self.tr("No season games to analyse yet.")
             drawText(p, QRectF(m, self.TITLE_H, w - 2 * m, self.STATE_H - self.TITLE_H - 20),
-                     text, textFont(13), pal['muted'], Qt.AlignCenter)
+                     text, textFont(14), pal['muted'], Qt.AlignCenter)
             return
 
         headline = self.headlineRuns()
@@ -514,7 +533,7 @@ class PlayStyleView(QFrame):
 
     def __drawChips(self, p, pal):
         """queue filter chips, right-aligned in the header; returns their left edge"""
-        font = textFont(12)
+        font = textFont(14)
         fm = QFontMetrics(font)
         specs = []
         for q in play_style.QUEUE_FILTERS:
@@ -543,7 +562,7 @@ class PlayStyleView(QFrame):
             p.setBrush(pal['hairline'] if hovered else Qt.NoBrush)
         p.drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), h / 2, h / 2)
         color = pal['sheet'] if selected else (pal['ink'] if n else tint(pal['muted'], 120))
-        drawText(p, rect, text, textFont(12), color, Qt.AlignCenter)
+        drawText(p, rect, text, textFont(14), color, Qt.AlignCenter)
 
     def __tile(self, p, pal, rect, title, tip=None, note=None, noteColor=None, help=True):
         """
@@ -552,13 +571,13 @@ class PlayStyleView(QFrame):
         """
         self.__drawTileBackground(p, pal, rect)
         self._tileRects.append(rect)
-        x, y = rect.left() + 14, rect.top()
-        titleFont = textFont(12)
+        x, y = rect.left() + self.TILE_PADDING, rect.top()
+        titleFont = textFont(14)
         titleW = QFontMetrics(titleFont).horizontalAdvance(title)
         drawText(p, QRectF(x, y + 10, titleW + 2, 18), title, titleFont, pal['muted'])
         end = x + titleW
         if tip and help:
-            help_ = QRectF(x + titleW + 6, y + 11, 16, 16)
+            help_ = QRectF(x + titleW + self.HELP_GAP, y + 11, self.HELP_SIZE, self.HELP_SIZE)
             self.__drawHelpIcon(p, pal, help_, False)
             self._helpIcons.append((len(self.tips), len(self._tileRects) - 1, help_))
             self.tips.append((QRect(int(x), int(y + 8), int(titleW + 26), 22), tip, True))
@@ -566,8 +585,8 @@ class PlayStyleView(QFrame):
         elif tip:
             self.tips.append((rect.toRect(), tip, False))
         if note:
-            font = textFont(11)
-            room = rect.right() - 14 - end - 8
+            font = textFont(14)
+            room = rect.right() - self.TILE_PADDING - end - 8
             note = QFontMetrics(font).elidedText(note, Qt.ElideRight, int(max(room, 0)))
             drawText(p, QRectF(end + 8, y + 10, room, 18), note, font,
                      noteColor or pal['muted'], Qt.AlignRight | Qt.AlignVCenter)
@@ -591,7 +610,7 @@ class PlayStyleView(QFrame):
         drawText(p, QRectF(x, y + 30, w, 30), QFontMetrics(font).elidedText(
             value, Qt.ElideRight, int(w)), font, valueColor or pal['ink'])
         if sub:
-            subFont = textFont(11)
+            subFont = textFont(14)
             drawText(p, QRectF(x, y + 60, w, 16),
                      QFontMetrics(subFont).elidedText(sub, Qt.ElideRight, int(w)), subFont,
                      pal['muted'])
@@ -645,8 +664,7 @@ class PlayStyleView(QFrame):
         # one function per tile, called only for the keys shown: a rate the sample lacks
         # is None and cannot be formatted
         specs = {
-            'kp': lambda: (self.tr("Kill participation"),
-                   self.tr("(Kills + assists) / your team's kills, averaged over the games "
+            'kp': lambda: (self.tr("(Kills + assists) / your team's kills, averaged over the games "
                            "that have full team data (%1 of %2 games). The match list of this "
                            "server only has your own stats, so the rest is not known.")
                    .replace("%1", str(r['kpGames'])).replace("%2", str(n))
@@ -655,33 +673,30 @@ class PlayStyleView(QFrame):
                    .replace("%1", str(r['kpGames'])) + (" " + arena if opgg else ""),
                    pct(r['kp']),
                    self.tr("%1 games with team data").replace("%1", str(r['kpGames']))
-                   if r['kpGames'] < n and not opgg else self.gamesText(r['kpGames']), True),
-            'damage': lambda: (self.tr("Damage / min"),
-                       self.tr("Damage dealt to champions per minute: total damage / total "
+                   if r['kpGames'] < n and not opgg else self.gamesText(r['kpGames'])),
+            'damage': lambda: (self.tr("Damage dealt to champions per minute: total damage / total "
                                "minutes. Below: average per game over the same games.")
                        + " " + arena,
-                       f"{round(r['damage']):,}", perGame('damage', compactNumber), False),
-            'cs': lambda: (self.tr("CS / min"),
-                   self.tr("Minions + monsters killed per minute.") + " " + arena,
-                   f"{r['cs']:.1f}", perGame('cs', compactNumber), False),
-            'gold': lambda: (self.tr("Gold / min"),
-                     self.tr("Gold earned per minute.") + " " + arena,
-                     f"{round(r['gold']):,}", perGame('gold', compactNumber), False),
-            'vision': lambda: (self.tr("Vision / min"),
-                       self.tr("Vision score per minute: wards placed and destroyed and the "
+                       f"{round(r['damage']):,}", perGame('damage', compactNumber)),
+            'cs': lambda: (self.tr("Minions + monsters killed per minute.") + " " + arena,
+                   f"{r['cs']:.1f}", perGame('cs', compactNumber)),
+            'gold': lambda: (self.tr("Gold earned per minute.") + " " + arena,
+                     f"{round(r['gold']):,}", perGame('gold', compactNumber)),
+            'vision': lambda: (self.tr("Vision score per minute: wards placed and destroyed and the "
                                "time they reveal. Supports usually have 1.5-3, other roles "
                                "0.5-1.2.") + " " + arena,
-                       f"{r['vision']:.2f}", perGame('vision', lambda v: f"{v:.0f}"), True),
-            'damageShare': lambda: (self.tr("Team damage share"),
-                            self.tr("Your damage to champions / your team's, averaged over "
+                       f"{r['vision']:.2f}", perGame('vision', lambda v: f"{v:.0f}")),
+            'damageShare': lambda: (self.tr("Your damage to champions / your team's, averaged over "
                                     "%1 games.")
                             .replace("%1", str(r['damageShareGames'])),
                             pct(r['damageShare']),
                             self.tr("sample: %1 games").replace(
-                                "%1", str(r['damageShareGames'])), True),
+                                "%1", str(r['damageShareGames']))),
         }
+        headings = self.rateHeadings()
         for rect, key in zip(rects, self.rateKeys(prof)):
-            title, tip, value, sub, help_ = specs[key]()
+            title, help_ = headings[key]
+            tip, value, sub = specs[key]()
             self.__stat(p, pal, rect, title, tip, value, sub, help=help_)
 
     # ----- shared row pieces -----
@@ -696,39 +711,38 @@ class PlayStyleView(QFrame):
                                                                   rect.height()),
                                      rect.height()), rect.height() / 2, rect.height() / 2)
 
-    # Keep the same total width, leaving a gap before "Victoires (%)".
-    COL_WR, COL_GAMES, COL_SHARE = 64, 50, 44
+    def __recordLayout(self, right, games):
+        labels = [(self.tr("Share"), 44), (self.tr("Games"), 50), (self.tr("Win rate"), 64)]
+        if not games:
+            del labels[1]
+        fm = QFontMetrics(textFont(14))
+        columns = []
+        for label, minW in reversed(labels):
+            w = max(minW, fm.horizontalAdvance(label) + 6)
+            right -= w
+            columns.append((right, w, label))
+        return columns[::-1]
 
-    def __columnHeads(self, p, pal, right, y, games=True):
+    def __columnHeads(self, p, pal, columns, y):
         """small 'Share  Games  Win rate' captions over the record columns"""
-        font = textFont(10)
+        font = textFont(14)
         align = Qt.AlignRight | Qt.AlignVCenter
-        x = right - self.COL_WR
-        drawText(p, QRectF(x, y, self.COL_WR, 14), self.tr("Win rate"), font, pal['muted'], align)
-        if games:
-            x -= self.COL_GAMES
-            drawText(p, QRectF(x, y, self.COL_GAMES, 14), self.tr("Games"), font, pal['muted'],
-                     align)
-        x -= self.COL_SHARE
-        drawText(p, QRectF(x, y, self.COL_SHARE, 14), self.tr("Share"), font, pal['muted'],
-                 align)
+        for x, w, label in columns:
+            drawText(p, QRectF(x, y, w, 18), label, font, pal['muted'], align)
 
-    def __recordColumns(self, p, pal, right, y, h, rec, games=True, numSize=12):
-        """share %, games, win rate; rows under SMALL games are dimmed. Returns left edge"""
+    def __recordColumns(self, p, pal, columns, y, h, rec):
+        """share %, games, win rate; rows under SMALL games are dimmed"""
         dim = rec['games'] < SMALL
-        num = numberFont(numSize, 600)
+        num = numberFont(14, 600)
         align = Qt.AlignRight | Qt.AlignVCenter
-        x = right - self.COL_WR
-        drawText(p, QRectF(x, y, self.COL_WR, h), pct(rec['winRate']) if rec['games'] else "",
-                 num, winRateInk(rec['winRate'], rec['games'], pal), align)
-        if games:
-            x -= self.COL_GAMES
-            drawText(p, QRectF(x, y, self.COL_GAMES, h), str(rec['games']), num,
-                     pal['muted'] if dim else pal['ink'], align)
-        x -= self.COL_SHARE
-        drawText(p, QRectF(x, y, self.COL_SHARE, h), pct(rec['share']), num,
-                 pal['muted'] if dim else pal['ink'], align)
-        return x
+        ink = pal['muted'] if dim else pal['ink']
+        cells = [(pct(rec['share']), ink)]
+        if len(columns) == 3:
+            cells.append((str(rec['games']), ink))
+        cells.append((pct(rec['winRate']) if rec['games'] else "",
+                      winRateInk(rec['winRate'], rec['games'], pal)))
+        for (x, w, _), (value, color) in zip(columns, cells):
+            drawText(p, QRectF(x, y, w, h), value, num, color, align)
 
     def __rowBarColor(self, pal, rec, first):
         if rec['games'] < SMALL:
@@ -751,17 +765,24 @@ class PlayStyleView(QFrame):
         tip += "\n" + self.smallNote()
         self.__tile(p, pal, rect, self.tr("Positions"), tip, note)
         x, right = rect.left() + 14, rect.right() - 14
-        self.__columnHeads(p, pal, right, rect.top() + 34)
+        columns = self.__recordLayout(right, games=True)
+        self.__columnHeads(p, pal, columns, rect.top() + 32)
+        left = columns[0][0]
+        fm = QFontMetrics(textFont(14, True))
+        nameW = max(70, max(fm.horizontalAdvance(self.positionName(row['position']))
+                           for row in pos['rows']))
         best = max(pos['rows'], key=lambda r: r['games'])['position']
         for i, row in enumerate(pos['rows']):
             y = rect.top() + 52 + i * 34
             dim = row['games'] < SMALL
-            drawText(p, QRectF(x, y, 70, 24), self.positionName(row['position']),
-                     textFont(12, row['position'] == best and not dim),
+            drawText(p, QRectF(x, y, nameW, 24), self.positionName(row['position']),
+                     textFont(14, row['position'] == best and not dim),
                      pal['muted'] if dim else pal['ink'])
-            left = self.__recordColumns(p, pal, right, y, 24, row)
-            self.__bar(p, pal, QRectF(x + 72, y + 9, max(left - x - 84, 10), 6), row['share'],
-                       self.__rowBarColor(pal, row, row['position'] == best))
+            self.__recordColumns(p, pal, columns, y, 24, row)
+            barX = x + nameW + 4
+            if left > barX + 12:
+                self.__bar(p, pal, QRectF(barX, y + 9, left - barX - 8, 6),
+                           row['share'], self.__rowBarColor(pal, row, row['position'] == best))
             tipText = f"{self.positionName(row['position'])}  ·  " + self.recordText(row) + \
                 "\n" + self.tr("%1 of the games with a known position").replace(
                     "%1", pct(row['share']))
@@ -785,7 +806,7 @@ class PlayStyleView(QFrame):
         parts = ((self.tr("Main"), f['main'], self.tr("the most played champion")),
                  (self.tr("Top 3"), f['top3'], self.tr("the 3 most played champions")),
                  (self.tr("Top 5"), f['top5'], self.tr("the 5 most played champions")))
-        num, label = numberFont(15), textFont(11)
+        num, label = numberFont(15), textFont(14)
         cx = x
         for (name, share, what), shade in zip(parts, shades):
             start = cx
@@ -815,21 +836,26 @@ class PlayStyleView(QFrame):
             prev = share
         p.restore()
 
-        self.__columnHeads(p, pal, right, y + 46)
+        columns = self.__recordLayout(right, games=True)
+        self.__columnHeads(p, pal, columns, y + 44)
+        left = columns[0][0]
         rowsTop = y + 62
         rowH = 26
+        nameX = x + 30
+        nameW = min(130, max(0, left - nameX - 28))
+        barX = nameX + nameW + 6
         for i, c in enumerate(f['champions']):
             ry = rowsTop + i * rowH
             dim = c['games'] < SMALL
             icon = QRectF(x, ry + 1, 22, 22)
             drawChampion(p, self.icons.get(c['championId']), icon, pal['gold'], 1.2)
             name = self.names.get(c['championId']) or f"#{c['championId']}"
-            nameFont = textFont(12, i == 0 and not dim)
-            drawText(p, QRectF(x + 30, ry, 110, 24),
-                     QFontMetrics(nameFont).elidedText(name, Qt.ElideRight, 108), nameFont,
+            nameFont = textFont(14, i == 0 and not dim)
+            drawText(p, QRectF(nameX, ry, nameW, 24),
+                     QFontMetrics(nameFont).elidedText(name, Qt.ElideRight, int(nameW)), nameFont,
                      pal['muted'] if dim else pal['ink'])
-            left = self.__recordColumns(p, pal, right, ry, 24, c)
-            self.__bar(p, pal, QRectF(x + 146, ry + 9, max(left - x - 158, 10), 6),
+            self.__recordColumns(p, pal, columns, ry, 24, c)
+            self.__bar(p, pal, QRectF(barX, ry + 9, max(left - barX - 8, 6), 6),
                        c['share'], self.__rowBarColor(pal, c, i == 0))
             tipText = f"{name}  ·  " + self.recordText(c) + "\n" + \
                 self.tr("%1 of the sample's games").replace("%1", pct(c['share']))
@@ -863,11 +889,16 @@ class PlayStyleView(QFrame):
         self.__tile(p, pal, rect, self.tr("Sides"), tip, note, noteColor)
         x, right = rect.left() + 14, rect.right() - 14
         y = rect.top() + 38
-        label = textFont(11)
-        drawText(p, QRectF(x, y, right - x, 16), self.tr("Blue %1 of games").replace(
-            "%1", pct(b['share'])), label, blueC)
-        drawText(p, QRectF(x, y, right - x, 16), self.tr("Red %1 of games").replace(
-            "%1", pct(r['share'])), label, redC, Qt.AlignRight | Qt.AlignVCenter)
+        label = textFont(14)
+        fm = QFontMetrics(label)
+        blueShare = self.tr("Blue %1 of games").replace("%1", pct(b['share']))
+        redShare = self.tr("Red %1 of games").replace("%1", pct(r['share']))
+        blueY = y
+        if fm.horizontalAdvance(blueShare) + fm.horizontalAdvance(redShare) + 8 > right - x:
+            y += 18
+        drawText(p, QRectF(x, blueY, right - x, 18), blueShare, label, blueC)
+        drawText(p, QRectF(x, y, right - x, 18), redShare, label, redC,
+                 Qt.AlignRight | Qt.AlignVCenter)
         bar = QRectF(x, y + 20, right - x, 8)
         clip = QPainterPath()
         clip.addRoundedRect(bar, 4, 4)
@@ -876,25 +907,29 @@ class PlayStyleView(QFrame):
         p.fillRect(bar, redC)
         p.fillRect(QRectF(bar.left(), bar.top(), bar.width() * b['share'], bar.height()), blueC)
         p.restore()
-        self.tips.append((QRect(int(x), int(y), int(right - x), 30),
+        self.tips.append((QRect(int(x), int(blueY), int(right - x), int(y - blueY) + 30),
                           self.tr("Share of games: blue %1, red %2").replace(
                               "%1", pct(b['share'])).replace("%2", pct(r['share'])), False))
 
-        num, cap = numberFont(24), textFont(11)
+        num = numberFont(24)
         half = (right - x) / 2
         for i, rec in enumerate((b, r)):
             cx = x + i * half
             runs = ((pct(rec['winRate']) if rec['games'] else "--", num,
                      winRateInk(rec['winRate'], rec['games'], pal)),
-                    ("  " + self.tr("win rate"), cap, pal['muted']))
+                    ("  " + self.tr("win rate"), label, pal['muted']))
             start = cx if i == 0 else right - runsWidth(runs)
-            drawRuns(p, start, y + 40, 32, runs)
-            drawText(p, QRectF(cx, y + 74, half, 16),
-                     self.gamesText(rec['games']) + f"  ·  {rec['wins']}W {rec['losses']}L",
-                     textFont(11), pal['muted'],
-                     (Qt.AlignLeft if i == 0 else Qt.AlignRight) | Qt.AlignVCenter)
+            drawRuns(p, start, y + 34, 32, runs)
+            games = self.gamesText(rec['games'])
+            wins = f"{rec['wins']}W {rec['losses']}L"
+            record = f"{games}  ·  {wins}"
+            align = (Qt.AlignLeft if i == 0 else Qt.AlignRight) | Qt.AlignVCenter
+            lines = (record,) if fm.horizontalAdvance(record) < half - 4 else (games, wins)
+            for line, text in enumerate(lines):
+                drawText(p, QRectF(cx, y + 66 + 17 * line, half, 17), text, label,
+                         pal['muted'], align)
             name = self.tr("Blue side") if i == 0 else self.tr("Red side")
-            self.tips.append((QRect(int(cx), int(y + 38), int(half), 54),
+            self.tips.append((QRect(int(cx), int(y + 34), int(half), 32 + 17 * len(lines)),
                               f"{name}  ·  " + self.recordText(rec), False))
 
     def _draw_classes(self, p, pal, prof, rects):
@@ -904,15 +939,21 @@ class PlayStyleView(QFrame):
                       "client's champion data).") + "\n" + self.smallNote()
         self.__tile(p, pal, rect, self.tr("Classes"), tip)
         x, right = rect.left() + 14, rect.right() - 14
-        self.__columnHeads(p, pal, right, rect.top() + 32, games=False)
-        rowH = 17
+        columns = self.__recordLayout(right, games=False)
+        self.__columnHeads(p, pal, columns, rect.top() + 30)
+        left = columns[0][0]
+        rowH = 18
         for i, row in enumerate(c['rows'][:6]):
             y = rect.top() + 48 + i * rowH
             dim = row['games'] < SMALL
-            drawText(p, QRectF(x, y, 80, rowH), self.className(row['class']), textFont(11),
+            font = textFont(14)
+            name = self.className(row['class'])
+            nameW = max(80, QFontMetrics(font).horizontalAdvance(name) + 4)
+            drawText(p, QRectF(x, y, nameW, rowH), name, font,
                      pal['muted'] if dim else pal['ink'])
-            left = self.__recordColumns(p, pal, right, y, rowH, row, games=False, numSize=11)
-            self.__bar(p, pal, QRectF(x + 80, y + 6, max(left - x - 88, 10), 5),
+            self.__recordColumns(p, pal, columns, y, rowH, row)
+            barX = x + nameW
+            self.__bar(p, pal, QRectF(barX, y + 6, max(left - barX - 8, 5), 5),
                        row['share'], self.__rowBarColor(pal, row, i == 0))
             tipText = f"{self.className(row['class'])}  ·  " + self.recordText(row)
             if dim:
@@ -942,14 +983,14 @@ class PlayStyleView(QFrame):
         x, right, y = rect.left() + 14, rect.right() - 14, rect.top() + 34
         end = drawRuns(p, x, y, 34, ((f"{r['avg']:.1f}", numberFont(26), opScoreColor(r['avg'])),
                                      (" / 10", numberFont(14, 500), pal['muted']),
-                                     ("  " + self.tr("avg."), textFont(11), pal['muted'])))
+                                     ("  " + self.tr("avg."), textFont(14), pal['muted'])))
         drawRuns(p, x, y + 36, 16, (
-            (self.tr("best") + " ", textFont(11), pal['muted']),
-            (f"{r['best']:.1f}", numberFont(12, 600), opScoreColor(r['best'])),
-            ("   " + self.tr("worst") + " ", textFont(11), pal['muted']),
-            (f"{r['worst']:.1f}", numberFont(12, 600), opScoreColor(r['worst']))))
+            (self.tr("best") + " ", textFont(14), pal['muted']),
+            (f"{r['best']:.1f}", numberFont(14, 600), opScoreColor(r['best'])),
+            ("   " + self.tr("worst") + " ", textFont(14), pal['muted']),
+            (f"{r['worst']:.1f}", numberFont(14, 600), opScoreColor(r['worst']))))
 
-        font = textFont(11, True)
+        font = textFont(14, True)
         tx = x
         for badge, count in (("MVP", r['mvp']), ("SVP", r['svp'])):
             text = f"{badge} ×{count}"
@@ -1006,19 +1047,17 @@ class PlayStyleView(QFrame):
 
         # legend: what height and colour mean, and how small / even buckets look
         ly = rect.top() + 32
-        legend = textFont(11)
+        legend = textFont(14)
         fm = QFontMetrics(legend)
         lead = self.tr("Height = games, colour = win rate:") + "  "
         items = (('win', self.tr("won more")), ('lose', self.tr("lost more")),
                  ('even', self.tr("fainter = nearer 50%")),
                  ('small', self.tr("hollow = fewer than %1 games").replace("%1", str(SMALL))))
-        itemsW = sum(14 + fm.horizontalAdvance(t) + 14 for _, t in items)
         cx = drawRuns(p, x, ly, 16, ((lead, legend, pal['muted']),))
-        wrapped = cx + itemsW > right
-        if wrapped:  # narrow card: swatches on their own line
-            cx, ly = x, ly + 18
         win, lose = resultColor('win'), resultColor('lose')
         for kind, text in items:
+            if cx + 14 + fm.horizontalAdvance(text) > right:
+                cx, ly = x, ly + 20
             sw = QRectF(cx, ly + 3, 10, 10)
             if kind == 'small':
                 p.setPen(QPen(pal['muted'], 1))
@@ -1030,7 +1069,7 @@ class PlayStyleView(QFrame):
                 p.drawRoundedRect(sw, 2, 2)
             cx = drawRuns(p, cx + 14, ly, 16, ((text, legend, pal['muted']),)) + 14
 
-        top = rect.top() + (74 if wrapped else 56)
+        top = ly + 24
         stacked = rect.height() > self.ACTIVITY_H
         if stacked:
             half = (rect.bottom() - 8 - top) / 2
@@ -1055,7 +1094,7 @@ class PlayStyleView(QFrame):
                     self.tr("By hour of day (local time)"))
 
     def __bars(self, p, pal, area, records, labels, names, showRate, title):
-        drawText(p, QRectF(area.left(), area.top(), area.width(), 16), title, textFont(11),
+        drawText(p, QRectF(area.left(), area.top(), area.width(), 16), title, textFont(14),
                  pal['muted'])
         top = area.top() + 22 + (14 if showRate else 0)
         base = area.bottom() - 18

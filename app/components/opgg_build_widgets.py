@@ -163,9 +163,14 @@ def statColumns(right, widths=STAT_W, gap=STAT_GAP):
 
 
 def drawStatHeaders(p, pal, right, y, h, labels, widths=STAT_W):
+    font = textFont(14)
+    metrics = QFontMetrics(font)
+    widths = tuple(max(width, metrics.horizontalAdvance(label) + 2)
+                   for width, label in zip(widths, labels))
     for (x, w), label in zip(statColumns(right, widths), labels):
-        drawText(p, QRectF(x, y, w, h), label, textFont(12), pal['muted'],
+        drawText(p, QRectF(x, y, w, h), label, font, pal['muted'],
                  Qt.AlignRight | Qt.AlignVCenter)
+    return widths
 
 
 def drawStats(p, pal, right, y, h, pickRate, win, play, widths=STAT_W):
@@ -174,7 +179,7 @@ def drawStats(p, pal, right, y, h, pickRate, win, play, widths=STAT_W):
     align = Qt.AlignRight | Qt.AlignVCenter
     drawText(p, QRectF(px, y, pw, h), pct(pickRate), numberFont(14), pal['ink'], align)
     drawText(p, QRectF(wx, y, ww, h), pct(rate(win, play)), numberFont(14, 400), pal['ink'], align)
-    drawText(p, QRectF(gx, y, gw, h), f"{play:,}", numberFont(13, 400), pal['muted'], align)
+    drawText(p, QRectF(gx, y, gw, h), f"{play:,}", numberFont(14, 400), pal['muted'], align)
 
 
 def drawItemGroup(card, p, pal, x, cy, icons, chain=False, size=ICON):
@@ -286,7 +291,7 @@ class PaintedCard(QFrame):
         drawText(p, QRectF(PAD, 12, self.width() - 2 * PAD, 22), title, textFont(14, True),
                  pal['ink'])
         if caption:
-            drawText(p, QRectF(PAD, 12, self.width() - 2 * PAD, 22), caption, textFont(12),
+            drawText(p, QRectF(PAD, 12, self.width() - 2 * PAD, 22), caption, textFont(14),
                      pal['muted'], Qt.AlignRight | Qt.AlignVCenter)
 
     # ---------------- 交互 ----------------
@@ -483,7 +488,7 @@ class ChampionHeaderCard(PaintedCard):
                              svgPixmap(f"app/resource/images/icon-position-{icon}.svg", 16,
                                        self.devicePixelRatioF()))
                 subX += 20
-            drawText(p, QRectF(subX, 48, w - subX - PAD, 20), "  ·  ".join(sub), textFont(13),
+            drawText(p, QRectF(subX, 48, w - subX - PAD, 20), "  ·  ".join(sub), textFont(14),
                      pal['muted'])
 
         # 梯队徽章
@@ -499,7 +504,7 @@ class ChampionHeaderCard(PaintedCard):
             colW = (w - PAD - 4 - PAD) / len(self.stats)
             for i, (label, value) in enumerate(self.stats):
                 cx = PAD + 4 + i * colW
-                drawText(p, QRectF(cx, 98, colW, 18), label, textFont(12), pal['muted'])
+                drawText(p, QRectF(cx, 98, colW, 18), label, textFont(14), pal['muted'])
                 drawText(p, QRectF(cx, 116, colW, 26), value, numberFont(20), pal['ink'])
 
 
@@ -560,16 +565,13 @@ class CountersCard(PaintedCard):
                 (self.tr("Strong against"), resultColor('win'), self.strong),
                 (self.tr("Weak against"), resultColor('lose'), self.weak))):
             x = PAD + column * (colW + gutter)
-            gamesW, rateW = 64, 56
-            drawText(p, QRectF(x, TITLE_H - 4, colW, 20), title, textFont(12, True), color)
-            if entries:
-                drawStatHeaders(p, pal, x + colW, TITLE_H - 4, 20,
-                                (self.tr("Win"), self.tr("Games")), (rateW, gamesW))
-
+            drawText(p, QRectF(x, TITLE_H - 4, colW, 20), title, textFont(14, True), color)
             if not entries:
                 drawText(p, QRectF(x, TITLE_H + 20, colW, self.ROW), self.tr("Not enough games"),
-                         textFont(12), pal['muted'])
+                         textFont(14), pal['muted'])
                 continue
+            rateW, gamesW = drawStatHeaders(p, pal, x + colW, TITLE_H - 4, 20,
+                                            (self.tr("Win"), self.tr("Games")), (56, 64))
 
             for row, c in enumerate(entries):
                 y = TITLE_H + 20 + row * self.ROW
@@ -577,14 +579,14 @@ class CountersCard(PaintedCard):
                            1, crop=3)
 
                 nameW = colW - 32 - rateW - gamesW - STAT_GAP - 8
-                font = textFont(13)
+                font = textFont(14)
                 drawText(p, QRectF(x + 32, y, nameW, self.ROW),
                          elide(c.get('name') or "", font, nameW), font, pal['ink'])
                 drawText(p, QRectF(x + colW - gamesW - STAT_GAP - rateW, y, rateW, self.ROW),
                          pct(c['winRate']), numberFont(14), color,
                          Qt.AlignRight | Qt.AlignVCenter)
                 drawText(p, QRectF(x + colW - gamesW, y, gamesW, self.ROW), f"{c['play']:,}",
-                         numberFont(13, 400), pal['muted'], Qt.AlignRight | Qt.AlignVCenter)
+                         numberFont(14, 400), pal['muted'], Qt.AlignRight | Qt.AlignVCenter)
 
                 rect = QRectF(x - 6, y + 1, colW + 12, self.ROW - 2)
                 self.addLink(rect, lambda id=c['championId']: self.championClicked.emit(id))
@@ -626,7 +628,8 @@ class OptionTableCard(PaintedCard):
         w = self.width()
         right = w - PAD
         self.drawTitle(p, pal, self.title)
-        drawStatHeaders(p, pal, right, 12, 22, (pickRateText(), winRateText(), self.tr("Games")))
+        widths = drawStatHeaders(p, pal, right, 12, 22,
+                                 (pickRateText(), winRateText(), self.tr("Games")))
 
         for i, row in enumerate(self.rows):
             y = TITLE_H - 6 + i * ROW_H
@@ -635,7 +638,7 @@ class OptionTableCard(PaintedCard):
                 p.drawLine(QPointF(PAD, y + 0.5), QPointF(right, y + 0.5))
 
             drawItemGroup(self, p, pal, PAD, y + ROW_H / 2, row['icons'], row.get('chain', False))
-            drawStats(p, pal, right, y, ROW_H, row['pickRate'], row['win'], row['play'])
+            drawStats(p, pal, right, y, ROW_H, row['pickRate'], row['win'], row['play'], widths)
 
 
 # ---------------- 符文页列表 ----------------
@@ -678,9 +681,9 @@ class RunePageTable(PaintedCard):
     def drawContent(self, p, pal, dark):
         w = self.width()
         right = w - PAD
-        drawStatHeaders(p, pal, right, 0, self.HEADER, (pickRateText(), winRateText(),
-                                                       self.tr("Games")))
-        statsX = statColumns(right)[0][0]
+        widths = drawStatHeaders(p, pal, right, 0, self.HEADER,
+                                 (pickRateText(), winRateText(), self.tr("Games")))
+        statsX = statColumns(right, widths)[0][0]
 
         for i, page in enumerate(self.pages):
             y = self.HEADER + i * (ROW_H + self.GAP)
@@ -705,13 +708,13 @@ class RunePageTable(PaintedCard):
                     x += 22
                 x += 8
 
-            nameFont = textFont(13, True)
+            nameFont = textFont(14, True)
             title = page.get('title') or ""
             if title and x + 40 < statsX:
                 drawText(p, QRectF(x + 2, y, statsX - x - 10, ROW_H),
                          elide(title, nameFont, statsX - x - 10), nameFont, pal['ink'])
 
-            drawStats(p, pal, right, y, ROW_H, page['pickRate'], page['win'], page['play'])
+            drawStats(p, pal, right, y, ROW_H, page['pickRate'], page['win'], page['play'], widths)
 
             if len(self.pages) > 1:
                 self.addLink(rect, lambda index=i: self.select(index))
@@ -723,7 +726,7 @@ def runeTooltipHtml(rune):
     name = rune.get('name') or ""
     desc = rune.get('desc') or ""
     body = f"<br>{desc}" if desc else ""
-    return (f"<table width=300><tr><td style='font-size:12px'>"
+    return (f"<table width=300><tr><td style='font-size:14px'>"
             f"<b style='font-size:14px'>{name}</b>{body}</td></tr></table>")
 
 
@@ -789,7 +792,7 @@ class RuneTreeView(PaintedCard):
             x += size + gap
 
     def __drawStyleHeader(self, p, pal, style, cx, title=None):
-        font = textFont(12, True)
+        font = textFont(14, True)
         text = title if title is not None else style.get('name') or ""
         textW = QFontMetrics(font).horizontalAdvance(text)
         iconW = 0 if style is None else 22
@@ -892,7 +895,8 @@ class SkillsCard(PaintedCard):
         w = self.width()
         right = w - PAD
         self.drawTitle(p, pal, self.tr("Skill order"))
-        drawStatHeaders(p, pal, right, 12, 22, (pickRateText(), winRateText(), self.tr("Games")))
+        widths = drawStatHeaders(p, pal, right, 12, 22,
+                                 (pickRateText(), winRateText(), self.tr("Games")))
 
         selectable = len(self.options) > 1
         for i, option in enumerate(self.options):
@@ -910,7 +914,8 @@ class SkillsCard(PaintedCard):
                     drawChevron(p, x + 9, y + ROW_H / 2, pal['muted'])
                     x += 18
 
-            drawStats(p, pal, right, y, ROW_H, option['pickRate'], option['win'], option['play'])
+            drawStats(p, pal, right, y, ROW_H, option['pickRate'], option['win'], option['play'],
+                      widths)
 
             if selectable:
                 self.addLink(rect, lambda index=i: self.select(index))
@@ -950,7 +955,7 @@ class SkillsCard(PaintedCard):
             caption = self.tr("Most common sequence: %1, %2 win rate") \
                 .replace("%1", gamesText(option['orderPlay'])) \
                 .replace("%2", pct(rate(option['orderWin'], option['orderPlay'])))
-            drawText(p, QRectF(PAD, y, w - 2 * PAD, 20), caption, textFont(12), pal['muted'])
+            drawText(p, QRectF(PAD, y, w - 2 * PAD, 20), caption, textFont(14), pal['muted'])
 
 
 # ---------------- 后期装备 ----------------
@@ -998,8 +1003,9 @@ class LateItemsCard(PaintedCard):
         for column in range(2):
             x = PAD + column * (colW + gutter)
             right = x + colW
-            drawStatHeaders(p, pal, right, TITLE_H - 6, 18,
-                            (self.tr("Pick"), self.tr("Win"), self.tr("Games")), self.WIDTHS)
+            widths = drawStatHeaders(p, pal, right, TITLE_H - 6, 18,
+                                     (self.tr("Pick"), self.tr("Win"), self.tr("Games")),
+                                     self.WIDTHS)
 
             for row in range(rows):
                 index = column * rows + row
@@ -1012,7 +1018,7 @@ class LateItemsCard(PaintedCard):
                 drawRoundedPixmap(p, loadPixmap(item['icon']), rect, 5)
                 self.addTip(rect, lambda id=item['id']: itemTooltipHtml(id))
                 drawStats(p, pal, right, y, self.ROW, item['pickRate'], item['win'], item['play'],
-                          self.WIDTHS)
+                          widths)
 
 
 # ---------------- 趋势 ----------------
@@ -1082,7 +1088,7 @@ class TrendsCard(PaintedCard):
     def __drawGameLengths(self, p, pal, x, width):
         top = TITLE_H - 6
         drawText(p, QRectF(x, top, width, 18), self.tr("Win rate by game length (min)"),
-                 textFont(12), pal['muted'])
+                 textFont(14), pal['muted'])
 
         winC, loseC = resultColor('win'), resultColor('lose')
         n = len(self.gameLengths)
@@ -1108,7 +1114,7 @@ class TrendsCard(PaintedCard):
 
             labelRect = QRectF(cx - slot / 2, bar.top() - 18, slot, 16) if dev >= 0 \
                 else QRectF(cx - slot / 2, bar.bottom() + 2, slot, 16)
-            drawText(p, labelRect, pct(g['winRate']), numberFont(12), pal['ink'],
+            drawText(p, labelRect, pct(g['winRate']), numberFont(14), pal['ink'],
                      Qt.AlignCenter)
 
             bucket = self.BUCKETS.get(g['minute'], str(g['minute']))
@@ -1123,15 +1129,15 @@ class TrendsCard(PaintedCard):
 
     def __drawPatches(self, p, pal, x, width):
         top = TITLE_H - 6
-        drawText(p, QRectF(x, top, width, 18), self.tr("By patch"), textFont(12), pal['muted'])
+        drawText(p, QRectF(x, top, width, 18), self.tr("By patch"), textFont(14), pal['muted'])
 
         versions = self.series[0][2]
         if versions:
             drawText(p, QRectF(x, top, width, 18),
                      f"{versions[0]['version']} – {versions[-1]['version']}",
-                     numberFont(12, 400), pal['muted'], Qt.AlignRight | Qt.AlignVCenter)
+                     numberFont(14, 400), pal['muted'], Qt.AlignRight | Qt.AlignVCenter)
 
-        metrics = QFontMetrics(textFont(12))
+        metrics = QFontMetrics(textFont(14))
         labelW = max(70, max(metrics.horizontalAdvance(label) for _, label, _ in self.series) + 4)
         valueW, deltaW = 50, 44
         sparkX = x + labelW + valueW + deltaW + 10
@@ -1142,7 +1148,7 @@ class TrendsCard(PaintedCard):
             y = top + 26 + row * 38
             rowH = 30
             latest = points[-1]['rate']
-            drawText(p, QRectF(x, y, labelW, rowH), label, textFont(12), pal['muted'])
+            drawText(p, QRectF(x, y, labelW, rowH), label, textFont(14), pal['muted'])
             drawText(p, QRectF(x + labelW, y, valueW, rowH), pct(latest), numberFont(14),
                      pal['ink'], Qt.AlignRight | Qt.AlignVCenter)
 
@@ -1154,7 +1160,7 @@ class TrendsCard(PaintedCard):
                 else:
                     color = pal['muted']
                 drawText(p, QRectF(x + labelW + valueW, y, deltaW, rowH),
-                         f"{sign}{abs(delta):.1f}", numberFont(12, 400), color,
+                         f"{sign}{abs(delta):.1f}", numberFont(14, 400), color,
                          Qt.AlignRight | Qt.AlignVCenter)
 
             if sparkW > 30 and len(points) > 1:
@@ -1243,7 +1249,7 @@ class AugmentsCard(PaintedCard):
             if column:
                 p.setPen(QPen(pal['hairline'], 1))
                 p.drawLine(QPointF(x - gutter / 2, TITLE_H - 4), QPointF(x - gutter / 2, h - 12))
-            drawText(p, QRectF(x, TITLE_H - 4, colW, 20), titles[column], textFont(12, True),
+            drawText(p, QRectF(x, TITLE_H - 4, colW, 20), titles[column], textFont(14, True),
                      color.darker(130) if not dark else color)
 
             for row, aug in enumerate(group):
@@ -1258,13 +1264,13 @@ class AugmentsCard(PaintedCard):
                 p.drawRoundedRect(icon.adjusted(0.75, 0.75, -0.75, -0.75), 6, 6)
 
                 tx, tw = x + 38, colW - 38
-                font = textFont(12, True)
+                font = textFont(14, True)
                 drawText(p, QRectF(tx, y + 2, tw, 18), elide(aug.get('name') or "", font, tw),
                          font, pal['ink'])
                 play = aug.get('play') or 0
                 drawRuns(p, tx, y + 20, 18, (
-                    (pct(rate(aug.get('firstPlace') or 0, play)), numberFont(12), pal['ink']),
-                    (f"   {play:,}", numberFont(12, 400), pal['muted'])))
+                    (pct(rate(aug.get('firstPlace') or 0, play)), numberFont(14), pal['ink']),
+                    (f"   {play:,}", numberFont(14, 400), pal['muted'])))
 
                 tip = f"<b>{aug.get('name') or ''}</b><br>" + \
                     self.tr("First place: %1").replace(
@@ -1311,8 +1317,8 @@ class DuoPartnersCard(PaintedCard):
         labels = (trText("ChampionTitleBar", "Average Place", "Avg. place"),
                   trText("ChampionTitleBar", "First Rate", "First place"), winRateText(),
                   self.tr("Games"))
-        drawStatHeaders(p, pal, right, 12, 22, labels, self.WIDTHS)
-        cols = statColumns(right, self.WIDTHS)
+        widths = drawStatHeaders(p, pal, right, 12, 22, labels, self.WIDTHS)
+        cols = statColumns(right, widths)
         align = Qt.AlignRight | Qt.AlignVCenter
 
         for i, c in enumerate(self.partners):
@@ -1321,13 +1327,13 @@ class DuoPartnersCard(PaintedCard):
             drawCircle(p, loadPixmap(c.get('icon')), QRectF(PAD, y + 4, 24, 24),
                        pal['hairline'], 1, crop=3)
             nameW = cols[0][0] - PAD - 40
-            font = textFont(13)
+            font = textFont(14)
             drawText(p, QRectF(PAD + 32, y, nameW, self.ROW), elide(c.get('name') or "", font,
                                                                     nameW), font, pal['ink'])
             values = (f"{c['totalPlace'] / play:.2f}", pct(rate(c['firstPlace'], play)),
                       pct(rate(c['win'], play)), f"{play:,}")
             fonts = (numberFont(14), numberFont(14, 400), numberFont(14, 400),
-                     numberFont(13, 400))
+                     numberFont(14, 400))
             colors = (pal['ink'], pal['ink'], pal['ink'], pal['muted'])
             for (x, cw), value, font_, color in zip(cols, values, fonts, colors):
                 drawText(p, QRectF(x, y, cw, self.ROW), value, font_, color, align)
@@ -1353,4 +1359,4 @@ class NoticeCard(PaintedCard):
 
     def drawContent(self, p, pal, dark):
         drawText(p, QRectF(PAD, 0, self.width() - 2 * PAD, self.height()), self.text,
-                 textFont(13), pal['muted'], Qt.AlignCenter)
+                 textFont(14), pal['muted'], Qt.AlignCenter)

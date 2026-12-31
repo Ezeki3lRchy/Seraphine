@@ -2,9 +2,10 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QWidget
 
-from app.common.qfluentwidgets import ExpandLayout, SettingCardGroup
+from app.common.qfluentwidgets import ExpandLayout
 from app.common.style_sheet import StyleSheet
 from app.components.seraphine_interface import SeraphineInterface
+from app.components.setting_cards import ReadableSettingCardGroup
 
 
 class CardPage(SeraphineInterface):
@@ -46,7 +47,7 @@ class CardPage(SeraphineInterface):
         raise NotImplementedError
 
     def addGroup(self, title, *cards):
-        group = SettingCardGroup(title, self.scrollWidget)
+        group = ReadableSettingCardGroup(title, self.scrollWidget)
         for card in cards:
             group.addSettingCard(card)
         self.expandLayout.addWidget(group)

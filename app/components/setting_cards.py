@@ -2,20 +2,86 @@
 from typing import Union
 
 from app.common.qfluentwidgets import (FluentIcon, FluentIconBase, ExpandGroupSettingCard,
+                                       ExpandSettingCard, SettingCard, SettingCardGroup,
                                        ComboBoxSettingCard,
                                        ConfigItem, qconfig, PushButton, SpinBox, BodyLabel,
                                        ColorDialog, LineEdit, SwitchButton,
                                        IndicatorPosition, SwitchSettingCard, setThemeColor,
                                        RangeSettingCard)
-from PySide6.QtCore import QEvent, QSignalBlocker, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QRect, QSignalBlocker, Qt, QTimer, Signal
 from PySide6.QtGui import QIcon, QColor
-from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QGridLayout)
+from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QGridLayout, QSizePolicy)
 
 from app.common.icons import Icon
 from app.common.config import cfg
 from app.common.signals import signalBus
 from app.common.window_size import WINDOW_SIZES, fits
 from app.components.animation_frame import ColorAnimationFrame
+
+
+class ReadableSettingCardGroup(SettingCardGroup):
+    """Use 14 px descriptions on the main window's settings pages."""
+
+    def addSettingCard(self, card):
+        if isinstance(card, (SettingCard, ExpandSettingCard)):
+            # The card owns the event filter for as long as the group displays it.
+            card._description = _SettingDescription(card)
+        super().addSettingCard(card)
+
+
+class _SettingDescription(QObject):
+    def __init__(self, card):
+        super().__init__(card)
+        self.outer = card if isinstance(card, ExpandSettingCard) else None
+        self.header = self.outer.card if self.outer is not None else card
+        self.label = self.header.contentLabel
+        self.baseHeight = self.header.height()
+        self.scheduled = False
+        self.label.setStyleSheet("font-size: 14px;")
+        self.label.setTextFormat(Qt.PlainText)
+        self.label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self.header.vBoxLayout.setAlignment(self.label, Qt.Alignment())
+        row = self.header.hBoxLayout
+        # The existing stretch spacer would take room away from the text column.
+        for i in range(row.count()):
+            if row.itemAt(i).spacerItem() is not None:
+                row.setStretch(i, 0)
+        row.setStretchFactor(self.header.vBoxLayout, 1)
+        self.header.installEventFilter(self)
+        self.label.installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        change = event.type()
+        if change == QEvent.Resize and event.size().width() == event.oldSize().width():
+            return False
+        if change in (QEvent.Show, QEvent.Resize, QEvent.LayoutRequest,
+                      QEvent.StyleChange, QEvent.FontChange) and not self.scheduled:
+            self.scheduled = True
+            QTimer.singleShot(0, self, self._fit)
+        return False
+
+    def _fit(self):
+        self.scheduled = False
+        if not self.header.isVisible():
+            return
+        description = 0
+        if self.label.isVisible() and self.label.width():
+            metrics, width, text = self.label.fontMetrics(), self.label.width(), self.label.text()
+            wrap = any(metrics.horizontalAdvance(line) > width for line in text.splitlines())
+            if self.label.wordWrap() != wrap:
+                self.label.setWordWrap(wrap)
+            description = metrics.boundingRect(QRect(0, 0, width, 0), Qt.TextWordWrap, text).height()
+        if self.label.minimumHeight() != description:
+            self.label.setFixedHeight(description)
+        # The layout still reports its old minimum on the first resize.
+        # Reserve 14 px above and below the measured title and description.
+        height = max(self.baseHeight, self.header.titleLabel.sizeHint().height() + description + 28)
+        delta = height - self.header.height()
+        if delta:
+            self.header.setFixedHeight(height)
+            if self.outer is not None:
+                self.outer.setViewportMargins(0, height, 0, 0)
+                self.outer.setFixedHeight(self.outer.height() + delta)
 
 
 class SliderSettingCard(RangeSettingCard):

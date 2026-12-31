@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QLabel
 
 from app.common.signals import signalBus
 from app.common.style_sheet import StyleSheet
+from app.components import career_widgets
 from app.components.career_widgets import CareerGameRow, RecentSummaryCard
 from app.components.design_tokens import textFont
 from app.components.match_detail_widgets import TABLE_MIN_W
@@ -22,6 +23,43 @@ ICON = 'app/resource/images/champion-0.png'
 
 
 class CareerLayoutTest(LayoutTestCase):
+    def test_match_text_is_readable_at_the_same_row_size(self):
+        game = dict(gameId=1, queueId=420, name='Ranked', win=True,
+                    championIcon=ICON, spell1Icon=ICON, spell2Icon=ICON, champLevel=18,
+                    itemIcons=[ICON] * 7, durationSecs=1800, timeStamp=1,
+                    kills=4, deaths=2, assists=7, kp=.6, cs=217, gold=12500,
+                    participants=[dict(name='Koi', puuid='a', teamId=100, championIcon=ICON)])
+        row = CareerGameRow(game, 'b')
+        row.resize(PAGE_WIDTH - 65, row.HEIGHT)
+        with patch.object(career_widgets, 'drawText', wraps=career_widgets.drawText) as draw:
+            self.show(row)
+            row.grab()
+        labels = {call.args[2]: call.args[3].pixelSize() for call in draw.call_args_list}
+        for label in (row.modeText, row.agoText, row.tr('KP'), row.tr('Gold'), 'Koi'):
+            self.assertGreaterEqual(labels[label], 14, label)
+        self.assertEqual(row.height(), 104)
+        self.assertEqual(row._cache.devicePixelRatio(), row.devicePixelRatioF())
+        self.assertAlmostEqual(row._cache.width(), row.width() * row.devicePixelRatioF(), delta=.5)
+        self.assertAlmostEqual(row._cache.height(), row.height() * row.devicePixelRatioF(), delta=.5)
+
+    def test_long_season_ranks_keep_both_values_inside_the_card(self):
+        self.enterContext(self.translated("fr_FR"))
+        card = career_widgets.RankCard("Solo/Duo")
+        card.resize((TABLE_MIN_W - 12) // 2, card.HEIGHT)
+        card.updateRank(dict(tier="DIAMOND", division="II", wins=455, losses=462,
+                             highestTier="GRANDMASTER", highestLp=1234,
+                             previousSeasonEndTier="GRANDMASTER"))
+        with patch.object(career_widgets, "drawRuns", wraps=career_widgets.drawRuns) as draw:
+            card.grab()
+        self.assertEqual(len(draw.call_args_list), 2)
+        tier = career_widgets.tierText("GRANDMASTER", "")
+        for call, expected in zip(draw.call_args_list, (tier + " 1234 LP", tier)):
+            _, left, top, height, runs = call.args
+            self.assertEqual(runs[1][0], expected)
+            width = sum(QFontMetrics(font).horizontalAdvance(text) for text, font, _ in runs)
+            self.assertLessEqual(left + width, card.width() - 18)
+            self.assertLessEqual(top + height, card.height())
+
     def test_late_roster_never_covers_items_or_stats(self):
         game = dict(gameId=1, queueId=420, name='Ranked Solo/Duo', win=True,
                     championIcon=ICON, spell1Icon=ICON, spell2Icon=ICON, champLevel=18,
@@ -87,13 +125,18 @@ class CareerLayoutTest(LayoutTestCase):
         self.enterContext(self.translated("fr_FR"))
         card = RecentSummaryCard()
         card.resize(PAGE_WIDTH - 65, card.HEIGHT)
-        card.updateGames([])
-        self.show(card)
-        card.grab()
+        card.updateGames([dict(championId=1, win=True, timeStamp=1, kills=1, deaths=1, assists=1)] * 20)
+        with patch.object(career_widgets, "drawText", wraps=career_widgets.drawText) as draw:
+            self.show(card)
+            card.grab()
+        captions = {call.args[2]: call.args for call in draw.call_args_list}
+        _, recent, text, font, *_ = next(args for text, args in captions.items() if '20W' in text)
+        most = captions[card.tr("Most played")][1]
+        self.assertLess(recent.x() + QFontMetrics(font).horizontalAdvance(text), most.x())
         self.assertEqual(len(card.hourRects), 24)
         label = card.tr('PM')
         self.assertNotEqual(label, 'PM')
-        self.assertGreater(card.hourRects[12][0].left(), 132 + QFontMetrics(textFont(12)).horizontalAdvance(label))
+        self.assertGreater(card.hourRects[12][0].left(), 132 + QFontMetrics(textFont(14)).horizontalAdvance(label))
         self.assertTrue(card.rect().contains(card.dayRects[-1][0]))
 
     def test_long_private_name_fits_without_shortening_copied_id(self):
@@ -149,6 +192,9 @@ class CareerLayoutTest(LayoutTestCase):
                 viewport = page.scrollArea.viewport()
                 self.assertEqual(page.scrollWidget.width(), viewport.width())
                 for row in page.rows():
+                    self.assertEqual(row.subLabel.font().pixelSize(), 14)
+                    self.assertGreaterEqual(row.subLabel.height(), row.subLabel.fontMetrics().height())
+                    self.assertLess(row.nameLabel.geometry().bottom(), row.subLabel.y())
                     end = row.removeButton.mapTo(viewport, QPoint(row.removeButton.width(), 0))
                     self.assertLessEqual(end.x(), viewport.width())
                     self.assertLess(row.nameLabel.geometry().right(), row.noteButton.x())

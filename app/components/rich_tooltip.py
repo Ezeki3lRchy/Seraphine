@@ -159,7 +159,7 @@ def itemCardHtml(name: str, price: int, description: str, width: int, dark=None)
             f"<td style='color:{c['ink']}; font-size:14px; font-weight:600;'>"
             f"{html.escape(name)}</td>")
     if price:
-        head += (f"<td align=right valign=middle style='color:{c['gold']}; font-size:12px; "
+        head += (f"<td align=right valign=middle style='color:{c['gold']}; font-size:14px; "
                  f"font-weight:600; padding-left:10px;'>{price}&nbsp;g</td>")
     head += "</tr></table>"
 
@@ -178,7 +178,7 @@ def itemCardHtml(name: str, price: int, description: str, width: int, dark=None)
                          f"line-height:120%;'>{p}</p>")
 
     return (f"<table width={width} cellspacing=0 cellpadding=0><tr>"
-            f"<td style='font-size:12px;'>{''.join(parts)}</td></tr></table>")
+            f"<td style='font-size:14px;'>{''.join(parts)}</td></tr></table>")
 
 
 class RichToolTip(QWidget):
@@ -308,7 +308,7 @@ class RichToolTip(QWidget):
 
     def _layoutText(self):
         c = self._colors
-        self.doc.setDefaultFont(textFont(12))
+        self.doc.setDefaultFont(textFont(14))
         self.doc.setDefaultStyleSheet(f"body {{ color: {c['ink']}; }}")
 
         body = self._text if QtGui.Qt.mightBeRichText(self._text) else plainTextHtml(self._text, c)

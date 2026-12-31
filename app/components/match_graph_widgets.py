@@ -72,7 +72,7 @@ class GraphCard(QWidget):
     TILE_Y, TILE, TILE_GAP = 82, 34, 10
     TEAM_GAP = 48
     PLOT_TOP, PLOT_H = 146, 270
-    AXIS_W = 46            # 纵轴刻度文字
+    AXIS_W = 54            # 纵轴刻度文字
     GUTTER = 104           # 线尾标注
     X_LABEL_H = 22
     END_ICON = 22
@@ -159,7 +159,7 @@ class GraphCard(QWidget):
     # ---------------- 几何 ----------------
 
     def metricRects(self):
-        metrics = QFontMetrics(textFont(13, True))
+        metrics = QFontMetrics(textFont(14, True))
         x, y = PAD + 3, self.SEG_Y + 3
         rects = []
         for key in self.availableMetrics():
@@ -305,12 +305,12 @@ class GraphCard(QWidget):
                 p.setBrush(QColor('#474E5B') if dark else pal['sheet'])
                 p.drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), 5, 5)
             color = pal['ink'] if selected or self.hover == ('metric', key) else pal['muted']
-            drawText(p, rect, self.metricLabels[key], textFont(13, selected), color,
+            drawText(p, rect, self.metricLabels[key], textFont(14, selected), color,
                      Qt.AlignCenter)
 
     def drawTiles(self, p, pal):
         for x, label in zip(self.teamX(), self.teamLabels):
-            drawText(p, QRectF(x, self.LABEL_Y, 260, 16), label, textFont(12, True),
+            drawText(p, QRectF(x, self.LABEL_Y, 260, 18), label, textFont(14, True),
                      pal['muted'])
 
         icons = {pid: pix for pid, pix, _ in self.players()}
@@ -335,15 +335,15 @@ class GraphCard(QWidget):
             p.setPen(QPen(pal['hairline'], 1))
             p.drawLine(QPointF(plot.left(), yy), QPointF(plot.right(), yy))
             drawText(p, QRectF(PAD, yy - 9, self.AXIS_W - 10, 18), compactNumber(value),
-                     numberFont(11, 500), pal['muted'], Qt.AlignRight | Qt.AlignVCenter)
+                     numberFont(14, 500), pal['muted'], Qt.AlignRight | Qt.AlignVCenter)
 
         # 横轴: 整分钟刻度, 间距不小于 48px
         pxPerMin = plot.width() / max(minutes[-1], 1e-6)
         step = next((s for s in (1, 2, 5, 10) if s * pxPerMin >= 48), 10)
         for minute in range(0, int(minutes[-1]) + 1, step):
             xx = x(minute)
-            drawText(p, QRectF(xx - 24, plot.bottom() + 4, 48, 16), f"{minute}m",
-                     numberFont(11, 500), pal['muted'], Qt.AlignCenter)
+            drawText(p, QRectF(xx - 24, plot.bottom() + 4, 48, 18), f"{minute}m",
+                     numberFont(14, 500), pal['muted'], Qt.AlignCenter)
 
         # 背景线 (未选中的英雄), 再画选中的 (色位 0 在最上)
         context = tint(pal['muted'], 80 if isDarkTheme() else 70)
@@ -360,7 +360,7 @@ class GraphCard(QWidget):
 
         if not self.slots:
             drawText(p, QRectF(plot.left() + 12, plot.top() + 6, plot.width() - 24, 18),
-                     self.tr("Pick champions above to compare them."), textFont(12),
+                     self.tr("Pick champions above to compare them."), textFont(14),
                      pal['muted'])
             return
 
@@ -406,7 +406,7 @@ class GraphCard(QWidget):
             icon = QRectF(labelX, c - self.END_ICON / 2, self.END_ICON, self.END_ICON)
             drawChampion(p, icons.get(pid), icon, color, 2, crop=3)
             drawText(p, QRectF(icon.right() + 6, c - 9, self.GUTTER - self.END_ICON - 22, 18),
-                     compactNumber(self.values(pid)[-1]), numberFont(12, 600), pal['ink'])
+                     compactNumber(self.values(pid)[-1]), numberFont(14, 600), pal['ink'])
             self.drawDot(p, QPointF(endX, yy), color, pal)
 
     def drawDot(self, p, center, color, pal):
@@ -438,7 +438,7 @@ class GraphCard(QWidget):
 
         # 读数框: 时间 + 每名英雄一行 (颜色短线 + 数值 + 名字); 数值在前, 名字次要
         names = {pid: name for pid, _, name in self.players()}
-        valueFont, nameFont, headFont = numberFont(13, 600), textFont(12), textFont(12, True)
+        valueFont, nameFont, headFont = numberFont(14, 600), textFont(14), textFont(14, True)
         vm, nm = QFontMetrics(valueFont), QFontMetrics(nameFont)
         valueW = max(vm.horizontalAdvance(f"{value:,}") for value, _ in rows)
         nameTexts = {pid: nm.elidedText(names.get(pid, ''), Qt.ElideRight, 130)
@@ -848,14 +848,16 @@ class EventCard(QWidget):
             xx = round(self.xOf(minute)) + 0.5
             p.setPen(QPen(pal['hairline'], 1))
             p.drawLine(QPointF(xx, top), QPointF(xx, bottom))
-            drawText(p, QRectF(xx - 24, bottom + 4, 48, 16), f"{minute}m", numberFont(11, 500),
+            drawText(p, QRectF(xx - 24, bottom + 4, 48, 18), f"{minute}m", numberFont(14, 500),
                      pal['muted'], Qt.AlignCenter)
 
         labels = {key: label for key, label, _ in self.rows()}
+        font = textFont(14, True)
+        metrics = QFontMetrics(font)
         for key, (labelY, band) in bands.items():
-            drawText(p, QRectF(band.left(), labelY, band.width(), self.LABEL_H - 4),
-                     QFontMetrics(textFont(12, True)).elidedText(labels[key], Qt.ElideRight, 240),
-                     textFont(12, True), pal['muted'])
+            drawText(p, QRectF(band.left(), labelY, band.width(), self.LABEL_H - 2),
+                     metrics.elidedText(labels[key], Qt.ElideRight, 240),
+                     font, pal['muted'])
             if key != 'player':
                 p.setPen(QPen(pal['hairline'], 1))
                 mid = round(band.center().y()) + 0.5
@@ -900,7 +902,7 @@ class EventCard(QWidget):
                  QColor(255, 255, 255), Qt.AlignCenter)
 
     def drawLegend(self, p, pal):
-        font = textFont(12)
+        font = textFont(14)
         metrics = QFontMetrics(font)
         items = [(self.tr("Kill"), 'kill'), (self.tr("Death"), 'death'),
                  (self.tr("Assist"), 'assist')]

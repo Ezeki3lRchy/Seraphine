@@ -8,7 +8,7 @@ QLabel#titleLabel {
 }
 
 QLabel#statusLabel, QLabel#folderLabel, QLabel#countLabel, QLabel#noteLabel, QLabel#timeLabel {
-    font: 13px 'Segoe UI', 'Microsoft YaHei';
+    font: 14px 'Segoe UI', 'Microsoft YaHei';
     color: rgb(180, 180, 180);
 }
 

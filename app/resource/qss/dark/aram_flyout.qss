@@ -29,6 +29,6 @@
 }
 
 #powerByLabel {
-    font: 12px 'Microsoft YaHei', 'Segoe UI';
+    font: 14px 'Microsoft YaHei', 'Segoe UI';
     color: gray;
 }

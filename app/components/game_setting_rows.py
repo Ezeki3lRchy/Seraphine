@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QApplication, QHBoxLayout, QVBoxLayout, QWidget
 from app.common import game_settings_catalog as catalog
 from app.common import platform
 from app.common.game_settings_names import nameOf
-from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, FluentIcon, IndicatorPosition,
+from app.common.qfluentwidgets import (BodyLabel, FluentIcon, IndicatorPosition,
                                        PushButton, SimpleCardWidget, Slider, StrongBodyLabel,
                                        SwitchButton, ToggleToolButton, themeColor)
 from app.components.elided_text import ElidedComboBox
@@ -366,7 +366,7 @@ class OptionGroup(QWidget):
         if quick:
             columns.append((nameOf("options_hotkeys_quickcastwithindicator_label"), QUICK_WIDTH))
         for text, width in columns:
-            label = CaptionLabel(text, header)
+            label = BodyLabel(text, header)
             label.setWordWrap(True)
             label.setFixedWidth(width)
             label.setAlignment(Qt.AlignBottom | (

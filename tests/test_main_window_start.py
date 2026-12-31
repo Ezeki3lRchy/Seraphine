@@ -101,6 +101,7 @@ headers = [w for w in contents if isinstance(w, NavigationItemHeader)]
 def check_sidebar(show_headers):
     QTest.qWait(300)  # wait for the navigation rail's expand/collapse animation
     assert all(w.isVisible() == show_headers for w in headers)
+    assert all(w.font().pixelSize() == 14 for w in headers)
     assert nav.panel.scrollArea.verticalScrollBar().maximum() == 0
     assert entry.isVisible() and nav.widget('settingInterface').isVisible()
 window.setFixedSize(WINDOW_SIZES[1])

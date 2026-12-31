@@ -135,8 +135,8 @@ class _Delegate(QStyledItemDelegate):
         super().__init__(parent)
         self.compact = compact
         self.heading = _font(14, True)
-        self.detail = _font(12)
-        self.badge = _font(13, True)
+        self.detail = _font(14)
+        self.badge = self.heading
 
     def sizeHint(self, option, index):
         return QSize(100, 62 if self.compact else 78)

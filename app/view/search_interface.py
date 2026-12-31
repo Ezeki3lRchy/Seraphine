@@ -818,10 +818,12 @@ class GameTitleBar(QFrame):
         right = (button.x() if button.isVisible() else w) - 12
         if self.showGameId:
             idFont = numberFont(14, 400)
+            idLabelFont = textFont(14)
             idText = str(self.gameId)
+            idLabel = self.tr("Game ID")
             idW = max(QFontMetrics(idFont).horizontalAdvance(idText),
-                      QFontMetrics(textFont(12)).horizontalAdvance(self.tr("Game ID")))
-            drawText(p, QRectF(right - idW, 14, idW, 18), self.tr("Game ID"), textFont(12), muted,
+                      QFontMetrics(idLabelFont).horizontalAdvance(idLabel))
+            drawText(p, QRectF(right - idW, 14, idW, 18), idLabel, idLabelFont, muted,
                      Qt.AlignRight | Qt.AlignVCenter)
             drawText(p, QRectF(right - idW, 34, idW, 22), idText, idFont, ink,
                      Qt.AlignRight | Qt.AlignVCenter)
@@ -836,17 +838,20 @@ class GameTitleBar(QFrame):
                 x += QFontMetrics(font).horizontalAdvance(string)
             return x
 
-        baselineRuns(x, 35, ((self.resultText, textFont(20, True), stripeColor(self.type, pal)),
-                             ("   " + game['modeName'], textFont(14, True), ink)))
+        resultFont, modeFont = textFont(20, True), textFont(14, True)
+        modeRoom = max(0, right - x - QFontMetrics(resultFont).horizontalAdvance(self.resultText))
+        mode = QFontMetrics(modeFont).elidedText("   " + game['modeName'], Qt.ElideRight, modeRoom)
+        baselineRuns(x, 35, ((self.resultText, resultFont, stripeColor(self.type, pal)),
+                             (mode, modeFont, ink)))
 
         # 第二行: 地图 / 时长 / 开始时间, 放不下就从后往前省略
-        segments = [[(game['mapName'], textFont(13), ink)]]
+        labelFont, valueFont = textFont(14), numberFont(14, 400)
+        mapName = QFontMetrics(labelFont).elidedText(game['mapName'], Qt.ElideRight, max(0, right - x))
+        segments = [[(mapName, labelFont, ink)]]
         duration = durationText(game.get('durationSecs') or 0) or game.get('gameDuration', '')
         if duration:
-            segments.append([(self.tr("Duration") + "  ", textFont(12), muted),
-                             (duration, numberFont(13, 400), ink)])
-        segments.append([(self.tr("Played") + "  ", textFont(12), muted),
-                         (game['gameCreation'], numberFont(13, 400), ink)])
+            segments.append([(self.tr("Duration") + "  ", labelFont, muted), (duration, valueFont, ink)])
+        segments.append([(self.tr("Played") + "  ", labelFont, muted), (game['gameCreation'], valueFont, ink)])
         gap = 22
         while len(segments) > 1 and \
                 sum(runsWidth(s) for s in segments) + gap * (len(segments) - 1) > right - x:

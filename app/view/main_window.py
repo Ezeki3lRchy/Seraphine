@@ -604,7 +604,7 @@ class MainWindow(FluentWindow):
         self.setWindowTitle("Seraphine")
 
         self.titleBar.titleLabel.setStyleSheet(
-            "QLabel {font: 13px 'Segoe UI', 'Microsoft YaHei';}")
+            "QLabel {font: 14px 'Segoe UI', 'Microsoft YaHei';}")
 
         if platform.IS_MACOS:
             # macOS: use native top-left traffic lights instead of the Fluent

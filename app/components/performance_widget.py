@@ -220,9 +220,9 @@ class PerformancePanel(QFrame):
         p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 10, 10)
 
         m, w = self.MARGIN, self.width()
-        x = drawRuns(p, m, 14, 20, ((self.tr("Performance"), textFont(13, True), pal['ink']),
-                                    ("  ›  ", textFont(13), pal['muted'])))
-        drawText(p, QRectF(x, 14, w - x - m, 20), self.headerText(), textFont(12),
+        x = drawRuns(p, m, 14, 20, ((self.tr("Performance"), textFont(14, True), pal['ink']),
+                                    ("  ›  ", textFont(14), pal['muted'])))
+        drawText(p, QRectF(x, 14, w - x - m, 20), self.headerText(), textFont(14),
                  pal['muted'])
 
         tileW = (w - 2 * m - self.GAP) / 2
@@ -242,7 +242,7 @@ class PerformancePanel(QFrame):
         x, y = rect.left() + 14, rect.top()
 
         # 标题 + (?)
-        titleFont = textFont(12)
+        titleFont = textFont(14)
         titleW = QFontMetrics(titleFont).horizontalAdvance(title)
         drawText(p, QRectF(x, y + 10, titleW + 2, 18), title, titleFont, muted)
         helpColor = ink if self._hover == len(self.helpRects) else muted
@@ -258,7 +258,7 @@ class PerformancePanel(QFrame):
         end = drawRuns(p, x, y + 30, 32, ((value, valueFont, ink),))
         if chip:
             text, color = chip
-            chipFont = numberFont(12)
+            chipFont = numberFont(14)
             cw = QFontMetrics(chipFont).horizontalAdvance(text) + 14
             chipRect = QRectF(end + 8, y + 37, cw, 20)
             p.setPen(Qt.NoPen)
@@ -287,4 +287,4 @@ class PerformancePanel(QFrame):
 
         if seasonText:
             drawText(p, QRectF(x, seasonY, rect.width() - 28, 18), seasonText,
-                     numberFont(12, 400), muted)
+                     numberFont(14, 400), muted)

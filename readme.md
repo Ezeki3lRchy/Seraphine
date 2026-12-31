@@ -153,7 +153,8 @@ Larger sizes that do not fit your screen are greyed out; on a screen too small f
 When you move the window to a smaller screen, it takes the largest size that fits there, and returns to your size on a larger screen.
 The window cannot be dragged to another size or maximized: these four keep the 16:9 shape, so a 16:9 recording fills the player without black bars while the navigation is expanded.
 At **1280 × 720**, collapse the navigation to see all five players of a team side by side on **Game Information**; the larger sizes show them with the navigation expanded.
-To make text and buttons larger, use **Interface zoom** below it.
+At 100% zoom, player names in match rows, saved dates and settings descriptions use 14 px text.
+To make text and buttons larger together, change **Interface zoom** and restart Seraphine.
 
 ### Uninstalling Seraphine 😑
 Close Seraphine and remove the program folder or app.

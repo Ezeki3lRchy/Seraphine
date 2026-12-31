@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QFileDialog, QGridLayout, QHBoxLayout, QLineEdit, 
 from app.common import platform
 from app.common.config import cfg
 from app.common.logger import logger
-from app.common.qfluentwidgets import (BodyLabel, CaptionLabel, CheckBox, ExpandGroupSettingCard,
+from app.common.qfluentwidgets import (BodyLabel, CheckBox, ExpandGroupSettingCard,
                                        FluentIcon, InfoBar, InfoBarIcon, InfoBarPosition, LineEdit,
                                        MessageBoxBase, PrimaryPushButton, PushButton, SmoothScrollArea, SubtitleLabel,
                                        TitleLabel)
@@ -114,12 +114,12 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         grid.setSpacing(12)
         grid.setColumnStretch(1, 1)
         self.setupButton = PushButton()
-        self.guide = CaptionLabel()
+        self.guide = BodyLabel()
         self.guide.setWordWrap(True)
         grid.addWidget(self.setupButton, 0, 0)
         grid.addWidget(self.guide, 0, 1, 1, 2)
         self.tipsButton = PushButton(self.tr("Recording tips"))
-        self.tipsHint = CaptionLabel(self.tr("Check the video encoder to keep your game smooth."))
+        self.tipsHint = BodyLabel(self.tr("Check the video encoder to keep your game smooth."))
         self.tipsHint.setWordWrap(True)
         grid.addWidget(self.tipsButton, 1, 0)
         grid.addWidget(self.tipsHint, 1, 1, 1, 2)
@@ -137,7 +137,7 @@ class ObsSettingsCard(ExpandGroupSettingCard):
         self.rename.setChecked(cfg.get(cfg.obsRename))
         self.autoRecord = CheckBox(self.tr("Auto-record matches"))
         self.autoRecord.setChecked(cfg.get(cfg.obsAutoRecord))
-        self.autoHint = CaptionLabel(self.tr(
+        self.autoHint = BodyLabel(self.tr(
             "Skips Practice Tool. Stops 5 seconds after the match. "
             "If you stop manually, recording stays off for this match."))
         self.autoHint.setWordWrap(True)
