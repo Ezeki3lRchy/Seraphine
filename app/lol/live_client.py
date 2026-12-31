@@ -520,8 +520,8 @@ class LiveClientPoller:
         try:
             while True:
                 active = False
+                before = time.monotonic()
                 try:
-                    before = time.monotonic()
                     data = await self.fetch()
                     if self.onSample is not None and data:
                         try:
@@ -537,17 +537,17 @@ class LiveClientPoller:
                     logger.warning(f"live client poll failed: {type(e).__name__}, "
                                    f"status={getattr(e, 'status', None)}", TAG)
                     summary = None
-                self.__publish(summary, active)
+                self.__publish(summary, active, before)
                 await asyncio.sleep(self.interval)
         except asyncio.CancelledError:
             pass
 
-    def __publish(self, summary, active=False):
+    def __publish(self, summary, active=False, started=0.0):
         # A stationary clock or a missing scoreboard must not suppress the
         # local-player signal. A failed poll, stop or close revokes it.
         if self.onPlayer is not None:
             try:
-                self.onPlayer(active)
+                self.onPlayer(active, started)
             except Exception as e:
                 logger.error(f"live player update failed: {type(e).__name__}", TAG)
         key = _displayKey(summary)

@@ -495,7 +495,7 @@ class PollerTest(unittest.TestCase):
 
         async def scenario():
             poller = L.LiveClientPoller(fetch=fetch, onData=summaries.append, interval=0.005,
-                                        onPlayer=presence.append)
+                                        onPlayer=lambda active, started: presence.append(active))
             poller.start()
             await until(lambda: len(presence) >= len(samples), "six player checks")
             await poller.aclose()

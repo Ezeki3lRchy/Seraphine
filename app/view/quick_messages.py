@@ -85,6 +85,7 @@ class QuickMessages(QObject):
         self._panel = None
         self._submit = submit or chat.request_chat
         self._lastSample = None
+        self._playerSince = time.monotonic()
         self._gamePid = None
         self._spectator = False
         self._panelReady = False
@@ -130,14 +131,14 @@ class QuickMessages(QObject):
 
     def setPhase(self, phase, session):
         active = phase in PLAYING
-        if phase != 'InProgress' or self.phase != phase:
-            self._lastSample = None
         details = session.get('gameData') if isinstance(session, dict) else None
         game_id = details.get('gameId') if isinstance(details, dict) else None
-        if (not active or self.phase not in PLAYING or (phase == 'GameStart' and self.phase == 'InProgress')
-                or (self.game_id and game_id and self.game_id != game_id)):
+        reset = (not active or self.phase not in PLAYING or (phase == 'GameStart' and self.phase == 'InProgress')
+                 or (self.game_id and game_id and self.game_id != game_id))
+        if reset or self.phase != phase:
+            self._resetPlayer()
+        if reset:
             self.game = None
-            self._lastSample = None
             self._gamePid = None
             self._spectator = False
             self.cycle.reset()
@@ -146,9 +147,10 @@ class QuickMessages(QObject):
             self._hideFeedback()
         self.phase = phase
         if active and isinstance(session, dict):
-            self._spectator = spectator_or_replay(session)
-            if self._spectator:
-                self._lastSample = None
+            spectator = spectator_or_replay(session)
+            if self._spectator != spectator:
+                self._resetPlayer()
+                self._spectator = spectator
         if active and game_id:
             self.game_id = game_id
         self._updateWatch()
@@ -164,11 +166,17 @@ class QuickMessages(QObject):
         self._updateWatch()
         self.changed.emit()
 
-    def _playerSample(self, present):
+    def _resetPlayer(self):
+        # Reject late replies from a poll that started in the previous
+        # process, match, or gameflow phase.
+        self._playerSince = time.monotonic()
+        self._lastSample = None
+
+    def _playerSample(self, present, started):
         if self._closed:
             return
-        verified = present and self.phase == 'InProgress' and not self._spectator
-        self._lastSample = time.monotonic() if verified else None
+        verified = present and started >= self._playerSince and self.phase == 'InProgress' and not self._spectator
+        self._lastSample = started if verified else None
         self._panelStatus()
 
     def _canSubmit(self):
@@ -208,7 +216,7 @@ class QuickMessages(QObject):
             # An Alt+Tab does not replace the game. A new process must prove
             # participation again, even if gameflow stayed in InProgress.
             if self._gamePid is not None and self._gamePid != current_pid:
-                self._lastSample = None
+                self._resetPlayer()
             self._gamePid = current_pid
         self._panelStatus()
         if current_pid is None:

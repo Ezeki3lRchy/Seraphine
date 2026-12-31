@@ -1,4 +1,6 @@
 """Exercise the editor, panel and game lifecycle with fake input and fake game data."""
+import asyncio
+import time
 import unittest
 from unittest.mock import Mock
 
@@ -10,7 +12,9 @@ from app.common.config import cfg
 from app.common.quick_message_input import Result
 from app.common.qfluentwidgets import Theme, qconfig, setTheme
 from app.common.signals import signalBus
+from app.lol.live_client import LiveClientPoller
 from app.view.quick_messages import Preferences, QuickMessages
+from tests.test_live_client import load as live_payload
 from tests.test_quick_messages import live_summary
 
 
@@ -41,7 +45,7 @@ class OneClickChatTest(unittest.TestCase):
     def start(self, game_id=1):
         self.messages.setPhase('InProgress', {'gameData': {'gameId': game_id}})
         self.messages.sample(live_summary())
-        signalBus.livePlayerSampled.emit(True)
+        signalBus.livePlayerSampled.emit(True, time.monotonic())
 
     def press(self):
         self.register.call_args.args[1]()
@@ -111,7 +115,7 @@ class OneClickChatTest(unittest.TestCase):
                 self.assertFalse(p.rows[0].isEnabled())
                 p.selected.emit(0)
                 self.submit.assert_not_called()
-                signalBus.livePlayerSampled.emit(True)
+                signalBus.livePlayerSampled.emit(True, time.monotonic())
                 self.assertTrue(p.rows[0].isEnabled())
                 self.submit.assert_not_called()
                 QTest.mouseClick(p.rows[0], Qt.LeftButton)
@@ -157,9 +161,48 @@ class OneClickChatTest(unittest.TestCase):
         self.assertFalse(replacement.rows[0].isEnabled())
         replacement.selected.emit(0)
         self.submit.assert_not_called()
-        signalBus.livePlayerSampled.emit(True)
+        signalBus.livePlayerSampled.emit(True, time.monotonic())
         QTest.mouseClick(replacement.rows[0], Qt.LeftButton)
         self.submit.assert_called_once_with(43, '先撤')
+
+    def test_pending_player_request_cannot_verify_a_replacement_process(self):
+        self.openPanel()
+        loop = asyncio.new_event_loop()
+        self.addCleanup(loop.close)
+
+        async def scenario():
+            started, resume = asyncio.Event(), asyncio.Event()
+
+            async def fetch():
+                started.set()
+                await resume.wait()
+                return live_payload()
+
+            delivered = asyncio.Event()
+
+            def summary(data):
+                self.messages.sample(data)
+                delivered.set()
+
+            poller = LiveClientPoller(fetch=fetch, onPlayer=signalBus.livePlayerSampled.emit,
+                                      onData=summary, interval=60)
+            poller.start()
+            try:
+                await asyncio.wait_for(started.wait(), 5)
+                self.foreground.return_value = 43
+                self.messages._updateShortcut()
+                self.press()
+                p = self.messages._panel
+                self.assertFalse(p.rows[0].isEnabled())
+                resume.set()
+                await asyncio.wait_for(delivered.wait(), 5)
+                self.assertFalse(p.rows[0].isEnabled())
+                p.selected.emit(0)
+                self.submit.assert_not_called()
+            finally:
+                await poller.aclose()
+
+        loop.run_until_complete(scenario())
 
     def test_discard_pending_shortcut_and_hide_panel_on_privacy_or_new_game(self):
         p = self.openPanel()
@@ -186,7 +229,7 @@ class OneClickChatTest(unittest.TestCase):
                 if action == 'spectating':
                     self.messages.setPhase('InProgress', {'isSpectating': True})
                     self.messages.setPhase('InProgress', None)
-                    signalBus.livePlayerSampled.emit(True)
+                    signalBus.livePlayerSampled.emit(True, time.monotonic())
                 elif action == 'reconnect':
                     self.messages.setPhase('Reconnect', None)
                 elif action == 'end':
@@ -200,12 +243,12 @@ class OneClickChatTest(unittest.TestCase):
 
     def test_sample_loss_keeps_the_panel_visible_but_suspends_input(self):
         p = self.openPanel()
-        signalBus.livePlayerSampled.emit(False)
+        signalBus.livePlayerSampled.emit(False, time.monotonic())
         self.assertTrue(p.isVisible())
         self.assertFalse(p.rows[0].isEnabled())
         p.selected.emit(0)
         self.submit.assert_not_called()
-        signalBus.livePlayerSampled.emit(True)
+        signalBus.livePlayerSampled.emit(True, time.monotonic())
         self.assertTrue(p.rows[0].isEnabled())
         self.submit.assert_not_called()
 
@@ -220,14 +263,14 @@ class OneClickChatTest(unittest.TestCase):
         self.openPanel()
         self.messages.setPhase('Reconnect', None)
         self.messages.sample(live_summary())
-        signalBus.livePlayerSampled.emit(True)
+        signalBus.livePlayerSampled.emit(True, time.monotonic())
         self.messages.setPhase('InProgress', None)
         self.press()
         p = self.messages._panel
         self.assertFalse(p.rows[0].isEnabled())
         p.selected.emit(0)
         self.messages.sample(live_summary())
-        signalBus.livePlayerSampled.emit(True)
+        signalBus.livePlayerSampled.emit(True, time.monotonic())
         self.assertEqual(self.messages._registered, 42)
         self.assertTrue(p.rows[0].isEnabled())
         self.submit.assert_not_called()

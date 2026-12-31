@@ -68,8 +68,8 @@ class SignalBus(QObject):
 
     # live_client: item gold summary of the running game (dict), None when there is none
     liveGameDataChanged = Signal(object)
-    # Fresh local participation on every poll, including single-team games and failures.
-    livePlayerSampled = Signal(bool)
+    # Local participation and monotonic request start, independent of scoreboard changes.
+    livePlayerSampled = Signal(bool, float)
     # The match panel resolves each champion once and shares its pixmap with the overlay.
     liveChampionIconLoaded = Signal(str, object)
 
