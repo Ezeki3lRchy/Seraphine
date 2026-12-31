@@ -6,6 +6,11 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.65
+- **Quick messages** now checks the selected Windows panel shortcut while League is in front, including when a shortcut notification goes missing. It retries registration after a temporary conflict.
+- In a match, choose **Save and open in game** and switch back to League within 30 seconds to open the panel once, even when the shortcut is unavailable.
+- You can open the panel while the game loads. Message buttons stay disabled until the game confirms that you are playing. Opening the panel never sends a message.
+
 ### v1.4.64
 - Fixed Windows Quick messages shortcuts, including **Ctrl+Shift+F8**. One-click chat can now open the panel in custom and bot matches before both rosters are available. The panel shows when it is waiting to identify the local player.
 - Removed the five-second delay between manual selections. Each click requests one message. Seraphine does not repeat or queue messages. Game chat rules still apply.
