@@ -6,6 +6,11 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.63
+- **Quick messages → Shortcut action → One-click chat (experimental)** adds a clickable panel for up to 12 custom lines. Enable the shortcut separately and save. In a match, **Ctrl+Shift+F8** opens or closes the panel by default. Previewing it in settings never sends a message.
+- A click requests one message through simulated keyboard input. Choose the channel and close chat first to avoid submitting a draft. Keep League in front. Game rules may restrict this input and delivery cannot be confirmed. Clicks during the five-second cooldown are ignored.
+- **Copy next** remains the default. Existing shortcuts keep their previous behavior.
+
 ### v1.4.62
 - **Quick messages** now follows Seraphine’s light, dark or system theme, even when the desktop uses a different theme.
 - The preview, shortcut controls, selected text and **Save** button stay readable when you change the theme or accent color.
