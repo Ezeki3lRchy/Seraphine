@@ -6,6 +6,10 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.62
+- **Quick messages** now follows Seraphine’s light, dark or system theme, even when the desktop uses a different theme.
+- The preview, shortcut controls, selected text and **Save** button stay readable when you change the theme or accent color.
+
 ### v1.4.61
 - Windows users can now get the 14 px text update for Career, Saved players, match details and settings.
 - The main window keeps your chosen size and zoom level.
