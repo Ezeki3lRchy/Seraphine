@@ -536,7 +536,12 @@ class QuickMessageDialog(QDialog):
             return
         lines = self.messages.lines(self._preferences())
         if 0 <= index < len(lines):
-            self.preview.setText(self.tr("Preview") + '\n' + lines[index])
+            # The full text is visible on the selected row. Bound the echo
+            # to one line even for a 240-byte unbroken word.
+            echo = self.tr("Preview") + f" {index + 1}/{len(lines)} · " + lines[index]
+            shown = self.preview.fontMetrics().elidedText(echo, Qt.ElideRight, self.preview.width() - 6)
+            self.preview.setText(shown)
+            self._fitText()
 
     def _updateAccent(self):
         # A custom accent can be bright in Light or deep blue in Dark.

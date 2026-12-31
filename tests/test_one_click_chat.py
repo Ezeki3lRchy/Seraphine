@@ -270,3 +270,21 @@ class OneClickChatTest(unittest.TestCase):
         self.assertEqual(self.messages.preferences.text, self.config['text'])
         self.submit.assert_not_called()
         self.assertFalse(self.clipboard.mock_calls)
+
+    def test_long_preview_echo_fits_while_the_panel_keeps_the_whole_line(self):
+        self.messages.edit()
+        d = self.messages._dialog
+        self.app.processEvents()
+        for line in ('a' * 240, '小' * 80, 'two ' * 59 + 'one'):
+            d.editor.setPlainText(line)
+            self.app.processEvents()
+            d.tryPanel.click()
+            p = d._previewPanel
+            self.app.processEvents()
+            QTest.mouseClick(p.rows[0], Qt.LeftButton)
+            self.app.processEvents()
+            self.assertEqual(p.rows[0].accessibleName(), line)
+            self.assertIn('1/1', d.preview.text())
+            self.assertLessEqual(d.preview.fontMetrics().horizontalAdvance(d.preview.text()), d.preview.width())
+            self.assertLess(d.preview.geometry().bottom(), d.save.geometry().top())
+        self.submit.assert_not_called()
