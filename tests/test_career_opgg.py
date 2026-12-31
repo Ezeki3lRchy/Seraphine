@@ -34,6 +34,7 @@ from app.lol import (avg_rank, connector as connector_module, opgg_source, opsco
 from app.lol.static_source import StaticDataError
 from app.view import career_interface, search_interface
 from tests import LOG_RECORDS
+from tests.layout_case import LayoutTestCase
 from tests.test_opgg_source import (ARENA, NAME, PLAYER, REGION, REMAKE, REMAKE_ID, SECOND, SOLO,
                                     SOLO_ID, TAG, FakeOpgg, changed, fixtureText, playerTexts,
                                     resetOpggSource)
@@ -244,7 +245,7 @@ class OpggPageCase(unittest.TestCase):
         self.assertEqual(os.listdir(self.stores), [])
 
 
-class PaintTest(OpggPageCase):
+class PaintTest(LayoutTestCase, OpggPageCase):
 
     def test_an_opgg_page_is_loaded_painted_and_expanded_without_the_client(self):
         page = self.page

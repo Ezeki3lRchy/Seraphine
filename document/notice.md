@@ -6,6 +6,10 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.61
+- Windows users can now get the 14 px text update for Career, Saved players, match details and settings.
+- The main window keeps your chosen size and zoom level.
+
 ### v1.4.60
 - At 100% zoom, player names in match rows, match statistics, Saved players details and settings descriptions use 14 px text.
 - Long settings descriptions wrap within their cards.
