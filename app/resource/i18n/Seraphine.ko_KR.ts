@@ -8682,8 +8682,8 @@ Mac: Apple</translation>
         <translation>괜찮아요. 다음 한타에서 이겨요!</translation>
     </message>
     <message>
-        <source>One message per line. One click every 5 seconds.</source>
-        <translation>한 줄에 한 문구씩 입력하세요. 5초에 한 번 전송할 수 있습니다.</translation>
+        <source>One message per line. Click a line to send it.</source>
+        <translation>한 줄에 한 문구씩 입력하세요. 클릭하면 전송됩니다.</translation>
     </message>
     <message>
         <source>One-click chat (experimental)</source>
@@ -8776,8 +8776,8 @@ Mac: Apple</translation>
         <translation>사용할 수 없는 단축키입니다. 빠른 메시지에서 다른 키를 선택하세요.</translation>
     </message>
     <message>
-        <source>Check game chat. Wait 5 seconds.</source>
-        <translation>채팅을 확인하세요. 대기시간은 5초입니다.</translation>
+        <source>Check game chat for your message.</source>
+        <translation>게임 채팅에서 메시지를 확인하세요.</translation>
     </message>
     <message>
         <source>Close game chat before clicking a line.</source>
@@ -8792,8 +8792,8 @@ Mac: Apple</translation>
         <translation>먼저 단축키에서 손을 떼세요.</translation>
     </message>
     <message>
-        <source>Wait for the cooldown.</source>
-        <translation>대기시간이 끝나면 다시 선택하세요.</translation>
+        <source>Waiting for live player data.</source>
+        <translation>현재 게임의 플레이어 정보를 확인 중입니다.</translation>
     </message>
     <message>
         <source>macOS Accessibility permission is required.</source>

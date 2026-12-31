@@ -482,6 +482,30 @@ class PollerTest(unittest.TestCase):
         finally:
             loop.close()
 
+    def test_local_player_updates_without_scoreboard_or_display_changes(self):
+        data = load()
+        data['allPlayers'] = [p for p in data['allPlayers'] if p['team'] == 'ORDER']
+        self.assertEqual(L.localTeam(data), 'ORDER')
+        self.assertIsNone(L.summarizeGameData(data))
+        samples = [data, data, dict(data, activePlayer={}), None, load(), load()]
+        presence, summaries = [], []
+
+        async def fetch():
+            return samples[len(presence)]
+
+        async def scenario():
+            poller = L.LiveClientPoller(fetch=fetch, onData=summaries.append, interval=0.005,
+                                        onPlayer=presence.append)
+            poller.start()
+            await until(lambda: len(presence) >= len(samples), "six player checks")
+            await poller.aclose()
+
+        self.run_async(scenario())
+        self.assertEqual(presence[:6], [True, True, False, False, True, True])
+        self.assertFalse(presence[-1])
+        self.assertEqual(len(summaries), 2)
+        self.assertIsNone(summaries[-1])
+
     def test_no_overlap_stop_and_failures(self):
         published = []
         state = {"active": 0, "maxActive": 0, "calls": 0}

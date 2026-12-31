@@ -8682,8 +8682,8 @@ Mac：Apple</translation>
         <translation>ドンマイ、次の集団戦で！</translation>
     </message>
     <message>
-        <source>One message per line. One click every 5 seconds.</source>
-        <translation>1行に1件入力。送信間隔は5秒です。</translation>
+        <source>One message per line. Click a line to send it.</source>
+        <translation>1行に1件入力し、送りたい行をクリックします。</translation>
     </message>
     <message>
         <source>One-click chat (experimental)</source>
@@ -8776,8 +8776,8 @@ Mac：Apple</translation>
         <translation>使えないキーです。「クイックメッセージ」で別のキーを選んでください。</translation>
     </message>
     <message>
-        <source>Check game chat. Wait 5 seconds.</source>
-        <translation>チャットを確認してください。待ち時間は5秒です。</translation>
+        <source>Check game chat for your message.</source>
+        <translation>ゲーム内チャットで確認してください。</translation>
     </message>
     <message>
         <source>Close game chat before clicking a line.</source>
@@ -8792,8 +8792,8 @@ Mac：Apple</translation>
         <translation>先にキーを離してください。</translation>
     </message>
     <message>
-        <source>Wait for the cooldown.</source>
-        <translation>再使用までお待ちください。</translation>
+        <source>Waiting for live player data.</source>
+        <translation>プレイヤー情報を確認中です。</translation>
     </message>
     <message>
         <source>macOS Accessibility permission is required.</source>

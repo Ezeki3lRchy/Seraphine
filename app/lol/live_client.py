@@ -434,6 +434,18 @@ class LiveClient:
                 logger.warning(f"live client session close failed: {type(e).__name__}", TAG)
 
 
+def _activePlayer(data, summary):
+    """A player can be in a match without a second team to compare."""
+    if summary is not None:
+        return summary.get('localKnown') is True
+    game = data.get('gameData') if isinstance(data, dict) else None
+    if not isinstance(game, dict) or str(game.get('gameMode', '')).upper() in EXCLUDED_MODES:
+        return False
+    clock = game.get('gameTime')
+    return (type(clock) in (int, float) and math.isfinite(clock) and clock >= 0
+            and localTeam(data) is not None)
+
+
 def _displayKey(summary):
     """the summary as the panel and overlay show it: game time as whole seconds (m:ss)
     and unspent gold as whole gold, so a poll that changes neither fraction is skipped"""
@@ -455,10 +467,11 @@ class LiveClientPoller:
     as the attribute) gives full item prices to summarizeGameData; None uses payload prices
     """
 
-    def __init__(self, fetch=None, onData=None, interval=POLL_INTERVAL, fullPrice=None):
+    def __init__(self, fetch=None, onData=None, interval=POLL_INTERVAL, fullPrice=None, onPlayer=None):
         self.client = LiveClient()
         self.fetch = fetch or self.client.allGameData
         self.onData = onData or signalBus.liveGameDataChanged.emit
+        self.onPlayer = onPlayer
         self.interval = interval
         self.fullPrice = fullPrice
         self.onSample = None  # optional recording clock, independent of display deduplication
@@ -506,6 +519,7 @@ class LiveClientPoller:
     async def __loop(self):
         try:
             while True:
+                active = False
                 try:
                     before = time.monotonic()
                     data = await self.fetch()
@@ -515,18 +529,27 @@ class LiveClientPoller:
                         except Exception as exc:
                             logger.warning(f"recording sample: {type(exc).__name__}", TAG)
                     summary = summarizeGameData(data, self.fullPrice)
+                    if self.onPlayer is not None:
+                        active = _activePlayer(data, summary)
                 except asyncio.CancelledError:
                     raise
                 except Exception as e:
                     logger.warning(f"live client poll failed: {type(e).__name__}, "
                                    f"status={getattr(e, 'status', None)}", TAG)
                     summary = None
-                self.__publish(summary)
+                self.__publish(summary, active)
                 await asyncio.sleep(self.interval)
         except asyncio.CancelledError:
             pass
 
-    def __publish(self, summary):
+    def __publish(self, summary, active=False):
+        # A stationary clock or a missing scoreboard must not suppress the
+        # local-player signal. A failed poll, stop or close revokes it.
+        if self.onPlayer is not None:
+            try:
+                self.onPlayer(active)
+            except Exception as e:
+                logger.error(f"live player update failed: {type(e).__name__}", TAG)
         key = _displayKey(summary)
         if key == self.last:
             return
@@ -540,4 +563,4 @@ class LiveClientPoller:
             logger.error(f"live client update failed: {type(e).__name__}", TAG)
 
 
-liveClientPoller = LiveClientPoller()
+liveClientPoller = LiveClientPoller(onPlayer=signalBus.livePlayerSampled.emit)

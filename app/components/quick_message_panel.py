@@ -1,5 +1,5 @@
 """Transient mouse-only line picker. Selection has no chat or clipboard side effects here."""
-from PySide6.QtCore import QPoint, QRect, Qt, Signal
+from PySide6.QtCore import QEvent, QPoint, QRect, Qt, Signal
 from PySide6.QtGui import QCursor, QGuiApplication, QPainter, QPen
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout, QWidget
 
@@ -50,13 +50,15 @@ class _Line(QWidget):
         painter.end()
 
     def mousePressEvent(self, event):
+        self._press = None
         if event.button() == Qt.LeftButton and not event.modifiers() and self.isEnabled():
             self._press = event.globalPosition().toPoint()
             self.update()
 
     def mouseDoubleClickEvent(self, event):
-        self._press = None
-        self.update()
+        # Qt delivers this instead of the second press. Only the matching
+        # release may select a line, just like the first click.
+        self.mousePressEvent(event)
 
     def mouseMoveEvent(self, event):
         if self._press is not None and (event.globalPosition().toPoint() - self._press).manhattanLength() > 5:
@@ -74,6 +76,11 @@ class _Line(QWidget):
     def hideEvent(self, event):
         self._press = None
         super().hideEvent(event)
+
+    def changeEvent(self, event):
+        if event.type() == QEvent.EnabledChange:
+            self._press = None
+        super().changeEvent(event)
 
 
 class QuickMessagePanel(QWidget):

@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QApplication, QWidget
 from app.common.config import cfg
 from app.common.quick_message_input import Result
 from app.common.qfluentwidgets import Theme, qconfig, setTheme
+from app.common.signals import signalBus
 from app.view.quick_messages import Preferences, QuickMessages
 from tests.test_quick_messages import live_summary
 
@@ -40,6 +41,7 @@ class OneClickChatTest(unittest.TestCase):
     def start(self, game_id=1):
         self.messages.setPhase('InProgress', {'gameData': {'gameId': game_id}})
         self.messages.sample(live_summary())
+        signalBus.livePlayerSampled.emit(True)
 
     def press(self):
         self.register.call_args.args[1]()
@@ -62,28 +64,25 @@ class OneClickChatTest(unittest.TestCase):
         self.submit.assert_not_called()
         self.assertIsNone(self.messages._panel)
 
-    def test_shortcut_only_toggles_one_click_picks_any_line_and_cooldown_survives_reopen(self):
+    def test_shortcut_only_toggles_and_each_distinct_click_selects_immediately(self):
         p = self.openPanel()
         self.submit.assert_not_called()
         self.assertEqual(self.messages.lines(), ('先撤', '回城😀', '等我'))
         QTest.mouseClick(p.rows[1], Qt.LeftButton)
         self.submit.assert_called_once_with(42, '回城😀')
         self.assertTrue(p.isVisible())
-        self.assertTrue(self.messages._cooldown.isActive())
-        self.assertGreaterEqual(self.messages._cooldown.interval(), 5000)
-        p.selected.emit(1)
-        p.selected.emit(2)
+        self.assertTrue(all(row.isEnabled() for row in p.rows))
+        QTest.mouseClick(p.rows[1], Qt.LeftButton)
+        QTest.mouseClick(p.rows[2], Qt.LeftButton)
         self.press()
         self.assertFalse(p.isVisible())
         self.press()
         q = self.messages._panel
-        q.selected.emit(2)
-        self.assertEqual(self.submit.call_count, 1)
-        self.messages._cooldown.stop()
-        self.messages._cooldown.timeout.emit()
-        self.assertEqual(self.submit.call_count, 1)
-        q.selected.emit(1)
-        self.assertEqual([c.args for c in self.submit.call_args_list], [(42, '回城😀')] * 2)
+        self.assertEqual(self.submit.call_count, 3)
+        QTest.mouseClick(q.rows[0], Qt.LeftButton)
+        self.app.processEvents()
+        self.assertEqual([c.args for c in self.submit.call_args_list],
+                         [(42, '回城😀'), (42, '回城😀'), (42, '等我'), (42, '先撤')])
         self.assertFalse(self.clipboard.mock_calls)
 
     def test_hidden_panel_invalid_rows_and_reconfiguration_do_not_send(self):
@@ -98,6 +97,37 @@ class OneClickChatTest(unittest.TestCase):
         active.selected.emit(0)
         self.assertFalse(active.isVisible())
         self.submit.assert_not_called()
+
+    def test_custom_or_ai_game_hotkey_works_before_a_two_team_scoreboard_exists(self):
+        for queue in (0, 830, 840, 850, 3140):
+            with self.subTest(queue=queue):
+                self.messages.setPhase('Lobby', None)
+                self.messages.setPhase('InProgress', {'gameData': {'queue': {'id': queue}}})
+                self.assertEqual(self.messages._registered, 42)
+                self.assertIsNone(self.messages.game)
+                self.press()
+                p = self.messages._panel
+                self.assertTrue(p.isVisible())
+                self.assertFalse(p.rows[0].isEnabled())
+                p.selected.emit(0)
+                self.submit.assert_not_called()
+                signalBus.livePlayerSampled.emit(True)
+                self.assertTrue(p.rows[0].isEnabled())
+                self.submit.assert_not_called()
+                QTest.mouseClick(p.rows[0], Qt.LeftButton)
+                self.submit.assert_called_once_with(42, '先撤')
+                self.submit.reset_mock()
+
+    def test_a_nested_dispatch_cannot_reenter_the_os_writer(self):
+        p = self.openPanel()
+        def nested(pid, line):
+            p.selected.emit(2)
+            return Result.REQUESTED
+        self.submit.side_effect = nested
+        p.selected.emit(0)
+        self.submit.assert_called_once_with(42, '先撤')
+        p.selected.emit(1)
+        self.assertEqual(self.submit.call_count, 2)
 
     def test_recheck_foreground_on_click_and_on_watcher_tick(self):
         p = self.openPanel()
@@ -125,17 +155,18 @@ class OneClickChatTest(unittest.TestCase):
         self.messages.setPhase('InProgress', {'gameData': {'gameId': 2}})
         self.assertFalse(current.isVisible())
         current.selected.emit(0)
-        self.assertFalse(self.messages._watch.isActive())
+        self.press()
+        self.assertFalse(self.messages._panel.rows[0].isEnabled())
         self.submit.assert_not_called()
 
-    def test_sample_loss_reconnect_and_shutdown_invalidate_clicks(self):
-        for action in ('spectating', 'sample lost', 'reconnect', 'end', 'close'):
+    def test_spectating_reconnect_and_shutdown_invalidate_clicks(self):
+        for action in ('spectating', 'reconnect', 'end', 'close'):
             with self.subTest(action=action):
                 p = self.openPanel()
                 if action == 'spectating':
-                    self.messages.sample(dict(live_summary(), localKnown=False))
-                elif action == 'sample lost':
-                    self.messages.sample(None)
+                    self.messages.setPhase('InProgress', {'isSpectating': True})
+                    self.messages.setPhase('InProgress', None)
+                    signalBus.livePlayerSampled.emit(True)
                 elif action == 'reconnect':
                     self.messages.setPhase('Reconnect', None)
                 elif action == 'end':
@@ -147,37 +178,55 @@ class OneClickChatTest(unittest.TestCase):
                 self.assertFalse(self.messages._watch.isActive())
         self.submit.assert_not_called()
 
+    def test_sample_loss_keeps_the_panel_visible_but_suspends_input(self):
+        p = self.openPanel()
+        signalBus.livePlayerSampled.emit(False)
+        self.assertTrue(p.isVisible())
+        self.assertFalse(p.rows[0].isEnabled())
+        p.selected.emit(0)
+        self.submit.assert_not_called()
+        signalBus.livePlayerSampled.emit(True)
+        self.assertTrue(p.rows[0].isEnabled())
+        self.submit.assert_not_called()
+
     def test_old_live_sample_cannot_authorize_input(self):
         p = self.openPanel()
         self.messages._lastSample -= 60
         p.selected.emit(0)
-        self.assertFalse(p.isVisible())
+        self.assertFalse(p.rows[0].isEnabled())
         self.submit.assert_not_called()
 
     def test_reconnect_requires_a_new_sample_in_active_play(self):
         self.openPanel()
         self.messages.setPhase('Reconnect', None)
         self.messages.sample(live_summary())
+        signalBus.livePlayerSampled.emit(True)
         self.messages.setPhase('InProgress', None)
-        self.assertIsNone(self.messages._registered)
-        self.assertFalse(self.messages._watch.isActive())
+        self.press()
+        p = self.messages._panel
+        self.assertFalse(p.rows[0].isEnabled())
+        p.selected.emit(0)
         self.messages.sample(live_summary())
+        signalBus.livePlayerSampled.emit(True)
         self.assertEqual(self.messages._registered, 42)
-        self.assertIsNone(self.messages._panel)
+        self.assertTrue(p.rows[0].isEnabled())
         self.submit.assert_not_called()
 
-    def test_partial_failure_has_no_fallback_and_modifiers_never_submit(self):
+    def test_no_retry_or_lockout_after_partial_failure_or_modifiers(self):
         p = self.openPanel()
         self.submit.return_value = Result.MODIFIERS
         p.selected.emit(0)
-        self.assertFalse(self.messages._cooldown.isActive())
+        self.assertTrue(p.rows[0].isEnabled())
         self.submit.return_value = Result.PERMISSION
         p.selected.emit(0)
         self.submit.return_value = Result.BLOCKED
         p.selected.emit(2)
-        self.assertTrue(self.messages._cooldown.isActive())
-        p.selected.emit(2)
+        self.app.processEvents()
         self.assertEqual(self.submit.call_count, 3)
+        self.assertTrue(p.rows[2].isEnabled())
+        self.submit.return_value = Result.REQUESTED
+        QTest.mouseClick(p.rows[2], Qt.LeftButton)
+        self.assertEqual(self.submit.call_count, 4)
         self.assertFalse(self.clipboard.mock_calls)
 
     def test_editor_preview_is_inert_and_privacy_clears_visible_content(self):

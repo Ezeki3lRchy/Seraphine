@@ -88,7 +88,7 @@ class _WindowsHotkey(QAbstractNativeEventFilter):
         if self._state is None or bytes(eventType) not in (b'windows_generic_MSG', b'windows_dispatcher_MSG'):
             return False, 0
         msg = self._type.from_address(int(message))
-        if msg.message == self._message and (msg.hwnd, msg.wParam) == self._state:
+        if msg.message == self._message and (msg.hWnd, msg.wParam) == self._state:
             self._notify()
             return True, 0
         return False, 0

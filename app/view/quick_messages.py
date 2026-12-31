@@ -19,6 +19,7 @@ from app.components.design_tokens import contrastWithWhite, palette, pillColor
 from app.components.quick_message_panel import QuickMessagePanel
 from app.lol.quick_messages import (Game, MessageCycle, PLAYING, PRESETS, ROLES, SIDES,
                                     custom_lines)
+from app.lol.recording_match import spectator_or_replay
 
 
 @dataclass(frozen=True)
@@ -84,11 +85,9 @@ class QuickMessages(QObject):
         self._panel = None
         self._submit = submit or chat.request_chat
         self._lastSample = None
-        self._cooldown = QTimer(self)
-        self._cooldown.setSingleShot(True)
-        self._cooldown.setTimerType(Qt.PreciseTimer)
-        self._cooldown.setInterval(5000)
-        self._cooldown.timeout.connect(self._panelStatus)
+        self._spectator = False
+        self._panelReady = False
+        self._submitting = False
 
         self._watch = QTimer(self)
         self._watch.setInterval(350)
@@ -100,12 +99,12 @@ class QuickMessages(QObject):
 
         signalBus.recordingContext.connect(self.setPhase)
         signalBus.liveGameDataChanged.connect(self.sample)
+        signalBus.livePlayerSampled.connect(self._playerSample)
         cfg.quickMessages.valueChanged.connect(self._configChanged)
         cfg.streamPrivacy.valueChanged.connect(self._streamChanged)
 
     def close(self):
         self._closed = True
-        self._cooldown.stop()
         self._watch.stop()
         self._unregister()
         self._hideFeedback()
@@ -137,11 +136,17 @@ class QuickMessages(QObject):
         if (not active or self.phase not in PLAYING or (phase == 'GameStart' and self.phase == 'InProgress')
                 or (self.game_id and game_id and self.game_id != game_id)):
             self.game = None
+            self._lastSample = None
+            self._spectator = False
             self.cycle.reset()
             self.game_id = None
             self._unregister()
             self._hideFeedback()
         self.phase = phase
+        if active and isinstance(session, dict):
+            self._spectator = spectator_or_replay(session)
+            if self._spectator:
+                self._lastSample = None
         if active and game_id:
             self.game_id = game_id
         self._updateWatch()
@@ -154,20 +159,30 @@ class QuickMessages(QObject):
         if game is None and self.game is not None:
             self._hideFeedback()
         self.game = game
-        self._lastSample = time.monotonic() if self.phase == 'InProgress' and game is not None else None
         self._updateWatch()
         self.changed.emit()
+
+    def _playerSample(self, present):
+        if self._closed:
+            return
+        verified = present and self.phase == 'InProgress' and not self._spectator
+        self._lastSample = time.monotonic() if verified else None
+        self._panelStatus()
+
+    def _canSubmit(self):
+        return self._lastSample is not None and time.monotonic() - self._lastSample < 12
 
     def _canCopy(self):
         return not self._closed and self.phase in PLAYING and self.game is not None and bool(self.lines())
 
     def _ready(self):
-        if not self.preferences.enabled or not self._canCopy():
+        if self._closed or not self.preferences.enabled:
             return False
-        # A one-click submission also needs a recent sample from active play.
-        # The existing live poller normally publishes every three seconds.
-        return not self.preferences.oneClick or (
-            self.phase == 'InProgress' and self._lastSample is not None and time.monotonic() - self._lastSample < 12)
+        if self.preferences.oneClick:
+            # Opening the panel does not require opponents, gold, or a full
+            # scoreboard. Input is gated separately by fresh player evidence.
+            return self.phase == 'InProgress' and not self._spectator and bool(self.lines())
+        return self._canCopy()
 
     def _updateWatch(self):
         if self._ready():
@@ -186,6 +201,7 @@ class QuickMessages(QObject):
         self._registered = self._failed = None
 
     def _updateShortcut(self):
+        self._panelStatus()
         current_pid = self._front() if self._ready() else None
         if current_pid is None:
             self._unregister()
@@ -236,46 +252,53 @@ class QuickMessages(QObject):
         if self._panel is None:
             self._panel = QuickMessagePanel(self.lines())
             self._panel.selected.connect(self._selectLine)
-        self._panelStatus()
+        self._panelStatus(force=True)
         self._panel.present()
 
-    def _panelStatus(self):
+    def _panelStatus(self, *, force=False):
         if self._panel is None:
             return
-        if self._cooldown.isActive():
-            self._panel.setStatus(self.tr("Wait for the cooldown."), busy=True)
-        else:
+        ready = self._canSubmit()
+        if not force and ready == self._panelReady:
+            return
+        self._panelReady = ready
+        if ready:
             self._panel.setStatus(self.tr("Close game chat before clicking a line."))
+        else:
+            self._panel.setStatus(self.tr("Waiting for live player data."), busy=True)
 
     def _selectLine(self, index):
         panel = self._panel
         if (panel is None or self.sender() is not panel or not panel.isVisible()
-                or self._cooldown.isActive() or self._dialog is not None):
+                or self._submitting or self._dialog is not None):
             return
         pid = self._registered
         if (pid is None or not self.preferences.oneClick or not self._ready()
                 or pid != self._front()):
             self._unregister()
             return
+        if not self._canSubmit():
+            self._panelStatus()
+            return
         lines = self.lines()
         if not 0 <= index < len(lines):
             return
-        # Never queue missed clicks. A short/partial native write may already
-        # have affected chat, so failures also consume the cooldown.
-        self._cooldown.start()
-        outcome = self._submit(pid, lines[index])
+        # Only protect against a nested event during this synchronous call.
+        self._submitting = True
+        try:
+            outcome = self._submit(pid, lines[index])
+        finally:
+            self._submitting = False
         if self._panel is not panel:
             return
         if outcome == chat.Result.MODIFIERS:
-            self._cooldown.stop()
             panel.setStatus(self.tr("Release the shortcut keys first."))
         elif outcome == chat.Result.PERMISSION:
-            self._cooldown.stop()
             panel.setStatus(self.tr("macOS Accessibility permission is required."))
         elif outcome == chat.Result.REQUESTED:
-            panel.setStatus(self.tr("Check game chat. Wait 5 seconds."), busy=True)
+            panel.setStatus(self.tr("Check game chat for your message."))
         else:
-            panel.setStatus(self.tr("Input blocked. Check game chat."), busy=True)
+            panel.setStatus(self.tr("Input blocked. Check game chat."))
 
     def copiedText(self, copied):
         position, length = copied
@@ -626,7 +649,7 @@ class QuickMessageDialog(QDialog):
         lines = self.messages.lines(prefs)
         pos = self.messages.cycle.position(lines) if current else 0
         if direct:
-            preview = self.tr("One message per line. One click every 5 seconds.")
+            preview = self.tr("One message per line. Click a line to send it.")
         elif pos < len(lines):
             preview = (self.tr("Next message (%1 of %2)\n%3").replace('%1', str(pos + 1))
                        .replace('%2', str(len(lines))).replace('%3', lines[pos]))

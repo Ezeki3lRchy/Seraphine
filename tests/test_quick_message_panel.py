@@ -40,7 +40,7 @@ class PanelTest(LayoutTestCase):
         QTest.mouseClick(p.dismiss, Qt.LeftButton)
         self.assertFalse(p.isVisible())
 
-    def test_drag_modifiers_keyboard_and_double_click_do_not_post(self):
+    def test_drag_modifiers_and_keyboard_do_not_post(self):
         p = self.panel()
         picked = []
         p.selected.connect(picked.append)
@@ -52,22 +52,37 @@ class PanelTest(LayoutTestCase):
         QTest.mouseRelease(row, Qt.LeftButton, pos=QPoint(15, 14))
         QTest.mouseClick(row, Qt.RightButton)
         QTest.mouseClick(row, Qt.LeftButton, Qt.ShiftModifier)
-        QTest.mouseDClick(row, Qt.LeftButton)
-        QTest.mouseRelease(row, Qt.LeftButton)
         QTest.keyClick(row, Qt.Key_Space)
         QTest.keyClick(row, Qt.Key_Return)
         self.assertFalse(picked)
         QTest.mouseClick(row, Qt.LeftButton)
         self.assertEqual(picked, [0])
 
-    def test_cooldown_and_lost_visibility_consume_no_click(self):
+    def test_second_press_in_a_double_click_requires_its_own_release(self):
+        p = self.panel()
+        picked = []
+        p.selected.connect(picked.append)
+        row = p.rows[0]
+        QTest.mouseClick(row, Qt.LeftButton)
+        QTest.mouseDClick(row, Qt.LeftButton)
+        self.assertEqual(picked, [0])
+        QTest.mouseRelease(row, Qt.LeftButton)
+        self.assertEqual(picked, [0, 0])
+        QTest.mouseRelease(row, Qt.LeftButton)
+        self.assertEqual(picked, [0, 0])
+
+    def test_disabled_and_lost_visibility_consume_no_click(self):
         p = self.panel()
         picked = []
         p.selected.connect(picked.append)
         row = p.rows[1]
-        p.setStatus('Cooling down', busy=True)
+        p.setStatus('Waiting for a player', busy=True)
         QTest.mouseClick(row, Qt.LeftButton)
         QTest.mousePress(row, Qt.LeftButton)
+        p.setStatus('Ready')
+        QTest.mouseRelease(row, Qt.LeftButton)
+        QTest.mousePress(row, Qt.LeftButton)
+        p.setStatus('No player', busy=True)
         p.setStatus('Ready')
         QTest.mouseRelease(row, Qt.LeftButton)
         QTest.mousePress(row, Qt.LeftButton)

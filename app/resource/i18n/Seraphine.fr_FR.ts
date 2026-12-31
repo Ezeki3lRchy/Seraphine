@@ -8682,8 +8682,8 @@ Mac : Apple</translation>
         <translation>Bien tenté, on se reprend au prochain combat !</translation>
     </message>
     <message>
-        <source>One message per line. One click every 5 seconds.</source>
-        <translation>Un message par ligne. Un clic toutes les 5 secondes.</translation>
+        <source>One message per line. Click a line to send it.</source>
+        <translation>Un message par ligne. Cliquez sur une ligne pour l’envoyer.</translation>
     </message>
     <message>
         <source>One-click chat (experimental)</source>
@@ -8776,8 +8776,8 @@ Mac : Apple</translation>
         <translation>Raccourci indisponible. Choisissez une autre touche dans « Messages rapides ».</translation>
     </message>
     <message>
-        <source>Check game chat. Wait 5 seconds.</source>
-        <translation>Vérifiez le chat. Patientez 5 s.</translation>
+        <source>Check game chat for your message.</source>
+        <translation>Vérifiez le message dans le chat.</translation>
     </message>
     <message>
         <source>Close game chat before clicking a line.</source>
@@ -8792,8 +8792,8 @@ Mac : Apple</translation>
         <translation>Relâchez les touches du raccourci.</translation>
     </message>
     <message>
-        <source>Wait for the cooldown.</source>
-        <translation>Patientez avant de réessayer.</translation>
+        <source>Waiting for live player data.</source>
+        <translation>En attente des données du joueur.</translation>
     </message>
     <message>
         <source>macOS Accessibility permission is required.</source>

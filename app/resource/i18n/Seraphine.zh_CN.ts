@@ -9862,8 +9862,8 @@ when they are used by Seraphine, which will cost more time</source>
         <translation>没关系，下一波再打</translation>
     </message>
     <message>
-        <source>One message per line. One click every 5 seconds.</source>
-        <translation>每行一句，每次喊话间隔 5 秒。</translation>
+        <source>One message per line. Click a line to send it.</source>
+        <translation>每行一句，点击短句即可喊话。</translation>
     </message>
     <message>
         <source>One-click chat (experimental)</source>
@@ -9956,8 +9956,8 @@ when they are used by Seraphine, which will cost more time</source>
         <translation>快捷键不可用。请在「快捷消息」中更换按键。</translation>
     </message>
     <message>
-        <source>Check game chat. Wait 5 seconds.</source>
-        <translation>请查看游戏聊天。冷却 5 秒。</translation>
+        <source>Check game chat for your message.</source>
+        <translation>请在游戏聊天中确认消息。</translation>
     </message>
     <message>
         <source>Close game chat before clicking a line.</source>
@@ -9972,8 +9972,8 @@ when they are used by Seraphine, which will cost more time</source>
         <translation>请先松开快捷键。</translation>
     </message>
     <message>
-        <source>Wait for the cooldown.</source>
-        <translation>请等冷却结束。</translation>
+        <source>Waiting for live player data.</source>
+        <translation>正在识别本局玩家，暂时无法喊话。</translation>
     </message>
     <message>
         <source>macOS Accessibility permission is required.</source>
