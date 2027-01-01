@@ -1,5 +1,5 @@
 pyperclip==1.11.0
-PySide6==6.12.0
+PySide6==6.12.1
 PySide6-Fluent-Widgets==1.11.3
 PySideSix-Frameless-Window==0.8.2
 Requests==2.34.2
