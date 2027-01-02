@@ -2,7 +2,7 @@
 from itertools import combinations
 from unittest.mock import patch
 
-from PySide6.QtCore import QEvent, QPoint, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QPoint, Qt
 from PySide6.QtGui import QFontMetrics
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QLabel
@@ -44,21 +44,32 @@ class CareerLayoutTest(LayoutTestCase):
 
     def test_long_season_ranks_keep_both_values_inside_the_card(self):
         self.enterContext(self.translated("fr_FR"))
-        card = career_widgets.RankCard("Solo/Duo")
-        card.resize((TABLE_MIN_W - 12) // 2, card.HEIGHT)
-        card.updateRank(dict(tier="DIAMOND", division="II", wins=455, losses=462,
-                             highestTier="GRANDMASTER", highestLp=1234,
-                             previousSeasonEndTier="GRANDMASTER", previousSeasonEndLp=1234))
-        with patch.object(career_widgets, "drawRuns", wraps=career_widgets.drawRuns) as draw:
-            card.grab()
-        self.assertEqual(len(draw.call_args_list), 2)
         tier = career_widgets.tierText("GRANDMASTER", "")
-        for call, expected in zip(draw.call_args_list, (tier + " 1234 LP",) * 2):
-            _, left, top, height, runs = call.args
-            self.assertEqual(runs[1][0], expected)
-            width = sum(QFontMetrics(font).horizontalAdvance(text) for text, font, _ in runs)
-            self.assertLessEqual(left + width, card.width() - 18)
-            self.assertLessEqual(top + height, card.height())
+        season = dict(highestTier="GRANDMASTER", previousSeasonEndTier="GRANDMASTER", previousSeasonEndLp=1234)
+        # narrow: just wide enough for the widest short value, so too narrow for any full one
+        label = QCoreApplication.translate("RankCard", "Last season") + "  "
+        narrow = 98 + QFontMetrics(textFont(14)).horizontalAdvance(label) + 18 + max(
+            QFontMetrics(textFont(14, True)).horizontalAdvance(text) for text in ("GM 1234+ LP", "GM (D1 62 LP)"))
+        for width in ((TABLE_MIN_W - 12) // 2, narrow):
+            for peak, full, short in (
+                    (dict(highestLp=1234), tier + " 1234 LP", "GM 1234 LP"),
+                    (dict(highestLp=1234, highestLpAtLeast=True), tier + " 1234+ LP", "GM 1234+ LP"),
+                    (dict(highestRecorded=("DIAMOND", "I", 62)), tier + " (D1 62 LP)", "GM (D1 62 LP)")):
+                with self.subTest(width=width, peak=peak):
+                    card = career_widgets.RankCard("Solo/Duo")
+                    card.resize(width, card.HEIGHT)
+                    card.updateRank(dict(tier="DIAMOND", division="II", wins=455, losses=462, **season, **peak))
+                    with patch.object(career_widgets, "drawRuns", wraps=career_widgets.drawRuns) as draw:
+                        card.grab()
+                    self.assertEqual(len(draw.call_args_list), 2)
+                    for call, texts in zip(draw.call_args_list, ((full, short), (tier + " 1234 LP", "GM 1234 LP"))):
+                        _, left, top, height, runs = call.args
+                        self.assertIn(runs[1][0], texts)
+                        if width == narrow:
+                            self.assertEqual(runs[1][0], texts[1])
+                        drawn = sum(QFontMetrics(font).horizontalAdvance(text) for text, font, _ in runs)
+                        self.assertLessEqual(left + drawn, card.width() - 18)
+                        self.assertLessEqual(top + height, card.height())
 
     def test_late_roster_never_covers_items_or_stats(self):
         game = dict(gameId=1, queueId=420, name='Ranked Solo/Duo', win=True,

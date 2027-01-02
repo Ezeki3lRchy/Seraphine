@@ -162,32 +162,38 @@ class RankCard(QFrame):
             p.drawRoundedRect(QRectF(bar.left(), bar.top(), bar.width() * rate, bar.height()),
                               3, 3)
 
-        # 赛季最高 / 上赛季: 标签 + 数值, 不用点号串起来
+        # 赛季最高 / 上赛季: 标签 + 数值 + 放不下时的短写 (胜点不省略), 不用点号串起来
         x = 18
-        peak = tierText(entry.get('highestTier'), entry.get('highestDivision'))
+        highest = entry.get('highestTier'), entry.get('highestDivision')
+        peak = shortPeak = tierText(*highest)
         if peak and 'highestLp' in entry:
-            peak += f" {entry['highestLp']}{'+' if entry.get('highestLpAtLeast') else ''} LP"
+            lp = f"{entry['highestLp']}{'+' if entry.get('highestLpAtLeast') else ''}"
+            peak, shortPeak = f"{peak} {lp} LP", shortRankText(*highest, lp)
         elif peak and 'highestRecorded' in entry:
-            peak += f" ({shortRankText(*entry['highestRecorded'])})"
-        last = tierText(entry.get('previousSeasonEndTier'), entry.get('previousSeasonEndDivision'))
+            recorded = f" ({shortRankText(*entry['highestRecorded'])})"
+            peak, shortPeak = peak + recorded, shortRankText(*highest) + recorded
+        ended = entry.get('previousSeasonEndTier'), entry.get('previousSeasonEndDivision')
+        last = shortLast = tierText(*ended)
         if last and 'previousSeasonEndLp' in entry:
-            last += f" {entry['previousSeasonEndLp']} LP"
-        runs = [(label + "  ", value) for label, value in
-                ((self.tr("Peak"), peak), (self.tr("Last season"), last)) if value]
+            lp = entry['previousSeasonEndLp']
+            last, shortLast = f"{last} {lp} LP", shortRankText(*ended, lp)
+        runs = [(label + "  ", value, short) for label, value, short in
+                ((self.tr("Peak"), peak, shortPeak), (self.tr("Last season"), last, shortLast)) if value]
         labelFont, valueFont = textFont(14), textFont(14, True)
         labels, values = QFontMetrics(labelFont), QFontMetrics(valueFont)
-        used = sum(labels.horizontalAdvance(label) + values.horizontalAdvance(value) for label, value in runs)
+        used = sum(labels.horizontalAdvance(label) + values.horizontalAdvance(value) for label, value, _ in runs)
         gap = min(right - x - used, 28)
         # When both season records need their own line, start beside the emblem.
         stacked = len(runs) == 2 and gap < 8
         self.peakRect = QRect()
-        for index, (label, value) in enumerate(runs):
+        for index, (label, value, short) in enumerate(runs):
             if stacked:
                 x = 98
             left = x
             y = 91 + index * 19 if stacked else 104
             room = right - x - labels.horizontalAdvance(label)
-            value = values.elidedText(value, Qt.ElideRight, room + 1)
+            if values.elidedText(value, Qt.ElideRight, room + 1) != value:
+                value = values.elidedText(short, Qt.ElideRight, room + 1)
             x = drawRuns(p, x, y, 19, ((label, labelFont, pal['muted']),
                                         (value, valueFont, pal['ink']))) + gap
             if peak and index == 0:

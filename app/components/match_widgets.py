@@ -115,9 +115,10 @@ def tierText(tier, division):
     return f"{name} {division}".strip()
 
 
-def shortRankText(tier, division, lp):
-    """LCU 原始段位 + 胜点的短写: 'D2 80 LP' / 'GM 812 LP'"""
-    return f"{shortLabel(tier, division).replace(' ', '')} {lp} LP"
+def shortRankText(tier, division, lp=None):
+    """LCU 原始段位 (+ 胜点) 的短写: 'D2 80 LP' / 'GM 812 LP' / 'D2'"""
+    short = shortLabel(tier, division).replace(' ', '')
+    return short if lp is None else f"{short} {lp} LP"
 
 
 def ordinal(n: int) -> str:

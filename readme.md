@@ -535,7 +535,8 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
   Each player's recent team rosters, names, IDs and match dates stay on this computer in `saved_players.teams` next to the list so you can reopen the graph offline.
   Removing a saved player deletes their own sample, although they can still appear in another saved player's matches.
 - **LP beside every rank in Career**: the Solo/Duo and Flex rank cards show LP beside this season's peak and last season's rank, such as "Grandmaster 812 LP".
-  Open a match to see each player's current rank and LP under their name, such as "Diamond II 80 LP"; a narrow window shortens the rank name ("D2 80 LP").
+  Open a match to see each player's current rank and LP under their name, such as "Diamond II 80 LP".
+  A narrow window shortens the rank names ("D2 80 LP"), never the LP.
   The peak and last-season LP come from OP.GG, because the League client gives only the names of these two ranks.
   If the player is at that rank now with more LP than OP.GG's number, the card shows the current LP.
   When OP.GG has not recorded the peak rank itself, the card shows the best LP on record: "Diamond I 45+ LP" means at least 45 LP at that rank, and "Diamond I (D2 80 LP)" means that the highest rank on record is Diamond II 80 LP.

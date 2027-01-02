@@ -270,7 +270,8 @@ class DetailPlayerRow(QWidget):
             if lp not in ("", None):
                 # the LP is never cut: a narrow column shortens the rank name, which the emblem shows too
                 full, short = f"{rank} {lp} LP", shortRankText(s['tierKey'], s.get('division'), lp)
-                rank = next((t for t in (full, short) if rankMetrics.horizontalAdvance(t) <= room), f"{lp} LP")
+                rank = next((t for t in (full, short) if rankMetrics.elidedText(t, Qt.ElideRight, room) == t),
+                            f"{lp} LP")
             rank = rankMetrics.elidedText(rank, Qt.ElideRight, room)
             drawText(p, QRectF(nx + 18, h / 2 + 1, room, 18), rank, rankFont, muted)
             self.rankRect = QRect(int(nx), int(h / 2 + 1), int(nw - 8), 18)

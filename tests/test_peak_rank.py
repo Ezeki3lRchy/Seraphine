@@ -184,6 +184,7 @@ class CareerCardTest(unittest.TestCase):
     def test_cards_update_when_opgg_answers_and_a_late_answer_is_dropped(self):
         view = career_interface.CareerInterface()
         self.addCleanup(view.deleteLater)
+        view.resize(3200, 900)  # the Windows test runner has no fonts, and letters are wide there
         queueMap = {'RANKED_SOLO_5x5': {**entry('MASTER', 'NA', 300, 'GRANDMASTER', 'NA'),
                                         'previousSeasonEndTier': 'DIAMOND', 'previousSeasonEndDivision': 'I'}}
         gate = asyncio.Event()
@@ -239,7 +240,7 @@ class CareerCardTest(unittest.TestCase):
     def test_the_card_names_the_rank_of_an_lp_from_another_rank_and_says_why(self):
         card = career_widgets.RankCard("Ranked Solo/Duo")
         self.addCleanup(card.deleteLater)
-        card.resize(420, card.HEIGHT)
+        card.resize(1600, card.HEIGHT)
         peak = entry('DIAMOND', 'III', 10, 'DIAMOND', 'I')
         for extra, text, tip in (
                 ({'highestRecorded': ('DIAMOND', 'II', 60)}, 'Diamond I (D2 60 LP)', 'Diamond II 60 LP'),

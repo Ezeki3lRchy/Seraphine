@@ -52,7 +52,7 @@ class MatchReadabilityTest(LayoutTestCase):
                         self.assertLessEqual(QFontMetrics(font).horizontalAdvance(text), rect.width(), text)
                         self.assertLessEqual(rect.right(), detail.columns(width)['score'][0])
                         full = f"{detail.tierText(tier, division)} {lp} LP"
-                        if QFontMetrics(font).horizontalAdvance(full) <= rect.width():
+                        if QFontMetrics(font).horizontalAdvance(full) < rect.width() - 2:
                             self.assertEqual(text, full)
 
     def test_localized_build_tabs_and_graph_controls_fit(self):
