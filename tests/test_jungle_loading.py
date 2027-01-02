@@ -68,7 +68,8 @@ class LoadJungleSamplesTest(unittest.TestCase):
             return timeline(7, 7060, 10870)
 
         patches = [mock.patch.object(connector, 'getGameTimelineQuietly', lcu),
-                   mock.patch.object(connector, 'getGameTimelineViaSgpQuietly', sgp)]
+                   mock.patch.object(connector, 'getGameTimelineViaSgpQuietly', sgp),
+                   mock.patch.object(connector, 'probeReady', mock.AsyncMock(return_value=False))]
         for patch in patches:
             patch.start()
             self.addCleanup(patch.stop)
@@ -89,7 +90,7 @@ class LoadJungleSamplesTest(unittest.TestCase):
         games = [pastGame(1), pastGame(2, championId=5),
                  pastGame(5, source='sgp', participantId=7, teamId=200),
                  pastGame(6)]                                # timeline fails: left out
-        samples = asyncio.run(tools.loadJungleSamples(games))
+        samples = asyncio.run(tools.loadJungleSamples(games, 'me'))
 
         self.assertEqual(sorted(self.asked), [('lcu', 1), ('lcu', 2), ('lcu', 6), ('sgp', 5)])
         self.assertEqual([s['championId'] for s in samples], [64, 5, 64])
@@ -116,9 +117,10 @@ class JungleSectionTest(unittest.TestCase):
             return {1: timeline(2, 7760, 4010), 2: timeline(2, 7760, 4010),
                     3: timeline(2, 7060, 10870)}[gameId]
 
-        with mock.patch.object(connector, 'getGameTimelineQuietly', lcu):
+        with mock.patch.object(connector, 'getGameTimelineQuietly', lcu), \
+                mock.patch.object(connector, 'probeReady', mock.AsyncMock(return_value=False)):
             return asyncio.run(tools.loadJungleSamples(
-                [pastGame(1), pastGame(2), pastGame(3, championId=5)]))
+                [pastGame(1), pastGame(2), pastGame(3, championId=5)], 'me'))
 
     def card(self):
         from app.view.game_info_interface import JungleSection
@@ -184,10 +186,15 @@ class GameInfoJungleTest(unittest.TestCase):
         sample = jungle.jungleSample(timeline(2, 7760, 4010)['frames'], 2, 100)
 
         self.gates = {}   # first game id -> asyncio.Event the load waits for
+        self.partial = set()    # first game ids whose load shows its first game before it waits
+        self.puuids = []
 
-        async def load(games):
+        async def load(games, puuid, onPartial):
             ids = [game['gameId'] for game in games]
             self.calls.append(ids)
+            self.puuids.append(puuid)
+            if ids and ids[0] in self.partial:
+                onPartial([{'championId': 64, 'sample': sample, 'ids': ids[:1]}])
             gate = self.gates.get(ids[0]) if ids else None
             if gate is not None:
                 await gate.wait()
@@ -258,6 +265,192 @@ class GameInfoJungleTest(unittest.TestCase):
             await self.settle()
             self.assertTrue(self.shown(v, 1))
             self.assertEqual(self.calls, [[10], [11]])
+        self.runAsync(main())
+
+    @staticmethod
+    def hiddenTeam(championId=0):
+        return [{'cellId': i, 'assignedPosition': position, 'summonerId': 0, 'puuid': '',
+                 'nameVisibilityType': 'HIDDEN', 'spell1Id': 4, 'spell2Id': 14,
+                 'championId': championId if position == 'jungle' else 0, 'championPickIntent': 0}
+                for i, position in enumerate(('top', 'jungle', 'middle', 'bottom'))] + [
+                {'cellId': 4, 'assignedPosition': 'utility', 'summonerId': 5, 'puuid': 'e',
+                 'nameVisibilityType': 'VISIBLE', 'spell1Id': 4, 'spell2Id': 14, 'championId': 0,
+                 'championPickIntent': 0}]
+
+    def showAllies(self, update, **info):
+        """Players a and b both jungle, a on Lee Sin and b on Jarvan. Only the champion tells them apart."""
+        games = {'a': [pastGame(i, 64) for i in range(8)], 'b': [pastGame(i, 59) for i in range(8)],
+                 'c': [pastGame(i, 1, spells=(4, 14), participantId=3) for i in range(8)],
+                 'd': [pastGame(i, 2, spells=(4, 14), participantId=4) for i in range(8)], 'e': []}
+        allies = [dict(summoner(index, puuid, False, [pastGame(10 * index)]), championId=0)
+                  for index, puuid in enumerate(games, 1)]
+        update(self.team(*allies) | info)
+        for ally in allies:     # the columns are built without game rows
+            ally['gamesInfo'] = games[ally['puuid']]
+
+    def test_locked_champion_shows_the_hidden_junglers_routes_in_champion_select(self):
+        async def main():
+            view = self.page.allyView
+            self.showAllies(self.page.updateAllySummoners)
+            self.page.updateJunglers(view, self.hiddenTeam())
+            await self.settle()
+            cards = {column.info['puuid']: column.jungleSection for column in view.items.values()}
+            self.assertEqual([puuid for puuid, card in cards.items() if not card.isHidden()], ['a', 'b'])
+            self.assertEqual(cards['a'].lines[0], "Possible jungler")
+
+            self.page.updateJunglers(view, self.hiddenTeam(64))
+            self.assertEqual([puuid for puuid, card in cards.items() if not card.isHidden()], ['a'])
+            self.assertEqual(cards['a'].lines[:2], ["Likely jungler", "Lee Sin · 1 game"])
+            self.assertIn("This is a guess", cards['a'].toolTip())
+            self.assertEqual(self.calls, [[10], [20]])   # the lock itself asks for nothing more
+            cards['a'].click()
+            report = cards['a'].dialog
+
+            # the game names the jungler: same card and same open report, no longer a guess
+            roster = [dict(item, summonerId=i, puuid=puuid, nameVisibilityType='VISIBLE',
+                           selectedPosition=item['assignedPosition'].upper())
+                      for i, (item, puuid) in enumerate(zip(self.hiddenTeam(64), 'cabde', strict=True), 1)]
+            self.page.resetPlayerTags(roster, [])
+            self.page.resetJungleRoles()
+            self.page.updateJunglers(view, roster)
+            self.assertEqual(cards['a'].lines[:2], ["Jungle routes", "Lee Sin · 1 game"])
+            self.assertNotIn("This is a guess", cards['a'].toolTip())
+            self.assertIs(cards['a'].dialog, report)
+            self.assertEqual(self.calls, [[10], [20]])
+        self.runAsync(main())
+
+    def test_the_first_games_show_while_the_rest_load(self):
+        async def main():
+            self.gates[10] = asyncio.Event()
+            self.partial.add(10)
+            self.page.updateAllySummoners(self.team(summoner(1, 'a', True, [pastGame(10), pastGame(11)])))
+            await self.settle()
+            card = self.page.allyView.items[1].jungleSection
+            self.assertEqual(self.puuids, ['a'])
+            self.assertEqual(self.samplesOf(self.page.allyView, 1), [10])
+            self.assertTrue(card.isEnabled())
+            self.gates[10].set()
+            await self.settle()
+            self.assertEqual(self.samplesOf(self.page.allyView, 1), [10, 11])
+            self.assertEqual(self.calls, [[10, 11]])
+        self.runAsync(main())
+
+    def test_a_new_champion_select_starts_without_the_last_guess(self):
+        async def main():
+            view = self.page.allyView
+            self.showAllies(self.page.updateAllySummoners)
+            self.page.updateJunglers(view, self.hiddenTeam(64))
+            await self.settle()
+            self.assertTrue(self.shown(view, 1))
+            # the next champion select: nobody of the last one is in it, its session is not here yet
+            self.page.resetPlayerTags([], [])
+            self.page.resetJungleRoles()
+            self.assertFalse(self.shown(view, 1))
+            self.assertEqual(view.items[1].jungleChampionId, 0)
+            self.assertIsNone(view.team)
+            self.page.updateJunglers(view, self.hiddenTeam(64))     # the old columns are still there
+            self.assertFalse(self.shown(view, 1))
+            self.page.resetJungleRoles()
+            self.showAllies(self.page.updateAllySummoners)          # the players come first this time
+            await self.settle()
+            self.assertEqual([i for i in view.items if self.shown(view, i)], [])
+        self.runAsync(main())
+
+    def test_a_player_who_left_takes_no_part_in_the_guess(self):
+        async def main():
+            view = self.page.allyView
+            self.showAllies(self.page.updateAllySummoners)
+            self.page.resetPlayerTags([{'summonerId': i, 'puuid': puuid} for i, puuid in enumerate('bcde', 2)], [])
+            self.page.updateJunglers(view, self.hiddenTeam())
+            await self.settle()
+            self.assertEqual([i for i in view.items if self.shown(view, i)], [2])
+        self.runAsync(main())
+
+    def test_a_private_best_guess_leaves_no_card_on_a_weaker_one(self):
+        async def main():
+            view = self.page.allyView
+            self.showAllies(self.page.updateAllySummoners)
+            self.page.updateJunglers(view, self.hiddenTeam())
+            await self.settle()
+            self.assertTrue(self.shown(view, 1) and self.shown(view, 2))
+            view.items[1].info['isPublic'] = False
+            view.items[1].info['gamesInfo'] += [pastGame(9, 64)] * 2     # a little more likely than b
+            self.page.updateJunglers(view, self.hiddenTeam())
+            self.assertFalse(self.shown(view, 1) or self.shown(view, 2))
+        self.runAsync(main())
+
+    def test_an_open_report_survives_a_guess_that_moves(self):
+        async def main():
+            view = self.page.allyView
+            self.showAllies(self.page.updateAllySummoners)
+            self.page.updateJunglers(view, self.hiddenTeam(64))
+            await self.settle()
+            card = view.items[1].jungleSection
+            card.click()
+            report = card.dialog
+            self.page.updateJunglers(view, self.hiddenTeam(59))
+            await self.settle()
+            self.assertIs(card.dialog, report)
+            self.assertTrue(self.shown(view, 2))
+            report.close()
+            self.page.updateJunglers(view, self.hiddenTeam(59))
+            self.assertFalse(self.shown(view, 1))
+        self.runAsync(main())
+
+    def test_a_guessed_card_follows_the_champion_of_its_slot(self):
+        async def main():
+            view = self.page.allyView
+            self.showAllies(self.page.updateAllySummoners)
+            view.items[1].header.championId = 59
+            self.page.updateJunglers(view, self.hiddenTeam(64))
+            await self.settle()
+            self.assertEqual(view.items[1].jungleSection.championId, 64)
+        self.runAsync(main())
+
+    def test_a_wrong_guess_gives_way_to_the_real_jungler(self):
+        async def main():
+            view = self.page.allyView
+            self.showAllies(self.page.updateAllySummoners)
+            self.page.updateJunglers(view, self.hiddenTeam(64))
+            await self.settle()
+            self.assertTrue(self.shown(view, 1))
+            roster = [{'summonerId': i, 'puuid': puuid, 'selectedPosition': 'JUNGLE' if puuid == 'c' else 'TOP'}
+                      for i, puuid in enumerate('abcde', 1)]
+            self.page.resetPlayerTags(roster, [])
+            self.page.resetJungleRoles()
+            self.page.updateJunglers(view, roster)
+            await self.settle()
+            self.assertFalse(self.shown(view, 1))
+            self.assertTrue(self.shown(view, 3))
+            self.assertEqual(view.items[3].jungleSection.lines[0], "Jungle routes")
+        self.runAsync(main())
+
+    def test_no_guess_in_a_lobby_or_on_the_enemy_side(self):
+        async def main():
+            self.showAllies(self.page.updateAllySummoners, isLobby=True)
+            self.page.updateJunglers(self.page.allyView, self.hiddenTeam(64))
+            self.showAllies(self.page.updateEnemySummoners)
+            self.page.updateJunglers(self.page.enemyView, self.hiddenTeam(64))
+            await self.settle()
+            self.assertEqual(self.calls, [])
+        self.runAsync(main())
+
+    def test_more_games_do_not_close_or_change_an_open_report(self):
+        async def main():
+            self.page.updateAllySummoners(self.team(summoner(1, 'a', True, [pastGame(10)])))
+            await self.settle()
+            column = self.page.allyView.items[1]
+            card = column.jungleSection
+            first = column.jungleSamples
+            card.click()
+            report = card.dialog
+            more = first + [dict(first[0], ids=[11])]
+            column.setJungleSamples(more)
+            self.assertIs(card.dialog, report)
+            self.assertIs(card.samples, first)
+            report.close()
+            self.assertIs(card.samples, more)
+            self.assertEqual(card.lines[1], "Lee Sin · 2 games")
         self.runAsync(main())
 
     def test_leave_roster_while_timeline_loads_does_not_restore_card(self):

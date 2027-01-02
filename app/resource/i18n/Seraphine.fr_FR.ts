@@ -3623,6 +3623,18 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
         <translation>Trajets en jungle</translation>
     </message>
     <message>
+        <source>Likely jungler</source>
+        <translation>Jungler probable</translation>
+    </message>
+    <message>
+        <source>Possible jungler</source>
+        <translation>Jungler possible</translation>
+    </message>
+    <message>
+        <source>Ranked champion select hides who plays which role. This is a guess from recent games, mastery and the picked champion. It is checked when the game loads.</source>
+        <translation>La sélection des champions en classé masque le rôle de chaque joueur. Cette estimation repose sur ses parties récentes, sa maîtrise et le champion choisi. Elle est vérifiée au chargement de la partie.</translation>
+    </message>
+    <message>
         <source>No timeline of a recent jungle game</source>
         <translation>Aucune chronologie récente en jungle</translation>
     </message>

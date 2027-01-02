@@ -58,18 +58,42 @@ class JungleSection(QAbstractButton):
         self.dialog = None
         self.history = None
         self.samples = None
+        self.guess = None       # app/lol/ally_roles.JungleGuess while the role is not confirmed
+        self._later = None      # setSamples arguments that wait for the open report to close
         self.setFocusPolicy(Qt.StrongFocus)
         self.clicked.connect(self.showRoutes)
         self.setStatus(self.tr("Loading routes…"))
 
+    def title(self):
+        if self.guess is None or self.guess.certain:
+            return self.tr("Jungle routes")
+        return self.tr("Likely jungler") if self.guess.likely else self.tr("Possible jungler")
+
+    def setGuess(self, guess):
+        before = self.title()
+        self.guess = guess
+        if self.title() == before:
+            return
+        self.lines[0] = self.title()
+        self._describe()
+
+    def _describe(self):
+        if self.history:
+            self.setAccessibleName(' · '.join([sideName(self.history.blue), *self.lines]))
+            self.setToolTip(self._details())
+        else:
+            self.setAccessibleName(' · '.join(self.lines))
+        self.update()
+
     def dismiss(self):
+        self._later = None
         if self.dialog is not None:
             self.dialog.close()
             self.dialog = None
 
     def clear(self):
         self.dismiss()
-        self.samples = self.history = None
+        self.samples = self.history = self.guess = None
         self.map.setRoutes([], [])
         self.hide()
 
@@ -84,16 +108,19 @@ class JungleSection(QAbstractButton):
         self.unsetCursor()
         self.setFixedHeight(48)
         self.map.hide()
-        self.lines = [self.tr("Jungle routes"), text]
+        self.lines = [self.title(), text]
         self.setToolTip(text)
-        self.setAccessibleName(' · '.join(self.lines))
-        self.update()
+        self._describe()
 
     def setSamples(self, samples, championId, names, player, blue=None):
         if not samples:
             self.setStatus(self.tr("No timeline of a recent jungle game"))
             return
         if self.samples is samples and self.championId == championId and self.preferredSide == blue:
+            return
+        if self.dialog is not None and self.championId == championId and self.samples is not samples:
+            # More games arrived. The report being read keeps its games until it closes.
+            self._later = samples, championId, names, player, blue
             return
 
         # A late side hint may update the preview, but never reset an open report's filters.
@@ -126,11 +153,9 @@ class JungleSection(QAbstractButton):
         else:
             destination = zoneName('missing')
         self.compactScope = f"{scope} · {len(h.pool)}"
-        self.lines = [self.tr("Jungle routes"), f"{scope} · {gameCount(len(h.pool))}",
+        self.lines = [self.title(), f"{scope} · {gameCount(len(h.pool))}",
                       f"1:00  {first}", f"3:00  {destination}"]
-        self.setAccessibleName(' · '.join([sideName(h.blue), *self.lines]))
-        self.setToolTip(self._details())
-        self.update()
+        self._describe()
 
     def _details(self):
         """Keep the weighted Akari overview available without mixing it into position counts."""
@@ -150,6 +175,9 @@ class JungleSection(QAbstractButton):
         won, total = firstDragonRecord(h.pool)
         parts.append(self.tr("First dragon") + (f"  {won}/{total} · {_percent(won/total)}" if total else "  —"))
         parts.append(self.tr("Open historical routes"))
+        if self.guess is not None and not self.guess.certain:
+            # one literal: the translation tool reads it whole
+            parts.append(self.tr("Ranked champion select hides who plays which role. This is a guess from recent games, mastery and the picked champion. It is checked when the game loads."))  # noqa: E501
         return '<qt>' + '<br>'.join(escape(part) for part in parts) + '</qt>'
 
     def showRoutes(self):
@@ -167,6 +195,8 @@ class JungleSection(QAbstractButton):
 
     def _closed(self):
         self.dialog = None
+        if self._later is not None:
+            self.setSamples(*self._later)
 
     def keyPressEvent(self, event):
         if event.key() in (Qt.Key_Return, Qt.Key_Enter) and not event.isAutoRepeat():

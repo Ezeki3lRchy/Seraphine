@@ -36,6 +36,10 @@ class FakeConnector:
         await self.gate('getChampSelectSession')
         return {'queueId': 420, 'myTeam': [], 'theirTeam': []}
 
+    async def probeReady(self):
+        self.calls.append('probeReady')
+        return True
+
     async def getGameflowSession(self):
         await self.gate('getGameflowSession')
         return {'gameData': {'queue': {'id': self.queueId}, 'teamOne': [], 'teamTwo': []}}
@@ -62,13 +66,13 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
             isGaming=False,
             currentSummoner={'summonerId': 1, 'puuid': 'p'},
             _gameStatus=None, _gameStatusSeq=0, _gameEntry=mw._GameEntry(),
-            _champSelectEpoch=0, _champSelectReady=False, _champSelectQueueId=None,
+            _champSelectEpoch=0, _champSelectReady=False, _champSelectQueueId=None, _champSelectSeq=0,
             _allyGameInfoCache={}, _revealParticipantCount=0, _lastRevealRefresh=0.0,
             _enemyGameInfoCache={}, _enemyKey=None, _lobbyGameInfoCache={'stale': 1},
             _lobbyEnemyShown=False,
             championSelection=mock.Mock(),
             opggWindow=mock.Mock(),
-            gameInfoInterface=mock.Mock(allyChampions=[], allyOrder=[]),
+            gameInfoInterface=mock.Mock(allyChampions=[], allyOrder=[], updateAllyIcon=mock.AsyncMock()),
             careerInterface=SimpleNamespace(refresh=careerRefresh),
             _lobbyRefreshTimer=mock.Mock(),
             setWindowTitle=mock.Mock(),
@@ -120,6 +124,59 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
         await self.event('ChampSelect')
         self.fake.gameInfoInterface.setJungleSide.assert_called_once_with('blue')
         self.assertEqual(self.conn.calls.count('getMapSide'), 1)
+
+    async def test_champion_select_hands_its_first_team_to_the_route_cards(self):
+        page = self.fake.gameInfoInterface
+        await self.event('ChampSelect')
+        page.updateJunglers.assert_called_once_with(page.allyView, [])
+        self.assertIn('probeReady', self.conn.calls)
+
+    async def test_a_newer_champion_select_event_wins_over_the_first_session(self):
+        self.conn.gates['getChampSelectSession'] = asyncio.Event()
+        champSelect = self.event('ChampSelect')
+        await self.settle()
+        self.fake._champSelectSeq += 1
+        self.conn.gates['getChampSelectSession'].set()
+        await champSelect
+        self.fake.gameInfoInterface.updateJunglers.assert_not_called()
+
+    async def test_a_first_session_without_a_team_still_opens_the_build_window(self):
+        self.conn.getChampSelectSession = mock.AsyncMock(return_value={'errorCode': 'RPC_ERROR', 'httpStatus': 404})
+        await self.event('ChampSelect')
+        self.fake.opggWindow.show.assert_called()
+
+    async def test_game_start_shows_the_champions_ranked_champion_select_hid(self):
+        session = self.fullSession()
+        page = self.fake.gameInfoInterface
+        self.conn.getGameflowSession = mock.AsyncMock(return_value=session)
+        page.allyChampions = dict.fromkeys(range(5))
+        await self.event('GameStart')
+        await self.settle()
+        page.updateAllyIcon.assert_awaited_once_with(session['gameData']['teamOne'])
+
+    async def test_slow_or_failing_ally_icons_do_not_hold_back_the_enemies(self):
+        never = asyncio.Event()
+
+        async def slow(team):
+            await never.wait()
+
+        async def failing(team):
+            raise OSError('private text')
+
+        page = self.fake.gameInfoInterface
+        page.allyChampions = dict.fromkeys(range(5))
+        for icons in (slow, failing):
+            with self.subTest(icons=icons.__name__):
+                self.conn.getGameflowSession = mock.AsyncMock(return_value=self.fullSession())
+                page.updateAllyIcon = icons
+                page.updateEnemySummoners.reset_mock()
+                await self.event('None')
+                await asyncio.wait_for(self.event('GameStart'), 20)
+                await self.settle()
+                page.updateEnemySummoners.assert_called()
+                self.assertTrue(self.fake.isGaming)
+        never.set()
+        await self.settle()
 
     async def test_dodge_while_the_side_loads(self):
         self.conn.gates['getMapSide'] = asyncio.Event()

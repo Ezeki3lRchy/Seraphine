@@ -2128,8 +2128,10 @@ class MainWindow(FluentWindow):
         self._enemyGameInfoCache = {}
         self._enemyKey = None
         epoch = self._champSelectEpoch
-        selectSeq = self._champSelectSeq if cfg.enableAramBenchSwap.value is True else None
+        selectSeq = self._champSelectSeq
 
+        # ahead of the match history requests: the jungle routes wait for it
+        self._matchServerTask = asyncio.ensure_future(connector.probeReady())
         session = await connector.getChampSelectSession()
         queueId = await self.__champSelectQueueId(session)
         # left this champ select meanwhile (dodge / game start bumped the epoch): its
@@ -2138,8 +2140,10 @@ class MainWindow(FluentWindow):
             return
 
         self._champSelectQueueId = queueId
-        if selectSeq is not None and self._champSelectSeq == selectSeq:
-            self.championSelection.updateAramBench(session)
+        if self._champSelectSeq == selectSeq:
+            if cfg.enableAramBenchSwap.value is True:
+                self.championSelection.updateAramBench(session)
+            self.gameInfoInterface.updateJunglers(self.gameInfoInterface.allyView, session.get('myTeam') or [])
         self.__refreshEnemies(session)
 
         if cfg.get(cfg.autoShowOpgg):
@@ -2374,10 +2378,18 @@ class MainWindow(FluentWindow):
             if current():
                 self.gameInfoInterface.updateEnemySummoners(info)
 
+        # Ranked champion select did not say which ally picked which champion. The enemies do not wait for it.
+        async def showAllyChampions():
+            try:
+                await self.gameInfoInterface.updateAllyIcon(ally)
+            except Exception as e:
+                logger.warning(f"ally champion icons failed: {type(e).__name__}", TAG)
+
         # 如果是进游戏后开的软件，需要先把友方信息更新上去
         async def paintAllySummonersInfo():
             # TODO 自定义时, 若队伍成员<5, 会触发重新加载导致性能浪费
             if self.gameInfoInterface.allyChampions and len(self.gameInfoInterface.allyChampions) >= 5:
+                self._allyIconTask = asyncio.ensure_future(showAllyChampions())
                 return
 
             info = await parseGameInfoByGameflowSession(

@@ -1355,7 +1355,9 @@ class LolClientConnector(QObject):
                 res.release()
                 return None
 
-            data = await res.json(content_type=None)
+            # a full timeline is large: parse it off the Qt event loop
+            data = (await asyncio.to_thread(json.loads, await res.read()) if kind == 'DETAILS'
+                    else await res.json(content_type=None))
         except Exception as e:
             logger.warning(f"match SGP {kind}({gameId}) failed: {errorSummary(e)}", TAG)
             return None
@@ -1440,9 +1442,9 @@ class LolClientConnector(QObject):
 
     async def probeReady(self):
         """
-        Non-CN servers, for the performance log's probe: looks up the match server and the
-        client's token (both cached afterwards), so the probe's requests that follow wait for
-        neither. True when both are there; never raises except CancelledError
+        Non-CN servers: looks up the match server and the client's token (both cached
+        afterwards), so the match server requests that follow wait for neither. True when
+        both are there; never raises except CancelledError
         """
         if self.inTencent:
             return False

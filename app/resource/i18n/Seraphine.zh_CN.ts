@@ -3725,6 +3725,18 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
         <translation>打野路线</translation>
     </message>
     <message>
+        <source>Likely jungler</source>
+        <translation>很可能是打野</translation>
+    </message>
+    <message>
+        <source>Possible jungler</source>
+        <translation>可能是打野</translation>
+    </message>
+    <message>
+        <source>Ranked champion select hides who plays which role. This is a guess from recent games, mastery and the picked champion. It is checked when the game loads.</source>
+        <translation>排位选人时客户端不显示谁打哪个位置。这是根据近期对局、英雄成就和所选英雄推测的，进入加载界面后会核对。</translation>
+    </message>
+    <message>
         <source>No timeline of a recent jungle game</source>
         <translation>近期没有可用的打野时间线</translation>
     </message>

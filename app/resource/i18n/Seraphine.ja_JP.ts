@@ -3623,6 +3623,18 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
         <translation>ジャングルルート</translation>
     </message>
     <message>
+        <source>Likely jungler</source>
+        <translation>ジャングル濃厚</translation>
+    </message>
+    <message>
+        <source>Possible jungler</source>
+        <translation>ジャングル候補</translation>
+    </message>
+    <message>
+        <source>Ranked champion select hides who plays which role. This is a guess from recent games, mastery and the picked champion. It is checked when the game loads.</source>
+        <translation>ランクのチャンピオン選択では、誰がどのロールか表示されません。最近の試合、マスタリー、選択されたチャンピオンからの推測です。試合のロード開始時に確認します。</translation>
+    </message>
+    <message>
         <source>No timeline of a recent jungle game</source>
         <translation>最近のジャングル戦のタイムラインがありません</translation>
     </message>

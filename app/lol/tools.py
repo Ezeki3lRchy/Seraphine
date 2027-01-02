@@ -1151,32 +1151,47 @@ def jungleGames(gamesInfo):
             and isJungleGame(game['mapId'], game['junglePosition'], game['spellIds'])]
 
 
-async def loadJungleSamples(games):
+# the match server answers several timelines at once; a request it leaves open goes to the client
+TIMELINES_AT_ONCE = 6
+TIMELINE_WAIT_SECS = 6
+# a load shows what it has each time this many more games are in
+PARTIAL_GAMES = 3
+
+
+async def loadJungleSamples(games, puuid, onPartial=None):
     """
     Per-game jungle pathing samples (``app/lol/jungle.py``, ported from League Akari) of the
-    games ``jungleGames`` picked. One timeline request per game, from the source the game came
-    from (its participant ids belong to that source). A game with no usable evidence is left out.
+    games of ``puuid`` that ``jungleGames`` picked, one timeline per game. A game with no usable
+    evidence is left out.
 
+    The client answers one history request at a time, after every full game the score badges
+    wait for, so the timeline of a client row ('lcu') comes from Riot's match server when that
+    is reachable, with the participant id looked up by ``puuid``, and from the client otherwise.
+    Match server rows ('sgp') have no other source.
+
+    @param onPartial: called with the samples so far while more are on their way
     Returns ``[{'gameId', 'championId', 'shortTime', 'sample'}]``. ``jungleSummary`` aggregates them.
     """
-    async def load(game):
-        if not isinstance(game, dict):
-            return None
-        gameId = game.get('gameId')
-        source = game.get('source')
-        participantId = game.get('participantId')
-        championId = game.get('championId')
-        if (not gameId or source not in ('lcu', 'sgp') or championId is None
-                or type(participantId) is not int or not 1 <= participantId <= 10):
-            return None
-        fetch = (connector.getGameTimelineViaSgpQuietly if source == 'sgp'
-                 else connector.getGameTimelineQuietly)
+    gate = asyncio.Semaphore(TIMELINES_AT_ONCE)
+    samples = [None] * len(games)
+    shown = 0
+    serverReady = any(isinstance(game, dict) and game.get('source') == 'lcu' for game in games) \
+        and await connector.probeReady()
+
+    async def ask(fetch, gameId, wait=None):
+        nonlocal serverReady
         try:
-            data = await fetch(gameId)
+            data = await asyncio.wait_for(fetch(gameId), wait)
+        except asyncio.TimeoutError:
+            serverReady = False  # the games still waiting go straight to the client
+            return {}
         except Exception as e:
-            logger.warning(f"jungle timeline request failed: {type(e).__name__}", "Tools")
-            return None
-        frames = data.get('frames') if isinstance(data, dict) else None
+            logger.warning(f"jungle timeline request failed: {type(e).__name__}", TAG)
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def sampleOf(game, data, participantId):
+        frames = data.get('frames')
         if not isinstance(frames, (list, tuple)) or not frames:
             return None
         sample = jungleSample(frames, participantId, game.get('teamId'))
@@ -1187,10 +1202,40 @@ async def loadJungleSamples(games):
         if not (route['minutePositions'] or route['takedowns'] or hasObjective
                 or route['level3GankDetected'] or route['level4GankDetected']):
             return None
-        return {'gameId': gameId, 'championId': championId,
+        return {'gameId': game['gameId'], 'championId': game['championId'],
                 'shortTime': game.get('shortTime') or '', 'sample': sample}
 
-    samples = await asyncio.gather(*(load(game) for game in games))
+    async def load(index, game):
+        nonlocal shown
+        if not isinstance(game, dict):
+            return
+        gameId = game.get('gameId')
+        source = game.get('source')
+        participantId = game.get('participantId')
+        if (not gameId or source not in ('lcu', 'sgp') or game.get('championId') is None
+                or type(participantId) is not int or not 1 <= participantId <= 10):
+            return
+        if source == 'sgp':
+            async with gate:
+                data = await ask(connector.getGameTimelineViaSgpQuietly, gameId)
+            samples[index] = sampleOf(game, data, participantId)
+        else:
+            async with gate:
+                data = await ask(connector.getGameTimelineViaSgpQuietly, gameId, TIMELINE_WAIT_SECS) \
+                    if serverReady else {}
+            seat = next((p.get('participantId') for p in data.get('participants') or ()
+                         if isinstance(p, dict) and p.get('puuid') == puuid), None)
+            if seat:
+                samples[index] = sampleOf(game, data, seat)
+            if samples[index] is None:
+                samples[index] = sampleOf(
+                    game, await ask(connector.getGameTimelineQuietly, gameId), participantId)
+        done = [sample for sample in samples if sample is not None]
+        if onPartial is not None and len(done) >= shown + PARTIAL_GAMES:
+            shown = len(done)
+            onPartial(done)
+
+    await asyncio.gather(*(load(index, game) for index, game in enumerate(games)))
     return [sample for sample in samples if sample is not None]
 
 

@@ -3623,6 +3623,18 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
         <translation>정글 동선</translation>
     </message>
     <message>
+        <source>Likely jungler</source>
+        <translation>정글러(유력)</translation>
+    </message>
+    <message>
+        <source>Possible jungler</source>
+        <translation>정글러(후보)</translation>
+    </message>
+    <message>
+        <source>Ranked champion select hides who plays which role. This is a guess from recent games, mastery and the picked champion. It is checked when the game loads.</source>
+        <translation>랭크 챔피언 선택에서는 누가 어느 포지션인지 표시되지 않습니다. 최근 게임, 숙련도, 선택한 챔피언으로 추정한 결과이며 게임 로딩 때 확인합니다.</translation>
+    </message>
+    <message>
         <source>No timeline of a recent jungle game</source>
         <translation>최근 정글 게임의 타임라인이 없습니다</translation>
     </message>

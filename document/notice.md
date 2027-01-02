@@ -6,6 +6,11 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.68
+- **Jungle routes** now appear in ranked champion select, before the game starts. Ranked hides which teammate has which role, so Seraphine picks the teammate who most likely jungles from recent games, mastery and the picked champion. The card says **Likely jungler** or **Possible jungler**. It updates when the jungler locks a champion, and is checked when the game loads.
+- Jungle routes load faster. They no longer wait for the other match history, and the first games show while the rest still load.
+- When a ranked game starts loading, your teammates' cards now show the champions they picked.
+
 ### v1.4.67
 - **Game Information** now shows LP beside each player's **Peak** and **Last season**, such as "Master 412 LP". Each has its own line, and a narrow column shortens the rank name ("GM 812 LP"), never the LP. The LP comes from OP.GG and appears a few seconds after the card.
 - **Saved players** shows LP beside each rank. When you open the list, Seraphine fills in the current rank and LP of your saved players on the connected server.

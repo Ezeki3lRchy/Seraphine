@@ -30,6 +30,7 @@ from app.common.logger import logger
 from app.common import perf_log
 from app.lol.connector import connector
 from app.lol import peak_rank, rank_history, saved_players
+from app.lol.ally_roles import isJungleSlotHidden, likelyJunglers
 from app.lol.premade import premadeTeamMap
 from app.lol.aram import AramBuff
 from app.components.seraphine_interface import SeraphineInterface
@@ -385,19 +386,43 @@ class GameInfoInterface(SeraphineInterface):
 
     def __fillJungleLater(self, view):
         """Use the initial parsed role only until a current team snapshot is available."""
+        guesses = self.__guessJunglers(view) if view is self.allyView and view.team else {}
         for column in view.items.values():
             info = column.info
+            guess = guesses.get(info.get('puuid'))
             if view.jungleRoles is not None:
                 byPuuid = view.jungleRoles.get(info.get('puuid'))
-                info['isJungler'] = (byPuuid if byPuuid is not None
-                                     else view.jungleRoles.get(info.get('summonerId'), False))
+                info['isJungler'] = guess is not None or (
+                    byPuuid if byPuuid is not None
+                    else view.jungleRoles.get(info.get('summonerId'), False))
+            column.setJungleGuess(guess)
             if info.get('isJungler'):
                 self.__fillJungle(column)
             else:
                 column.hideJungle()
 
+    @staticmethod
+    def __mayShowJungle(column):
+        return column.tagsActive and bool(column.info.get('isPublic') or column.info.get('isSelf'))
+
+    def __guessJunglers(self, view):
+        """Ranked champion select names no ally for the jungle slot. Their recent games tell who it may be."""
+        columns = {column.info['puuid']: column for column in view.items.values()
+                   if column.tagsActive and not column.inLobby}
+        guesses = likelyJunglers(view.team, [column.info for column in columns.values()])
+        best = max(guesses, key=lambda puuid: guesses[puuid].chance, default=None)
+        if best is not None and not self.__mayShowJungle(columns[best]):
+            return {}   # a card on someone less likely alone would mislead
+        if isJungleSlotHidden(view.team):
+            # A report being read stays open when the guess moves to another player.
+            for puuid, column in columns.items():
+                card = column.jungleSection
+                if card.dialog is not None and card.guess is not None and puuid not in view.jungleRoles:
+                    guesses.setdefault(puuid, card.guess)
+        return guesses
+
     def __fillJungle(self, column):
-        if not column.tagsActive or not (column.info.get('isPublic') or column.info.get('isSelf')):
+        if not self.__mayShowJungle(column):
             column.hideJungle()
             return
         games = jungleGames(column.info.get('gamesInfo') or [])
@@ -413,8 +438,13 @@ class GameInfoInterface(SeraphineInterface):
 
     async def __loadJungle(self, key, games):
         task = asyncio.current_task()
+
+        def show(samples):
+            if self._jungleTasks.get(key) is task:
+                self.__showJungle(key, samples)
+
         try:
-            samples = await loadJungleSamples(games)
+            samples = await loadJungleSamples(games, key[0], show)
             if self._jungleTasks.get(key) is not task:
                 return  # The old connection completed despite cancellation.
         except Exception as e:
@@ -427,6 +457,9 @@ class GameInfoInterface(SeraphineInterface):
                 del self._jungleTasks[key]
 
         self._jungleSamples[key] = samples
+        self.__showJungle(key, samples)
+
+    def __showJungle(self, key, samples):
         for view in (self.allyView, self.enemyView):
             for column in view.items.values():
                 if column.jungleKey == key and column.info.get('isJungler') \
@@ -440,6 +473,7 @@ class GameInfoInterface(SeraphineInterface):
         identifiers, but do not let an old identifier revive a missing player.
         """
         view.jungleRoles = {}
+        view.team = team
         for item in team:
             role = isCurrentJungler(item)
             for key in (item.get('summonerId'), item.get('puuid')):
@@ -462,7 +496,7 @@ class GameInfoInterface(SeraphineInterface):
         """A new champ select or game: the roles recorded for the last one no longer hold"""
         retained = set()
         for view in (self.allyView, self.enemyView):
-            view.jungleRoles = None
+            view.jungleRoles = view.team = None
             for column in view.items.values():
                 if column.tagsActive:
                     retained.add(column.info['puuid'])
@@ -536,6 +570,7 @@ class TeamColumnsView(QFrame):
         self.blueSide = None
         # None means no team snapshot yet. An empty dict means no visible players.
         self.jungleRoles = None
+        self.team = None    # that snapshot
 
     def __relayout(self, columns):
         while self.hBoxLayout.count():
@@ -620,7 +655,7 @@ class TeamColumnsView(QFrame):
                 item.widget().deleteLater()
 
         self.items = {}
-        self.jungleRoles = None
+        self.jungleRoles = self.team = None
 
 
 class PlayerColumn(QFrame):
@@ -641,6 +676,8 @@ class PlayerColumn(QFrame):
         self.jungleSamples = None
         # the samples this column waits for, see GameInfoInterface.__fillJungle
         self.jungleKey = None
+        # champion of the slot this player is thought to hold, while the client names none
+        self.jungleChampionId = 0
         self.seasonRanksTask = None     # see GameInfoInterface.__fillSeasonRanksLater
 
         self.gamesTitle = QLabel(self.tr("Recent games"))
@@ -695,14 +732,26 @@ class PlayerColumn(QFrame):
         if self.jungleSection.samples is not None and self.jungleSection.player != name:
             self.jungleSection.dismiss()
             self.jungleSection.player = name
+            self.setJungleSamples(self.jungleSamples)
 
     def hideJungle(self):
         self.jungleKey = self.jungleSamples = None
+        self.jungleChampionId = 0
         self.jungleSection.clear()
+
+    def setJungleGuess(self, guess):
+        self.jungleSection.setGuess(guess)
+        if guess is not None and guess.championId != self.jungleChampionId:
+            self.jungleChampionId = guess.championId
+            if self.jungleSamples is not None:
+                self.setJungleSamples(self.jungleSamples)
 
     def setJungleSamples(self, samples):
         self.jungleSamples = samples
-        self.jungleSection.setSamples(samples, self.header.championId,
+        champions = self.header.championId, self.jungleChampionId
+        # a guess follows its slot, which a trade changes before the header knows
+        championId = (champions[1] or champions[0]) if self.jungleSection.guess else (champions[0] or champions[1])
+        self.jungleSection.setSamples(samples, championId,
                                       getattr(connector.manager, 'champs', {}),
                                       self.header.nameWithTag(), getattr(self.parent(), 'blueSide', None))
         self.jungleSection.show()
