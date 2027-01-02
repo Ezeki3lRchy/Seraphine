@@ -20,6 +20,7 @@ from app.components.profile_level_icon_widget import RoundLevelAvatar
 from app.components.animation_frame import ColorAnimationFrame
 from app.components.match_widgets import (TagPill, gameTags, itemTooltipHtml, rankEmblemPath,
                                           rankMiniPixmap, tierText, shortRankText, seasonRankTexts, peakTip)
+from app.components.rating_text import matchRatingTip, recentTags, scoreLabel, scoreTip
 from app.components.rich_tooltip import RichToolTip
 from app.components.design_tokens import (deathsColor, palette, numberFont, textFont,
                                          resultColor, pillColor, kdaColor)
@@ -35,6 +36,7 @@ from app.lol.exceptions import RetryMaximumAttempts
 from app.lol.ally_roles import isJungleSlotHidden, likelyJunglers
 from app.lol.live_client import resolveChampionId
 from app.lol.premade import premadeTeamMap
+from app.lol.player_rating import recentRating
 from app.lol.aram import AramBuff
 from app.components.seraphine_interface import SeraphineInterface
 from app.components.item_gold_panel import ItemGoldPanel
@@ -54,6 +56,16 @@ PREMADE_COLORS = (
     ('#0f6f68', '#1f3fa6', '#5c6000', '#1a7a2a', '#8a4400', '#8a2a00', '#6a0d6a', '#a2133f'),
     ('#48e5db', '#628aff', '#d4de17', '#2eda3e', '#ff9f1c', '#da4e2e', '#bc2ebc', '#fa4e80'),
 )
+
+
+def _encounterKind(own, other):
+    if not own or not other:
+        return None
+    ownLatest, ownTeams = own
+    otherLatest, otherTeams = other
+    if ownLatest == otherLatest and ownLatest in ownTeams and ownLatest in otherTeams:
+        return 'ally' if ownTeams[ownLatest] == otherTeams[ownLatest] else 'enemy'
+    return 'met' if ownTeams.keys() & otherTeams.keys() else None
 
 
 class GameInfoInterface(SeraphineInterface):
@@ -383,15 +395,22 @@ class GameInfoInterface(SeraphineInterface):
                         games.extend(column.gamesInfo)
                 else:
                     column.header.setPlayerTags(None, '')
+                    column.header.setEncounter(None)
             sides.append(side)
-        if not columns:
-            return
-        groups = premadeTeamMap(sides, games, self._liveGroups.values())
-        notes = {entry['puuid']: entry.get('note', '').strip() for entry in saved_players.entries()}
-        for column in columns:
-            puuid = column.info['puuid']
-            note = '' if column.info.get('isSelf') else notes.get(puuid, '')
-            column.header.setPlayerTags(None if column.inLobby else groups.get(puuid), note)
+        if columns:
+            groups = premadeTeamMap(sides, games, self._liveGroups.values())
+            notes = {entry['puuid']: entry.get('note', '').strip() for entry in saved_players.entries()}
+            mine = next((column for column in columns if column.info.get('isSelf')), None)
+            for column in columns:
+                puuid = column.info['puuid']
+                note = '' if column.info.get('isSelf') else notes.get(puuid, '')
+                column.header.setPlayerTags(None if column.inLobby else groups.get(puuid), note)
+                comparable = (mine and mine.inLobby == column.inLobby and
+                              not column.info.get('isSelf') and mine.info['puuid'] != puuid)
+                column.header.setEncounter(_encounterKind(mine.info.get('encounters'),
+                                                          column.info.get('encounters')) if comparable else None)
+        for view in (self.allyView, self.enemyView):
+            view.syncRatingHeights()
 
     def _syncJungleSide(self, summary):
         """Starting Seraphine during a game skips champion select. Reuse the known local side."""
@@ -742,6 +761,14 @@ class TeamColumnsView(QFrame):
                     label = self.tr("Enemy %1") if self._enemy else self.tr("Ally %1")
                     alias = label.replace("%1", str(index))
             column.setStreamAlias(alias)
+        self.syncRatingHeights()
+
+    def syncRatingHeights(self):
+        headers = [column.header for column in self.items.values()]
+        height = PlayerHeader.HEIGHT if any(h.hasRatingSection() for h in headers) else PlayerHeader.BASE_HEIGHT
+        for header in headers:
+            if header.height() != height:
+                header.setFixedHeight(height)
 
     def updateOrder(self, order):
         if not all(i in self.items for i in order):
@@ -759,6 +786,7 @@ class TeamColumnsView(QFrame):
         """近期对局的评分补齐后重画 (只重画, 不重建列, 选人中的英雄 / 顺序变化都保留)"""
         for column in self.items.values():
             column.refreshScores()
+        self.syncRatingHeights()
 
     def clear(self):
         while self.hBoxLayout.count():
@@ -1053,9 +1081,12 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
         Recent  KDA 2.27  40%  4W 6L
         (★ Main champion) (↓ 3L streak)  1 remake  2 MVP  2 SVP   BOT 6
         Pick Ahri  M45 210k  2G 50% 3.4 KDA
+        Score 6.79                 Last teammate
+        CS/m 7.2    Dmg 26%    Taken 23%
     """
 
-    HEIGHT = 254
+    BASE_HEIGHT = 254
+    HEIGHT = 354
     PAD = 10
     AVATAR = 56
 
@@ -1071,6 +1102,7 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
         self.mastery = info.get('mastery') or {}
         self.championId = info.get('championId') or 0
         self.summary = summarizeGames(self.gamesInfo, self.championId)
+        self.rating = recentRating(self.gamesInfo, isJungler=bool(self.info.get('isJungler')))
 
         self.avatar = RoundLevelAvatar(info['icon'],
                                        info['xpSinceLastLevel'],
@@ -1093,6 +1125,7 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
 
         self.nameRect = QRect()
         self._streamAlias = None
+        self._encounter = None
         self.premadeTeam = None
         self.savedNote = ''
         self.tips = []          # [(QRect, text)]
@@ -1147,6 +1180,19 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
             self._cacheKey = None
             self.update()
 
+    def setEncounter(self, kind):
+        if kind != self._encounter:
+            self._encounter = kind
+            self.tips.clear()
+            RichToolTip.hideText()
+            self._cacheKey = None
+            self.update()
+
+    def hasRatingSection(self):
+        shownEncounter = self._encounter and self._streamAlias is None
+        return bool(shownEncounter or (self.rating and
+                    (self.rating['total'] is not None or self.rating['tags'])))
+
     def setSeasonRanks(self, ranks):
         """ranks: OP.GG's season ranks by queue (peak_rank.fetchRanks), {} while there are none"""
         self.season = peak_rank.ofPlayer(self.solo, ranks.get('RANKED_SOLO_5x5'),
@@ -1155,8 +1201,9 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
         self.update()
 
     def refreshScores(self):
-        """MVP / SVP 次数等来自后补的评分"""
+        """Refresh the rating, tags and badges after complete games arrive."""
         self.summary = summarizeGames(self.gamesInfo, self.championId)
+        self.rating = recentRating(self.gamesInfo, isJungler=bool(self.info.get('isJungler')))
         self._cacheKey = None
         self.update()
 
@@ -1206,12 +1253,101 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
     def _contentPixmap(self):
         return self.__content()
 
+    def __drawRating(self, p, pal, dark, tips):
+        pad, right = self.PAD, self.width() - self.PAD
+        room = right - pad
+        if room <= 12 or self.height() == self.BASE_HEIGHT:
+            return
+
+        height, gap = 20, 5
+        font, bold = textFont(14), textFont(14, True)
+        metrics = QFontMetrics(font)
+
+        def width(text):
+            return min(metrics.horizontalAdvance(text) + 12, room)
+
+        def chip(rect, label, tip, *, selected=False, fill=True):
+            chipFont = bold if selected else font
+            chipMetrics = QFontMetrics(chipFont)
+            budget = rect.width() - (12 if fill else 0)
+            shown = (label if chipMetrics.horizontalAdvance(label) <= budget else
+                     chipMetrics.elidedText(label, Qt.ElideRight, budget))
+            fg = QColor('#d8f5fc' if dark else '#164956') if selected else pal['ink']
+            if fill:
+                p.setPen(Qt.NoPen)
+                p.setBrush(pal['hairline'])
+                p.drawRoundedRect(rect, 4, 4)
+            p.setPen(fg)
+            p.setFont(chipFont)
+            p.drawText(rect, Qt.AlignCenter, shown)
+            tips.append((rect, tip or label))
+
+        tags = recentTags(self.rating)
+        relation = None
+        if self._streamAlias is None:
+            fate = self._encounter
+            if fate == 'ally':
+                relation = (self.tr("Last teammate"),
+                            self.tr("You played on the same team in the most recent match."))
+            elif fate == 'enemy':
+                relation = (self.tr("Last opponent"),
+                            self.tr("You played on opposite teams in the most recent match."))
+            elif fate == 'met':
+                relation = (self.tr("Met before"), self.tr("You have played in a match with this player."))
+
+        x, y = pad, 256
+        score = scoreLabel(self.rating)
+        if score:
+            scoreWidth = min(QFontMetrics(bold).horizontalAdvance(score), room)
+            chip(QRect(x, y, scoreWidth, height), score, scoreTip(self.rating), selected=True, fill=False)
+            x += scoreWidth + gap
+        if relation:
+            relationWidth = metrics.horizontalAdvance(relation[0])
+            if x + relationWidth <= right:
+                relationX = right - relationWidth if score else x
+                chip(QRect(relationX, y, relationWidth, height), *relation, fill=False)
+            else:
+                tags = [relation, *tags]
+        if not tags:
+            return
+
+        placed = []
+        x, y = pad, 280
+        for label, tip in tags:
+            size = width(label)
+            if x + size > right:
+                x, y = pad, y + height + 2
+            if y + height > self.HEIGHT - pad:
+                break
+            rect = QRect(x, y, size, height)
+            placed.append((rect, label, tip))
+            x += size + gap
+
+        hidden = len(tags) - len(placed)
+        if hidden:
+            # Use the remaining space for a count and the evidence behind the hidden tags.
+            overflowY = placed[-1][0].y()
+            while placed and placed[-1][0].y() == overflowY:
+                end = placed[-1][0].x() + placed[-1][0].width() + gap
+                if end + width(f'+{hidden}') <= right:
+                    break
+                placed.pop()
+                hidden += 1
+            overflow = f'+{hidden}'
+            shownWidth = width(overflow)
+            details = [label if tip == label else f"{label}  ·  {tip.replace(chr(10), '  ·  ')}"
+                       for label, tip in tags[-hidden:]]
+            placed.append((QRect(right - shownWidth, overflowY, shownWidth, height),
+                           overflow, "\n".join(details)))
+        for rect, label, tip in placed:
+            chip(rect, label, tip)
+
     def __content(self):
         dark = isDarkTheme()
         pal = palette(dark)
         dpr = self.devicePixelRatioF()
         winC, loseC = resultColor('win'), resultColor('lose')
-        key = (self.width(), dpr, dark, winC.rgba(), loseC.rgba(), self.championId)
+        key = (self.width(), self.height(), dpr, dark, winC.rgba(), loseC.rgba(), self.championId)
         if key == self._cacheKey:
             return self._cache
 
@@ -1245,7 +1381,7 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
         # 名字 (预组队上一局的队友 / 对手着色) + tag
         private = self._streamAlias is not None
         savedNote = "" if private else self.savedNote
-        fate = info.get("fateFlag")
+        fate = None if private else info.get("fateFlag")
         nameColor = QColor("#bf242a") if fate == "enemy" else \
             QColor("#057748") if fate == "ally" else ink
         nx = pad + self.AVATAR + 10
@@ -1471,6 +1607,7 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
                 runs.append(("  " + self.tr("no recent games"), textFont(14), muted, False))
             line(pad, y, 18, runs, elideFirst=True)
 
+        self.__drawRating(p, pal, dark, tips)
         p.end()
 
         self.tips = tips
@@ -1566,10 +1703,12 @@ class GameRow(ComposedCardMixin, ColorAnimationFrame):
         tips.append(self.tr("Vision: %1").replace("%1", str(game.get('visionScore', 0))))
         if game.get('scoreRank'):
             score = "" if game.get('opScore') is None else f"{game['opScore']:.1f}  "
-            tips.append(self.tr("Seraphine score: %1").replace(
+            tips.append(self.tr("Match score: %1").replace(
                 "%1", score + f"(#{game['scoreRank']} / {game['scorePlayers']})"))
             tips.append(self.tr(
                 "MVP: best score on the winning team, SVP: best on the losing team"))
+        if not game.get('remake'):
+            tips.append(matchRatingTip(game.get('rating')))
         return "\n".join(t for t in tips if t)
 
     def event(self, e):

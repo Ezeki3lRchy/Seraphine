@@ -856,6 +856,10 @@ If champions set by lane are not available, default settings will be used.</sour
 <context>
     <name>CareerGameRow</name>
     <message>
+        <source>Match score: %1</source>
+        <translation>单局评分：%1</translation>
+    </message>
+    <message>
         <source>OP.GG score: %1</source>
         <translation>OP.GG 评分：%1</translation>
     </message>
@@ -2266,6 +2270,20 @@ OP.GG 没有国服的数据。</translation>
 <context>
     <name>DetailPlayerRow</name>
     <message>
+        <source>Match score: %1</source>
+        <translation>单局评分：%1</translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation>标签</translation>
+    </message>
+    <message>
+        <source>Match score (0-10): kill participation, damage, KDA, damage taken, gold and vision vs. the other 9 players.
+MVP: best on the winning team, SVP: best on the losing team</source>
+        <translation>单局评分（0–10）比较全场玩家的参团率、伤害、KDA、承伤、金币和视野。
+MVP 为胜方最高分，SVP 为败方最高分。</translation>
+    </message>
+    <message>
         <source>OP.GG score: %1</source>
         <translation>OP.GG 评分：%1</translation>
     </message>
@@ -2638,6 +2656,10 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 </context>
 <context>
     <name>GameRow</name>
+    <message>
+        <source>Match score: %1</source>
+        <translation>单局评分：%1</translation>
+    </message>
     <message>
         <location filename="../../view/game_info_interface.py" line="776"/>
         <source>Solo</source>
@@ -5946,7 +5968,262 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     </message>
 </context>
 <context>
+    <name>PlayerRating</name>
+    <message>
+        <source>Score %1</source>
+        <translation>评分 %1</translation>
+    </message>
+    <message>
+        <source>Performance this match %1</source>
+        <translation>本局表现 %1</translation>
+    </message>
+    <message>
+        <source>Matches: %1</source>
+        <translation>样本 %1 局</translation>
+    </message>
+    <message>
+        <source>Win rate</source>
+        <translation>胜率</translation>
+    </message>
+    <message>
+        <source>Damage</source>
+        <translation>伤害</translation>
+    </message>
+    <message>
+        <source>Taken</source>
+        <translation>承伤</translation>
+    </message>
+    <message>
+        <source>Healing</source>
+        <translation>治疗</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>补刀</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>金币</translation>
+    </message>
+    <message>
+        <source>Participation</source>
+        <translation>参团</translation>
+    </message>
+    <message>
+        <source>Vision</source>
+        <translation>视野</translation>
+    </message>
+    <message>
+        <source>CS/m %1</source>
+        <translation>补刀 %1/分</translation>
+    </message>
+    <message>
+        <source>CS per minute</source>
+        <translation>场均每分钟补刀（含野怪）</translation>
+    </message>
+    <message>
+        <source>Dmg %1</source>
+        <translation>伤害 %1</translation>
+    </message>
+    <message>
+        <source>Share of team damage to champions</source>
+        <translation>场均对英雄伤害占全队的比例</translation>
+    </message>
+    <message>
+        <source>Taken %1</source>
+        <translation>承伤 %1</translation>
+    </message>
+    <message>
+        <source>Share of team damage taken</source>
+        <translation>场均承伤占全队的比例</translation>
+    </message>
+    <message>
+        <source>? %1</source>
+        <translation>问号 %1</translation>
+    </message>
+    <message>
+        <source>Enemy missing pings per match</source>
+        <translation>场均发送「敌人消失」信号次数</translation>
+    </message>
+    <message>
+        <source>Vision %1</source>
+        <translation>视野分 %1</translation>
+    </message>
+    <message>
+        <source>Vision score per match</source>
+        <translation>场均视野得分</translation>
+    </message>
+    <message>
+        <source>Exceptional</source>
+        <translation>通天代</translation>
+    </message>
+    <message>
+        <source>Score of 8 or more over at least 8 matches</source>
+        <translation>至少 8 局，近期评分达到 8 分</translation>
+    </message>
+    <message>
+        <source>Outstanding</source>
+        <translation>优异</translation>
+    </message>
+    <message>
+        <source>Score of 6.5 or more over at least 5 matches</source>
+        <translation>至少 5 局，近期评分达到 6.5 分</translation>
+    </message>
+    <message>
+        <source>High WR</source>
+        <translation>极高胜率</translation>
+    </message>
+    <message>
+        <source>Won at least 85% of 16 or more matches</source>
+        <translation>至少 16 局，胜率达到 85%</translation>
+    </message>
+    <message>
+        <source>Flash D/F</source>
+        <translation>闪现异位</translation>
+    </message>
+    <message>
+        <source>Flash on D in %1 matches and on F in %2</source>
+        <translation>闪现放在 D 键 %1 局，放在 F 键 %2 局</translation>
+    </message>
+    <message>
+        <source>Solo %1</source>
+        <translation>单杀 %1</translation>
+    </message>
+    <message>
+        <source>Solo kills per match</source>
+        <translation>场均单杀次数</translation>
+    </message>
+    <message>
+        <source>Gold %1</source>
+        <translation>经济 %1</translation>
+    </message>
+    <message>
+        <source>Share of team gold</source>
+        <translation>场均获得金币占全队的比例</translation>
+    </message>
+    <message>
+        <source>Dmg/gold %1</source>
+        <translation>伤转率 %1</translation>
+    </message>
+    <message>
+        <source>Champion damage divided by gold earned</source>
+        <translation>对英雄造成的伤害除以获得的金币</translation>
+    </message>
+    <message>
+        <source>More kills</source>
+        <translation>K 头</translation>
+    </message>
+    <message>
+        <source>Kill share divided by damage share exceeds 135%</source>
+        <translation>场均击杀占比除以伤害占比高于 135%</translation>
+    </message>
+    <message>
+        <source>More damage</source>
+        <translation>打工</translation>
+    </message>
+    <message>
+        <source>Kill share divided by damage share is below 65%</source>
+        <translation>场均击杀占比除以伤害占比低于 65%</translation>
+    </message>
+    <message>
+        <source>Hard to gank</source>
+        <translation>难抓</translation>
+    </message>
+    <message>
+        <source>Easy to gank</source>
+        <translation>好抓</translation>
+    </message>
+    <message>
+        <source>Very easy to gank</source>
+        <translation>非常好抓</translation>
+    </message>
+    <message>
+        <source>Deaths involving the enemy jungler by 15:00 per match</source>
+        <translation>前 15 分钟场均被敌方打野参与击杀的次数</translation>
+    </message>
+    <message>
+        <source>Kills</source>
+        <translation>击杀</translation>
+    </message>
+    <message>
+        <source>Turret damage</source>
+        <translation>拆塔</translation>
+    </message>
+    <message>
+        <source>Ally shields</source>
+        <translation>护盾</translation>
+    </message>
+    <message>
+        <source>Dmg/gold</source>
+        <translation>伤转率</translation>
+    </message>
+    <message>
+        <source>Crowd control</source>
+        <translation>控制</translation>
+    </message>
+    <message>
+        <source>Solo kills</source>
+        <translation>单杀</translation>
+    </message>
+    <message>
+        <source>CS lead</source>
+        <translation>压刀</translation>
+    </message>
+    <message>
+        <source>Displacement kills</source>
+        <translation>好钩</translation>
+    </message>
+    <message>
+        <source>Tower dives</source>
+        <translation>越塔</translation>
+    </message>
+    <message>
+        <source>Under own turret</source>
+        <translation>塔之子</translation>
+    </message>
+    <message>
+        <source>Match high</source>
+        <translation>全场最高</translation>
+    </message>
+    <message>
+        <source>Team high</source>
+        <translation>队内最高</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <source>%1 of team total</source>
+        <translation>占全队 %1</translation>
+    </message>
+</context>
+<context>
     <name>PlayerHeader</name>
+    <message>
+        <source>Last teammate</source>
+        <translation>上局队友</translation>
+    </message>
+    <message>
+        <source>Last opponent</source>
+        <translation>上局对手</translation>
+    </message>
+    <message>
+        <source>You played on the same team in the most recent match.</source>
+        <translation>你和这名玩家的上一局是同一场，而且在同一队。</translation>
+    </message>
+    <message>
+        <source>You played on opposite teams in the most recent match.</source>
+        <translation>你和这名玩家的上一局是同一场，而且在不同队。</translation>
+    </message>
+    <message>
+        <source>Met before</source>
+        <translation>遇到过</translation>
+    </message>
+    <message>
+        <source>You have played in a match with this player.</source>
+        <translation>已有战绩中，你和这名玩家曾在同一场对局中。</translation>
+    </message>
     <message>
         <location filename="../../view/game_info_interface.py" line="1022"/>
         <source>Mastery %1, %2 pts</source>

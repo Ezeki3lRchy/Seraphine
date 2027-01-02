@@ -255,7 +255,7 @@ class ClientGameTest(DetailCase):
         rows = self.players()
         self.assertNotIn('source', rows[0].s)
         tip, = self.scoreTip(rows[7])
-        self.assertTrue(tip.startswith("Seraphine score: "))
+        self.assertTrue(tip.startswith("Match score: "))
         self.assertIn("MVP: best on the winning team", tip)
         self.assertIn("38 / 0", self.drawn(rows[9], match_detail_widgets))
 
@@ -277,7 +277,7 @@ class RowTooltipTest(OpggPageCase):
         self.load()
         row = self.row(source='lcu', visionScore=17)
         lines = row.scoreTip.split("\n")
-        self.assertEqual(lines[0], "Seraphine score: 3.0  (#10 / 10)")
+        self.assertEqual(lines[0], "Match score: 3.0  (#10 / 10)")
         self.assertTrue(lines[1].startswith("0-10 rating of kill participation"))
         self.assertEqual(lines[2], "MVP: best score on the winning team, SVP: best on the losing team")
         self.assertEqual(row.statsTip.split("\n")[1], "Vision: 17")

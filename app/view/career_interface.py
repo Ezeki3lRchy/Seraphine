@@ -1345,7 +1345,7 @@ class CareerInterface(SeraphineInterface):
         self.championIconIds = set()
 
     async def __updateLaningScores(self, puuid, games):
-        """战绩行显示后逐局补拉时间线算对线得分, 算完一局就刷新当前显示的那一行"""
+        """Refresh each lane score and update the tags after loading timelines."""
         def onGame(game):
             if puuid != self.puuid:
                 return
@@ -1357,6 +1357,10 @@ class CareerInterface(SeraphineInterface):
             await attachLaningScores(games, puuid, onGame)
         except Exception as e:
             logger.warning(f"laning scores failed: {type(e).__name__}", TAG)
+        if puuid == self.puuid:
+            rated = {id(game) for game in games if 'earlyDeathsWithEnemyJunglerInvolved' in (game or {})}
+            if rated and any(id(game) in rated for game in self.summaryCard.games):
+                self.summaryCard.updateGames(self.summaryCard.games)
 
     async def __updateAverageRanks(self, puuid, games, riotId=None):
         """战绩行显示后逐局补上对局平均段位 (OP.GG / 开局时的记录 / 当前段位估算), 补上一局就刷新那一行"""

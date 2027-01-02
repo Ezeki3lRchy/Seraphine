@@ -2,6 +2,7 @@
 weight formula, OP Score scaling, the ``opscore`` model hook and the Insights thresholds.
 Pure functions over parsed games."""
 from . import opscore as opscoreModel
+from .premade import isArena
 
 
 # 选手评分权重: 非排位局 (以及排位局取不到 Riot 对局服务器 SUMMARY 时) 用的手工公式;
@@ -53,7 +54,7 @@ def scoreGameParticipants(players, modelScores=None, modelRanks=None):
                        each, for the N players; otherwise the scores give the order
     @return: {id: {'score', 'opScore', 'scoreRank', 'kp', 'badge'}}; score 为原始评分,
              opScore 为显示的 0 ~ 10 分 (手工公式时见 opScore); badge 为 'MVP' / 'SVP' / None.
-             不是恰好两队且一胜一负时不评徽章 (仍有排名)
+             仅在两队各五名玩家且胜负明确时评徽章，其他情况仍有排名
     """
     if not players:
         return {}
@@ -101,15 +102,26 @@ def scoreGameParticipants(players, modelScores=None, modelRanks=None):
                     'kp': raw[pid]['kp'], 'badge': None}
               for i, pid in enumerate(order)}
 
-    teams = {p['teamId'] for p in players}
-    winners = [pid for pid in order if byId[pid]['win']]
-    losers = [pid for pid in order if not byId[pid]['win']]
+    if (len(players) != 10 or len(byId) != 10
+            or any(type(p['teamId']) is not int or p['teamId'] <= 0 for p in players)):
+        return result
 
-    if len(teams) == 2 and winners and losers:
+    winners = [pid for pid in order if byId[pid]['win'] is True]
+    losers = [pid for pid in order if byId[pid]['win'] is False]
+    winningTeams = {byId[pid]['teamId'] for pid in winners}
+    losingTeams = {byId[pid]['teamId'] for pid in losers}
+    if (len(winners) == len(losers) == 5 and len(winningTeams) == len(losingTeams) == 1
+            and winningTeams != losingTeams):
         result[winners[0]]['badge'] = 'MVP'
         result[losers[0]]['badge'] = 'SVP'
 
     return result
+
+
+def cancelledMatch(game):
+    """A remake flag on any seat or a match-wide abort suppresses both awards."""
+    return (str(game.get('endOfGameResult') or '').startswith('Abort_')
+            or any(p.get('stats', p).get('gameEndedInEarlySurrender') for p in game['participants']))
 
 
 def _pickScore(players, myId, remake, modelScores=None):
@@ -143,7 +155,7 @@ def lcuDetailPlayers(detail):
 
             players.append({
                 'id': p['participantId'], 'teamId': p['teamId'],
-                'win': bool(st['win']), 'kills': st['kills'],
+                'win': st['win'], 'kills': st['kills'],
                 'deaths': st['deaths'], 'assists': st['assists'],
                 'damage': st.get('totalDamageDealtToChampions', 0),
                 'damageTaken': st.get('totalDamageTaken', 0),
@@ -163,7 +175,7 @@ def getGameScoreFromLcuDetail(detail, puuid, modelScores=None):
     @param modelScores: opscore.scoresForLcuDetail 的结果 (排位局的模型评分), 没有为 None
     """
     try:
-        if not detail or detail.get('queueId') in (1700, 1710):
+        if not detail or isArena(detail):
             return None
 
         identities = {
@@ -174,13 +186,8 @@ def getGameScoreFromLcuDetail(detail, puuid, modelScores=None):
         if not players:
             return None
 
-        myId, remake = None, False
-        for p in detail['participants']:
-            if identities.get(p['participantId']) == puuid:
-                myId = p['participantId']
-                remake = bool(p['stats'].get('gameEndedInEarlySurrender'))
-
-        return _pickScore(players, myId, remake, modelScores)
+        myId = next((pid for pid, owner in identities.items() if owner == puuid), None)
+        return _pickScore(players, myId, cancelledMatch(detail), modelScores)
     except (KeyError, TypeError, AttributeError):
         return None
 
@@ -191,17 +198,17 @@ def getGameScoreFromSgpGame(game, puuid):
     match-v5 格式, 排位局字段齐全时直接用模型评分, 不另发请求
     """
     try:
-        if not game or game.get('queueId') in (1700, 1710):
+        if not game or isArena(game):
             return None
 
-        players, myId, remake = [], None, False
+        players, myId = [], None
         for p in game['participants']:
             if p.get('playerSubteamId'):
                 return None
 
             players.append({
                 'id': p['participantId'], 'teamId': p['teamId'],
-                'win': bool(p['win']), 'kills': p['kills'],
+                'win': p['win'], 'kills': p['kills'],
                 'deaths': p['deaths'], 'assists': p['assists'],
                 'damage': p.get('totalDamageDealtToChampions', 0),
                 'damageTaken': p.get('totalDamageTaken', 0),
@@ -211,9 +218,8 @@ def getGameScoreFromSgpGame(game, puuid):
 
             if p.get('puuid') == puuid:
                 myId = p['participantId']
-                remake = bool(p.get('gameEndedInEarlySurrender'))
 
-        return _pickScore(players, myId, remake, opscoreModel.scoreSummary(game))
+        return _pickScore(players, myId, cancelledMatch(game), opscoreModel.scoreSummary(game))
     except (KeyError, TypeError, AttributeError):
         return None
 

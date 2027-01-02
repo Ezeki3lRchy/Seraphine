@@ -499,6 +499,20 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
 - **Filter history by mode** in **Settings → Match history** limits player cards in Game Information to matches in the current queue.
   In Solo/Duo and Flex, the recent games list stays empty if the loaded history contains no game in that queue.
   Other filtered queues fall back to the most recent games across modes.
+- **Score** on a player card or in **Career → Overview** describes recent performance in the displayed sample of matched 5v5 games.
+  Hover over the score to see the number of rated games and the contributions from KDA, wins, damage dealt and taken, healing, CS per minute, gold, kill participation and vision.
+  The [scoring rules](https://github.com/LeagueAkari/LeagueAkari/blob/4a4ff006869a9ca11f806ba7c48c515f6441fad8/src/shared/data-adapter/analysis/player/aggregate/akari.ts) come from League Akari under the [MIT license](app/resource/licenses/LeagueAkari.txt).
+  Recent KDA and win rate are calculated over the rated games, so the score can differ from an average of individual scores.
+  A player can have tags even when the game records lack enough information for a score.
+- **Player tags** show CS per minute, shares of team damage dealt and taken, enemy missing pings, vision and other available stats.
+  Hover over a tag or the extra count to see the evidence.
+  **Last teammate** and **Last opponent** require the same most recent match in both unfiltered histories and known teams.
+  **Met before** indicates a shared match when the last-game relationship is unconfirmed.
+  **Streamer privacy** hides these relationship tags.
+  In **Career**, hover over a match score or the dots beside it for that game's performance and tags.
+  A star marks a match leader, and the tooltip distinguishes a team leader from a match leader.
+  MVP and SVP go to the highest-ranked player on each side of a complete 5v5 result, using the winning and losing sides respectively.
+  Remakes and aborted matches receive neither award.
 - **Match score**: every match row and the match detail page show an OP.GG-style 0–10 score next to the MVP / SVP / rank badge. Ranked games (Solo/Duo, Flex) are scored by a small model fitted to OP.GG's real scores (ported from [lol-friends-ladder](https://github.com/ignaciomigliaro/lol-friends-ladder); about 0.3 average error on its held-out games). It needs each game's result from Riot's match server, one extra request per game. Other modes, and ranked games whose result can't be fetched, use Seraphine's own formula (kill participation, damage, KDA, damage taken, gold, vision).
 - **Insight tags**: each player card on the lobby / champ select / in-game page shows small tags — **Main champion** when the picked champion is the player's top mastery champion (100k+ points) or at least 40% of their recent games (4+ games), and a **win / loss streak** tag from 3 games in a row. Hover a tag to see why it is shown.
 - **Live item value** ranks all players together by the total cost of their held items, highest first, and marks your champion with **You**.

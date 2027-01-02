@@ -189,7 +189,7 @@ def scoreSummary(info, queueId=None, only=None):
     if states is None or any(p.get('gameEndedInEarlySurrender') for p in info['participants']):
         return None
     duration = info.get('gameDuration') or 0
-    if not states or duration <= 0:
+    if not states or type(duration) not in (int, float) or not 0 < duration < math.inf:
         return None
 
     if only is not None and only not in states:
@@ -205,6 +205,9 @@ def scoreSummary(info, queueId=None, only=None):
 def matchesLcuDetail(info, detail):
     """SUMMARY 与 LCU 对局详情的 participantId 是不是同一批人 (逐个比英雄)"""
     try:
+        for field in ('gameId', 'queueId'):
+            if field in info and field in detail and info[field] != detail[field]:
+                return False
         lcu = {p['participantId']: p['championId'] for p in detail['participants']}
         sgp = {p['participantId']: p['championId'] for p in info['participants']}
     except (KeyError, TypeError):
@@ -217,7 +220,7 @@ async def getSummary(gameId):
     return await connector.getRankedSummary(gameId)
 
 
-async def scoresForLcuDetail(detail):
+async def scoresForLcuDetail(detail, *, onSummary=None):
     """
     LCU 对局详情对应的模型评分 {participantId: 分}; 非排位 / SUMMARY 取不到 / 对不上 / 缺字段
     时返回 None (调用方用原公式). 只有排位局才发请求
@@ -226,6 +229,8 @@ async def scoresForLcuDetail(detail):
         return None
 
     summary = await getSummary(detail.get('gameId'))
+    if onSummary is not None and isinstance(summary, dict):
+        onSummary(summary)
     if not summary or not matchesLcuDetail(summary, detail):
         return None
     return scoreSummary(summary, detail.get('queueId'))

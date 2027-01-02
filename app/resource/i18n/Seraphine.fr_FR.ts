@@ -727,6 +727,10 @@ Ils seront utilisés si les champions de votre poste sont indisponibles.</transl
 <context>
     <name>CareerGameRow</name>
     <message>
+        <source>Match score: %1</source>
+        <translation>Note de la partie : %1</translation>
+    </message>
+    <message>
         <source>OP.GG score: %1</source>
         <translation>Score OP.GG : %1</translation>
     </message>
@@ -1926,6 +1930,20 @@ OP.GG n’a pas de données pour les serveurs chinois.</translation>
 <context>
     <name>DetailPlayerRow</name>
     <message>
+        <source>Match score: %1</source>
+        <translation>Note de la partie : %1</translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation>Étiquettes</translation>
+    </message>
+    <message>
+        <source>Match score (0-10): kill participation, damage, KDA, damage taken, gold and vision vs. the other 9 players.
+MVP: best on the winning team, SVP: best on the losing team</source>
+        <translation>La note de la partie (0–10) compare la participation, les dégâts infligés et subis, le KDA, l’or et la vision aux neuf autres joueurs.
+Le MVP a la meilleure note chez les vainqueurs et le SVP chez les perdants.</translation>
+    </message>
+    <message>
         <source>OP.GG score: %1</source>
         <translation>Score OP.GG : %1</translation>
     </message>
@@ -2698,6 +2716,10 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
 </context>
 <context>
     <name>GameRow</name>
+    <message>
+        <source>Match score: %1</source>
+        <translation>Note de la partie : %1</translation>
+    </message>
     <message>
         <source>Solo</source>
         <translation>Solo</translation>
@@ -5384,7 +5406,262 @@ Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et
     </message>
 </context>
 <context>
+    <name>PlayerRating</name>
+    <message>
+        <source>Score %1</source>
+        <translation>Note %1</translation>
+    </message>
+    <message>
+        <source>Performance this match %1</source>
+        <translation>Performance de la partie %1</translation>
+    </message>
+    <message>
+        <source>Matches: %1</source>
+        <translation>Parties : %1</translation>
+    </message>
+    <message>
+        <source>Win rate</source>
+        <translation>Victoires</translation>
+    </message>
+    <message>
+        <source>Damage</source>
+        <translation>Dégâts</translation>
+    </message>
+    <message>
+        <source>Taken</source>
+        <translation>Encaissés</translation>
+    </message>
+    <message>
+        <source>Healing</source>
+        <translation>Soins</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>Or</translation>
+    </message>
+    <message>
+        <source>Participation</source>
+        <translation>Participation</translation>
+    </message>
+    <message>
+        <source>Vision</source>
+        <translation>Vision</translation>
+    </message>
+    <message>
+        <source>CS/m %1</source>
+        <translation>CS/m %1</translation>
+    </message>
+    <message>
+        <source>CS per minute</source>
+        <translation>CS par minute, monstres compris</translation>
+    </message>
+    <message>
+        <source>Dmg %1</source>
+        <translation>Dég. %1</translation>
+    </message>
+    <message>
+        <source>Share of team damage to champions</source>
+        <translation>Part moyenne des dégâts de l’équipe aux champions</translation>
+    </message>
+    <message>
+        <source>Taken %1</source>
+        <translation>Subis %1</translation>
+    </message>
+    <message>
+        <source>Share of team damage taken</source>
+        <translation>Part moyenne des dégâts subis par l’équipe</translation>
+    </message>
+    <message>
+        <source>? %1</source>
+        <translation>? %1</translation>
+    </message>
+    <message>
+        <source>Enemy missing pings per match</source>
+        <translation>Nombre moyen de signaux « Ennemi disparu » par partie</translation>
+    </message>
+    <message>
+        <source>Vision %1</source>
+        <translation>Vision %1</translation>
+    </message>
+    <message>
+        <source>Vision score per match</source>
+        <translation>Score de vision moyen par partie</translation>
+    </message>
+    <message>
+        <source>Exceptional</source>
+        <translation>Exceptionnel</translation>
+    </message>
+    <message>
+        <source>Score of 8 or more over at least 8 matches</source>
+        <translation>Note d’au moins 8 sur 8 parties ou plus</translation>
+    </message>
+    <message>
+        <source>Outstanding</source>
+        <translation>Très en forme</translation>
+    </message>
+    <message>
+        <source>Score of 6.5 or more over at least 5 matches</source>
+        <translation>Note d’au moins 6,5 sur 5 parties ou plus</translation>
+    </message>
+    <message>
+        <source>High WR</source>
+        <translation>Forte réussite</translation>
+    </message>
+    <message>
+        <source>Won at least 85% of 16 or more matches</source>
+        <translation>Au moins 85% de victoires sur 16 parties ou plus</translation>
+    </message>
+    <message>
+        <source>Flash D/F</source>
+        <translation>Saut D/F</translation>
+    </message>
+    <message>
+        <source>Flash on D in %1 matches and on F in %2</source>
+        <translation>Saut éclair sur D dans %1 parties et sur F dans %2</translation>
+    </message>
+    <message>
+        <source>Solo %1</source>
+        <translation>Solo %1</translation>
+    </message>
+    <message>
+        <source>Solo kills per match</source>
+        <translation>Éliminations en solo par partie</translation>
+    </message>
+    <message>
+        <source>Gold %1</source>
+        <translation>Or %1</translation>
+    </message>
+    <message>
+        <source>Share of team gold</source>
+        <translation>Part moyenne de l’or de l’équipe</translation>
+    </message>
+    <message>
+        <source>Dmg/gold %1</source>
+        <translation>Dég./or %1</translation>
+    </message>
+    <message>
+        <source>Champion damage divided by gold earned</source>
+        <translation>Dégâts aux champions divisés par l’or gagné</translation>
+    </message>
+    <message>
+        <source>More kills</source>
+        <translation>Plus de kills</translation>
+    </message>
+    <message>
+        <source>Kill share divided by damage share exceeds 135%</source>
+        <translation>Rapport moyen entre part des kills et part des dégâts supérieur à 135%</translation>
+    </message>
+    <message>
+        <source>More damage</source>
+        <translation>Plus de dégâts</translation>
+    </message>
+    <message>
+        <source>Kill share divided by damage share is below 65%</source>
+        <translation>Rapport moyen entre part des kills et part des dégâts inférieur à 65%</translation>
+    </message>
+    <message>
+        <source>Hard to gank</source>
+        <translation>Difficile à gank</translation>
+    </message>
+    <message>
+        <source>Easy to gank</source>
+        <translation>Facile à gank</translation>
+    </message>
+    <message>
+        <source>Very easy to gank</source>
+        <translation>Très facile à gank</translation>
+    </message>
+    <message>
+        <source>Deaths involving the enemy jungler by 15:00 per match</source>
+        <translation>Morts moyennes avec participation du jungler adverse avant 15 min</translation>
+    </message>
+    <message>
+        <source>Kills</source>
+        <translation>Éliminations</translation>
+    </message>
+    <message>
+        <source>Turret damage</source>
+        <translation>Dégâts aux tours</translation>
+    </message>
+    <message>
+        <source>Ally shields</source>
+        <translation>Boucliers alliés</translation>
+    </message>
+    <message>
+        <source>Dmg/gold</source>
+        <translation>Dég./or</translation>
+    </message>
+    <message>
+        <source>Crowd control</source>
+        <translation>Contrôle</translation>
+    </message>
+    <message>
+        <source>Solo kills</source>
+        <translation>Kills solo</translation>
+    </message>
+    <message>
+        <source>CS lead</source>
+        <translation>Avance en CS</translation>
+    </message>
+    <message>
+        <source>Displacement kills</source>
+        <translation>Kills après déplacement</translation>
+    </message>
+    <message>
+        <source>Tower dives</source>
+        <translation>Sous tour ennemie</translation>
+    </message>
+    <message>
+        <source>Under own turret</source>
+        <translation>Sous tour alliée</translation>
+    </message>
+    <message>
+        <source>Match high</source>
+        <translation>Maximum de la partie</translation>
+    </message>
+    <message>
+        <source>Team high</source>
+        <translation>Maximum de l’équipe</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>%1 of team total</source>
+        <translation>%1 du total de l’équipe</translation>
+    </message>
+</context>
+<context>
     <name>PlayerHeader</name>
+    <message>
+        <source>Last teammate</source>
+        <translation>Dernier allié</translation>
+    </message>
+    <message>
+        <source>Last opponent</source>
+        <translation>Dernier rival</translation>
+    </message>
+    <message>
+        <source>You played on the same team in the most recent match.</source>
+        <translation>Vous étiez alliés lors de votre dernière partie à tous les deux.</translation>
+    </message>
+    <message>
+        <source>You played on opposite teams in the most recent match.</source>
+        <translation>Vous étiez adversaires lors de votre dernière partie à tous les deux.</translation>
+    </message>
+    <message>
+        <source>Met before</source>
+        <translation>Déjà croisé</translation>
+    </message>
+    <message>
+        <source>You have played in a match with this player.</source>
+        <translation>Vous avez déjà participé à une même partie.</translation>
+    </message>
     <message>
         <source>Mastery %1, %2 pts</source>
         <translation>Maîtrise %1, %2 pts</translation>

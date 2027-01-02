@@ -6,6 +6,13 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.72
+- In **Game Information** and **Career**, hover over **Score** to see which stats contributed to a player's recent score and how many matches counted.
+- Player tags show CS per minute, damage dealt and taken, enemy missing pings, vision and more.
+- **Last teammate** and **Last opponent** appear when both players have the same most recent match and their teams are known.
+- Hover over a match score to see that player's performance and achievements in that game.
+- In a completed 5v5, the highest-ranked player on the winning team gets MVP and the highest-ranked player on the losing team gets SVP.
+
 ### v1.4.71
 - Fixed **Jungle routes** showing another champion than the one the jungler is playing. This happened when none of the player's recent games was on that champion, or when those games were all on the other side of the map.
 - When none of the recent games is on that champion, Seraphine now looks through the player's last 100 games for it (outside China). If there is still none, the card says so, such as **No Lee Sin · others: 7 games**.

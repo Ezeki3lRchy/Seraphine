@@ -21,9 +21,11 @@ from app.components.match_detail_widgets import TABLE_MIN_W
 from app.components.match_widgets import (rankEmblemPath, gameTags, itemTooltipHtml, TAG_COLORS,
                                           tierText, rankMiniPixmap, seasonRankTexts, peakTip)
 from app.components.paint import drawCard, drawText, drawRuns, drawRoundedPixmap, drawChampion
-from app.components.scoreboard import durationText
+from app.components.rating_text import matchRatingTip, matchTags, recentTags, scoreLabel, scoreTip
+from app.components.scoreboard import drawTag, durationText
 from app.lol.activity import activityByHour, activityByWeekday, winRate
 from app.lol.connector import connector
+from app.lol.player_rating import recentRating
 from app.lol.tools import summarizeGames
 
 
@@ -197,6 +199,8 @@ class RecentSummaryCard(QFrame):
              ('BOTTOM', 'bot', 'Bot'), ('UTILITY', 'sup', 'Support')]
     ACTIVITY_Y = 132
     FORM_Y = 214
+    RATING_Y = 255
+    RATING_HEIGHT = 58
     CELL = 22
     CELL_GAP = 3
     DAY_PITCH = 38
@@ -210,6 +214,10 @@ class RecentSummaryCard(QFrame):
 
         self.games = []
         self.summary = None
+        self.ratingLabel = ""
+        self.ratingTip = ""
+        self.ratingTags = []
+        self.ratingTips = []
         self.championPixmaps = []
         self.roleIcons = {key: QPixmap(f"app/resource/images/icon-position-{icon}.svg")
                           for key, icon, _ in self.ROLES}
@@ -230,6 +238,13 @@ class RecentSummaryCard(QFrame):
     def updateGames(self, games):
         self.games = [g for g in games or [] if g]
         self.summary = summarizeGames(self.games, limit=3)
+        rating = recentRating(self.games)
+        self.ratingLabel = scoreLabel(rating)
+        self.ratingTip = scoreTip(rating)
+        self.ratingTags = recentTags(rating)
+        self.ratingTips.clear()
+        extra = self.RATING_HEIGHT if self.ratingLabel or self.ratingTags else 0
+        self.setFixedHeight(self.HEIGHT + extra)
         self.championPixmaps = [QPixmap(item['icon']) if item.get('icon') else QPixmap()
                                 for item in self.summary['topChampions']]
         self.hours = activityByHour(self.games)
@@ -276,6 +291,10 @@ class RecentSummaryCard(QFrame):
 
     def event(self, e):
         if e.type() == QEvent.ToolTip:
+            for rect, tip in self.ratingTips:
+                if rect.contains(e.pos()):
+                    RichToolTip.showText(e.globalPos(), tip, self, rect)
+                    return True
             game = self.__tileAt(e.pos())
             if game:
                 name = connector.manager.champs.get(game['championId'], "") \
@@ -449,9 +468,49 @@ class RecentSummaryCard(QFrame):
             self.tileRects.append((rect.toRect(), game))
             tx += self.TILE + self.TILE_GAP
         newest, newestFont = self.tr("Newest first"), textFont(14)
-        if games and tx + 6 + QFontMetrics(newestFont).horizontalAdvance(newest) \
-                <= self.width() - 22:
-            drawText(p, QRectF(tx + 6, y, 120, self.TILE), newest, newestFont, pal['muted'])
+        newestWidth = QFontMetrics(newestFont).horizontalAdvance(newest)
+        if games and tx + 6 + newestWidth <= self.width() - 22:
+            drawText(p, QRectF(tx + 6, y, newestWidth, self.TILE), newest, newestFont, pal['muted'])
+
+        if self.ratingLabel or self.ratingTags:
+            self.__paintRatings(p, pal)
+
+    def __paintRatings(self, p, pal):
+        left, right, y = 22, self.width() - 22, self.RATING_Y
+        gap, height = 6, 22
+        p.setPen(QPen(pal['hairline'], 1))
+        p.drawLine(left, y - 7, right, y - 7)
+        self.ratingTips = []
+        x = left
+        if self.ratingLabel:
+            font = textFont(16, True)
+            width = QFontMetrics(font).horizontalAdvance(self.ratingLabel) + 20
+            rect = QRect(x, y, width, height)
+            p.setPen(Qt.NoPen)
+            p.setBrush(tint(pal['gold'], 42))
+            p.drawRoundedRect(rect, 6, 6)
+            drawText(p, QRectF(rect), self.ratingLabel, font, pal['ink'], Qt.AlignCenter)
+            self.ratingTips.append((rect, self.ratingTip))
+            x += width + gap
+        font = textFont(14)
+        metrics = QFontMetrics(font)
+        overflowRoom = metrics.horizontalAdvance(f"+{len(self.ratingTags)}") + 18 + gap
+        for index, (label, tip) in enumerate(self.ratingTags):
+            width = metrics.horizontalAdvance(label) + 18
+            if x + width > right and y == self.RATING_Y:
+                x, y = left, y + height + 4
+            if y != self.RATING_Y and x + width > right - overflowRoom:
+                hidden = self.ratingTags[index:]
+                count = f"+{len(hidden)}"
+                rect = QRect(right - overflowRoom + gap, y, overflowRoom - gap, height)
+                drawTag(p, QRectF(rect), count, TAG_COLORS['rank'], font, pal)
+                tip = "\n".join(detail or name for name, detail in hidden)
+                self.ratingTips.append((rect, tip))
+                break
+            rect = QRect(x, y, width, height)
+            drawTag(p, QRectF(rect), label, TAG_COLORS['rank'], font, pal)
+            self.ratingTips.append((rect, tip or label))
+            x += width + gap
 
     def __paintActivity(self, p, pal, y, winC, loseC):
         """
@@ -623,6 +682,7 @@ class CareerGameRow(ColorAnimationFrame):
         self.laningRect = QRect()
         self.avgRankRect = QRect()
         self.infoRect = QRect()
+        self.ratingTagTips = []
 
         self._cache = None
         self._cacheKey = None
@@ -648,6 +708,16 @@ class CareerGameRow(ColorAnimationFrame):
         """
         game = self.game
         self.tags = gameTags(game)
+        fromOpgg = game.get('source') == 'opgg'
+        rating = game.get('rating') if not game.get('remake') and not fromOpgg else None
+        multi, other = [], []
+        for tag in (rating or {}).get('tags', ()):
+            target = multi if tag['kind'] in ('double', 'triple', 'quadra', 'penta') else other
+            target.append(tag)
+        self.ratingTags = [(label, tip, TAG_COLORS[color])
+                           for group, color in ((multi, 'multiKill'), (other, 'rank'))
+                           for label, tip in matchTags({'tags': group})]
+        self.ratingTagTips.clear()
 
         teams = {}
         for player in game.get('participants') or []:
@@ -662,7 +732,6 @@ class CareerGameRow(ColorAnimationFrame):
         # OP Score (0 ~ 10, app/lol/tools.py opScore); 重开 / 评分没取到时为 None, 不画
         self.opScore = None if game.get('remake') else game.get('opScore')
         # a row from OP.GG carries OP.GG's own score and no vision score
-        fromOpgg = game.get('source') == 'opgg'
         scoreTips = []
         if game.get('scoreRank'):
             score = "" if self.opScore is None else f"{self.opScore:.1f}  "
@@ -670,12 +739,15 @@ class CareerGameRow(ColorAnimationFrame):
             if fromOpgg:
                 scoreTips.append(self.tr("OP.GG score: %1").replace("%1", ranked))
             else:
-                scoreTips.append(self.tr("Seraphine score: %1").replace("%1", ranked))
+                scoreTips.append(self.tr("Match score: %1").replace("%1", ranked))
                 scoreTips.append(self.tr(
                     "0-10 rating of kill participation, damage, KDA, damage taken, gold and "
                     "vision vs. everyone in the game; an average game is about 5.5."))
             scoreTips.append(self.tr(
                 "MVP: best score on the winning team, SVP: best on the losing team"))
+        ratingTip = matchRatingTip(rating)
+        if ratingTip:
+            scoreTips.append(ratingTip)
         self.scoreTip = "\n".join(scoreTips)
         statsTips = [self.tr("Damage: %1").replace("%1", f"{game.get('damage', 0):,}")]
         if not fromOpgg:
@@ -774,6 +846,10 @@ class CareerGameRow(ColorAnimationFrame):
             if self.scoreTip and self.scoreRect.contains(pos):
                 RichToolTip.showText(e.globalPos(), self.scoreTip, self, self.scoreRect)
                 return True
+            for rect, tip in self.ratingTagTips:
+                if rect.contains(pos):
+                    RichToolTip.showText(e.globalPos(), tip, self, rect)
+                    return True
             if self.infoRect.contains(pos):
                 tip = self.game.get('time', '')
                 if self.modeText != (self.game.get('name') or ''):
@@ -1014,8 +1090,12 @@ class CareerGameRow(ColorAnimationFrame):
         tagLimit = statsX - 10
         pillFont = textFont(14, True)
         metrics = QFontMetrics(pillFont)
-        tags = sorted(self.tags, key=lambda t: t[1] == TAG_COLORS['multiKill'])
+        isMulti = TAG_COLORS['multiKill']
+        tags = sorted(self.tags, key=lambda t: t[1] == isMulti)
+        if any(color == isMulti for _, _, color in self.ratingTags):
+            tags = [(label, color) for label, color in tags if color != isMulti]
         self.scoreRect = QRect()
+        self.ratingTagTips = []
         if self.opScore is not None:
             scoreFont = numberFont(20, 700)
             scoreText = f"{self.opScore:.1f}"
@@ -1028,18 +1108,26 @@ class CareerGameRow(ColorAnimationFrame):
             rect = QRectF(tagX, tagY, metrics.horizontalAdvance(string) + 18, 22)
             if rect.right() > tagLimit:
                 break
-            if i == 0 and tagColor != TAG_COLORS['multiKill'] and not self.scoreRect.isNull():
+            if i == 0 and tagColor != TAG_COLORS['multiKill']:
                 self.scoreRect = self.scoreRect.united(rect.toRect())
-            quiet = tagColor == TAG_COLORS['rank']
-            p.setPen(Qt.NoPen)
-            # 名次标签低调 (发丝线底 + 墨色字), MVP 用海克斯金
-            fill = pal['hairline'] if quiet else (
-                pal['gold'] if string == "MVP" else QColor(tagColor))
-            p.setBrush(fill)
-            p.drawRoundedRect(rect, 11, 11)
-            drawText(p, rect, string, pillFont, ink if quiet else QColor(255, 255, 255),
-                     Qt.AlignCenter)
+            drawTag(p, rect, string, tagColor, pillFont, pal)
             tagX += rect.width() + 6
+        more = False
+        overflowRoom = 22
+        for i, (label, tip, color) in enumerate(self.ratingTags):
+            rect = QRectF(tagX, tagY, metrics.horizontalAdvance(label) + 18, 22)
+            needsOverflow = more or i < len(self.ratingTags) - 1
+            spare = overflowRoom if needsOverflow and color != isMulti else 0
+            if rect.right() > tagLimit - spare:
+                more = True
+                continue
+            drawTag(p, rect, label, color, pillFont, pal)
+            self.ratingTagTips.append((rect.toRect(), tip or label))
+            tagX += rect.width() + 6
+        if more and tagX + overflowRoom <= tagLimit:
+            rect = QRectF(tagX, tagY, overflowRoom, 22)
+            drawTag(p, rect, "…", TAG_COLORS['rank'], pillFont, pal)
+            self.ratingTagTips.append((rect.toRect(), self.scoreTip))
 
         p.end()
 

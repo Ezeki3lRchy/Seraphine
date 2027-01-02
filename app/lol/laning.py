@@ -18,25 +18,124 @@
 LCU 对局详情里的 timeline.lane / role 不可靠 (常见整队 NONE / SUPPORT 或两个 JUNGLE), 不用.
 """
 import asyncio
+from dataclasses import dataclass
+from weakref import ref
 
 from ..common.logger import logger
 from .connector import connector
+from .jungle import MINUTE_MS, MINUTE_TOLERANCE_MS, SMITE_SPELL_ID, isAnalyzableGame
+from .premade import isArena
 
 TAG = "laning"
 
 LANING_MINUTE = 14
 MIN_DURATION_SECS = 15 * 60
+EARLY_DEATH_LIMIT_MS = MIN_DURATION_SECS * 1000
 ORDERED_QUEUES = (400, 420, 440)
 POSITIONS = ('TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY')
 
 WEIGHTS = {'gold': 0.5, 'xp': 0.3, 'cs': 0.2}
 SUPPORT_WEIGHTS = {'gold': 0.6, 'xp': 0.4}
 
-# gameId -> {participantId: {'gold', 'xp', 'cs'}} (第 14 分钟帧); 失败不缓存
 _snapshots = {}
+_snapshotSession = None
 # gameId -> {puuid: teamPosition} (Riot 对局服务器的对局结果)
 _positions = {}
 _semaphore = None
+
+
+@dataclass(frozen=True)
+class _LaneTimeline:
+    snapshot: dict[int, dict[str, int]] | None
+    earlyKills: tuple[tuple[int, frozenset[int]], ...] | None
+
+
+def _earlyKillCredits(timeline):
+    """Keep each early kill's victim and credits when the full 15-minute window is present."""
+    if not timeline or not isinstance(timeline.get('frames'), list):
+        return None
+    credits = []
+    last = None
+    for frame in timeline['frames']:
+        if not isinstance(frame, dict):
+            return None
+        time = frame.get('timestamp')
+        if type(time) is not int or time < 0:
+            return None
+        if last is None:
+            if time > MINUTE_TOLERANCE_MS:
+                return None
+        elif not 0 < time - last <= MINUTE_MS + 2 * MINUTE_TOLERANCE_MS:
+            return None
+        events = frame.get('events')
+        if not isinstance(events, list):
+            return None
+        for event in events:
+            if not isinstance(event, dict) or not isinstance(event.get('type'), str):
+                return None
+            if event['type'] != 'CHAMPION_KILL':
+                continue
+            stamp = event.get('timestamp')
+            if type(stamp) is not int or stamp < 0:
+                return None
+            if stamp > EARLY_DEATH_LIMIT_MS:
+                continue
+            victim, killer = event.get('victimId'), event.get('killerId')
+            assists = event.get('assistingParticipantIds', [])
+            if (type(victim) is not int or not 1 <= victim <= 10 or type(killer) is not int
+                    or not 0 <= killer <= 10
+                    or not isinstance(assists, list)
+                    or any(type(seat) is not int or not 1 <= seat <= 10 for seat in assists)):
+                return None
+            credits.append((victim, frozenset((killer, *assists))))
+        if time >= EARLY_DEATH_LIMIT_MS:
+            return tuple(credits)
+        last = time
+    return None
+
+
+def _earlyDeaths(game, puuid, positions, credits):
+    """Count deaths with enemy jungler participation from the existing lane timeline."""
+    queue = game.get('queueId')
+    result = game.get('endOfGameResult')
+    if (credits is None or game.get('mapId') != 11 or game.get('gameMode') != 'CLASSIC'
+            or type(queue) is not int or queue <= 0 or isArena(game)
+            or (result is not None and not isinstance(result, str))
+            or not isAnalyzableGame(game.get('gameType'), queue, result, game.get('remake'))):
+        return None
+    players = game['participants']
+    if len(players) != 10 or len({p.get('participantId') for p in players}) != 10:
+        return None
+    own = [p for p in players if p.get('puuid') == puuid]
+    if len(own) != 1:
+        return None
+    me = own[0]
+    enemies = [p for p in players if p.get('teamId') != me.get('teamId')]
+    if me.get('teamId') not in (100, 200) or len(enemies) != 5 or any(
+            p.get('teamId') not in (100, 200) for p in enemies):
+        return None
+
+    def position(player):
+        return (positions or {}).get(player.get('puuid')) or player.get('teamPosition')
+
+    def spells(player):
+        values = player.get('spellIds')
+        if isinstance(values, (list, tuple)) and len(values) == 2:
+            return tuple(values) if all(type(spell) is int and spell > 0 for spell in values) else ()
+        return ()
+
+    myPosition = position(me) or game.get('junglePosition')
+    mySpells = spells(me)
+    if (myPosition == 'JUNGLE' or SMITE_SPELL_ID in mySpells
+            or (myPosition not in POSITIONS and not mySpells)):
+        return None
+    junglers = {p['participantId'] for p in enemies if position(p) == 'JUNGLE'}
+    if not junglers and all(spells(p) for p in enemies):
+        junglers = {p['participantId'] for p in enemies if SMITE_SPELL_ID in spells(p)}
+    if junglers:
+        seat = me['participantId']
+        return sum(victim == seat and bool(assisted & junglers) for victim, assisted in credits)
+    return None
 
 
 def laningScore(mine, theirs, position=None):
@@ -134,40 +233,61 @@ async def _limited(coro):
         return await coro
 
 
-async def _getPositions(gameId):
+async def _getPositions(gameId, session):
     if gameId not in _positions:
         summary = await _limited(connector.getGameSummaryViaSgpQuietly(gameId))
-        if not summary or summary.get('mapId') not in (11, None):
+        if connector.lcuSess is not session or not summary or summary.get('mapId') not in (11, None):
             return None
         _positions[gameId] = {p.get('puuid'): p.get('teamPosition') or ''
                               for p in summary.get('participants') or [] if p.get('puuid')}
     return _positions[gameId]
 
 
-async def _getSnapshot(gameId):
+def _setCacheSession(session):
+    global _snapshotSession
+    current = ref(session) if session is not None else None
+    if (current is None and _snapshotSession is None) or (
+            current is not None and _snapshotSession is not None and _snapshotSession() is session):
+        return
+    _snapshots.clear()
+    _positions.clear()
+    _snapshotSession = current
+
+
+async def _getTimelineSummary(gameId, session):
     if gameId not in _snapshots:
         timeline = await _limited(connector.getGameTimelineQuietly(gameId))
-        snapshot = laningSnapshot(timeline)
-        if not snapshot:
+        if connector.lcuSess is not session:
             return None
-        _snapshots[gameId] = snapshot
+        summary = _LaneTimeline(laningSnapshot(timeline), _earlyKillCredits(timeline))
+        if not summary.snapshot and summary.earlyKills is None:
+            return None
+        _snapshots[gameId] = summary
     return _snapshots[gameId]
 
 
 async def getLaningScore(game, puuid):
-    """一局的对线得分 {'mine', 'theirs', 'position'}, 不适用或请求失败返回 None (结果按 gameId 缓存)"""
+    """Return one game's lane score and attach early-death evidence when available."""
     if not isLaningCandidate(game):
         return None
 
+    session = connector.lcuSess
+    _setCacheSession(session)
     gameId = game['gameId']
     positions = None
     if game.get('queueId') not in ORDERED_QUEUES:
-        positions = await _getPositions(gameId)
+        positions = await _getPositions(gameId, session)
     lane = laneOpponent(game, puuid, positions)
     if not lane:
         return None
 
-    snapshot = await _getSnapshot(gameId)
+    timeline = await _getTimelineSummary(gameId, session)
+    if timeline is None:
+        return None
+    deaths = _earlyDeaths(game, puuid, positions, timeline.earlyKills)
+    if deaths is not None:
+        game['earlyDeathsWithEnemyJunglerInvolved'] = deaths
+    snapshot = timeline.snapshot
     myId, oppId, position = lane
     if not snapshot or myId not in snapshot or oppId not in snapshot:
         return None

@@ -727,6 +727,10 @@ If champions set by lane are not available, default settings will be used.</sour
 <context>
     <name>CareerGameRow</name>
     <message>
+        <source>Match score: %1</source>
+        <translation>試合スコア：%1</translation>
+    </message>
+    <message>
         <source>OP.GG score: %1</source>
         <translation>OP.GGスコア：%1</translation>
     </message>
@@ -1926,6 +1930,20 @@ OP.GGには中国サーバーのデータがありません。</translation>
 <context>
     <name>DetailPlayerRow</name>
     <message>
+        <source>Match score: %1</source>
+        <translation>試合スコア：%1</translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation>タグ</translation>
+    </message>
+    <message>
+        <source>Match score (0-10): kill participation, damage, KDA, damage taken, gold and vision vs. the other 9 players.
+MVP: best on the winning team, SVP: best on the losing team</source>
+        <translation>試合スコア（0～10）はキル関与率、ダメージ、KDA、被ダメージ、ゴールド、視界を他の9人と比較します。
+勝利チームの最高点がMVP、敗北チームの最高点がSVPです。</translation>
+    </message>
+    <message>
         <source>OP.GG score: %1</source>
         <translation>OP.GGスコア：%1</translation>
     </message>
@@ -2698,6 +2716,10 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
 </context>
 <context>
     <name>GameRow</name>
+    <message>
+        <source>Match score: %1</source>
+        <translation>試合スコア：%1</translation>
+    </message>
     <message>
         <source>Solo</source>
         <translation>ソロ</translation>
@@ -5384,7 +5406,262 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     </message>
 </context>
 <context>
+    <name>PlayerRating</name>
+    <message>
+        <source>Score %1</source>
+        <translation>スコア %1</translation>
+    </message>
+    <message>
+        <source>Performance this match %1</source>
+        <translation>この試合の活躍度 %1</translation>
+    </message>
+    <message>
+        <source>Matches: %1</source>
+        <translation>対象 %1 試合</translation>
+    </message>
+    <message>
+        <source>Win rate</source>
+        <translation>勝率</translation>
+    </message>
+    <message>
+        <source>Damage</source>
+        <translation>ダメージ</translation>
+    </message>
+    <message>
+        <source>Taken</source>
+        <translation>被ダメージ</translation>
+    </message>
+    <message>
+        <source>Healing</source>
+        <translation>回復</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>ゴールド</translation>
+    </message>
+    <message>
+        <source>Participation</source>
+        <translation>キル関与</translation>
+    </message>
+    <message>
+        <source>Vision</source>
+        <translation>視界</translation>
+    </message>
+    <message>
+        <source>CS/m %1</source>
+        <translation>CS/分 %1</translation>
+    </message>
+    <message>
+        <source>CS per minute</source>
+        <translation>1分あたりの平均CS（中立モンスターを含む）</translation>
+    </message>
+    <message>
+        <source>Dmg %1</source>
+        <translation>与ダメ %1</translation>
+    </message>
+    <message>
+        <source>Share of team damage to champions</source>
+        <translation>対チャンピオンダメージのチーム内平均割合</translation>
+    </message>
+    <message>
+        <source>Taken %1</source>
+        <translation>被ダメ %1</translation>
+    </message>
+    <message>
+        <source>Share of team damage taken</source>
+        <translation>チームの被ダメージに占める平均割合</translation>
+    </message>
+    <message>
+        <source>? %1</source>
+        <translation>？ %1</translation>
+    </message>
+    <message>
+        <source>Enemy missing pings per match</source>
+        <translation>敵を見失ったことを知らせるピンの試合平均回数</translation>
+    </message>
+    <message>
+        <source>Vision %1</source>
+        <translation>視界 %1</translation>
+    </message>
+    <message>
+        <source>Vision score per match</source>
+        <translation>試合平均視界スコア</translation>
+    </message>
+    <message>
+        <source>Exceptional</source>
+        <translation>圧倒的</translation>
+    </message>
+    <message>
+        <source>Score of 8 or more over at least 8 matches</source>
+        <translation>8試合以上でスコア8以上</translation>
+    </message>
+    <message>
+        <source>Outstanding</source>
+        <translation>好調</translation>
+    </message>
+    <message>
+        <source>Score of 6.5 or more over at least 5 matches</source>
+        <translation>5試合以上でスコア6.5以上</translation>
+    </message>
+    <message>
+        <source>High WR</source>
+        <translation>高勝率</translation>
+    </message>
+    <message>
+        <source>Won at least 85% of 16 or more matches</source>
+        <translation>16試合以上で勝率85%以上</translation>
+    </message>
+    <message>
+        <source>Flash D/F</source>
+        <translation>フラッシュ D/F</translation>
+    </message>
+    <message>
+        <source>Flash on D in %1 matches and on F in %2</source>
+        <translation>フラッシュはDが%1試合、Fが%2試合</translation>
+    </message>
+    <message>
+        <source>Solo %1</source>
+        <translation>ソロキル %1</translation>
+    </message>
+    <message>
+        <source>Solo kills per match</source>
+        <translation>試合平均ソロキル数</translation>
+    </message>
+    <message>
+        <source>Gold %1</source>
+        <translation>ゴールド %1</translation>
+    </message>
+    <message>
+        <source>Share of team gold</source>
+        <translation>チームの獲得ゴールドに占める平均割合</translation>
+    </message>
+    <message>
+        <source>Dmg/gold %1</source>
+        <translation>ダメージ効率 %1</translation>
+    </message>
+    <message>
+        <source>Champion damage divided by gold earned</source>
+        <translation>対チャンピオンダメージを獲得ゴールドで割った値</translation>
+    </message>
+    <message>
+        <source>More kills</source>
+        <translation>キル比高め</translation>
+    </message>
+    <message>
+        <source>Kill share divided by damage share exceeds 135%</source>
+        <translation>キル割合をダメージ割合で割った値の平均が135%超</translation>
+    </message>
+    <message>
+        <source>More damage</source>
+        <translation>ダメージ比高め</translation>
+    </message>
+    <message>
+        <source>Kill share divided by damage share is below 65%</source>
+        <translation>キル割合をダメージ割合で割った値の平均が65%未満</translation>
+    </message>
+    <message>
+        <source>Hard to gank</source>
+        <translation>ガンクされにくい</translation>
+    </message>
+    <message>
+        <source>Easy to gank</source>
+        <translation>ガンクされやすい</translation>
+    </message>
+    <message>
+        <source>Very easy to gank</source>
+        <translation>ガンクに弱い</translation>
+    </message>
+    <message>
+        <source>Deaths involving the enemy jungler by 15:00 per match</source>
+        <translation>15分までに敵ジャングラーが関与した試合平均デス数</translation>
+    </message>
+    <message>
+        <source>Kills</source>
+        <translation>キル</translation>
+    </message>
+    <message>
+        <source>Turret damage</source>
+        <translation>タワーへのダメージ</translation>
+    </message>
+    <message>
+        <source>Ally shields</source>
+        <translation>味方へのシールド</translation>
+    </message>
+    <message>
+        <source>Dmg/gold</source>
+        <translation>ダメージ効率</translation>
+    </message>
+    <message>
+        <source>Crowd control</source>
+        <translation>行動妨害</translation>
+    </message>
+    <message>
+        <source>Solo kills</source>
+        <translation>ソロキル</translation>
+    </message>
+    <message>
+        <source>CS lead</source>
+        <translation>最大CS差</translation>
+    </message>
+    <message>
+        <source>Displacement kills</source>
+        <translation>引き寄せキル</translation>
+    </message>
+    <message>
+        <source>Tower dives</source>
+        <translation>タワーダイブ</translation>
+    </message>
+    <message>
+        <source>Under own turret</source>
+        <translation>自陣タワー下</translation>
+    </message>
+    <message>
+        <source>Match high</source>
+        <translation>両チーム最多</translation>
+    </message>
+    <message>
+        <source>Team high</source>
+        <translation>チーム最多</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1秒</translation>
+    </message>
+    <message>
+        <source>%1 of team total</source>
+        <translation>チーム全体の%1</translation>
+    </message>
+</context>
+<context>
     <name>PlayerHeader</name>
+    <message>
+        <source>Last teammate</source>
+        <translation>前の味方</translation>
+    </message>
+    <message>
+        <source>Last opponent</source>
+        <translation>前の対戦相手</translation>
+    </message>
+    <message>
+        <source>You played on the same team in the most recent match.</source>
+        <translation>両者の直前の試合で味方でした。</translation>
+    </message>
+    <message>
+        <source>You played on opposite teams in the most recent match.</source>
+        <translation>両者の直前の試合で対戦しました。</translation>
+    </message>
+    <message>
+        <source>Met before</source>
+        <translation>対戦履歴あり</translation>
+    </message>
+    <message>
+        <source>You have played in a match with this player.</source>
+        <translation>このプレイヤーと同じ試合に参加したことがあります。</translation>
+    </message>
     <message>
         <source>Mastery %1, %2 pts</source>
         <translation>マスタリー%1、%2ポイント</translation>

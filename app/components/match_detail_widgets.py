@@ -20,6 +20,7 @@ from app.components.design_tokens import (numberFont, textFont, resultColor, tin
 from app.components.match_widgets import (itemTooltipHtml, rankMiniPixmap, ordinal, TAG_COLORS,
                                           shortRankText, tierText)
 from app.components.paint import drawText, drawRuns, drawRoundedPixmap, drawChampion
+from app.components.rating_text import matchRatingTip
 from app.components.scoreboard import (cachedContent, runsWidth, drawItemSlot, drawTag,
                                        drawResultCard, stripeColor)
 
@@ -120,6 +121,8 @@ class DetailPlayerRow(QWidget):
         self.maxDealt = max(maxDealt, 1)
         self.maxTaken = max(maxTaken, 1)
         self.minutes = durationSecs / 60 if durationSecs else 0
+        rating = summoner.get('rating') if summoner.get('source') != 'opgg' and not summoner.get('remake') else None
+        self.ratingTip = matchRatingTip(rating)
 
         def pix(path):
             return QPixmap(path) if path else QPixmap()
@@ -167,20 +170,23 @@ class DetailPlayerRow(QWidget):
                     tip += f", {self.s['lp']} LP"
                 RichToolTip.showText(e.globalPos(), tip, self, self.rankRect)
                 return True
-            if self.scoreRect.contains(pos) and self.s.get('scoreRank'):
-                score = "" if self.s.get('opScore') is None else f"{self.s['opScore']:.1f}  "
-                if self.s.get('source') == 'opgg':
-                    # a player of an OP.GG game carries OP.GG's own score
-                    RichToolTip.showText(e.globalPos(), self.tr("OP.GG score: %1").replace(
-                        "%1", score + f"(#{self.s['scoreRank']})"), self, self.scoreRect)
-                    return True
-                head = self.tr("Seraphine score: %1").replace(
-                    "%1", score + f"(#{self.s['scoreRank']})")
-                RichToolTip.showText(e.globalPos(), head + "\n" + self.tr(
-                    "Seraphine score (0-10): kill participation, damage, KDA, damage taken, "
-                    "gold and vision vs. the other 9 players.\n"
-                    "MVP: best on the winning team, SVP: best on the losing team"),
-                    self, self.scoreRect)
+            if self.scoreRect.contains(pos):
+                tips = []
+                if self.s.get('scoreRank'):
+                    value = self.s.get('opScore')
+                    score = "" if value is None else f"{value:.1f}  "
+                    rank = score + f"(#{self.s['scoreRank']})"
+                    if self.s.get('source') == 'opgg':
+                        tips.append(self.tr("OP.GG score: %1").replace("%1", rank))
+                    else:
+                        tips.append(self.tr("Match score: %1").replace("%1", rank))
+                        tips.append(self.tr(
+                            "Match score (0-10): kill participation, damage, KDA, damage taken, "
+                            "gold and vision vs. the other 9 players.\n"
+                            "MVP: best on the winning team, SVP: best on the losing team"))
+                if self.ratingTip:
+                    tips.append(self.ratingTip)
+                RichToolTip.showText(e.globalPos(), "\n".join(tips), self, self.scoreRect)
                 return True
             RichToolTip.hideText()
             e.ignore()
@@ -283,14 +289,27 @@ class DetailPlayerRow(QWidget):
         if s.get('scoreRank'):
             # OP Score (0 ~ 10, 按分数着色); 重开局没有分数, 只画名次
             if s.get('opScore') is not None:
-                drawText(p, line(top, cx, cw), f"{s['opScore']:.1f}", numberFont(15, 700),
+                text = f"{s['opScore']:.1f}"
+                font = numberFont(15, 700)
+                room = cw - 15
+                showMore = self.ratingTip and QFontMetrics(font).horizontalAdvance(text) <= room - 4
+                drawText(p, line(top, cx, room if showMore else cw), text, font,
                          opScoreColor(s['opScore']), Qt.AlignCenter)
+                if showMore:
+                    drawText(p, line(top, cx + room, 13), "…", textFont(14), muted, Qt.AlignCenter)
             badge = s.get('badge')
             tag = badge or ordinal(s['scoreRank'])
             tagFont = textFont(14, True)
             tagW = QFontMetrics(tagFont).horizontalAdvance(tag) + 14
             drawTag(p, QRectF(cx + (cw - tagW) / 2, h / 2 + 1, tagW, 18), tag,
                     TAG_COLORS[badge] if badge else TAG_COLORS['rank'], tagFont, pal)
+            self.scoreRect = QRect(int(cx), 0, int(cw), h)
+        elif self.ratingTip:
+            label = self.tr("Tags")
+            font = textFont(14)
+            show = QFontMetrics(font).elidedText(label, Qt.ElideRight, int(cw - 4))
+            rect = QRectF(cx + 2, (h - 20) / 2, cw - 4, 20)
+            drawTag(p, rect, show, TAG_COLORS['rank'], font, pal)
             self.scoreRect = QRect(int(cx), 0, int(cw), h)
         else:
             self.scoreRect = QRect()

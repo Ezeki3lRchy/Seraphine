@@ -73,6 +73,35 @@ class ScoreGameParticipantsTest(unittest.TestCase):
     def test_empty(self):
         self.assertEqual(tools.scoreGameParticipants([]), {})
 
+    def test_partial_or_inconsistent_teams_do_not_get_mvp_or_svp(self):
+        inconsistent = tenPlayers()
+        inconsistent[0]['win'] = False
+        repeated = tenPlayers()
+        repeated[1]['id'] = repeated[0]['id']
+        balanced = tenPlayers()[1:5] + tenPlayers()[6:]
+        for players in (tenPlayers()[:-1], balanced, [tenPlayers()[0], tenPlayers()[7]], inconsistent, repeated):
+            with self.subTest(ids=[p['id'] for p in players]):
+                self.assertFalse(any(r['badge'] for r in tools.scoreGameParticipants(players).values()))
+
+    def test_remake_or_abort_never_awards_either_team(self):
+        detail = lcuDetail(tenPlayers(), remakePid=1)
+        self.assertIsNone(tools.getGameScoreFromLcuDetail(detail, 'puuid-3')['badge'])
+        game = sgpGame(tenPlayers())
+        game['endOfGameResult'] = 'Abort_Unexpected'
+        self.assertIsNone(tools.getGameScoreFromSgpGame(game, 'puuid-8')['badge'])
+
+    def test_unknown_outcome_or_team_is_not_a_loss(self):
+        for field, value in (('win', None), ('win', ''), ('teamId', None), ('teamId', 0)):
+            with self.subTest(field=field, value=value):
+                players = tenPlayers()
+                for player in players[5:]:
+                    player[field] = value
+                scores = tools.scoreGameParticipants(players)
+                self.assertEqual(scores[3]['scoreRank'], 1)
+                self.assertFalse(any(r['badge'] for r in scores.values()))
+                self.assertIsNone(tools.getGameScoreFromLcuDetail(lcuDetail(players), 'puuid-3')['badge'])
+                self.assertIsNone(tools.getGameScoreFromSgpGame(sgpGame(players), 'puuid-8')['badge'])
+
 
 def lcuDetail(players, queueId=420, remakePid=None, subteam=False):
     return {

@@ -727,6 +727,10 @@ If champions set by lane are not available, default settings will be used.</sour
 <context>
     <name>CareerGameRow</name>
     <message>
+        <source>Match score: %1</source>
+        <translation>게임 점수: %1</translation>
+    </message>
+    <message>
         <source>OP.GG score: %1</source>
         <translation>OP.GG 평점: %1</translation>
     </message>
@@ -1926,6 +1930,20 @@ OP.GG에는 중국 서버의 데이터가 없습니다.</translation>
 <context>
     <name>DetailPlayerRow</name>
     <message>
+        <source>Match score: %1</source>
+        <translation>게임 점수: %1</translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation>태그</translation>
+    </message>
+    <message>
+        <source>Match score (0-10): kill participation, damage, KDA, damage taken, gold and vision vs. the other 9 players.
+MVP: best on the winning team, SVP: best on the losing team</source>
+        <translation>게임 점수(0~10)는 킬 관여율, 피해량, KDA, 받은 피해량, 골드, 시야를 다른 9명과 비교합니다.
+승리 팀 최고 점수는 MVP, 패배 팀 최고 점수는 SVP입니다.</translation>
+    </message>
+    <message>
         <source>OP.GG score: %1</source>
         <translation>OP.GG 평점: %1</translation>
     </message>
@@ -2698,6 +2716,10 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
 </context>
 <context>
     <name>GameRow</name>
+    <message>
+        <source>Match score: %1</source>
+        <translation>게임 점수: %1</translation>
+    </message>
     <message>
         <source>Solo</source>
         <translation>솔로</translation>
@@ -5384,7 +5406,262 @@ You start every timer yourself; nothing is detected. Times are approximate: they
     </message>
 </context>
 <context>
+    <name>PlayerRating</name>
+    <message>
+        <source>Score %1</source>
+        <translation>평점 %1</translation>
+    </message>
+    <message>
+        <source>Performance this match %1</source>
+        <translation>이번 게임 활약도 %1</translation>
+    </message>
+    <message>
+        <source>Matches: %1</source>
+        <translation>표본 %1게임</translation>
+    </message>
+    <message>
+        <source>Win rate</source>
+        <translation>승률</translation>
+    </message>
+    <message>
+        <source>Damage</source>
+        <translation>피해량</translation>
+    </message>
+    <message>
+        <source>Taken</source>
+        <translation>받은 피해</translation>
+    </message>
+    <message>
+        <source>Healing</source>
+        <translation>회복량</translation>
+    </message>
+    <message>
+        <source>CS</source>
+        <translation>CS</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>골드</translation>
+    </message>
+    <message>
+        <source>Participation</source>
+        <translation>킬 관여</translation>
+    </message>
+    <message>
+        <source>Vision</source>
+        <translation>시야</translation>
+    </message>
+    <message>
+        <source>CS/m %1</source>
+        <translation>분당 CS %1</translation>
+    </message>
+    <message>
+        <source>CS per minute</source>
+        <translation>분당 평균 CS (정글 몬스터 포함)</translation>
+    </message>
+    <message>
+        <source>Dmg %1</source>
+        <translation>피해 %1</translation>
+    </message>
+    <message>
+        <source>Share of team damage to champions</source>
+        <translation>팀 내 챔피언 대상 피해량의 평균 비율</translation>
+    </message>
+    <message>
+        <source>Taken %1</source>
+        <translation>받은 %1</translation>
+    </message>
+    <message>
+        <source>Share of team damage taken</source>
+        <translation>팀 내 받은 피해량의 평균 비율</translation>
+    </message>
+    <message>
+        <source>? %1</source>
+        <translation>미아 %1</translation>
+    </message>
+    <message>
+        <source>Enemy missing pings per match</source>
+        <translation>게임당 적 사라짐 신호 횟수</translation>
+    </message>
+    <message>
+        <source>Vision %1</source>
+        <translation>시야 %1</translation>
+    </message>
+    <message>
+        <source>Vision score per match</source>
+        <translation>게임당 평균 시야 점수</translation>
+    </message>
+    <message>
+        <source>Exceptional</source>
+        <translation>압도적</translation>
+    </message>
+    <message>
+        <source>Score of 8 or more over at least 8 matches</source>
+        <translation>8게임 이상에서 평점 8 이상</translation>
+    </message>
+    <message>
+        <source>Outstanding</source>
+        <translation>우수</translation>
+    </message>
+    <message>
+        <source>Score of 6.5 or more over at least 5 matches</source>
+        <translation>5게임 이상에서 평점 6.5 이상</translation>
+    </message>
+    <message>
+        <source>High WR</source>
+        <translation>높은 승률</translation>
+    </message>
+    <message>
+        <source>Won at least 85% of 16 or more matches</source>
+        <translation>16게임 이상에서 승률 85% 이상</translation>
+    </message>
+    <message>
+        <source>Flash D/F</source>
+        <translation>점멸 D/F</translation>
+    </message>
+    <message>
+        <source>Flash on D in %1 matches and on F in %2</source>
+        <translation>D 점멸 %1게임, F 점멸 %2게임</translation>
+    </message>
+    <message>
+        <source>Solo %1</source>
+        <translation>솔로 킬 %1</translation>
+    </message>
+    <message>
+        <source>Solo kills per match</source>
+        <translation>게임당 평균 솔로 킬</translation>
+    </message>
+    <message>
+        <source>Gold %1</source>
+        <translation>골드 %1</translation>
+    </message>
+    <message>
+        <source>Share of team gold</source>
+        <translation>팀 내 획득 골드의 평균 비율</translation>
+    </message>
+    <message>
+        <source>Dmg/gold %1</source>
+        <translation>골드 효율 %1</translation>
+    </message>
+    <message>
+        <source>Champion damage divided by gold earned</source>
+        <translation>챔피언 대상 피해량을 획득 골드로 나눈 값</translation>
+    </message>
+    <message>
+        <source>More kills</source>
+        <translation>킬 비중 높음</translation>
+    </message>
+    <message>
+        <source>Kill share divided by damage share exceeds 135%</source>
+        <translation>킬 비중을 피해량 비중으로 나눈 값의 평균이 135% 초과</translation>
+    </message>
+    <message>
+        <source>More damage</source>
+        <translation>피해 비중 높음</translation>
+    </message>
+    <message>
+        <source>Kill share divided by damage share is below 65%</source>
+        <translation>킬 비중을 피해량 비중으로 나눈 값의 평균이 65% 미만</translation>
+    </message>
+    <message>
+        <source>Hard to gank</source>
+        <translation>갱에 강함</translation>
+    </message>
+    <message>
+        <source>Easy to gank</source>
+        <translation>갱에 약함</translation>
+    </message>
+    <message>
+        <source>Very easy to gank</source>
+        <translation>갱에 매우 약함</translation>
+    </message>
+    <message>
+        <source>Deaths involving the enemy jungler by 15:00 per match</source>
+        <translation>15분 이내 상대 정글러가 관여한 게임당 평균 사망 수</translation>
+    </message>
+    <message>
+        <source>Kills</source>
+        <translation>킬</translation>
+    </message>
+    <message>
+        <source>Turret damage</source>
+        <translation>포탑 피해</translation>
+    </message>
+    <message>
+        <source>Ally shields</source>
+        <translation>아군 보호막</translation>
+    </message>
+    <message>
+        <source>Dmg/gold</source>
+        <translation>골드 효율</translation>
+    </message>
+    <message>
+        <source>Crowd control</source>
+        <translation>군중 제어</translation>
+    </message>
+    <message>
+        <source>Solo kills</source>
+        <translation>솔로 킬</translation>
+    </message>
+    <message>
+        <source>CS lead</source>
+        <translation>CS 우위</translation>
+    </message>
+    <message>
+        <source>Displacement kills</source>
+        <translation>끌어당긴 후 처치</translation>
+    </message>
+    <message>
+        <source>Tower dives</source>
+        <translation>다이브</translation>
+    </message>
+    <message>
+        <source>Under own turret</source>
+        <translation>아군 포탑 아래</translation>
+    </message>
+    <message>
+        <source>Match high</source>
+        <translation>게임 전체 최고</translation>
+    </message>
+    <message>
+        <source>Team high</source>
+        <translation>팀 내 최고</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1초</translation>
+    </message>
+    <message>
+        <source>%1 of team total</source>
+        <translation>팀 전체의 %1</translation>
+    </message>
+</context>
+<context>
     <name>PlayerHeader</name>
+    <message>
+        <source>Last teammate</source>
+        <translation>직전 아군</translation>
+    </message>
+    <message>
+        <source>Last opponent</source>
+        <translation>직전 상대</translation>
+    </message>
+    <message>
+        <source>You played on the same team in the most recent match.</source>
+        <translation>서로의 직전 게임에서 같은 팀이었습니다.</translation>
+    </message>
+    <message>
+        <source>You played on opposite teams in the most recent match.</source>
+        <translation>서로의 직전 게임에서 상대 팀이었습니다.</translation>
+    </message>
+    <message>
+        <source>Met before</source>
+        <translation>만난 적 있음</translation>
+    </message>
+    <message>
+        <source>You have played in a match with this player.</source>
+        <translation>이 플레이어와 같은 게임에 참여한 기록이 있습니다.</translation>
+    </message>
     <message>
         <source>Mastery %1, %2 pts</source>
         <translation>숙련도 %1, %2점</translation>

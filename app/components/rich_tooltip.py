@@ -50,13 +50,14 @@ def tooltipColors(dark=None) -> dict:
     }
 
 
-def plainTextHtml(text: str, colors: dict) -> str:
+def plainTextHtml(text: str, colors: dict, *, compact=False) -> str:
     """纯文本 -> 富文本: 每行一段, 段间留出行距, 保留连续空格"""
     lines = text.split('\n')
     paras = []
     for i, line in enumerate(lines):
-        top = 0 if i == 0 else 2
-        paras.append(f"<p style='margin:0; margin-top:{top}px; line-height:125%; "
+        top = 0 if i == 0 or compact else 2
+        spacing = "" if compact else "line-height:125%; "
+        paras.append(f"<p style='margin:0; margin-top:{top}px; {spacing}"
                      f"white-space:pre-wrap;'>"
                      f"{html.escape(line) or '&nbsp;'}</p>")
     return "".join(paras)
@@ -239,8 +240,10 @@ class RichToolTip(QWidget):
     def _show(self, pos, text, owner, rect, msecShowTime):
         dark = isDarkTheme()
         colors = tooltipColors(dark)
+        screen = QGuiApplication.screenAt(pos) or QGuiApplication.primaryScreen()
+        area = screen.availableGeometry() if screen else QRect(0, 0, 1 << 15, 1 << 15)
         same = self.isVisible() and text == self._text and owner is self._owner \
-            and colors == self._colors
+            and colors == self._colors and area.contains(self.geometry())
 
         self._setOwner(owner)
         self._rect = rect
@@ -252,8 +255,8 @@ class RichToolTip(QWidget):
 
         self._text = text
         self._colors = colors
-        self._layoutText()
-        self._place(pos)
+        self._layoutText(area)
+        self._place(pos, area)
         self._restartHideTimer(msecShowTime)
 
         if not self.isVisible():
@@ -306,27 +309,33 @@ class RichToolTip(QWidget):
 
     # ---------------- 排版 / 定位 ----------------
 
-    def _layoutText(self):
+    def _layoutText(self, area=None):
         c = self._colors
         self.doc.setDefaultFont(textFont(14))
         self.doc.setDefaultStyleSheet(f"body {{ color: {c['ink']}; }}")
 
-        body = self._text if QtGui.Qt.mightBeRichText(self._text) else plainTextHtml(self._text, c)
+        rich = QtGui.Qt.mightBeRichText(self._text)
+        body = self._text if rich else plainTextHtml(self._text, c)
         self.doc.setTextWidth(-1)
         self.doc.setHtml(body)
-        if self.doc.idealWidth() > MAX_WIDTH:
-            self.doc.setTextWidth(MAX_WIDTH)
-        else:
-            self.doc.setTextWidth(self.doc.idealWidth())
+        ideal = self.doc.idealWidth()
+        chromeW = 2 * (PADDING_X + SHADOW)
+        chromeH = 2 * (PADDING_Y + SHADOW)
+        room = max(1, area.width() - chromeW) if area is not None else MAX_WIDTH
+        self.doc.setTextWidth(min(ideal, MAX_WIDTH, room))
+        # Wide text is easier to read than a tooltip that extends past the screen.
+        if not rich and area is not None and self.doc.size().height() + chromeH > area.height():
+            self.doc.setTextWidth(min(ideal, 2 * MAX_WIDTH, room))
+            if self.doc.size().height() + chromeH > area.height():
+                self.doc.setHtml(plainTextHtml(self._text, c, compact=True))
+                if self.doc.size().height() + chromeH > area.height():
+                    self.doc.setTextWidth(min(ideal, 3 * MAX_WIDTH, room))
 
-        w = int(self.doc.idealWidth() + 0.999) + 2 * PADDING_X + 2 * SHADOW
-        h = int(self.doc.size().height() + 0.999) + 2 * PADDING_Y + 2 * SHADOW
+        w = int(self.doc.idealWidth() + 0.999) + chromeW
+        h = int(self.doc.size().height() + 0.999) + chromeH
         self.resize(w, h)
 
-    def _place(self, pos: QPoint):
-        screen = QGuiApplication.screenAt(pos) or QGuiApplication.primaryScreen()
-        area = screen.availableGeometry() if screen else QRect(0, 0, 1 << 15, 1 << 15)
-
+    def _place(self, pos: QPoint, area: QRect):
         cardW, cardH = self.width() - 2 * SHADOW, self.height() - 2 * SHADOW
         x, y = pos.x() + CURSOR_OFFSET.x(), pos.y() + CURSOR_OFFSET.y()
 
@@ -335,10 +344,9 @@ class RichToolTip(QWidget):
         if y + cardH > area.bottom():
             # 下方放不下就翻到光标上方
             y = pos.y() - cardH - 6
-        y = max(area.top(), y)
-        x = max(area.left(), x)
-
-        self.move(x - SHADOW, y - SHADOW)
+        x = max(area.left(), min(x - SHADOW, area.right() + 1 - self.width()))
+        y = max(area.top(), min(y - SHADOW, area.bottom() + 1 - self.height()))
+        self.move(x, y)
 
     # ---------------- 自动消失 ----------------
 

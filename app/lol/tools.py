@@ -10,6 +10,8 @@ from .batch import fetchIndexed, gatherOrCancel
 from .exceptions import SummonerRankInfoNotFound
 from .static_source import StaticDataError
 from .premade import isArena
+from .player_rating import rateMatch
+from .rating_sources import detailRatings, rowRating
 from .history_filter import sgpHistoryParticipants
 from .jungle import (SMITE_SPELL_ID, isAnalyzableGame, isJungleGame, jungleSample,
                      aggregateJungle)
@@ -52,6 +54,7 @@ from .payloads import (
     getNameTagLineFromGame as getNameTagLineFromGame,
 )
 from .scoring import (
+    cancelledMatch,
     GAME_SCORE_WEIGHTS as GAME_SCORE_WEIGHTS,
     OP_SCORE_SLOPE as OP_SCORE_SLOPE,
     OP_SCORE_OFFSET as OP_SCORE_OFFSET,
@@ -589,8 +592,10 @@ async def parseGameDetailData(puuid, game, *, overview=False):
 
     # 评分 / 名次 / MVP SVP / 参团率 (与战绩页同一套评分); 斗魂竞技场不评
     players = lcuDetailPlayers(game)
-    if players and queueId not in (1700, 1710):
+    if players and not isArena(game):
+        remake = cancelledMatch(game)
         modelRanks = None
+        summary = {}
         if 'opggScores' in game:
             # an OP.GG game carries OP.GG's own scores and score ranks (None for a remake):
             # no model request
@@ -598,13 +603,16 @@ async def parseGameDetailData(puuid, game, *, overview=False):
             modelRanks = game.get('opggRanks')
         else:
             try:
-                modelScores = await opscoreModel.scoresForLcuDetail(game)
+                modelScores = await opscoreModel.scoresForLcuDetail(game, onSummary=summary.update)
             except Exception:
                 modelScores = None
         scores = scoreGameParticipants(players, modelScores, modelRanks)
+        ratings = detailRatings(game, summary)
         for team in teams.values():
             for summoner in team['summoners']:
                 result = scores.get(summoner['participantId'])
+                if summoner['participantId'] in ratings:
+                    summoner['rating'] = ratings[summoner['participantId']]
                 if result:
                     summoner['score'] = result['score']
                     summoner['opScore'] = None if remake else result['opScore']
@@ -676,6 +684,7 @@ def _lcuParticipants(detail):
             'tagLine': player.get('tagLine') or '',
             'puuid': player.get('puuid'),
             'participantId': p.get('participantId'),  # 对线得分 (laning.py) 用
+            'spellIds': [p.get('spell1Id'), p.get('spell2Id')],
         })
 
     players.sort(key=lambda x: x['teamId'])
@@ -706,7 +715,9 @@ def _applyCareerSummary(game, puuid, info, detail):
     """Use the ranked summary for this player without mixing SGP and LCU participant IDs."""
     if info.get('gameId', game['gameId']) != game['gameId'] or info.get('queueId', game['queueId']) != game['queueId']:
         return
-    players = info['participants']
+    players = info.get('participants')
+    if not isinstance(players, list) or any(not isinstance(p, dict) for p in players):
+        return
     me = next((p for p in players if p.get('puuid') == puuid), None)
     if not me or me.get('championId', game['championId']) != game['championId']:
         return
@@ -747,16 +758,22 @@ async def attachGameScores(gamesInfo, puuid, onDetail=None, limit=None):
         detail = detail if isinstance(detail, dict) else None
 
         summary = summaries.get(game['gameId'])
-        if summary is not None:
-            info = await summary  # then scoresForLcuDetail reads opscore's cache
-            if info and onDetail is not None:
-                _applyCareerSummary(game, puuid, info, detail)
-        model = await _quietly(opscoreModel.scoresForLcuDetail(detail), "model score")
-
-        score = getGameScoreFromLcuDetail(
-            detail, puuid, model if isinstance(model, dict) else None)
+        info = await summary if summary is not None else None
+        if not isinstance(info, dict) or info.get('gameId', game['gameId']) != game['gameId']:
+            info = None
+        if info and onDetail is not None:
+            _applyCareerSummary(game, puuid, info, detail)
+        model = None
+        if info and detail and opscoreModel.matchesLcuDetail(info, detail):
+            model = opscoreModel.scoreSummary(info, detail.get('queueId'))
+        score = getGameScoreFromLcuDetail(detail, puuid, model)
         if score:
+            if game.get('remake') or str(game.get('endOfGameResult') or '').startswith('Abort_'):
+                score.update(badge=None, opScore=None)
             game.update(score)
+        rating = rowRating(game, puuid, detail, info)
+        if rating is not None:
+            game['rating'] = rating
 
         if onDetail is not None:
             await _quietly(onDetail(game, detail), "attachGameScores onDetail")
@@ -1474,10 +1491,55 @@ async def _historyGames(page, queueId, *, sgp):
         data = game['json'] if sgp else game
         return data["queueId"], data["gameId"]
 
-    games = await page(0, 14)
-    if queueId is not None:
-        games = await collectQueueGames(games, page, key, queueId, 10 if sgp else 5)
-    return games
+    first = await page(0, 14)
+    games = first if queueId is None else await collectQueueGames(first, page, key, queueId, 10 if sgp else 5)
+    return first, games
+
+
+def _historyEncounters(first, games, puuid, *, sgp):
+    """Identify shared matches without using the display's queue filter or summoner IDs."""
+    def records(rows):
+        for row in rows:
+            if isinstance(row, dict):
+                game = row.get('json') if sgp else row
+                if isinstance(game, dict):
+                    yield game
+
+    firstCount = len(first)
+    first = list(records(first))
+
+    def positiveId(game):
+        gid = game.get('gameId')
+        return gid if type(gid) is int and gid > 0 else None
+
+    # A newer record with no ID still prevents an older encounter being called the last match.
+    if not first or len(first) != firstCount:
+        newest = {}
+    elif all(type(game.get('gameCreation')) is int for game in first):
+        newest = max(first, key=lambda game: game['gameCreation'])
+    else:
+        newest = first[0]
+    teams = {}
+    for game in (*first, *records(games)):
+        gid = positiveId(game)
+        if not gid or gid in teams or isArena(game):
+            continue
+        identity = None
+        identities = game.get('participantIdentities')
+        if not sgp and isinstance(identities, list):
+            ids = [row.get('participantId') for row in identities if isinstance(row, dict)
+                   and isinstance(row.get('player'), dict) and row['player'].get('puuid') == puuid]
+            if len(ids) == 1 and type(ids[0]) is int:
+                identity = ids[0]
+        roster = game.get('participants')
+        if not isinstance(roster, list):
+            continue
+        matches = [p for p in roster if isinstance(p, dict) and
+                   (p.get('puuid') == puuid if sgp else
+                    identity is not None and p.get('participantId') == identity)]
+        if len(matches) == 1 and matches[0].get('teamId') in (100, 200):
+            teams[gid] = matches[0]['teamId']
+    return positiveId(newest), teams
 
 
 async def _historyRows(games, puuid, *, sgp):
@@ -1493,16 +1555,16 @@ async def _playerHistory(puuid, queueId, *, sgp):
         return (await fetch(puuid, begin, end))["games"]
 
     try:
-        games = await _historyGames(page, queueId, sgp=sgp)
+        first, games = await _historyGames(page, queueId, sgp=sgp)
     except (asyncio.CancelledError, KeyboardInterrupt, SystemExit, GeneratorExit):
         raise
     except BaseException as e:
         source = "getSummonerGamesInfoViaSGP" if sgp else "parseSummonerGameInfo"
         logger.warning(
             f"{source}: games fetch failed: {type(e).__name__}, status={getattr(e, 'status', None)}", TAG)
-        return [], []
+        return [], [], (None, {})
 
-    return games, await _historyRows(games, puuid, sgp=sgp)
+    return games, await _historyRows(games, puuid, sgp=sgp), _historyEncounters(first, games, puuid, sgp=sgp)
 
 
 # a match server page that takes longer is asked from the client instead
@@ -1511,7 +1573,7 @@ HISTORY_WAIT_SECS = 4
 
 async def _matchServerHistory(puuid, queueId, currentSummonerId):
     """
-    Outside China: (rows, fateFlag, champion of the last game) of one player from Riot's match
+    Outside China: (rows, fateFlag, champion of the last game, encounters) from Riot's match
     server, None when it has no usable answer. It answers for several players at once, while the
     client loads one history at a time. Its games carry all ten players, so the rows come with
     their scores and roles and need no further request.
@@ -1527,17 +1589,18 @@ async def _matchServerHistory(puuid, queueId, currentSummonerId):
         return games
 
     try:
-        games = await _historyGames(page, queueId, sgp=True)
+        first, games = await _historyGames(page, queueId, sgp=True)
         rows = await _historyRows(games, puuid, sgp=True)
     except Exception as e:
         logger.warning(f"match server history: {type(e).__name__}, asking the client", TAG)
         return None
 
+    encounters = _historyEncounters(first, games, puuid, sgp=True)
     try:
-        return rows, *_lastGameRelation(games, puuid, currentSummonerId)
+        return rows, *_lastGameRelation(games, puuid, currentSummonerId), encounters
     except KeyError as e:   # only the color of the name needs the ids, the history is complete
         logger.warning(f"match server history: last game without player ids: {type(e).__name__}", TAG)
-        return rows, None, ""
+        return rows, None, "", encounters
 
 
 def _lastGameRelation(games, puuid, currentSummonerId):
@@ -1584,9 +1647,12 @@ async def parseSummonerGameInfo(item, queueId, currentSummonerId):
     async def history():
         # a private profile shows what the client shows
         answer = await _matchServerHistory(puuid, queueId, currentSummonerId) if isPublic or isSelf else None
-        return answer or ((await _playerHistory(puuid, queueId, sgp=False))[1], None, "")
+        if answer is not None:
+            return answer
+        _, rows, encounters = await _playerHistory(puuid, queueId, sgp=False)
+        return rows, None, "", encounters
 
-    mastery, origRankInfo, (gamesInfo, fateFlag, recentlyChampionName) = await gatherOrCancel(
+    mastery, origRankInfo, (gamesInfo, fateFlag, recentlyChampionName, encounters) = await gatherOrCancel(
         connector.getChampionMasteryQuietly(puuid),
         _rankOrNone(connector.getRankedStatsByPuuid, puuid),
         history())
@@ -1618,6 +1684,7 @@ async def parseSummonerGameInfo(item, queueId, currentSummonerId):
         "selectedPosition": item.get("selectedPosition"),
         "isJungler": isCurrentJungler(item),
         "fateFlag": fateFlag,
+        "encounters": encounters,
         # 上一局关系 (fateFlag) 相对于谁; 由 attachSummonerScores 在后台补
         "relationTo": currentSummonerId,
         "isPublic": isPublic,
@@ -1649,13 +1716,16 @@ async def getSummonerGamesInfoViaSGP(item, queueId, currentSummonerId):
         _rankOrNone(connector.getRankedStatsByPuuidViaSGP, puuid),
         _playerHistory(puuid, queueId, sgp=True))
     rankInfo = parseRankInfoFromSGP(origRankInfo)
-    games, gamesInfo = history
+    games, gamesInfo, encounters = history
     nameTag = getNameTagLineFromGame(games[0], puuid) if games else None
     summonerName, tagLine = nameTag or (summoner.get("gameName"), summoner.get("tagLine"))
 
     _, kill, deaths, assists, wins, losses = parseGames(gamesInfo)
 
-    fateFlag, recentlyChampionName = _lastGameRelation(games, puuid, currentSummonerId)
+    try:
+        fateFlag, recentlyChampionName = _lastGameRelation(games, puuid, currentSummonerId)
+    except KeyError:
+        fateFlag, recentlyChampionName = None, ""
 
     # 适用于 LCU API 返回值
     # return {
@@ -1702,6 +1772,7 @@ async def getSummonerGamesInfoViaSGP(item, queueId, currentSummonerId):
         "selectedPosition": item.get("selectedPosition"),
         "isJungler": isCurrentJungler(item),
         "fateFlag": fateFlag,
+        "encounters": encounters,
         "isPublic": summoner["privacy"] == "PUBLIC",
         # 最近游戏的英雄 (用于上一局与与同一召唤师游玩之后显示)
         "recentlyChampionName": recentlyChampionName,
@@ -1775,6 +1846,10 @@ async def parseGamesDataFromSGP(game, puuid):
 
     # SGP 战绩本身带全部 10 人数据, MVP / SVP 不用额外请求
     score = getGameScoreFromSgpGame(game, puuid) or {}
+    seat = participant['participantId']
+    rating = rateMatch(game, only=seat).get(seat)
+    if rating is not None:
+        score['rating'] = rating
 
     return {
         **score,
