@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QApplication
 
 from app.lol import tools
 from app.lol.connector import connector
+from app.lol.exceptions import RetryMaximumAttempts
 
 
 def pastGame(gameId, championId=64, source='lcu', spells=(11, 4), mapId=11, position=None,
@@ -47,15 +48,30 @@ class CurrentJunglerTest(unittest.TestCase):
 
     def test_session_spells_by_puuid(self):
         gameData = {'playerChampionSelections': [
-            {'puuid': 'a', 'spell1Id': 4, 'spell2Id': 11},
+            {'puuid': 'a', 'spell1Id': 4, 'spell2Id': 11, 'championId': 64},
             {'puuid': '', 'spell1Id': 11, 'spell2Id': 4}]}
-        team = [{'puuid': 'a'}, {'puuid': 'b'}]
+        team = [{'puuid': 'a', 'championId': 0}, {'puuid': 'b'}]
         merged = tools.withSessionSpells(gameData, team)
-        self.assertEqual(merged, [{'puuid': 'a', 'spellIds': [4, 11]},
+        self.assertEqual(merged, [{'puuid': 'a', 'championId': 64, 'spellIds': [4, 11]},
                                   {'puuid': 'b', 'spellIds': None}])
         self.assertNotIn('spellIds', team[0])  # copies, the session is not changed
         self.assertTrue(tools.isCurrentJungler(merged[0]))
         self.assertFalse(tools.isCurrentJungler(merged[1]))
+        # the team entry's own champion counts first
+        self.assertEqual(tools.withSessionSpells(gameData, [{'puuid': 'a', 'championId': 5}])[0]['championId'], 5)
+
+    def test_after_a_role_swap_smite_tells_who_jungles(self):
+        team = [{'selectedPosition': 'TOP', 'spellIds': [4, 11]}, {'selectedPosition': 'JUNGLE', 'spellIds': [4, 12]},
+                {'selectedPosition': 'MIDDLE', 'spellIds': [4, 14]}]
+        self.assertEqual(tools.currentJunglers(team), [True, False, False])
+        # nobody with Smite, or spells that are not known: the position is all there is
+        team[0]['spellIds'] = None
+        self.assertEqual(tools.currentJunglers(team), [False, True, False])
+        # champion select: the spells can still change, so both count
+        self.assertEqual(tools.currentJunglers([{'assignedPosition': 'jungle', 'spell1Id': 4, 'spell2Id': 14},
+                                                {'assignedPosition': 'top', 'spell1Id': 11, 'spell2Id': 4}]), [True, True])
+        hidden = {'nameVisibilityType': 'HIDDEN', 'spellIds': [4, 11]}
+        self.assertEqual(tools.currentJunglers([hidden]), [False])
 
 
 class LoadJungleSamplesTest(unittest.TestCase):
@@ -150,6 +166,8 @@ class JungleSectionTest(unittest.TestCase):
         self.assertIn("Level 3 0/2 · 3:00–4:00 0/2", section.toolTip())
         self.assertIn("First dragon  —", section.toolTip())
         section.setSamples(samples, 99, {99: "Ekko"}, 'Player')
+        self.assertEqual(section.lines[1], "No Ekko · others: 3 games")
+        section.setSamples(samples, 0, {99: "Ekko"}, 'Player')
         self.assertEqual(section.lines[1], "All champions · 3 games")
         self.assertEqual(section.history.camps, {'red': 2, 'invade:red': 1})
 
@@ -193,18 +211,21 @@ class GameInfoJungleTest(unittest.TestCase):
         self.partial = set()    # first game ids whose load shows its first game before it waits
         self.puuids = []
 
-        async def load(games, puuid, onPartial):
+        async def load(games, puuid, onPartial, championId):
             ids = [game['gameId'] for game in games]
             self.calls.append(ids)
             self.puuids.append(puuid)
+            self.champions.append(championId)
             if ids and ids[0] in self.partial:
-                onPartial([{'championId': 64, 'sample': sample, 'ids': ids[:1]}])
+                onPartial([{'gameId': ids[0], 'championId': games[0]['championId'], 'sample': sample}])
             gate = self.gates.get(ids[0]) if ids else None
             if gate is not None:
                 await gate.wait()
-            return [{'championId': 64, 'sample': sample, 'ids': ids}]
+            return [{'gameId': game['gameId'], 'championId': game['championId'], 'sample': sample} for game in games]
 
-        manager = mock.Mock(champs={64: "Lee Sin"})
+        self.champions = []     # the champion each load was told to begin with
+        self.older = mock.AsyncMock(return_value=[])
+        manager = mock.Mock(champs={64: "Lee Sin", 5: "Xin Zhao", 254: "Vi"})
         self.current = None
 
         def pick(gamesInfo):
@@ -219,6 +240,7 @@ class GameInfoJungleTest(unittest.TestCase):
 
         patches = [mock.patch.object(game_info_interface, 'loadJungleSamples', load),
                    mock.patch.object(game_info_interface, 'jungleGames', pick),
+                   mock.patch.object(game_info_interface, 'olderJungleGames', self.older),
                    mock.patch.object(page, '_GameInfoInterface__fillJungle', fillWith),
                    mock.patch.object(connector, 'manager', manager, create=True)]
         for patch in patches:
@@ -241,7 +263,7 @@ class GameInfoJungleTest(unittest.TestCase):
 
     @staticmethod
     def samplesOf(view, summonerId):
-        return view.items[summonerId].jungleSamples[0]['ids']
+        return [row['gameId'] for row in view.items[summonerId].jungleSamples]
 
     async def settle(self):
         for _ in range(5):
@@ -337,6 +359,166 @@ class GameInfoJungleTest(unittest.TestCase):
             await self.settle()
             self.assertEqual(self.samplesOf(self.page.allyView, 1), [10, 11])
             self.assertEqual(self.calls, [[10, 11]])
+        self.runAsync(main())
+
+    def enemy(self, *pastGames, champion=64):
+        """One enemy jungler in a running game, on this champion."""
+        slot = {'summonerId': 1, 'puuid': 'a', 'selectedPosition': 'JUNGLE', 'spellIds': [4, 11], 'championId': champion}
+        self.page.updateJunglers(self.page.enemyView, [slot])
+        player = dict(summoner(1, 'a', True, list(pastGames)), championId=champion)
+        self.page.updateEnemySummoners(self.team(player) | {'champions': {1: champion}})
+        return self.page.enemyView.items[1]
+
+    def test_older_games_are_searched_for_the_champion_the_enemy_plays(self):
+        async def main():
+            gate = asyncio.Event()
+
+            async def older(puuid):
+                await gate.wait()
+                return [pastGame(i, 64) for i in (11, 30, 31, 32, 33, 34, 35)] + [pastGame(40, 254)]
+
+            self.older.side_effect = older
+            card = self.enemy(pastGame(10, 5), pastGame(11, 5)).jungleSection
+            await self.settle()
+            # no routes of another champion while the search runs, and one search for all updates
+            self.assertEqual((card.lines[-1], self.calls), ("Loading routes…", []))
+            self.page.updateJunglers(self.page.enemyView, self.page.enemyView.team)
+            await self.settle()
+            self.older.assert_awaited_once_with('a')
+            gate.set()
+            await self.settle()
+            self.assertEqual(self.calls, [[10, 11, 30, 31, 32, 33, 34]])
+            self.assertEqual(self.champions, [64])
+            self.assertEqual(card.lines[1], "Lee Sin · 5 games")
+            # another champion of the same player needs no second search, only its own games
+            self.page.updateJunglers(self.page.enemyView, [dict(self.page.enemyView.team[0], championId=254)])
+            await self.settle()
+            self.assertEqual(self.calls[1:], [[40]])
+            self.assertEqual(self.samplesOf(self.page.enemyView, 1), [10, 11, 40])
+            self.page.updateJunglers(self.page.enemyView, [dict(self.page.enemyView.team[0], championId=64)])
+            await self.settle()
+            self.assertEqual(len(self.calls), 2)
+            self.older.assert_awaited_once()
+            self.page.cancelJungleLoads()
+            self.assertEqual((self.page._olderGames, self.page._jungleRows), ({}, {}))
+        self.runAsync(main())
+
+    def test_the_games_of_a_champion_picked_before_stop_loading(self):
+        async def main():
+            self.older.return_value = [pastGame(30, 64), pastGame(40, 254)]
+            self.gates[30] = asyncio.Event()
+            self.enemy(pastGame(10, 5), champion=5)
+            await self.settle()
+            view = self.page.enemyView
+            self.page.updateJunglers(view, [dict(view.team[0], championId=64)])
+            await self.settle()
+            (before,), slot = self.page._jungleTasks.values(), view.team[0]
+            self.page.updateJunglers(view, [dict(slot, championId=254)])
+            await self.settle()
+            self.assertTrue(before.cancelled())
+            self.assertFalse(self.page._jungleTasks)
+            self.assertEqual(self.calls, [[10], [30], [40]])
+            self.assertEqual(self.samplesOf(view, 1), [10, 40])
+        self.runAsync(main())
+
+    def test_other_champions_show_by_name_when_the_search_finds_nothing(self):
+        async def main():
+            for answer in ({'return_value': [pastGame(40, 254)]}, {'side_effect': KeyError('participants')}):
+                with self.subTest(answer=answer):
+                    self.page.clear()
+                    self.calls.clear()
+                    self.older.configure_mock(**answer)
+                    card = self.enemy(pastGame(10, 5)).jungleSection
+                    await self.settle()
+                    self.assertEqual(self.calls, [[10]])
+                    self.assertEqual(card.lines[1], "No Lee Sin · others: 1 game")
+        self.runAsync(main())
+
+    def test_a_listed_game_on_the_champion_needs_no_search(self):
+        async def main():
+            self.enemy(pastGame(10, 5), pastGame(11, 64))
+            await self.settle()
+            self.assertEqual(self.calls, [[10, 11]])
+            # an unknown champion has nothing to search for
+            self.page.clear()
+            self.enemy(pastGame(10, 5), champion=0)
+            await self.settle()
+            self.older.assert_not_awaited()
+        self.runAsync(main())
+
+    def test_a_search_ends_with_its_page_and_an_open_report_outlives_the_game_start(self):
+        async def main():
+            gate = asyncio.Event()
+
+            async def waiting(puuid):
+                await gate.wait()
+
+            self.older.side_effect = waiting
+            self.enemy(pastGame(10, 5))
+            await self.settle()
+            task = self.page._olderTasks['a']
+            self.page.clear()
+            await self.settle()
+            self.assertTrue(task.cancelled())
+            self.assertEqual((self.page._olderTasks, self.page._olderGames, self.calls), ({}, {}, []))
+
+            self.older.side_effect = None
+            self.older.reset_mock()
+            column = self.enemy(pastGame(10, 5))
+            slot, card = self.page.enemyView.team[0], column.jungleSection
+            await self.settle()
+            card.click()
+            report = card.dialog
+            self.page.resetPlayerTags([], [slot])
+            self.page.resetJungleRoles()
+            self.page.updateJunglers(self.page.enemyView, [slot])
+            await self.settle()
+            self.assertIs(card.dialog, report)
+            self.assertIsNotNone(report)
+            self.older.assert_awaited_once()
+            # a player who left takes the search along
+            self.page.resetPlayerTags([], [])
+            self.page.resetJungleRoles()
+            self.assertEqual((self.page._olderGames, self.page._jungleRows), ({}, {}))
+        self.runAsync(main())
+
+    @staticmethod
+    def told(*rows, gameTime=1):
+        return {'gameTime': gameTime, 'allyPlayers': [], 'enemyPlayers': [
+            {'name': name, 'championName': champion} for name, champion in rows]}
+
+    def test_the_running_game_corrects_a_champion_of_the_client(self):
+        async def main():
+            icon = mock.AsyncMock(side_effect=[RetryMaximumAttempts(), ''])
+            with (mock.patch.object(connector, 'getChampionIcon', icon),
+                  mock.patch('app.view.game_info_interface.logger.warning') as warning):
+                column = self.enemy(pastGame(10, 5), pastGame(11, 64), champion=5)
+                await self.settle()
+                self.assertEqual(column.jungleSection.lines[1], "Xin Zhao · 1 game")
+                # two players of that name, a name nobody has, a champion that is not known,
+                # and a later time, when a champion can have taken another's form
+                for update in (self.told(('P', 'Lee Sin'), ('P', 'Vi')), self.told(('Q', 'Lee Sin')),
+                               self.told(('P', '?')), self.told(('P', 'Lee Sin'), gameTime=900), None):
+                    self.page._syncChampions(update)
+                self.assertEqual(self.page.enemyView.team[0]['championId'], 5)
+
+                for champion in (5, 64):    # an icon that fails is asked for again
+                    self.page._syncChampions(self.told(('P', 'Lee Sin'), ('Q', 'Vi')))
+                    await self.settle()
+                    self.assertEqual(column.header.championId, champion)
+                self.assertIn("RetryMaximumAttempts", str(warning.mock_calls))
+                self.assertEqual(column.jungleSection.lines[1], "Lee Sin · 1 game")
+                self.assertFalse(self.page._championTasks)
+                self.assertEqual(self.calls, [[10, 11]])    # the same games, nothing is loaded again
+        self.runAsync(main())
+
+    def test_a_right_champion_stays_as_it_is(self):
+        async def main():
+            self.enemy(pastGame(10, 64))
+            team = self.page.enemyView.team
+            self.page._syncChampions(self.told(('P', 'lee sin')))
+            self.assertIs(self.page.enemyView.team, team)
+            self.assertFalse(self.page._championTasks)
         self.runAsync(main())
 
     def test_a_new_champion_select_starts_without_the_last_guess(self):
@@ -496,7 +678,7 @@ class GameInfoJungleTest(unittest.TestCase):
             first = column.jungleSamples
             card.click()
             report = card.dialog
-            more = first + [dict(first[0], ids=[11])]
+            more = first + [dict(first[0], gameId=11)]
             column.setJungleSamples(more)
             self.assertIs(card.dialog, report)
             self.assertIs(card.samples, first)
@@ -568,7 +750,9 @@ class GameInfoJungleTest(unittest.TestCase):
             self.page.updateEnemySummoners(
                 self.team(summoner(1, 'a', True, [pastGame(11), pastGame(10)])))
             await asyncio.sleep(0)
-            self.assertEqual(self.calls, [[10], [11, 10]])
+            self.assertEqual(self.calls, [[10], [11]])
+            await self.settle()
+            self.assertEqual(self.samplesOf(self.page.enemyView, 1), [11, 10])
 
         self.runAsync(main())
 

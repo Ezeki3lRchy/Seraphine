@@ -6,6 +6,11 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.71
+- Fixed **Jungle routes** showing another champion than the one the jungler is playing. This happened when none of the player's recent games was on that champion, or when those games were all on the other side of the map.
+- When none of the recent games is on that champion, Seraphine now looks through the player's last 100 games for it (outside China). If there is still none, the card says so, such as **No Lee Sin · others: 7 games**.
+- Once a game starts, the jungler is whoever took Smite, also after two players swapped roles. Seraphine also compares each champion with the running game and corrects the card if they differ.
+
 ### v1.4.70
 - **Media library** stays open as you queue, enter champion select and load into a game. Player histories still load in the background. When the game starts loading, the recording pauses at your current position.
 

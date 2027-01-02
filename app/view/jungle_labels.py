@@ -73,6 +73,15 @@ def eventName(event):
     return objectiveName(event.kind)
 
 
+def allChampions(history, championNames, count):
+    """The games on every champion. It names the champion played now when none of them is on it."""
+    missing = championNames.get(history.missing)
+    if missing:
+        return (QCoreApplication.translate("JungleRoutes", "No %1 · others: %2")
+                .replace("%1", missing).replace("%2", str(count)))
+    return QCoreApplication.translate("JungleSection", "All champions") + f" · {count}"
+
+
 def sideName(blue):
     return (QCoreApplication.translate("JungleRoutes", "Blue side") if blue
             else QCoreApplication.translate("JungleRoutes", "Red side"))

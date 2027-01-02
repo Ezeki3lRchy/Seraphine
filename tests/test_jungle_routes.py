@@ -68,6 +68,20 @@ class RouteHistoryTest(unittest.TestCase):
         self.assertEqual(h.current.gameId, 20)
         self.assertIsNone(h.area)
 
+    def test_the_champion_played_now_comes_before_todays_side(self):
+        rows = [sample(1, 254, False), sample(2, 64, True), sample(3, 5, False), sample(4, 64, True)]
+        h = RouteHistory(rows, 64, False)
+        self.assertEqual((h.blue, h.champion, h.missing), (True, 64, None))
+        self.assertEqual([g.gameId for g in h.games], [2, 4])
+        h.pickSide(False)   # today's side stays one click away
+        self.assertEqual([g.gameId for g in h.games], [1, 3])
+        h = RouteHistory([*rows, sample(5, 64, False)], 64, False)
+        self.assertEqual((h.blue, [g.gameId for g in h.games]), (False, [5]))
+        # none on this champion: today's side decides, and the champion is named as missing
+        h = RouteHistory(rows, 11, False)
+        self.assertEqual((h.blue, h.champion, h.missing), (False, None, 11))
+        self.assertIsNone(RouteHistory(rows, 0, False).missing)
+
     def test_opening_zone_and_resources_follow_the_same_games(self):
         h = RouteHistory(history(), 0, True)
         self.assertEqual(h.camps, {'red': 5, 'blue': 1, 'invade:raptors': 1})

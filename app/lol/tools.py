@@ -1148,15 +1148,34 @@ def isCurrentJungler(item):
     return position.upper() == 'JUNGLE' or SMITE_SPELL_ID in spells
 
 
+def currentJunglers(team):
+    """
+    ``isCurrentJungler`` for a whole roster. In a game the spells are final: whoever took Smite
+    jungles, and a player who swapped roles away from the jungle no longer does
+    """
+    roles = [isCurrentJungler(item) for item in team]
+    smite = [role and SMITE_SPELL_ID in (item.get('spellIds') or ()) for role, item in zip(roles, team, strict=True)]
+    return smite if any(smite) else roles
+
+
 def withSessionSpells(gameData, team):
     """
     The in-game team entries carry no summoner spells; ``playerChampionSelections`` of the
-    gameflow session does. Returns copies of the entries with ``spellIds`` added by puuid
+    gameflow session does. Returns copies of the entries with ``spellIds`` added by puuid, and
+    with the champion of that list where an entry has none
     """
-    spells = {selection['puuid']: [selection['spell1Id'], selection['spell2Id']]
-              for selection in gameData.get('playerChampionSelections') or ()
-              if selection.get('puuid')}
-    return [{**item, 'spellIds': spells.get(item.get('puuid'))} for item in team]
+    selections = {selection['puuid']: selection
+                  for selection in gameData.get('playerChampionSelections') or ()
+                  if selection.get('puuid')}
+
+    def merged(item):
+        selection = selections.get(item.get('puuid'))
+        if selection is None:
+            return {**item, 'spellIds': None}
+        return {**item, 'spellIds': [selection['spell1Id'], selection['spell2Id']],
+                'championId': item.get('championId') or selection.get('championId')}
+
+    return [merged(item) for item in team]
 
 
 def jungleGames(gamesInfo):
@@ -1170,6 +1189,51 @@ def jungleGames(gamesInfo):
             and isJungleGame(game['mapId'], game['junglePosition'], game['spellIds'])]
 
 
+# the last 100 games are searched for the champion a player jungles with now
+OLDER_PAGES = 4
+OLDER_PAGE_SIZE = 25
+OLDER_WAIT_SECS = 6
+
+
+def _jungleFields(game, participant):
+    """What the jungle pathing reads of one match server game, see ``jungleGames`` and ``loadJungleSamples``"""
+    return {
+        'gameId': game['gameId'],
+        'shortTime': timeStampToShortStr(game['gameCreation']),
+        'queueId': game['queueId'],
+        'mapId': game['mapId'],
+        'gameType': game['gameType'],
+        'endOfGameResult': game.get('endOfGameResult'),
+        'remake': participant['gameEndedInEarlySurrender'],
+        'championId': participant['championId'],
+        # the timeline of this game is read with this source's participant ids
+        'source': 'sgp',
+        'participantId': participant['participantId'],
+        'teamId': participant['teamId'],
+        'spellIds': [participant['spell1Id'], participant['spell2Id']],
+        'junglePosition': participant['teamPosition'],
+    }
+
+
+async def olderJungleGames(puuid):
+    """
+    Outside China: the jungle games among the last 100 games of ``puuid``, newest first, for the
+    champions their listed games do not have. Empty when Riot's match server does not answer:
+    the client would need minutes for as many games
+    """
+    if not await connector.probeReady():
+        return []
+    pages = await asyncio.gather(*(
+        connector.getMatchHistoryViaSgpQuietly(puuid, page * OLDER_PAGE_SIZE, OLDER_PAGE_SIZE, OLDER_WAIT_SECS)
+        for page in range(OLDER_PAGES)))
+    rows = {}
+    for game in (game['json'] for page in pages for game in page or () if game.get('json')):
+        me = next((p for p in game['participants'] if p['puuid'] == puuid), None)
+        if me is not None:
+            rows[game['gameId']] = _jungleFields(game, me)
+    return jungleGames(rows.values())
+
+
 # the match server answers several timelines at once; a request it leaves open goes to the client
 TIMELINES_AT_ONCE = 6
 TIMELINE_WAIT_SECS = 6
@@ -1177,7 +1241,7 @@ TIMELINE_WAIT_SECS = 6
 PARTIAL_GAMES = 3
 
 
-async def loadJungleSamples(games, puuid, onPartial=None):
+async def loadJungleSamples(games, puuid, onPartial=None, championId=0):
     """
     Per-game jungle pathing samples (``app/lol/jungle.py``, ported from League Akari) of the
     games of ``puuid`` that ``jungleGames`` picked, one timeline per game. A game with no usable
@@ -1190,11 +1254,14 @@ async def loadJungleSamples(games, puuid, onPartial=None):
     match server rows ('sgp') have no other source.
 
     @param onPartial: called with the samples so far while more are on their way
+    @param championId: the games on this champion load first, and nothing shows before one of them
     Returns ``[{'gameId', 'championId', 'shortTime', 'sample'}]``. ``jungleSummary`` aggregates them.
     """
     gate = asyncio.Semaphore(TIMELINES_AT_ONCE)
     samples = [None] * len(games)
     shown = 0
+    order = sorted(range(len(games)), key=lambda i: (games[i] or {}).get('championId') != championId)
+    awaited = championId if order and (games[order[0]] or {}).get('championId') == championId else None
     inChina = connector.isInTencent()
     serverReady = not inChina and bool(games) and await connector.probeReady()
 
@@ -1253,11 +1320,12 @@ async def loadJungleSamples(games, puuid, onPartial=None):
                 if seat:
                     samples[index] = sampleOf(game, await ask(connector.getGameTimelineQuietly, gameId), seat)
         done = [sample for sample in samples if sample is not None]
-        if onPartial is not None and len(done) >= shown + PARTIAL_GAMES:
+        if (onPartial is not None and len(done) >= shown + PARTIAL_GAMES
+                and (awaited is None or any(sample['championId'] == awaited for sample in done))):
             shown = len(done)
             onPartial(done)
 
-    await asyncio.gather(*(load(index, game) for index, game in enumerate(games)))
+    await asyncio.gather(*(load(index, games[index]) for index in order))
     return [sample for sample in samples if sample is not None]
 
 
@@ -1651,8 +1719,6 @@ async def parseGamesDataFromSGP(game, puuid):
 
     timeStamp = game["gameCreation"]  # 毫秒级时间戳
     time = timeStampToStr(game['gameCreation'])
-    shortTime = timeStampToShortStr(game['gameCreation'])
-    gameId = game['gameId']
     duration = secsToStr(game['gameDuration'])
     queueId = game['queueId']
 
@@ -1701,7 +1767,6 @@ async def parseGamesDataFromSGP(game, puuid):
     damage = participant.get('totalDamageDealtToChampions', 0)
     visionScore = participant.get('visionScore', 0)
     multiKill = participant.get('largestMultiKill', 0)
-    remake = participant['gameEndedInEarlySurrender']
     win = participant['win']
 
     positionKey = getPositionKey(
@@ -1713,29 +1778,16 @@ async def parseGamesDataFromSGP(game, puuid):
 
     return {
         **score,
-        'queueId': queueId,
-        'gameId': gameId,
+        **_jungleFields(game, participant),
         'premadeTeams': _premadeTeams(game),
         'time': time,
-        'shortTime': shortTime,
         'name': modeName,
         'map': mapName,
-        'mapId': game['mapId'],
         'duration': duration,
         'durationSecs': game['gameDuration'],
-        'remake': remake,
         'teamEarlySurrendered': participant.get('teamEarlySurrendered', False),
         'win': win,
-        'championId': championId,
         'championIcon': championIcon,
-        # jungle pathing: the timeline of this game is read with this source's participant ids
-        'source': 'sgp',
-        'participantId': participant['participantId'],
-        'teamId': participant['teamId'],
-        'spellIds': [spell1Id, spell2Id],
-        'junglePosition': participant['teamPosition'],
-        'gameType': game['gameType'],
-        'endOfGameResult': game.get('endOfGameResult'),
         'spell1Icon': spell1Icon,
         'spell2Icon': spell2Icon,
         'champLevel': champLevel,

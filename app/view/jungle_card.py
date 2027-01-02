@@ -12,7 +12,7 @@ from app.components.jungle_map import JungleMap
 from app.components.paint import drawText
 from app.lol.jungle import aggregateJungle
 from app.lol.jungle_routes import RouteHistory, firstDragonRecord
-from .jungle_labels import campName, eventName, gameCount, gameName, sideName, zoneName
+from .jungle_labels import allChampions, campName, eventName, gameCount, gameName, sideName, zoneName
 
 
 def marker(xy, kind, label='', key=None, tip=''):
@@ -132,13 +132,14 @@ class JungleSection(QAbstractButton):
         self.player = player
         self.names = {row['championId']: names.get(row['championId']) or str(row['championId'])
                       for row in samples}
+        if championId in names:
+            self.names[championId] = names[championId]
         self.history = h = RouteHistory(samples, championId, blue)
         openingMap(self.map, h, self.names)
         self.map.show()
         self.setFixedHeight(96)
         self.setEnabled(True)
         self.setCursor(Qt.PointingHandCursor)
-        scope = self.names.get(h.champion) or self.tr("All champions")
         if h.camp is None:
             first = self.tr("Mixed starts")
         else:
@@ -152,8 +153,10 @@ class JungleSection(QAbstractButton):
                            if len(leaders) == 1 else self.tr("Mixed areas"))
         else:
             destination = zoneName('missing')
-        self.compactScope = f"{scope} · {len(h.pool)}"
-        self.lines = [self.title(), f"{scope} · {gameCount(len(h.pool))}",
+        name = self.names.get(h.champion)
+        self.compactScope, scope = (f"{name} · {count}" if name else allChampions(h, self.names, count)
+                                    for count in (len(h.pool), gameCount(len(h.pool))))
+        self.lines = [self.title(), scope,
                       f"1:00  {first}", f"3:00  {destination}"]
         self._describe()
 
@@ -162,6 +165,9 @@ class JungleSection(QAbstractButton):
         h = self.history
         stats = aggregateJungle([self.samples[g.number - 1]['sample'] for g in h.pool])
         parts = [f"{sideName(h.blue)} · {self.lines[1]}", self.lines[2], self.lines[3]]
+        if h.missing in self.names:
+            parts.insert(1, self.tr("No routes of a past %1 jungle game were found. These are from other champions.")
+                         .replace("%1", self.names[h.missing]))
         if stats['totalZoneWeightSum']:
             shares = [f"{zoneName(k)} {_percent(stats['avg' + k.capitalize() + 'ZonePercentage'])}"
                       for k in ('top', 'mid', 'bot')]

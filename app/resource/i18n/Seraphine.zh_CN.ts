@@ -3614,6 +3614,10 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 <context>
     <name>JungleRoutes</name>
     <message>
+        <source>No %1 · others: %2</source>
+        <translation>没有%1 · 其他：%2</translation>
+    </message>
+    <message>
         <source>Top side</source>
         <translation>上半区</translation>
     </message>
@@ -3716,6 +3720,10 @@ MVP：胜方评分最高；SVP：败方评分最高</translation>
 </context>
 <context>
     <name>JungleSection</name>
+    <message>
+        <source>No routes of a past %1 jungle game were found. These are from other champions.</source>
+        <translation>没有找到该玩家以往用%1打野的路线，这里显示的是其他英雄的对局。</translation>
+    </message>
     <message>
         <source>Loading routes…</source>
         <translation>正在加载历史路线…</translation>

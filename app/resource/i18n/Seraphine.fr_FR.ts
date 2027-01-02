@@ -3512,6 +3512,10 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
 <context>
     <name>JungleRoutes</name>
     <message>
+        <source>No %1 · others: %2</source>
+        <translation>Sans %1 · autres : %2</translation>
+    </message>
+    <message>
         <source>Top side</source>
         <translation>Haut</translation>
     </message>
@@ -3614,6 +3618,10 @@ Le MVP a le meilleur score de l’équipe gagnante et le SVP celui de l’équip
 </context>
 <context>
     <name>JungleSection</name>
+    <message>
+        <source>No routes of a past %1 jungle game were found. These are from other champions.</source>
+        <translation>Aucun trajet d’une ancienne partie dans la jungle avec %1 n’a été trouvé. Ceux-ci viennent d’autres champions.</translation>
+    </message>
     <message>
         <source>Loading routes…</source>
         <translation>Chargement des trajets…</translation>

@@ -38,6 +38,27 @@ class JungleDialogTest(LayoutTestCase):
         self.d = card.dialog
         return self.d
 
+    def test_card_and_report_say_when_the_champion_played_now_has_no_game(self):
+        card = JungleSection()
+        card.setSamples(history(), 11, NAMES | {11: 'Master Yi'}, 'Enemy', False)
+        card.resize(info.COLUMN_MIN_WIDTH - 16, card.height())
+        self.show(card)
+        self.assertEqual((card.lines[1], card.compactScope),
+                         ("No Master Yi · others: 2 games", "No Master Yi · others: 2"))
+        self.assertIn("No routes of a past Master Yi jungle game were found", card.toolTip())
+        card.click()
+        d = card.dialog
+        self.assertEqual(d.champions.currentText(), "No Master Yi · others: 2")
+        d.champions.setCurrentIndex(d.champions.findData(254))
+        self.assertEqual(d.champions.currentText(), "Vi · 1")
+        # with a game on that champion the other side is shown instead, and nothing is missing
+        card.setSamples(history(), 64, NAMES, 'Enemy', False)
+        self.assertEqual(card.lines[1], "Lee Sin · 3 games")
+        self.assertNotIn("were found", card.toolTip())
+        card.click()
+        self.assertEqual(card.dialog.champions.currentText(), "Lee Sin · 3")
+        self.assertTrue(card.dialog.sides[True].isChecked())
+
     def test_five_real_columns_share_one_timeline_load_through_all_tabs(self):
         page = info.GameInfoInterface()
         page.setJungleSide("red")

@@ -211,7 +211,8 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
         page.allyChampions = dict.fromkeys(range(5))
         await self.event('GameStart')
         await self.settle()
-        page.updateAllyIcon.assert_awaited_once_with(session['gameData']['teamOne'])
+        page.updateAllyIcon.assert_awaited_once_with(
+            [player | {'spellIds': None} for player in session['gameData']['teamOne']])
 
     async def test_a_dodge_stops_the_champion_drawing_and_a_loading_game_does_not(self):
         never = asyncio.Event()
@@ -503,7 +504,9 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
         del missing_id['gameData']['gameId']
         unknown = self.fullSession()
         unknown['gameData']['teamTwo'][0] = {}
-        for initial in (few, missing_id, unknown, TimeoutError(), self.mw.RetryMaximumAttempts()):
+        no_champion = self.fullSession()
+        no_champion['gameData']['teamTwo'][1]['championId'] = 0
+        for initial in (few, missing_id, unknown, no_champion, TimeoutError(), self.mw.RetryMaximumAttempts()):
             with self.subTest(initial=initial):
                 await self.event('None')
                 gate = asyncio.Event()

@@ -18,7 +18,7 @@ from app.lol.jungle import ANALYSIS_MINUTES
 from app.lol.jungle_routes import OBJECTIVES, PERIODS, PITS, ZONES, firstDragonRecord, phaseOf
 
 from .jungle_card import marker, openingMap
-from .jungle_labels import campName, clock, eventName, gameCount, gameName, sideName, zoneName
+from .jungle_labels import allChampions, campName, clock, eventName, gameCount, gameName, sideName, zoneName
 from .jungle_tempo import JungleTempo
 
 
@@ -574,7 +574,7 @@ class JungleDialog(QDialog):
         for blue, b in self.sides.items():
             b.setEnabled(h.hasSide(blue))
             b.setChecked(blue == h.blue)
-        options = [(None, self.tr("All champions") + f" · {len(h.sideGames)}")]
+        options = [(None, allChampions(h, self.names, len(h.sideGames)))]
         options += [(key, f"{self.names.get(key) or key} · {count}") for key, count in h.champions.most_common()]
         _options(self.champions, options, h.champion)
         for i, b in enumerate(self.tabs):

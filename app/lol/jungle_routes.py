@@ -127,7 +127,11 @@ def firstDragonRecord(games):
 
 
 class RouteHistory:
-    """One player's loaded games. Side → champion → opening → position → single game."""
+    """One player's loaded games. Side → champion → opening → position → single game.
+
+    ``blue`` is today's side. It gives way when every game on ``champion`` was on the other one.
+    ``missing`` is that champion when no game was on it.
+    """
 
     def __init__(self, samples, champion=0, blue=None):
         self.history = [RouteGame(i, row) for i, row in enumerate(samples, 1)]
@@ -136,8 +140,10 @@ class RouteHistory:
         self.minute = 3
         self._preferredChampion = champion or None
         self.current = self.history[0]
-        if blue is None or not self.hasSide(blue):
-            preferred = [g for g in self.history if g.champion == champion] or self.history
+        onChampion = [g for g in self.history if g.champion == champion]
+        self.missing = None if onChampion else self._preferredChampion
+        preferred = onChampion or self.history
+        if not any(g.blue == blue for g in preferred):
             blue = Counter(g.blue for g in preferred).most_common(1)[0][0]
         self.pickSide(blue)
 

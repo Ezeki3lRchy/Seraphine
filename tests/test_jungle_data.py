@@ -171,6 +171,67 @@ class MatchServerTimelineTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(shown, [[1, 3, 4]])
         self.assertEqual([s['gameId'] for s in samples], [1, 2, 3, 4])
 
+    async def test_games_on_the_champion_played_now_load_first_and_show_first(self):
+        gate, asked, shown = asyncio.Event(), [], []
+
+        async def server(gameId):
+            asked.append(gameId)
+            if gameId == 9:
+                await gate.wait()
+            return serverTimeline(gameId)
+
+        self.patched(server, None)
+        games = [entry(i) for i in range(1, 9)] + [dict(entry(9), championId=5)]
+        load = asyncio.create_task(tools.loadJungleSamples(
+            games, 'me', lambda samples: shown.append([s['gameId'] for s in samples]), 5))
+        while len(asked) < 9:
+            await asyncio.sleep(0)
+        for _ in range(20):
+            await asyncio.sleep(0)
+        self.assertEqual((asked[0], shown), (9, []))    # the other games are in and stay back
+        gate.set()
+        self.assertEqual([s['gameId'] for s in await asyncio.wait_for(load, 20)], list(range(1, 10)))
+        self.assertTrue(shown and all(9 in ids for ids in shown))
+
+
+class OlderJungleGamesTest(unittest.IsolatedAsyncioTestCase):
+    @staticmethod
+    def game(gameId, championId=64, position='JUNGLE', puuid='me', **fields):
+        def seat(puuid, participantId, **fields):
+            return {'puuid': puuid, 'participantId': participantId, 'teamId': 100, 'championId': 1,
+                    'spell1Id': 4, 'spell2Id': 14, 'teamPosition': 'TOP', 'gameEndedInEarlySurrender': False} | fields
+        return {'json': {'gameId': gameId, 'gameCreation': 1_790_000_000_000, 'queueId': 420, 'mapId': 11,
+                         'gameType': 'MATCHED_GAME', 'endOfGameResult': 'GameComplete', 'participants': [
+                             seat('other', 1), seat(puuid, 7, championId=championId, teamPosition=position)]} | fields}
+
+    async def load(self, pages, ready=True):
+        self.page = AsyncMock(side_effect=lambda puuid, start, count, seconds: pages.get(start))
+        with (patch.object(tools.connector, 'probeReady', AsyncMock(return_value=ready)),
+              patch.object(tools.connector, 'getMatchHistoryViaSgpQuietly', self.page)):
+            return await tools.olderJungleGames('me')
+
+    async def test_the_jungle_games_among_the_last_hundred(self):
+        game = self.game
+        rows = await self.load({
+            0: [game(1), game(2, 5), game(3, position='TOP'), game(4, queueId=450, mapId=12)],
+            25: None,                                   # no answer: the other pages still count
+            # a game that moved on to the next page, one without this player, one without data
+            50: [game(2, 5), game(6, puuid='else'), {'json': None}],
+            75: [game(8, 254)]})
+        self.assertEqual([call.args[:3] for call in self.page.await_args_list],
+                         [('me', start, 25) for start in (0, 25, 50, 75)])
+        self.assertEqual([(row['gameId'], row['championId']) for row in rows], [(1, 64), (2, 5), (8, 254)])
+        # a row is all that the timelines need
+        with (patch.object(tools.connector, 'isInTencent', lambda: False),
+              patch.object(tools.connector, 'probeReady', AsyncMock(return_value=True)),
+              patch.object(tools.connector, 'getGameTimelineViaSgpQuietly', AsyncMock(side_effect=serverTimeline))):
+            samples = await tools.loadJungleSamples(rows, 'me')
+        self.assertEqual([s['gameId'] for s in samples], [1, 2, 8])
+
+    async def test_without_the_match_server_nothing_is_searched(self):
+        self.assertEqual(await self.load({0: [self.game(1)]}, ready=False), [])
+        self.page.assert_not_awaited()
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -3512,6 +3512,10 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
 <context>
     <name>JungleRoutes</name>
     <message>
+        <source>No %1 · others: %2</source>
+        <translation>%1なし · 他：%2</translation>
+    </message>
+    <message>
         <source>Top side</source>
         <translation>上側</translation>
     </message>
@@ -3614,6 +3618,10 @@ MVPは勝利チーム、SVPは敗北チームの最高スコアです</translati
 </context>
 <context>
     <name>JungleSection</name>
+    <message>
+        <source>No routes of a past %1 jungle game were found. These are from other champions.</source>
+        <translation>%1でジャングルを担当した過去の試合のルートは見つかりませんでした。表示しているのは他のチャンピオンのルートです。</translation>
+    </message>
     <message>
         <source>Loading routes…</source>
         <translation>ルートを読み込み中…</translation>

@@ -2381,14 +2381,15 @@ class MainWindow(FluentWindow):
         gameData = session['gameData']
         queueId = gameData['queue']['id']
         currentSummonerId = self.currentSummoner['summonerId']
-        ally, enemy = separateTeams(gameData, currentSummonerId)
+        ally, enemy = (withSessionSpells(gameData, team) for team in separateTeams(gameData, currentSummonerId))
         # Early gameflow snapshots can precede the ID or the full team list.
         # Custom lobbies may have fewer than five players per side.
         incomplete = (not gameData.get('gameId') or not enemy
                       or not any(p.get('summonerId') == currentSummonerId for p in ally)
                       or any(not (p.get('summonerId') or p.get('puuid')) for p in ally + enemy)
                       or (queueId in FIVE_PLAYER_QUEUES and min(len(ally), len(enemy)) < 5))
-        earlyRoster = incomplete and self._gameEntry.phase == 'GameStart'
+        earlyRoster = ((incomplete or not all(p.get('championId') for p in ally + enemy))
+                       and self._gameEntry.phase == 'GameStart')
         if earlyRoster and self._gameStatus == 'InProgress':
             return True  # the newer snapshot can already replace this one
         signalBus.recordingContext.emit(self._gameStatus, session)
@@ -2401,10 +2402,8 @@ class MainWindow(FluentWindow):
 
         self.gameInfoInterface.resetPlayerTags(ally, enemy)
         self.gameInfoInterface.resetJungleRoles()
-        self.gameInfoInterface.updateJunglers(self.gameInfoInterface.allyView,
-                                              withSessionSpells(gameData, ally))
-        self.gameInfoInterface.updateJunglers(self.gameInfoInterface.enemyView,
-                                              withSessionSpells(gameData, enemy))
+        self.gameInfoInterface.updateJunglers(self.gameInfoInterface.allyView, ally)
+        self.gameInfoInterface.updateJunglers(self.gameInfoInterface.enemyView, enemy)
 
         # 记下开局时双方的段位 (生涯页的对局平均段位用); 自己吞掉所有失败
         if not incomplete:

@@ -1,5 +1,6 @@
 import html
 import asyncio
+from collections import Counter
 from typing import Dict
 
 import shiboken6
@@ -25,12 +26,14 @@ from app.components.design_tokens import (deathsColor, palette, numberFont, text
 from app.components.scoreboard import drawTag, tagWidth, fitPills
 from app.lol.tools import (parseSummonerOrder, summarizeGames, translatePositionKey,
                            needsScores, attachSummonerScores, playerInsights,
-                           jungleGames, loadJungleSamples, isCurrentJungler)
+                           currentJunglers, jungleGames, loadJungleSamples, olderJungleGames)
 from app.common.logger import logger
 from app.common import perf_log
 from app.lol.connector import connector
 from app.lol import peak_rank, rank_history, saved_players
+from app.lol.exceptions import RetryMaximumAttempts
 from app.lol.ally_roles import isJungleSlotHidden, likelyJunglers
+from app.lol.live_client import resolveChampionId
 from app.lol.premade import premadeTeamMap
 from app.lol.aram import AramBuff
 from app.components.seraphine_interface import SeraphineInterface
@@ -41,6 +44,10 @@ from .jungle_card import JungleSection
 # 每名玩家一列 (Reveal / OP.GG 风格), 列宽下限; 五列放不下时整页横向滚动
 # 默认窗口 (1440 x 810, 导航栏展开) 放得下五列
 COLUMN_MIN_WIDTH = 225
+# older games read for a champion that none of the listed games is on
+OLDER_JUNGLE_GAMES = 5
+# the running game corrects champions until then: later one can take the form of another
+CHAMPION_CHECK_SECS = 90
 
 # Akari's Team A, B, ... badge colors (light and dark themes).
 PREMADE_COLORS = (
@@ -71,6 +78,7 @@ class GameInfoInterface(SeraphineInterface):
         self.allyView = TeamColumnsView()
         self.enemyView = TeamColumnsView(enemy=True)
         signalBus.liveGameDataChanged.connect(self._syncJungleSide)
+        signalBus.liveGameDataChanged.connect(self._syncChampions)
         self.allyScrollArea = SmoothScrollArea()
         self.enemyScrollArea = SmoothScrollArea()
 
@@ -96,6 +104,13 @@ class GameInfoInterface(SeraphineInterface):
         # flight by key (cancelled by clear() / cancelJungleLoads())
         self._jungleSamples = {}
         self._jungleTasks = {}
+        # {puuid: {gameId: sample}}: another set of games of a player asks only for its new ones
+        self._jungleRows = {}
+        # {puuid: older jungle games}, for a champion the listed games do not have
+        self._olderGames = {}
+        self._olderTasks = {}
+        # the icons being changed to the champions of the running game
+        self._championTasks = set()
 
         self.__initWidget()
         self.__initLayout()
@@ -390,6 +405,41 @@ class GameInfoInterface(SeraphineInterface):
                     if column.jungleSamples:
                         column.setJungleSamples(column.jungleSamples)
 
+    def _syncChampions(self, summary):
+        """
+        The running game knows who plays which champion, the client's list from the loading
+        screen can be older
+        """
+        if not summary or summary['gameTime'] >= CHAMPION_CHECK_SECS:
+            return
+        rows = summary['allyPlayers'] + summary['enemyPlayers']
+        names = Counter(row['name'] for row in rows)
+        played = {row['name']: row['championName'] for row in rows if names[row['name']] == 1}
+        champions = getattr(connector.manager, 'champs', {})
+        for view in (self.allyView, self.enemyView):
+            team, changed = [], False
+            for slot in view.team or ():
+                column = self.__columnOf(view, slot)
+                championId = None if column is None else resolveChampionId(played.get(column.info['name']), champions)
+                if championId is not None:
+                    shown = slot.get('championId'), column.header.championId
+                    if any(champions.get(other) != champions[championId] for other in shown):
+                        logger.warning(f"champions {shown} of the client are {championId} in the game",
+                                       "GameInfoInterface")
+                        slot, changed = {**slot, 'championId': championId}, True
+                team.append(slot)
+            if changed:
+                self.updateJunglers(view, team)
+                task = asyncio.ensure_future(self.__redrawChampions(view, team))
+                self._championTasks.add(task)
+                task.add_done_callback(self._championTasks.discard)
+
+    async def __redrawChampions(self, view, team):
+        try:
+            await self.__updateIcons(view, team)
+        except (Exception, RetryMaximumAttempts) as e:  # the next update tries again
+            logger.warning(f"champion icons of the running game failed: {type(e).__name__}", "GameInfoInterface")
+
     def setJungleSide(self, side):
         """Use the side the client supplied, independent of the ally/enemy tab order."""
         self.allyView.blueSide = side == 'blue' if side in ('blue', 'red') else None
@@ -436,8 +486,24 @@ class GameInfoInterface(SeraphineInterface):
         if not self.__mayShowJungle(column):
             column.hideJungle()
             return
+        puuid = column.info['puuid']
         games = jungleGames(column.info.get('gamesInfo') or [])
-        key = (column.info['puuid'], tuple((game['source'], game['gameId']) for game in games))
+        champion = self.__championOf(column)
+        if champion and all(game['championId'] != champion for game in games):
+            older = self._olderGames.get(puuid)
+            if older is None:
+                # routes of other champions wait until it is known that this one has none
+                if column.jungleKey != (puuid, None):
+                    column.jungleKey = (puuid, None)
+                    column.jungleSamples = None
+                    column.jungleSection.loading()
+                if puuid not in self._olderTasks:
+                    self._olderTasks[puuid] = asyncio.ensure_future(self.__searchOlder(puuid))
+                return
+            listed = {game['gameId'] for game in games}
+            games = games + [game for game in older if game['championId'] == champion
+                             and game['gameId'] not in listed][:OLDER_JUNGLE_GAMES]
+        key = (puuid, tuple((game['source'], game['gameId']) for game in games))
         if column.jungleKey != key or (key not in self._jungleSamples and key not in self._jungleTasks):
             column.jungleKey = key
             column.jungleSamples = None
@@ -445,17 +511,46 @@ class GameInfoInterface(SeraphineInterface):
         if key in self._jungleSamples:
             column.setJungleSamples(self._jungleSamples[key])
         elif key not in self._jungleTasks:
-            self._jungleTasks[key] = asyncio.ensure_future(self.__loadJungle(key, games))
+            for other in [other for other in self._jungleTasks if other[0] == puuid]:
+                self._jungleTasks.pop(other).cancel()   # the champion picked before, or an older history
+            self._jungleTasks[key] = asyncio.ensure_future(self.__loadJungle(key, games, champion))
 
-    async def __loadJungle(self, key, games):
+    def __championOf(self, column):
+        """What this player picked last. The header shows it once the icon is there."""
+        view = self.enemyView if column in self.enemyView.items.values() else self.allyView
+        for slot in view.team or ():
+            if slot.get('championId') and self.__columnOf(view, slot) is column:
+                return slot['championId']
+        return column.jungleChampion()
+
+    async def __searchOlder(self, puuid):
+        try:
+            games = await olderJungleGames(puuid)
+        except Exception as e:
+            logger.error(f"older jungle games failed: {type(e).__name__}", "GameInfoInterface")
+            games = []
+        del self._olderTasks[puuid]
+        self._olderGames[puuid] = games
+        for view in (self.allyView, self.enemyView):
+            for column in view.items.values():
+                if column.jungleKey == (puuid, None) and shiboken6.isValid(column):
+                    self.__fillJungle(column)
+
+    async def __loadJungle(self, key, games, champion):
         task = asyncio.current_task()
+        known = self._jungleRows.setdefault(key[0], {})
+
+        def collect(samples):
+            known.update({sample['gameId']: sample for sample in samples})
+            return [known[game['gameId']] for game in games if game['gameId'] in known]
 
         def show(samples):
             if self._jungleTasks.get(key) is task:
-                self.__showJungle(key, samples)
+                self.__showJungle(key, collect(samples))
 
         try:
-            samples = await loadJungleSamples(games, key[0], show)
+            samples = await loadJungleSamples([game for game in games if game['gameId'] not in known],
+                                              key[0], show, champion)
             if self._jungleTasks.get(key) is not task:
                 return  # The old connection completed despite cancellation.
         except Exception as e:
@@ -467,7 +562,7 @@ class GameInfoInterface(SeraphineInterface):
             if self._jungleTasks.get(key) is task:
                 del self._jungleTasks[key]
 
-        self._jungleSamples[key] = samples
+        self._jungleSamples[key] = samples = collect(samples)
         self.__showJungle(key, samples)
 
     def __showJungle(self, key, samples):
@@ -485,8 +580,7 @@ class GameInfoInterface(SeraphineInterface):
         """
         view.jungleRoles = {}
         view.team = team
-        for item in team:
-            role = isCurrentJungler(item)
+        for item, role in zip(team, currentJunglers(team), strict=True):
             for key in (item.get('summonerId'), item.get('puuid')):
                 if key:
                     view.jungleRoles[key] = role
@@ -517,16 +611,24 @@ class GameInfoInterface(SeraphineInterface):
         # timeline can be retried once at the transition, never on every roster update.
         self._jungleSamples = {key: rows for key, rows in self._jungleSamples.items()
                                if key[0] in retained and (rows or not key[1])}
+        self._olderGames = {puuid: games for puuid, games in self._olderGames.items() if puuid in retained}
+        self._jungleRows = {puuid: rows for puuid, rows in self._jungleRows.items() if puuid in retained}
         for key in list(self._jungleTasks):
             if key[0] not in retained:
                 self._jungleTasks.pop(key).cancel()
+        for puuid in list(self._olderTasks):
+            if puuid not in retained:
+                self._olderTasks.pop(puuid).cancel()
 
     def cancelJungleLoads(self):
         """Cancel the loads in flight and drop the samples (the client went away, or a new page)"""
-        for task in self._jungleTasks.values():
+        for task in (*self._jungleTasks.values(), *self._olderTasks.values()):
             task.cancel()
         self._jungleTasks = {}
         self._jungleSamples = {}
+        self._olderTasks = {}
+        self._olderGames = {}
+        self._jungleRows = {}
         self.setJungleSide(None)
         for view in (self.allyView, self.enemyView):
             for column in view.items.values():
@@ -757,12 +859,14 @@ class PlayerColumn(QFrame):
             if self.jungleSamples is not None:
                 self.setJungleSamples(self.jungleSamples)
 
-    def setJungleSamples(self, samples):
-        self.jungleSamples = samples
+    def jungleChampion(self):
         champions = self.header.championId, self.jungleChampionId
         # a guess follows its slot, which a trade changes before the header knows
-        championId = (champions[1] or champions[0]) if self.jungleSection.guess else (champions[0] or champions[1])
-        self.jungleSection.setSamples(samples, championId,
+        return (champions[1] or champions[0]) if self.jungleSection.guess else (champions[0] or champions[1])
+
+    def setJungleSamples(self, samples):
+        self.jungleSamples = samples
+        self.jungleSection.setSamples(samples, self.jungleChampion(),
                                       getattr(connector.manager, 'champs', {}),
                                       self.header.nameWithTag(), getattr(self.parent(), 'blueSide', None))
         self.jungleSection.show()

@@ -3512,6 +3512,10 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
 <context>
     <name>JungleRoutes</name>
     <message>
+        <source>No %1 · others: %2</source>
+        <translation>%1 없음 · 기타: %2</translation>
+    </message>
+    <message>
         <source>Top side</source>
         <translation>상단</translation>
     </message>
@@ -3614,6 +3618,10 @@ MVP는 승리 팀, SVP는 패배 팀의 최고 평점 플레이어입니다</tra
 </context>
 <context>
     <name>JungleSection</name>
+    <message>
+        <source>No routes of a past %1 jungle game were found. These are from other champions.</source>
+        <translation>%1(으)로 정글을 플레이한 과거 게임의 동선을 찾지 못했습니다. 다른 챔피언의 동선을 표시합니다.</translation>
+    </message>
     <message>
         <source>Loading routes…</source>
         <translation>동선을 불러오는 중…</translation>
