@@ -14,12 +14,21 @@ This module merges that participant list back into ``myTeam``:
   the merged list can never exceed the team size (the panel drops lists > 5);
 * BOT slots are never touched.
 
+A hidden slot also carries its player's puuid in an encoded form (``obfuscatedPuuid``).
+``pairHiddenSlots`` ties the slots to the participants with it, and ``revealSlots`` names
+them in a session, so role, champion and player belong together without a guess.
+
 Revealed items carry ``revealed=True`` (and ``synthesized=True`` for the
 made-up ones) and ``nameVisibilityType='VISIBLE'`` so the per-summoner parsers
 in tools.py stop returning ``None`` for them.
 """
 
+from uuid import UUID
+
 SYNTH_CELL_BASE = 100
+# The number the client encoded puuids with on the Chinese servers on 2026-10-01. Only a first try:
+# like every other number it has to be confirmed by the chat room, see pairHiddenSlots.
+SEEN_KEY = 0x817076a9f451509b95986813ce9117e7
 
 
 def isHiddenSlot(item):
@@ -37,6 +46,65 @@ def isHiddenSlot(item):
     if item.get('nameVisibilityType') == 'HIDDEN':
         return True
     return not item.get('summonerId')
+
+
+def _number(puuid):
+    try:
+        return UUID(puuid).int
+    except (TypeError, ValueError, AttributeError):
+        return None     # a slot without the id, or not in this form
+
+
+def hiddenPlayers(myTeam, participants, currentPuuid):
+    """The puuids in the chat room that the session does not name, without the local player."""
+    named = {slot.get('puuid') for slot in myTeam if isinstance(slot, dict)}
+    return {p['puuid'] for p in participants
+            if isinstance(p, dict) and p.get('puuid')} - named - {currentPuuid}
+
+
+def pairHiddenSlots(myTeam, participants, currentPuuid):
+    """
+    ``{obfuscatedPuuid: puuid}`` of the hidden slots, empty while it cannot be told.
+
+    The client encodes the puuid of every slot with the same number (XOR). A number counts
+    only when it turns hidden slots into people who are in the chat room. One of them proves
+    ``SEEN_KEY`` and the number of a slot that shows both ids. Without these, each way to pair
+    the first hidden slot with somebody in the room gives a number to try. That takes three
+    people: two slots can always be swapped as well, with another number that fits both.
+    """
+    slots = [slot for slot in myTeam or [] if isinstance(slot, dict)]
+    hidden = {slot['obfuscatedPuuid']: code for slot in slots if isHiddenSlot(slot) and not slot.get('puuid')
+              and (code := _number(slot.get('obfuscatedPuuid'))) is not None}
+    room = {code for puuid in hiddenPlayers(slots, participants, currentPuuid)
+            if (code := _number(puuid)) is not None}
+    if not hidden or not room:
+        return {}
+
+    shown = {real ^ code for slot in slots
+             if (real := _number(slot.get('puuid'))) is not None
+             and (code := _number(slot.get('obfuscatedPuuid'))) is not None}
+    first = next(iter(hidden.values()))
+    for keys, needed in ((shown | {SEEN_KEY}, 1), ({first ^ player for player in room}, 3)):
+        for key in keys:
+            if sum(code ^ key in room for code in hidden.values()) >= needed:
+                return {encoded: str(UUID(int=code ^ key)) for encoded, code in hidden.items()}
+    return {}
+
+
+def revealSlots(myTeam, pairs, players=None):
+    """
+    ``myTeam`` with the hidden slots named that ``pairs`` (see ``pairHiddenSlots``) knows.
+
+    @param players: ``{puuid: loaded player}``, gives a named slot its ``summonerId``
+    """
+    team = []
+    for slot in myTeam or []:
+        puuid = pairs.get(slot.get('obfuscatedPuuid')) if isHiddenSlot(slot) else None
+        if puuid:
+            slot = _revealSlot(slot, {'puuid': puuid})
+            slot['summonerId'] = slot['summonerId'] or ((players or {}).get(puuid) or {}).get('summonerId') or 0
+        team.append(slot)
+    return team
 
 
 def _revealSlot(slot, participant):

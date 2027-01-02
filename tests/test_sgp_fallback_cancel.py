@@ -143,7 +143,7 @@ class AllyGameInfoFallbackTest(_FallbackMixin, unittest.TestCase):
         async def fill(team):
             self.calls.append(("fill", None))
 
-        async def reveal(team, currentPuuid):
+        async def reveal(team, currentPuuid, pairs):
             return team
 
         return super().patches(sgp, lcu) + [

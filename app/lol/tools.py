@@ -13,7 +13,8 @@ from .premade import isArena
 from .history_filter import sgpHistoryParticipants
 from .jungle import (SMITE_SPELL_ID, isAnalyzableGame, isJungleGame, jungleSample,
                      aggregateJungle)
-from .chat_reveal import mergeHiddenTeammates, revealStats, isHiddenSlot
+from .chat_reveal import (hiddenPlayers, isHiddenSlot, mergeHiddenTeammates, pairHiddenSlots,
+                          revealSlots, revealStats)
 from .match_build import (parseGameBuilds, buildItemIds, hasBuildEvents,
                           remapTimelineParticipants, statPerksFromSummary,
                           parseTimelineSeries, parseTimelineEvents, timelineCoversDetail,
@@ -862,18 +863,30 @@ async def attachSummonerScores(summoners):
     await asyncio.gather(*[one(s) for s in summoners if s])
 
 
-async def revealHiddenAllies(myTeam, currentPuuid):
+# Teammates join the chat room during the first seconds of champion select: pauses between two looks
+CHAT_ROOM_WAITS = (.25, .25, .5, .5)
+
+
+async def revealHiddenAllies(myTeam, currentPuuid, pairs=None):
     '''
     排位选人里 Riot 把队友标成 HIDDEN (summonerId 0), 原逻辑直接放弃这些槽位.
     这里用 Riot Client 聊天房名单 (connector.getChampSelectChatParticipants) 把
     他们补回来, 合并规则见 chat_reveal.mergeHiddenTeammates. 任何失败都退回原 myTeam.
+    @param pairs: filled with ``{obfuscatedPuuid: puuid}`` once each hidden slot is tied to its player
     '''
     try:
-        if not any(isHiddenSlot(item) for item in myTeam):
+        hidden = sum(isHiddenSlot(item) for item in myTeam)
+        if not hidden:
             return myTeam
 
-        participants = await connector.getChampSelectChatParticipants()
-        merged = mergeHiddenTeammates(myTeam, participants, currentPuuid)
+        pairs = {} if pairs is None else pairs
+        for wait in (*(CHAT_ROOM_WAITS if connector.rcSess else ()), None):
+            participants = await connector.getChampSelectChatParticipants()
+            pairs.update(pairHiddenSlots(myTeam, participants, currentPuuid))
+            if pairs or wait is None or len(hiddenPlayers(myTeam, participants, currentPuuid)) >= hidden:
+                break
+            await asyncio.sleep(wait)
+        merged = mergeHiddenTeammates(revealSlots(myTeam, pairs), participants, currentPuuid)
 
         visible, revealed, synthesized, hiddenLeft = revealStats(merged)
         logger.critical(
@@ -900,6 +913,7 @@ async def fillRevealedSummonerIds(team):
         try:
             summoner = await connector.getSummonerByPuuid(item['puuid'])
             item['summonerId'] = summoner.get('summonerId') or 0
+            item['summoner'] = summoner     # the record parseSummonerGameInfo would ask for again
         except Exception as e:
             logger.error(
                 f"reveal-hidden: summonerId lookup failed: {type(e).__name__}, "
@@ -912,8 +926,9 @@ async def fillRevealedSummonerIds(team):
 
 
 async def parseAllyGameInfo(session, currentSummonerId, useSGP=False, currentPuuid=None,
-                            cache=None, onPartial=None, queueId=None):
+                            cache=None, onPartial=None, queueId=None, pairs=None):
     '''
+    @param pairs: see revealHiddenAllies
     @param queueId: 这次选人的队列 (选人 session 里不一定有, 由调用方从 gameflow 取);
         战绩按它过滤, 见 historyQueueFilter
     @param cache: {puuid: summoner_dict} 同一次选人内复用; 队友陆续进入聊天房后重新解析时
@@ -928,7 +943,9 @@ async def parseAllyGameInfo(session, currentSummonerId, useSGP=False, currentPuu
 
     # 排位里被 Riot 隐藏的队友: 用 Riot Client 聊天房名单补回 (开关关则跳过)
     if cfg.get(cfg.revealHiddenTeammates):
-        myTeam = await revealHiddenAllies(myTeam, currentPuuid)
+        myTeam = await revealHiddenAllies(myTeam, currentPuuid, pairs)
+    # the jungler's requests go first: the routes wait for that player's history
+    myTeam = sorted(myTeam, key=lambda item: not isCurrentJungler(item))
 
     def cached(fetch):
         async def resolve(item):
@@ -950,6 +967,10 @@ async def parseAllyGameInfo(session, currentSummonerId, useSGP=False, currentPuu
             return summoner
 
         return resolve
+
+    async def fromClient(item, *args):
+        await fillRevealedSummonerIds([item])
+        return await parseSummonerGameInfo(item, *args)
 
     def build(summoners):
         summoners = [summoner for summoner in summoners if summoner]
@@ -976,14 +997,12 @@ async def parseAllyGameInfo(session, currentSummonerId, useSGP=False, currentPuu
         except BaseException as e:  # the app's own exceptions (app/lol/exceptions.py) subclass BaseException
             logger.warning(
                 f"parseAllyGameInfo: SGP failed, falling back to LCU: {type(e).__name__}, status={getattr(e, 'status', None)}", TAG)
-            await fillRevealedSummonerIds(myTeam)
-            resolve = cached(parseSummonerGameInfo)
+            resolve = cached(fromClient)
             summoners = await gatherProgressively(
                 [resolve(item) for item in myTeam], onPartial, build)
 
     else:
-        await fillRevealedSummonerIds(myTeam)
-        resolve = cached(parseSummonerGameInfo)
+        resolve = cached(fromClient)
         summoners = await gatherProgressively(
                 [resolve(item) for item in myTeam], onPartial, build)
 
@@ -1122,7 +1141,7 @@ def isCurrentJungler(item):
     (``assignedPosition``, ``spell1Id`` / ``spell2Id``) or an in-game ``teamOne`` / ``teamTwo``
     entry (``selectedPosition``, plus ``spellIds`` from ``withSessionSpells``)
     """
-    if item.get('revealed') or item.get('nameVisibilityType') == 'HIDDEN':
+    if item.get('nameVisibilityType') == 'HIDDEN':
         return False
     position = item.get('selectedPosition') or item.get('assignedPosition') or ''
     spells = item.get('spellIds') or (item.get('spell1Id'), item.get('spell2Id'))
@@ -1378,6 +1397,23 @@ async def _rankOrNone(fetch, puuid):
         return None
 
 
+async def _historyGames(page, queueId, *, sgp):
+    """The newest games, of one queue when queueId is given. page(begin, end) includes both ends."""
+    def key(game):
+        data = game['json'] if sgp else game
+        return data["queueId"], data["gameId"]
+
+    games = await page(0, 14)
+    if queueId is not None:
+        games = await collectQueueGames(games, page, key, queueId, 10 if sgp else 5)
+    return games
+
+
+async def _historyRows(games, puuid, *, sgp):
+    return await gatherOrCancel(*(parseGamesDataFromSGP(game, puuid) if sgp else parseGameData(game)
+                                  for game in games[:11]))
+
+
 async def _playerHistory(puuid, queueId, *, sgp):
     """Keep an unavailable history local to one player, without swallowing cancellation."""
     fetch = connector.getSummonerGamesByPuuidViaSGP if sgp else connector.getSummonerGamesByPuuid
@@ -1385,14 +1421,8 @@ async def _playerHistory(puuid, queueId, *, sgp):
     async def page(begin, end):
         return (await fetch(puuid, begin, end))["games"]
 
-    def key(game):
-        data = game['json'] if sgp else game
-        return data["queueId"], data["gameId"]
-
     try:
-        games = await page(0, 14)
-        if queueId is not None:
-            games = await collectQueueGames(games, page, key, queueId, 10 if sgp else 5)
+        games = await _historyGames(page, queueId, sgp=sgp)
     except (asyncio.CancelledError, KeyboardInterrupt, SystemExit, GeneratorExit):
         raise
     except BaseException as e:
@@ -1401,9 +1431,50 @@ async def _playerHistory(puuid, queueId, *, sgp):
             f"{source}: games fetch failed: {type(e).__name__}, status={getattr(e, 'status', None)}", TAG)
         return [], []
 
-    rows = await gatherOrCancel(*(parseGamesDataFromSGP(game, puuid) if sgp else parseGameData(game)
-                                  for game in games[:11]))
-    return games, rows
+    return games, await _historyRows(games, puuid, sgp=sgp)
+
+
+# a match server page that takes longer is asked from the client instead
+HISTORY_WAIT_SECS = 4
+
+
+async def _matchServerHistory(puuid, queueId, currentSummonerId):
+    """
+    Outside China: (rows, fateFlag, champion of the last game) of one player from Riot's match
+    server, None when it has no usable answer. It answers for several players at once, while the
+    client loads one history at a time. Its games carry all ten players, so the rows come with
+    their scores and roles and need no further request.
+    """
+    if not await connector.probeReady():
+        return None
+
+    async def page(begin, end):
+        games = await connector.getMatchHistoryViaSgpQuietly(
+            puuid, begin, end - begin + 1, HISTORY_WAIT_SECS)
+        if games is None:
+            raise ConnectionError
+        return games
+
+    try:
+        games = await _historyGames(page, queueId, sgp=True)
+        return await _historyRows(games, puuid, sgp=True), *_lastGameRelation(games, puuid, currentSummonerId)
+    except Exception as e:
+        logger.warning(f"match server history: {type(e).__name__}, asking the client", TAG)
+        return None
+
+
+def _lastGameRelation(games, puuid, currentSummonerId):
+    """(fateFlag, champion name) of a player's newest match server game: were we in it, on which side"""
+    if not games:  # 太久没有打游戏的玩家或新号
+        return None, ""
+    last = getTeammatesFromSGPGame(games[0], puuid)
+    fateFlag = None
+    if currentSummonerId in [t['summonerId'] for t in last['summoners']]:
+        fateFlag = "ally"  # 上把队友
+    elif currentSummonerId in [t['summonerId'] for t in last['enemies']]:
+        fateFlag = "enemy"  # 上把对面
+    # 取不到时是 -1, 置为 0
+    return fateFlag, connector.manager.champs.get(max(last['championId'], 0))
 
 
 async def parseSummonerGameInfo(item, queueId, currentSummonerId):
@@ -1419,27 +1490,34 @@ async def parseSummonerGameInfo(item, queueId, currentSummonerId):
         return None
 
     championId = item.get('championId') or 0
-    summoner, icon = await gatherOrCancel(
-        connector.getSummonerById(summonerId), connector.getChampionIcon(championId))
+
+    async def profile():
+        return item.get('summoner') or await connector.getSummonerById(summonerId)
+
+    summoner, icon = await gatherOrCancel(profile(), connector.getChampionIcon(championId))
 
     puuid = summoner.get("puuid", None)
 
     if puuid == "00000000-0000-0000-0000-000000000000" or not puuid:
         return None
 
-    mastery, origRankInfo, history = await gatherOrCancel(
+    isSelf = summonerId == currentSummonerId
+    isPublic = summoner["privacy"] == "PUBLIC"
+
+    async def history():
+        # a private profile shows what the client shows
+        answer = await _matchServerHistory(puuid, queueId, currentSummonerId) if isPublic or isSelf else None
+        return answer or ((await _playerHistory(puuid, queueId, sgp=False))[1], None, "")
+
+    mastery, origRankInfo, (gamesInfo, fateFlag, recentlyChampionName) = await gatherOrCancel(
         connector.getChampionMasteryQuietly(puuid),
         _rankOrNone(connector.getRankedStatsByPuuid, puuid),
-        _playerHistory(puuid, queueId, sgp=False))
+        history())
     rankInfo = parseRankInfo(origRankInfo)
-    _, gamesInfo = history
 
     # 上一局是不是队友 / 对手 (名字着色) 和各局的 MVP / SVP 都要完整对局, 冷启动时每个请求
     # 要几秒; 先返回基础战绩让面板显示, 由界面在后台补 (attachSummonerScores)
     _, kill, deaths, assists, wins, losses = parseGames(gamesInfo)
-
-    recentlyChampionName = ""
-    fateFlag = None
 
     return {
         "name": summoner.get("gameName") or summoner.get("internalName"),
@@ -1453,7 +1531,7 @@ async def parseSummonerGameInfo(item, queueId, currentSummonerId):
         "xpUntilNextLevel": summoner["xpUntilNextLevel"],
         "puuid": puuid,
         "summonerId": summonerId,
-        "isSelf": summonerId == currentSummonerId,
+        "isSelf": isSelf,
         "kda": [kill, deaths, assists],
         "wins": wins,
         "losses": losses,
@@ -1465,7 +1543,7 @@ async def parseSummonerGameInfo(item, queueId, currentSummonerId):
         "fateFlag": fateFlag,
         # 上一局关系 (fateFlag) 相对于谁; 由 attachSummonerScores 在后台补
         "relationTo": currentSummonerId,
-        "isPublic": summoner["privacy"] == "PUBLIC",
+        "isPublic": isPublic,
         # 最近游戏的英雄 (用于上一局与与同一召唤师游玩之后显示)
         "recentlyChampionName": recentlyChampionName,
         # {championId: {'level', 'points'}}
@@ -1500,27 +1578,7 @@ async def getSummonerGamesInfoViaSGP(item, queueId, currentSummonerId):
 
     _, kill, deaths, assists, wins, losses = parseGames(gamesInfo)
 
-    teammatesInfo = [
-        getTeammatesFromSGPGame(
-            game,
-            puuid
-        ) for game in games[:1]
-    ]
-
-    recentlyChampionName = ""
-    fateFlag = None
-
-    if teammatesInfo:  # 判个空, 避免太久没有打游戏的玩家或新号引发异常
-        if currentSummonerId in [t['summonerId'] for t in teammatesInfo[0]['summoners']]:
-            # 上把队友
-            fateFlag = "ally"
-        elif currentSummonerId in [t['summonerId'] for t in teammatesInfo[0]['enemies']]:
-            # 上把对面
-            fateFlag = "enemy"
-        recentlyChampionId = max(
-            teammatesInfo and teammatesInfo[0]['championId'], 0)  # 取不到时是-1, 如果-1置为0
-        recentlyChampionName = connector.manager.champs.get(
-            recentlyChampionId)
+    fateFlag, recentlyChampionName = _lastGameRelation(games, puuid, currentSummonerId)
 
     # 适用于 LCU API 返回值
     # return {

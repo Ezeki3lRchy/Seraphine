@@ -19,6 +19,7 @@ from app.lol.connector import connector
 from app.view.game_info_interface import GameInfoInterface
 
 updateIcons = GameInfoInterface._GameInfoInterface__updateIcons
+drawChampions = GameInfoInterface._GameInfoInterface__drawChampions
 
 
 class Column(QObject):
@@ -39,17 +40,18 @@ class UpdateIconsTest(unittest.TestCase):
 
     def setUp(self):
         self._orig = connector.getChampionIcon
-        self.owner = types.SimpleNamespace(isAram=False)
         self.column = Column()
-        self.view = types.SimpleNamespace(items={7: self.column})
+        self.view = types.SimpleNamespace(items={7: self.column}, team=None)
+        self.owner = types.SimpleNamespace(isAram=False, allyView=self.view)
+        self.owner._GameInfoInterface__drawChampions = types.MethodType(drawChampions, self.owner)
         self.champions = {7: 1}
 
     def tearDown(self):
         connector.getChampionIcon = self._orig
 
     def pick(self, championId):
-        return updateIcons(self.owner, self.view, self.champions,
-                           [{"summonerId": 7, "championId": championId}])
+        self.owner.allyChampions = self.champions
+        return updateIcons(self.owner, self.view, [{"summonerId": 7, "championId": championId}])
 
     def test_simple_pick_is_drawn(self):
         async def icon(championId):
@@ -156,6 +158,24 @@ class UpdateIconsTest(unittest.TestCase):
         asyncio.run(run())
         self.assertEqual(fetched, [2])
         self.assertEqual(self.column.drawn, [2])
+
+    def test_a_newer_session_takes_over_from_the_next_column_on(self):
+        second = Column()
+        self.view.items[8] = second
+        self.champions[8] = 1
+
+        def team(championId):
+            return [{"summonerId": i, "championId": championId} for i in (7, 8)]
+
+        async def icon(championId):
+            self.view.team = team(3)
+            return f"icon-{championId}"
+        connector.getChampionIcon = icon
+
+        self.view.team = team(2)
+        asyncio.run(self.pick(2))
+        self.assertEqual(self.column.drawn, [2, 3])
+        self.assertEqual(second.drawn, [3])
 
     def test_failure_after_the_column_was_deleted(self):
         async def icon(championId):

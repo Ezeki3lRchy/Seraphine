@@ -1003,6 +1003,21 @@ class RequestLogTest(_ConnectorCase):
         self.assertEqual(len(connector.callStack), 0)
         self.assertEqual([r for r in LOG_RECORDS if SGP_TOKEN in r], [])
 
+    def test_histories_loaded_together_look_up_the_match_server_once(self):
+        answers = {"/lol-chat/v1/me": {"platformId": "NA1"}, "/entitlements/v1/token": {"accessToken": SGP_TOKEN},
+                   "/lol-platform-config/v1/namespaces/PlayerPreferences":
+                       {"ServiceEndpoint": "https://player-preferences-usw2.pp.sgp.pvp.net"}}
+        self.fake.plan.update({path: [ok(answer)] for path, answer in answers.items()})
+
+        async def scenario():
+            # the client answers one request at a time, as by default
+            with mock.patch.object(connector, "semaphore", asyncio.Semaphore(1)):
+                return await asyncio.gather(*[connector.probeReady() for _ in range(4)])
+
+        res, exc = self.run_async(scenario)
+        self.assertEqual((res, exc), ([True] * 4, None))
+        self.assertEqual(sorted(self.fake.paths()), sorted(answers))
+
     def test_match_server_token_fresh_refetches(self):
         self.fake.plan["/entitlements/v1/token"] = [ok({"accessToken": "first-token"}),
                                                     ok({"accessToken": "second-token"})]

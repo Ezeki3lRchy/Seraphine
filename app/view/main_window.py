@@ -68,6 +68,7 @@ from app.lol.tools import (parseAllyGameInfo, parseLobbyGameInfo, parseGameInfoB
                            lobbyHistoryQueueFilter, splitCustomLobbyTeams, withSessionSpells,
                            separateTeams)
 from app.lol.champions import ChampionAlias
+from app.lol.chat_reveal import revealSlots
 from app.lol.opgg import opgg
 from app.lol import opgg_source, saved_players
 from app.lol.live_client import liveClientPoller
@@ -533,6 +534,11 @@ class MainWindow(FluentWindow):
         # 选人阶段揭示隐藏队友: 队友是陆续进入选人聊天房的, 开局那一次只能拿到一部分,
         # 之后在选人事件里节流地重读名单, 名单变长就用缓存重新解析 (只为新队友发请求)
         self._allyGameInfoCache = {}
+        # myTeam of the newest champ-select session, and which player holds each hidden slot
+        # of it ({obfuscatedPuuid: puuid}, see chat_reveal.pairHiddenSlots)
+        self._allySlots = []
+        self._allyPairs = {}
+        self._allyIconTasks = set()
         self._champSelectEpoch = 0
         self._champSelectReady = False
         # Champ-select session events run as concurrent tasks too: the number of the newest
@@ -2120,6 +2126,7 @@ class MainWindow(FluentWindow):
         self.gameInfoInterface.resetPlayerTags()
         self.gameInfoInterface.resetJungleRoles()
 
+        self._allyPairs = {}
         self._champSelectEpoch += 1
         self._champSelectReady = False
         self._allyGameInfoCache = {}
@@ -2143,7 +2150,8 @@ class MainWindow(FluentWindow):
         if self._champSelectSeq == selectSeq:
             if cfg.enableAramBenchSwap.value is True:
                 self.championSelection.updateAramBench(session)
-            self.gameInfoInterface.updateJunglers(self.gameInfoInterface.allyView, session.get('myTeam') or [])
+            self._allySlots = session.get('myTeam') or []
+            self.gameInfoInterface.updateJunglers(self.gameInfoInterface.allyView, self.__namedAllies())
         self.__refreshEnemies(session)
 
         if cfg.get(cfg.autoShowOpgg):
@@ -2157,10 +2165,11 @@ class MainWindow(FluentWindow):
         def showPartial(info):
             # 每到一个队友先显示 (冷启动时一个人要两秒多); 已离开这次选人则不再刷新
             if epoch == self._champSelectEpoch:
-                self.gameInfoInterface.updateAllySummoners(info)
+                self.__showAllies(info)
                 self.checkAndSwitchTo(self.gameInfoInterface)
 
         info = await parseAllyGameInfo(session, currentSummonerId, useSGP=True,
+                                       pairs=self._allyPairs,
                                        currentPuuid=self.currentSummoner.get('puuid'),
                                        cache=self._allyGameInfoCache,
                                        onPartial=showPartial,
@@ -2168,11 +2177,34 @@ class MainWindow(FluentWindow):
         if epoch != self._champSelectEpoch:
             return
 
-        self.gameInfoInterface.updateAllySummoners(info)
+        self.__showAllies(info)
         self._champSelectReady = True
 
         self.checkAndSwitchTo(self.gameInfoInterface)
         perf_log.probeAllies(connector, info, self.currentSummoner)
+
+    def __namedAllies(self):
+        """The newest session's slots, each hidden one with its player once the two are tied"""
+        return revealSlots(self._allySlots, self._allyPairs, self._allyGameInfoCache)
+
+    def __showAllies(self, info):
+        """Columns are loaded from the session of their start. Picks made since then belong on them too."""
+        team = self.__namedAllies()
+        self.gameInfoInterface.updateJunglers(self.gameInfoInterface.allyView, team)
+        self.gameInfoInterface.updateAllySummoners(info)
+        self.__drawAllyChampions(team)
+
+    def __drawAllyChampions(self, team):
+        """In the background: nothing waits for the champion icons"""
+        async def draw():
+            try:
+                await self.gameInfoInterface.updateAllyIcon(team)
+            except Exception as e:
+                logger.warning(f"ally champion icons failed: {type(e).__name__}", TAG)
+
+        task = asyncio.ensure_future(draw())
+        self._allyIconTasks.add(task)
+        task.add_done_callback(self._allyIconTasks.discard)
 
     async def __champSelectQueueId(self, session):
         """这次选人的队列: 选人 session 里有就用, 没有再问 gameflow; 都拿不到返回 None (不过滤)"""
@@ -2219,7 +2251,7 @@ class MainWindow(FluentWindow):
             info = await parseAllyGameInfo(
                 session, self.currentSummoner['summonerId'], useSGP=True,
                 currentPuuid=self.currentSummoner.get('puuid'),
-                cache=self._allyGameInfoCache,
+                cache=self._allyGameInfoCache, pairs=self._allyPairs,
                 queueId=self._champSelectQueueId)
 
             # 解析期间可能已离开这次选人 (秒退 / 进游戏), 结果作废
@@ -2227,7 +2259,7 @@ class MainWindow(FluentWindow):
                 return
 
             if len(info['summoners']) > len(self.gameInfoInterface.allyOrder):
-                self.gameInfoInterface.updateAllySummoners(info)
+                self.__showAllies(info)
         except Exception as e:
             logger.error(f"reveal-hidden: refresh failed: {errorSummary(e)}", TAG)
         finally:
@@ -2249,7 +2281,8 @@ class MainWindow(FluentWindow):
 
         # Smite picked or dropped: the jungle sections follow. Before any await, so the
         # sessions are applied in the order they came (an older one cannot finish last)
-        self.gameInfoInterface.updateJunglers(self.gameInfoInterface.allyView, data['myTeam'])
+        self._allySlots = data['myTeam']
+        self.gameInfoInterface.updateJunglers(self.gameInfoInterface.allyView, self.__namedAllies())
         self.gameInfoInterface.updateJunglers(self.gameInfoInterface.enemyView,
                                               data.get('theirTeam') or [])
 
@@ -2269,13 +2302,14 @@ class MainWindow(FluentWindow):
             return
 
         # 更新头像
-        await self.gameInfoInterface.updateAllyIcon(data['myTeam'])
+        team = revealSlots(data['myTeam'], self._allyPairs, self._allyGameInfoCache)
+        await self.gameInfoInterface.updateAllyIcon(team)
         if seq < self._champSelectShownSeq:
             return
         self._champSelectShownSeq = seq
 
         # 更新楼层顺序
-        self.gameInfoInterface.updateAllySummonersOrder(data['myTeam'])
+        self.gameInfoInterface.updateAllySummonersOrder(team)
 
         # 后进入聊天房的隐藏队友
         await self.__refreshHiddenAllies(data)
@@ -2378,18 +2412,12 @@ class MainWindow(FluentWindow):
             if current():
                 self.gameInfoInterface.updateEnemySummoners(info)
 
-        # Ranked champion select did not say which ally picked which champion. The enemies do not wait for it.
-        async def showAllyChampions():
-            try:
-                await self.gameInfoInterface.updateAllyIcon(ally)
-            except Exception as e:
-                logger.warning(f"ally champion icons failed: {type(e).__name__}", TAG)
-
         # 如果是进游戏后开的软件，需要先把友方信息更新上去
         async def paintAllySummonersInfo():
             # TODO 自定义时, 若队伍成员<5, 会触发重新加载导致性能浪费
             if self.gameInfoInterface.allyChampions and len(self.gameInfoInterface.allyChampions) >= 5:
-                self._allyIconTask = asyncio.ensure_future(showAllyChampions())
+                # Champion select may not have said who plays which champion
+                self.__drawAllyChampions(ally)
                 return
 
             info = await parseGameInfoByGameflowSession(

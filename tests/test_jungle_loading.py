@@ -1,6 +1,7 @@
 """Game Information jungle roles, loading, compact card and dialog lifetime."""
 import asyncio
 import unittest
+from types import MethodType, SimpleNamespace
 from unittest import mock
 
 from PySide6.QtWidgets import QApplication
@@ -40,7 +41,9 @@ class CurrentJunglerTest(unittest.TestCase):
         self.assertFalse(tools.isCurrentJungler({'selectedPosition': 'MIDDLE', 'spellIds': [4, 14]}))
         self.assertFalse(tools.isCurrentJungler({}))
         self.assertFalse(tools.isCurrentJungler({'assignedPosition': 'jungle', 'nameVisibilityType': 'HIDDEN'}))
-        self.assertFalse(tools.isCurrentJungler({'spellIds': [11, 4], 'revealed': True}))
+        # a hidden slot that was tied to its player counts, a player without a slot has no role
+        self.assertTrue(tools.isCurrentJungler({'assignedPosition': 'jungle', 'revealed': True}))
+        self.assertFalse(tools.isCurrentJungler({'assignedPosition': '', 'revealed': True, 'synthesized': True}))
 
     def test_session_spells_by_puuid(self):
         gameData = {'playerChampionSelections': [
@@ -378,6 +381,54 @@ class GameInfoJungleTest(unittest.TestCase):
             self.page.updateJunglers(view, self.hiddenTeam())
             self.assertFalse(self.shown(view, 1) or self.shown(view, 2))
         self.runAsync(main())
+
+    def test_a_pick_made_while_the_columns_load_is_shown(self):
+        from app.view.main_window import MainWindow
+
+        async def main():
+            page, view = self.page, self.page.allyView
+            team = self.hiddenTeam(64)
+            for i, slot in enumerate(team[:4]):
+                slot['obfuscatedPuuid'] = f'code {i}'
+            team[0]['championId'] = 59
+            window = SimpleNamespace(gameInfoInterface=page, _allySlots=team, _allyIconTasks=set(),
+                                     _allyPairs={f'code {i}': puuid for i, puuid in enumerate('bacd')},
+                                     _allyGameInfoCache={puuid: {'summonerId': i} for i, puuid in enumerate('abcde', 1)})
+            for name in ('namedAllies', 'drawAllyChampions', 'showAllies'):
+                name = '_MainWindow__' + name
+                setattr(window, name, MethodType(getattr(MainWindow, name), window))
+            # everybody was still on champion 1 when this load began
+            info = self.team(*[dict(summoner(i, puuid, False, [pastGame(10 * i)]), championId=1)
+                               for i, puuid in enumerate('abcde', 1)])
+            info['champions'] = dict.fromkeys(info['champions'], 1)
+            window._MainWindow__showAllies(info)
+            await self.settle()
+            self.assertFalse(window._allyIconTasks)
+            self.assertEqual([view.items[i].header.championId for i in (1, 2, 3)], [64, 59, 1])
+            # the slot names the jungler: the card is no guess
+            self.assertEqual([i for i in view.items if self.shown(view, i)], [1])
+            self.assertEqual(view.items[1].jungleSection.lines[0], "Jungle routes")
+
+            # a newer session arrives during the download of an icon: its pick is the one that stays
+            gate = asyncio.Event()
+
+            async def icon(championId):
+                await gate.wait()
+                return ''
+
+            with mock.patch.object(connector, 'getChampionIcon', icon):
+                older, newer = (self.hiddenTeam(championId)[1] | {'obfuscatedPuuid': 'code 1'} for championId in (5, 59))
+                window._allySlots = [older]
+                page.updateJunglers(view, window._MainWindow__namedAllies())
+                draw = asyncio.ensure_future(page.updateAllyIcon(window._MainWindow__namedAllies()))
+                await asyncio.sleep(0)
+                window._allySlots = [newer]
+                page.updateJunglers(view, window._MainWindow__namedAllies())
+                gate.set()
+                await draw
+            self.assertEqual(view.items[1].header.championId, 59)
+        with mock.patch.object(connector, 'getChampionIcon', mock.AsyncMock(return_value='')):
+            self.runAsync(main())
 
     def test_an_open_report_survives_a_guess_that_moves(self):
         async def main():

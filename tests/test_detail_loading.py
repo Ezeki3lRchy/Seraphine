@@ -1,6 +1,6 @@
 import asyncio
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from app.lol import tools
 from app.lol.opgg import OpggDataParser
@@ -66,6 +66,7 @@ class DetailLoading(unittest.IsolatedAsyncioTestCase):
                 api.getChampionIcon = api.getChampionMasteryQuietly = empty
                 api.getRankedStatsByPuuid = api.getRankedStatsByPuuidViaSGP = rank
                 api.getSummonerGamesByPuuid = api.getSummonerGamesByPuuidViaSGP = history
+                api.probeReady = AsyncMock(return_value=False)
                 result = await asyncio.wait_for(fetch(dict(puuid="p", summonerId=1), None, 1), timeout=20)
                 self.assertEqual(result["gamesInfo"], [])
                 self.assertEqual(result["name"], "Player")

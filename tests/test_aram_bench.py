@@ -259,7 +259,8 @@ class BenchTest(unittest.IsolatedAsyncioTestCase):
         page = Mock(updateAllyIcon=no_op, updateEnemyIcon=no_op)
         window = SimpleNamespace(
             championSelection=selection, gameInfoInterface=page, _gameStatus='ChampSelect',
-            _champSelectSeq=0, _champSelectShownSeq=0,
+            _champSelectSeq=0, _champSelectShownSeq=0, _allyPairs={}, _allyGameInfoCache={},
+            _MainWindow__namedAllies=Mock(),
             _MainWindow__refreshHiddenAllies=no_op, _MainWindow__refreshEnemies=Mock())
         data = session()
         with (patch.object(champ_select, 'connector', self.client),

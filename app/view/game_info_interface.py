@@ -221,14 +221,25 @@ class GameInfoInterface(SeraphineInterface):
         self.enemyButton.setEnabled(True)
 
     async def updateAllyIcon(self, team):
-        await self.__updateIcons(self.allyView, self.allyChampions, team)
+        """The champions of the newest session (see updateJunglers), of ``team`` without one"""
+        await self.__updateIcons(self.allyView, team)
 
     async def updateEnemyIcon(self, team):
         """选人阶段敌方选了 / 换了英雄 (只对能看到身份、已显示的敌方生效)"""
-        await self.__updateIcons(self.enemyView, self.enemyChampions, team)
+        await self.__updateIcons(self.enemyView, team)
 
-    async def __updateIcons(self, view, champions, team):
+    async def __updateIcons(self, view, team):
+        # a newer session can arrive during an icon download: start again with it
+        drawn = None
+        while drawn is not (newest := team if view.team is None else view.team):
+            drawn = newest
+            await self.__drawChampions(view, newest)
+
+    async def __drawChampions(self, view, team):
         for new in team:
+            if view.team is not None and view.team is not team:
+                return
+            champions = self.allyChampions if view is self.allyView else self.enemyChampions
             if not new.get('championId') or not new.get('summonerId'):
                 continue
 

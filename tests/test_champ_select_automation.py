@@ -6,7 +6,7 @@ Delays wait on gates, so a test decides which session events arrive while a call
 import asyncio
 import os
 import unittest
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -110,8 +110,10 @@ class ChampSelectCase(unittest.IsolatedAsyncioTestCase):
         self.page = mock.Mock(updateAllyIcon=noop, updateEnemyIcon=noop)
         self.window = SimpleNamespace(
             championSelection=self.selection, gameInfoInterface=self.page,
-            _champSelectSeq=0, _champSelectShownSeq=0,
+            _champSelectSeq=0, _champSelectShownSeq=0, _allyPairs={}, _allyGameInfoCache={},
             _MainWindow__refreshHiddenAllies=noop, _MainWindow__refreshEnemies=mock.Mock())
+
+        self.window._MainWindow__namedAllies = MethodType(mw.MainWindow._MainWindow__namedAllies, self.window)
 
         self.enterContext(mock.patch.object(cs, 'connector', self.connector))
         self.enterContext(mock.patch.object(cs.asyncio, 'sleep', sleep))
@@ -324,11 +326,26 @@ class PageOrderTest(ChampSelectCase):
         await self.wake()
         self.page.updateAllySummonersOrder.assert_called_once_with(new['myTeam'])
 
+    async def test_hidden_teammates_reach_the_page_with_their_players(self):
+        icons = self.page.updateAllyIcon = mock.AsyncMock()
+        self.window._allyPairs = {'code': 'p'}
+        self.window._allyGameInfoCache = {'p': {'summonerId': 7}}
+        data = session(intents=[30])
+        data['myTeam'][1] |= {'puuid': '', 'summonerId': 0, 'nameVisibilityType': 'HIDDEN',
+                              'obfuscatedPuuid': 'code', 'championId': 64}
+        await self.event(data)
+        self.assertIs(self.window._allySlots, data['myTeam'])
+        for call in (self.page.updateJunglers.mock_calls[0], icons.mock_calls[0],
+                     self.page.updateAllySummonersOrder.mock_calls[0]):
+            named = call.args[-1][1]
+            self.assertEqual((named['puuid'], named['summonerId'], named['championId'], named['cellId']),
+                             ('p', 7, 64, 1))
+
     async def test_an_event_that_waited_for_an_icon_does_not_either(self):
         download = asyncio.Event()
 
         async def updateAllyIcon(team):
-            if team is old['myTeam']:
+            if team[0] is old['myTeam'][0]:
                 await download.wait()
 
         self.page.updateAllyIcon = updateAllyIcon
@@ -343,7 +360,7 @@ class PageOrderTest(ChampSelectCase):
         download = asyncio.Event()
 
         async def updateAllyIcon(team):
-            if team is new['myTeam']:
+            if team[0] is new['myTeam'][0]:
                 raise RuntimeError('icon')
             await download.wait()
 

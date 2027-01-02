@@ -1238,6 +1238,8 @@ class LolClientConnector(QObject):
 
         try:
             async with self.semaphore:
+                if self.matchSgpHost and self.platformId:   # found while this one waited
+                    return self.matchSgpHost, self.platformId
                 res = await self.__get("/lol-chat/v1/me")
                 platformId = (await res.json(content_type=None)).get('platformId')
 
@@ -1302,6 +1304,8 @@ class LolClientConnector(QObject):
             return None
         try:
             async with self.semaphore:
+                if self.matchSgpToken and not fresh:    # fetched while this one waited
+                    return self.matchSgpToken
                 res = await self.__get("/entitlements/v1/token")
                 data = await res.json(content_type=None)
         except Exception as e:
@@ -1403,14 +1407,15 @@ class LolClientConnector(QObject):
                 cache.popitem(last=False)
         return summary
 
-    async def getMatchHistoryViaSgpQuietly(self, puuid, startIndex=0, count=50):
+    async def getMatchHistoryViaSgpQuietly(self, puuid, startIndex=0, count=50, seconds=30):
         """
         Non-CN servers: one page of a player's history from Riot's match server
         (/match-history-query/v1/products/lol/player/{puuid}/SUMMARY), the same service as
         getGameSummaryViaSgpQuietly. Newest first, each game {'metadata', 'json'} where 'json'
         is the full match-v5 info (all participants). Same token discipline: the client's own
         token only goes to Riot's server. No retry, no LCU semaphore for the page itself;
-        any failure (CN, no target, non-200, bad body) returns None, an empty list past the end
+        any failure (CN, no target, non-200, bad body, no answer within `seconds`) returns None,
+        an empty list past the end
         """
         if self.inTencent:
             return None
@@ -1423,7 +1428,7 @@ class LolClientConnector(QObject):
             res = await self.__matchSgpGet(
                 host, f"/match-history-query/v1/products/lol/player/{puuid}/SUMMARY",
                 params={'startIndex': startIndex, 'count': count},
-                timeout=aiohttp.ClientTimeout(total=30))
+                timeout=aiohttp.ClientTimeout(total=seconds))
             if res is None:
                 return None
             if res.status != 200:

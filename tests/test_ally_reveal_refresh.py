@@ -7,8 +7,11 @@ summonerId fill and cache reuse run for real.
 """
 import asyncio
 import unittest
+from unittest import mock
+from uuid import UUID, uuid5
 
 from app.lol import tools
+from app.lol.chat_reveal import SEEN_KEY
 from app.lol.connector import connector
 
 ME = "me-puuid"
@@ -84,6 +87,49 @@ class AllyRevealRefreshTest(unittest.TestCase):
         self.assertEqual(sorted(self.fetched), ["h3", "h4"])
         self.assertEqual({s["puuid"] for s in second["summoners"]},
                          {ME, "h1", "h2", "h3", "h4"})
+
+    def encodedTeam(self):
+        """four hidden slots with their players' encoded ids; the second one jungles on champion 64"""
+        players = [str(uuid5(UUID(int=0), name)) for name in "abcd"]
+        team = [slot(i) | {"obfuscatedPuuid": str(UUID(int=UUID(puuid).int ^ SEEN_KEY)),
+                           "assignedPosition": position, "selectedPosition": None, "championId": championId}
+                for i, (puuid, position, championId) in enumerate(
+                    zip(players, ("top", "jungle", "middle", "bottom"), (1, 64, 3, 4), strict=True))]
+        return players, {"myTeam": [*team, slot(4, ME, 1, hidden=False)]}
+
+    def test_each_teammate_gets_the_champion_and_role_of_the_own_slot(self):
+        players, session = self.encodedTeam()
+        # the order of the room says nothing about the slots
+        self.participants = [participant(p) for p in (players[3], ME, players[1], players[0], players[2])]
+        pairs = {}
+        team = asyncio.run(tools.parseAllyGameInfo(session, 1, currentPuuid=ME, pairs=pairs))["summoners"]
+        self.assertEqual([(s["puuid"], s["championId"], s["cellId"]) for s in team],
+                         [(players[0], 1, 0), (players[1], 64, 1), (players[2], 3, 2), (players[3], 4, 3), (ME, 0, 4)])
+        self.assertEqual(list(pairs.values()), players)
+        # the routes wait for the jungler, so that player goes before the other three
+        self.assertEqual([puuid for puuid in self.fetched if puuid != ME][0], players[1])
+        self.assertEqual(session["myTeam"][0]["puuid"], "")
+
+    def test_the_chat_room_is_read_again_until_it_names_somebody(self):
+        players, session = self.encodedTeam()
+        waited = []
+
+        async def sleep(seconds):
+            waited.append(seconds)
+            self.participants = [participant(p) for p in (ME, players[2])[:len(waited)]]
+
+        # one teammate in the room is enough to name all four, also those who are not there yet
+        with mock.patch.object(connector, "rcSess", object()), mock.patch.object(tools.asyncio, "sleep", sleep):
+            team = self.parse(session, {})["summoners"]
+        self.assertEqual(waited, list(tools.CHAT_ROOM_WAITS[:2]))
+        self.assertEqual(sorted(s["puuid"] for s in team), sorted([*players, ME]))
+
+    def test_an_empty_chat_room_ends_the_wait(self):
+        sleep = mock.AsyncMock()
+        with mock.patch.object(connector, "rcSess", object()), mock.patch.object(tools.asyncio, "sleep", sleep):
+            team = self.parse(self.encodedTeam()[1], {})["summoners"]
+        self.assertEqual(sleep.await_count, len(tools.CHAT_ROOM_WAITS))
+        self.assertEqual([s["puuid"] for s in team], [ME])
 
     def test_cached_summoner_picks_up_new_champion(self):
         session = {"myTeam": [slot(9, ME, 1, hidden=False)]}

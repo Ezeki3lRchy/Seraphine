@@ -10,7 +10,7 @@ built and no request is made.
 import asyncio
 import os
 import unittest
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -67,7 +67,7 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
             currentSummoner={'summonerId': 1, 'puuid': 'p'},
             _gameStatus=None, _gameStatusSeq=0, _gameEntry=mw._GameEntry(),
             _champSelectEpoch=0, _champSelectReady=False, _champSelectQueueId=None, _champSelectSeq=0,
-            _allyGameInfoCache={}, _revealParticipantCount=0, _lastRevealRefresh=0.0,
+            _allyGameInfoCache={}, _allySlots=[], _allyPairs={}, _allyIconTasks=set(), _revealParticipantCount=0, _lastRevealRefresh=0.0,
             _enemyGameInfoCache={}, _enemyKey=None, _lobbyGameInfoCache={'stale': 1},
             _lobbyEnemyShown=False,
             championSelection=mock.Mock(),
@@ -89,9 +89,15 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
             lambda session: MW._MainWindow__champSelectQueueId(fake, session)
         fake._MainWindow__onGameStart = \
             lambda *args: MW._MainWindow__onGameStart(fake, *args)
+        for name in ('namedAllies', 'showAllies', 'drawAllyChampions'):
+            name = '_MainWindow__' + name
+            setattr(fake, name, MethodType(getattr(MW, name), fake))
         self.fake = fake
 
+        self.parsedWith = []
+
         async def parsed(*args, **kwargs):
+            self.parsedWith.append(kwargs)
             return {'summoners': []}
 
         self.poller = mock.Mock()
@@ -128,17 +134,25 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
     async def test_champion_select_hands_its_first_team_to_the_route_cards(self):
         page = self.fake.gameInfoInterface
         await self.event('ChampSelect')
-        page.updateJunglers.assert_called_once_with(page.allyView, [])
+        self.assertEqual(page.updateJunglers.mock_calls[0], mock.call(page.allyView, []))
         self.assertIn('probeReady', self.conn.calls)
+
+    async def test_every_champion_select_ties_the_hidden_slots_to_their_players_anew(self):
+        self.fake._allyPairs = last = {'code': 'p'}
+        await self.event('ChampSelect')
+        self.assertIsNot(self.fake._allyPairs, last)
+        self.assertEqual(self.fake._allyPairs, {})
+        self.assertIs(self.parsedWith[0]['pairs'], self.fake._allyPairs)
 
     async def test_a_newer_champion_select_event_wins_over_the_first_session(self):
         self.conn.gates['getChampSelectSession'] = asyncio.Event()
         champSelect = self.event('ChampSelect')
         await self.settle()
         self.fake._champSelectSeq += 1
+        self.fake._allySlots = newer = [{'cellId': 1, 'summonerId': 1}]
         self.conn.gates['getChampSelectSession'].set()
         await champSelect
-        self.fake.gameInfoInterface.updateJunglers.assert_not_called()
+        self.assertEqual([call.args[1] for call in self.fake.gameInfoInterface.updateJunglers.mock_calls], [newer])
 
     async def test_a_first_session_without_a_team_still_opens_the_build_window(self):
         self.conn.getChampSelectSession = mock.AsyncMock(return_value={'errorCode': 'RPC_ERROR', 'httpStatus': 404})

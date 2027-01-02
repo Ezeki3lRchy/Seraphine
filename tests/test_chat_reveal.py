@@ -2,9 +2,10 @@
 participants into champ-select myTeam (reveal hidden teammates, task 3)."""
 import copy
 import unittest
+from uuid import UUID, uuid5
 
-from app.lol.chat_reveal import (mergeHiddenTeammates, isHiddenSlot,
-                                 revealStats, SYNTH_CELL_BASE)
+from app.lol.chat_reveal import (mergeHiddenTeammates, isHiddenSlot, pairHiddenSlots, revealSlots,
+                                 revealStats, SEEN_KEY, SYNTH_CELL_BASE)
 
 ME = "me-puuid"
 
@@ -33,6 +34,75 @@ def bot(cellId):
 def participant(puuid, name="X", tag="NA1"):
     return {"puuid": puuid, "game_name": name, "game_tag": tag,
             "cid": f"{puuid}@champ-select.na1.pvp.net"}
+
+
+OTHER_KEY = 0x0123456789abcdef0011223344556677
+
+
+def player(name):
+    return str(uuid5(UUID(int=0), name))
+
+
+def encoded(name, key):
+    return str(UUID(int=UUID(player(name)).int ^ key))
+
+
+def encodedSlot(cellId, name, key, **changes):
+    return hidden(cellId, **changes) | {"obfuscatedPuuid": encoded(name, key)}
+
+
+class PairHiddenSlotsTest(unittest.TestCase):
+    NAMES = "abcd"
+
+    def team(self, key, **mine):
+        return [encodedSlot(i, name, key) for i, name in enumerate(self.NAMES)] + [visible(4, player("me"), 5) | mine]
+
+    def pair(self, team, room):
+        return pairHiddenSlots(team, [participant(player(name)) for name in room], player("me"))
+
+    def everyone(self, key):
+        return {encoded(name, key): player(name) for name in self.NAMES}
+
+    def test_the_known_number_needs_one_teammate_in_the_room(self):
+        self.assertEqual(self.pair(self.team(SEEN_KEY), ["me", "c"]), self.everyone(SEEN_KEY))
+        self.assertEqual(self.pair(self.team(SEEN_KEY), ["me"]), {})
+        self.assertEqual(self.pair(self.team(SEEN_KEY), ["me", "stranger"]), {})
+
+    def test_another_number_needs_three_teammates_in_the_room(self):
+        for room in ("abc", "dca", "abcd"):
+            with self.subTest(room=room):
+                self.assertEqual(self.pair(self.team(OTHER_KEY), ["me", *room]), self.everyone(OTHER_KEY))
+        # with two of them, each could hold the slot of the other
+        self.assertEqual(self.pair(self.team(OTHER_KEY), ["me", "a", "b"]), {})
+
+    def test_my_own_slot_shows_the_number(self):
+        team = self.team(OTHER_KEY, obfuscatedPuuid=encoded("me", OTHER_KEY))
+        self.assertEqual(self.pair(team, ["me", "b"]), self.everyone(OTHER_KEY))
+        # it does not fit anybody in the room: not used
+        team = self.team(SEEN_KEY, obfuscatedPuuid=encoded("me", OTHER_KEY))
+        self.assertEqual(self.pair(team, ["me", "b"]), self.everyone(SEEN_KEY))
+
+    def test_ids_that_are_not_encoded_this_way_pair_nobody(self):
+        for value in (None, "", "text", 5, str(UUID(int=0))):
+            with self.subTest(value=value):
+                team = [slot | {"obfuscatedPuuid": value} for slot in self.team(OTHER_KEY)]
+                self.assertEqual(self.pair(team, ["me", *self.NAMES]), {})
+        self.assertEqual(self.pair([hidden(i) for i in range(5)], self.NAMES), {})
+        self.assertEqual(self.pair([], self.NAMES), {})
+
+    def test_a_named_slot_keeps_its_role_and_champion(self):
+        team = [encodedSlot(3, "a", SEEN_KEY, championId=64), hidden(1), bot(2), visible(4, player("me"), 5)]
+        before = copy.deepcopy(team)
+        named = revealSlots(team, self.everyone(SEEN_KEY), {player("a"): {"summonerId": 7}})
+        self.assertEqual(team, before)
+        self.assertEqual(named[1:], team[1:])
+        self.assertEqual({key: named[0][key] for key in ("puuid", "summonerId", "cellId", "championId",
+                                                         "assignedPosition", "nameVisibilityType")},
+                         {"puuid": player("a"), "summonerId": 7, "cellId": 3, "championId": 64,
+                          "assignedPosition": "jungle", "nameVisibilityType": "VISIBLE"})
+        self.assertFalse(isHiddenSlot(named[0]))
+        self.assertEqual(revealSlots(team, self.everyone(SEEN_KEY))[0]["summonerId"], 0)
+        self.assertEqual(revealSlots(None, {}), [])
 
 
 class IsHiddenSlotTest(unittest.TestCase):

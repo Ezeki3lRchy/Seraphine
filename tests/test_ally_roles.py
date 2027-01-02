@@ -52,6 +52,21 @@ class AllyRolesTest(unittest.TestCase):
         self.assertTrue(after['x'].likely)
         self.assertEqual(after['x'].championId, 64)
 
+    def test_the_flash_key_decides_between_two_junglers(self):
+        players = specialists()
+        players[0] = player('d', *[game('JUNGLE')] * 8)
+        players[1] = player('f', *[game('JUNGLE', spellIds=[11, 4])] * 8)
+
+        def guess(top, jungle):
+            return likelyJunglers([slot('top', spell1Id=top[0], spell2Id=top[1]),
+                                   slot('jungle', spell1Id=jungle[0], spell2Id=jungle[1]), *TEAM[2:]], players)
+
+        for holder, guesses in (('d', guess((14, 4), (4, 11))), ('f', guess((4, 14), (11, 4)))):
+            self.assertEqual(list(guesses), [holder])
+            self.assertTrue(guesses[holder].likely)
+        # slots without Flash say nothing about the key
+        self.assertEqual(set(guess((6, 14), (6, 11))), {'d', 'f'})
+
     def test_mastery_counts_when_the_recent_games_do_not_show_the_champion(self):
         players = specialists()
         players[0] = player('x', *[game('JUNGLE', 5)] * 8, mastery={64: 900_000, 5: 100_000})

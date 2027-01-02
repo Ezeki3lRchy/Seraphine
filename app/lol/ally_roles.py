@@ -1,8 +1,9 @@
 """Which teammate jungles while ranked champion select hides who is who. Pure logic, stdlib only.
 
 The client's session names every slot's role, champion and spells but not its player. The chat room
-names the players but not their slots (``chat_reveal``). ``likelyJunglers`` weighs every way to
-seat these players in the hidden slots by what each of them played recently.
+names the players, and ``chat_reveal.pairHiddenSlots`` ties them to their slots. When it cannot,
+``likelyJunglers`` weighs every way to seat these players in the hidden slots by what each of them
+played recently and by the key they keep Flash on.
 """
 from collections import Counter
 from dataclasses import dataclass
@@ -11,6 +12,7 @@ from itertools import permutations
 from .chat_reveal import isHiddenSlot
 from .jungle import PVE_QUEUES, SMITE_SPELL_ID, SUMMONERS_RIFT_MAP_ID
 
+FLASH_SPELL_ID = 4
 POSITIONS = ('TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY')
 # In these queues the client numbers each team's players Top, Jungle, Mid, Bot, Support.
 DRAFT_QUEUES = (400, 420, 440)
@@ -20,6 +22,8 @@ POSSIBLE = 1.2
 # Weight of a role or a champion that the recent games do not show.
 UNSEEN_GAMES = 1
 UNSEEN_CHAMPION = .1
+# Weight of the Flash key that the recent games do not show. Players practically never change it.
+UNSEEN_FLASH_KEY = .05
 
 
 @dataclass(frozen=True)
@@ -65,6 +69,11 @@ def playedPosition(game):
     return position if position in POSITIONS else None
 
 
+def flashKey(spellIds):
+    """0 when Flash is the first summoner spell (D), 1 for the second (F), None without Flash."""
+    return list(spellIds).index(FLASH_SPELL_ID) if FLASH_SPELL_ID in spellIds else None
+
+
 class _Habits:
     def __init__(self, info):
         games = [game for game in info.get('gamesInfo') or []
@@ -73,6 +82,7 @@ class _Habits:
         self.games = len(games)
         self.positions = Counter(playedPosition(game) for game in games)
         self.champions = Counter(game['championId'] for game in games)
+        self.flashKeys = Counter(key for game in games if (key := flashKey(game['spellIds'])) is not None)
         self.mastery = {championId: entry['points'] for championId, entry in (info.get('mastery') or {}).items()}
         self.masteryTotal = sum(self.mastery.values())
 
@@ -92,6 +102,9 @@ class _Habits:
             if self.masteryTotal:
                 shares.append(self.mastery.get(championId, 0) / self.masteryTotal)
             result *= UNSEEN_CHAMPION + (sum(shares) / len(shares) if shares else 0)
+        key = flashKey((slot.get('spell1Id'), slot.get('spell2Id')))
+        if key is not None:
+            result *= (self.flashKeys[key] + UNSEEN_FLASH_KEY) / (self.flashKeys.total() + 2 * UNSEEN_FLASH_KEY)
         return result
 
 
