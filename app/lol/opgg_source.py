@@ -26,7 +26,7 @@ import aiohttp
 from app.common.config import cfg
 from app.common.logger import logger
 from app.lol import opgg_history
-from app.lol.opgg_history import APEX, CACHE_TTL, DIVISIONS, REGIONS, TIERS
+from app.lol.opgg_history import APEX, CACHE_TTL, DIVISIONS, LAST_SEASON_DAYS, REGIONS, TIERS
 
 TAG = "OpggSource"
 
@@ -69,12 +69,6 @@ MAX_REQUESTS = 4
 PAUSE = 10 * 60
 # full games kept for the session (oldest dropped first)
 DETAIL_CACHE_SIZE = 100
-# The rank of the newest earlier season is the "Last season" rank only when OP.GG recorded
-# it at most this many days ago. OP.GG records a season's final rank on the day the next
-# season starts, and a season lasts about a year. So last season's rank is at most about
-# 366 days old during the whole current season, and the rank of a player who had none last
-# season is at least about a year older than that
-LAST_SEASON_DAYS = 380
 
 # OP.GG's queue names of the two ranked queues -> the client's
 RANK_QUEUES = {'SOLORANKED': 'RANKED_SOLO_5x5', 'FLEXRANKED': 'RANKED_FLEX_SR'}
@@ -605,7 +599,8 @@ def _player(region, profile):
         tier, division = _tierDivision(info)
         high = _entryOf(highs, gameType).get('high_rank_info') or {}
         highestTier, highestDivision = _tierDivision(high)
-        previousTier, previousDivision = _tierDivision(_lastSeasonRank(previousEntries, gameType))
+        previous = _lastSeasonRank(previousEntries, gameType) or {}
+        previousTier, previousDivision = _tierDivision(previous)
         entry = {
             'tier': tier, 'division': division,
             'leaguePoints': info.get('lp') or 0,
@@ -619,6 +614,8 @@ def _player(region, profile):
                 raise TypeError("not an int")
         if highestTier and type(high.get('lp')) is int:
             entry['highestLp'] = high['lp']
+        if previousTier and type(previous.get('lp')) is int:
+            entry['previousSeasonEndLp'] = previous['lp']
         queueMap[queue] = entry
 
     updatedAt = profile.get('updated_at')

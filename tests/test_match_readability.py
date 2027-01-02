@@ -6,7 +6,7 @@ from PySide6.QtGui import QFontMetrics
 from app.components import match_build_widgets as build
 from app.components import match_detail_widgets as detail
 from app.components import match_graph_widgets as graph
-from tests.layout_case import LOCALES, LayoutTestCase
+from tests.layout_case import LOCALES, PAGE_WIDTH, LayoutTestCase
 
 
 class MatchReadabilityTest(LayoutTestCase):
@@ -32,6 +32,28 @@ class MatchReadabilityTest(LayoutTestCase):
         self.assertIn(" (100%)", strings)
         self.assertIn("2.10:1", strings)
         self.assertLess(row.nameRect.right(), detail.columns(row.width())['score'][0])
+
+    def test_the_lp_of_every_rank_is_drawn_whole(self):
+        ranks = (('GRANDMASTER', 'NA', 1234), ('CHALLENGER', 'NA', 2259), ('PLATINUM', 'III', 100),
+                 ('DIAMOND', 'II', 0))
+        for locale in LOCALES:
+            with self.subTest(locale=locale), self.translated(locale):
+                for tier, division, lp in ranks:
+                    row = detail.DetailPlayerRow({
+                        'summonerName': 'Example', 'tagLine': 'NA1', 'kills': 1, 'deaths': 2, 'assists': 3,
+                        'tierKey': tier, 'division': division, 'lp': lp}, 1, 1, 1800)
+                    for width in (detail.TABLE_MIN_W, PAGE_WIDTH - 65, 1275):
+                        row.resize(width, row.HEIGHT)
+                        with patch.object(detail, 'drawText', wraps=detail.drawText) as draw:
+                            row.grab()
+                        (rect, text, font), = [call.args[1:4] for call in draw.call_args_list
+                                               if call.args[2].endswith(' LP')]
+                        self.assertTrue(text.endswith(f" {lp} LP") or text == f"{lp} LP", text)
+                        self.assertLessEqual(QFontMetrics(font).horizontalAdvance(text), rect.width(), text)
+                        self.assertLessEqual(rect.right(), detail.columns(width)['score'][0])
+                        full = f"{detail.tierText(tier, division)} {lp} LP"
+                        if QFontMetrics(font).horizontalAdvance(full) <= rect.width():
+                            self.assertEqual(text, full)
 
     def test_localized_build_tabs_and_graph_controls_fit(self):
         players = [{'participantId': pid, 'summonerName': 'Example'}

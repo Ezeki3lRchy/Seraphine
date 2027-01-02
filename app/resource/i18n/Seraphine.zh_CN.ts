@@ -6278,6 +6278,18 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <source>Last season</source>
         <translation>上赛季</translation>
     </message>
+    <message>
+        <source>League does not give the LP of this peak. The highest rank on record is %1.</source>
+        <translation>英雄联盟客户端不提供这个最高段位的 LP。有记录的最高段位是 %1。</translation>
+    </message>
+    <message>
+        <source>League does not give the LP of this peak, and no LP is on record for it.</source>
+        <translation>英雄联盟客户端不提供这个最高段位的 LP，目前也没有它的 LP 记录。</translation>
+    </message>
+    <message>
+        <source>League does not give the LP of this peak. This is the highest LP on record, so the peak was at least this high.</source>
+        <translation>英雄联盟客户端不提供这个最高段位的 LP。这是有记录的最高 LP，实际最高分不低于它。</translation>
+    </message>
 </context>
 <context>
     <name>RankTier</name>

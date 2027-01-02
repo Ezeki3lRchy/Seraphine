@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QLabel
 from app.common.qfluentwidgets import ToolTipFilter, ToolTipPosition
 from app.components.champion_icon_widget import RoundedLabel
 from app.lol.connector import connector
+from app.lol.rank_history import shortLabel
 
 
 # 物品描述里 LoL 自定义标签 -> Qt 富文本. 强调类标签加粗, 其余标签去掉只留文字
@@ -112,6 +113,11 @@ def tierText(tier, division):
     name = TIER_NAMES.get(tier.upper())
     name = QCoreApplication.translate("RankTier", name) if name else tier.title()
     return f"{name} {division}".strip()
+
+
+def shortRankText(tier, division, lp):
+    """LCU 原始段位 + 胜点的短写: 'D2 80 LP' / 'GM 812 LP'"""
+    return f"{shortLabel(tier, division).replace(' ', '')} {lp} LP"
 
 
 def ordinal(n: int) -> str:

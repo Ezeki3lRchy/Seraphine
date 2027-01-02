@@ -18,7 +18,7 @@ from app.common.signals import signalBus
 from app.components.design_tokens import (numberFont, textFont, resultColor, tint, deathsColor,
                                           opScoreColor, kdaColor)
 from app.components.match_widgets import (itemTooltipHtml, rankMiniPixmap, ordinal, TAG_COLORS,
-                                          tierText)
+                                          shortRankText, tierText)
 from app.components.paint import drawText, drawRuns, drawRoundedPixmap, drawChampion
 from app.components.scoreboard import (cachedContent, runsWidth, drawItemSlot, drawTag,
                                        drawResultCard, stripeColor)
@@ -28,7 +28,7 @@ PAD_L, PAD_R = STRIPE + 10, 10
 CHAMP, SMALL = 32, 16
 ICONS_W = CHAMP + 4 + SMALL + 2 + SMALL
 ICONS_GAP = 10
-NAME_MIN_W, NAME_W = 104, 150   # 名字列: 不够宽时先缩它 (省略号), 够宽时封顶
+NAME_MIN_W, NAME_W = 104, 164   # 名字列: 不够宽时先缩它 (省略号), 够宽时封顶 (放得下 "Grandmaster 1234 LP")
 ITEM, ITEM_GAP = 22, 2
 ITEMS_W = 7 * ITEM + 6 * ITEM_GAP
 STAT_COLUMNS = (('score', 64), ('kda', 94), ('damage', 116), ('wards', 54), ('cs', 54))
@@ -103,7 +103,7 @@ class DetailPlayerRow(QWidget):
     """
     一名玩家 (记分表的一行), 整行自绘并缓存:
 
-    [英雄 等级][技能][符文] 名字 / 段位 | 9.9 / MVP | 14/4/8 (63%) / 5.50:1 |
+    [英雄 等级][技能][符文] 名字 / 段位 + 胜点 | 9.9 / MVP | 14/4/8 (63%) / 5.50:1 |
     伤害 / 承伤 (带条) | 控制守卫 / 插 · 排 | CS / 每分 | 物品 x 7
     """
 
@@ -265,8 +265,14 @@ class DetailPlayerRow(QWidget):
         if rank:
             drawRoundedPixmap(p, self.emblem, QRectF(nx - 2, h / 2 + 1, 18, 18), 0)
             rankFont = textFont(14)
-            rank = QFontMetrics(rankFont).elidedText(rank, Qt.ElideRight, int(nw - 26))
-            drawText(p, QRectF(nx + 18, h / 2 + 1, nw - 26, 18), rank, rankFont, muted)
+            rankMetrics, room = QFontMetrics(rankFont), int(nw - 20)
+            lp = s.get('lp')
+            if lp not in ("", None):
+                # the LP is never cut: a narrow column shortens the rank name, which the emblem shows too
+                full, short = f"{rank} {lp} LP", shortRankText(s['tierKey'], s.get('division'), lp)
+                rank = next((t for t in (full, short) if rankMetrics.horizontalAdvance(t) <= room), f"{lp} LP")
+            rank = rankMetrics.elidedText(rank, Qt.ElideRight, room)
+            drawText(p, QRectF(nx + 18, h / 2 + 1, room, 18), rank, rankFont, muted)
             self.rankRect = QRect(int(nx), int(h / 2 + 1), int(nw - 8), 18)
         else:
             self.rankRect = QRect()

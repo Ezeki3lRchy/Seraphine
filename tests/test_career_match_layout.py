@@ -48,12 +48,12 @@ class CareerLayoutTest(LayoutTestCase):
         card.resize((TABLE_MIN_W - 12) // 2, card.HEIGHT)
         card.updateRank(dict(tier="DIAMOND", division="II", wins=455, losses=462,
                              highestTier="GRANDMASTER", highestLp=1234,
-                             previousSeasonEndTier="GRANDMASTER"))
+                             previousSeasonEndTier="GRANDMASTER", previousSeasonEndLp=1234))
         with patch.object(career_widgets, "drawRuns", wraps=career_widgets.drawRuns) as draw:
             card.grab()
         self.assertEqual(len(draw.call_args_list), 2)
         tier = career_widgets.tierText("GRANDMASTER", "")
-        for call, expected in zip(draw.call_args_list, (tier + " 1234 LP", tier)):
+        for call, expected in zip(draw.call_args_list, (tier + " 1234 LP",) * 2):
             _, left, top, height, runs = call.args
             self.assertEqual(runs[1][0], expected)
             width = sum(QFontMetrics(font).horizontalAdvance(text) for text, font, _ in runs)

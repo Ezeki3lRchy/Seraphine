@@ -5633,6 +5633,18 @@ Minuteurs manuels, sans détection. Durées estimées selon le dernier niveau et
         <source>Last season</source>
         <translation>Saison passée</translation>
     </message>
+    <message>
+        <source>League does not give the LP of this peak. The highest rank on record is %1.</source>
+        <translation>Le client ne donne pas les LP de ce rang maximal. Le meilleur rang enregistré est %1.</translation>
+    </message>
+    <message>
+        <source>League does not give the LP of this peak, and no LP is on record for it.</source>
+        <translation>Le client ne donne pas les LP de ce rang maximal et aucun LP n'est enregistré pour ce rang.</translation>
+    </message>
+    <message>
+        <source>League does not give the LP of this peak. This is the highest LP on record, so the peak was at least this high.</source>
+        <translation>Le client ne donne pas les LP de ce rang maximal. Ce sont les LP les plus élevés enregistrés : le maximum réel est au moins égal.</translation>
+    </message>
 </context>
 <context>
     <name>RankTier</name>

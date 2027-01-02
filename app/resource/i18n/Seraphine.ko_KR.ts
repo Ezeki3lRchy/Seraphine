@@ -5633,6 +5633,18 @@ You start every timer yourself; nothing is detected. Times are approximate: they
         <source>Last season</source>
         <translation>지난 시즌</translation>
     </message>
+    <message>
+        <source>League does not give the LP of this peak. The highest rank on record is %1.</source>
+        <translation>클라이언트는 이 최고 티어의 LP를 제공하지 않습니다. 기록된 최고 티어는 %1입니다.</translation>
+    </message>
+    <message>
+        <source>League does not give the LP of this peak, and no LP is on record for it.</source>
+        <translation>클라이언트는 이 최고 티어의 LP를 제공하지 않으며 기록된 LP도 없습니다.</translation>
+    </message>
+    <message>
+        <source>League does not give the LP of this peak. This is the highest LP on record, so the peak was at least this high.</source>
+        <translation>클라이언트는 이 최고 티어의 LP를 제공하지 않습니다. 기록된 최고 LP이며 실제 최고 점수는 이 값 이상입니다.</translation>
+    </message>
 </context>
 <context>
     <name>RankTier</name>

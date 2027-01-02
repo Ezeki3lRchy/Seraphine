@@ -17,8 +17,8 @@ OP.GG 战绩里每局的平均段位 (打那局时的段位, OP.GG 收录对局�
     LolListSummonerMatches(Data([GameHistory("m_ea..","2026-10-17T01:53:14+09:00",1011,
         AverageTierInfo("GRANDMASTER",1),[Participant(3)])]))
 
-同一接口的 `lol_get_summoner_profile` 给出单双排 / 灵活排位本赛季的最高段位和 LP (fetchSeasonHighs).
-它的 created_at 是 OP.GG 建立这条记录的时间, 不是打到最高分的时间: 之后最高分变了日期也不变
+同一接口的 `lol_get_summoner_profile` 给出单双排 / 灵活排位本赛季的最高段位和 LP, 以及上赛季结束时的段位和 LP
+(fetchSeasonRanks). 最高段位的 created_at 是 OP.GG 建立这条记录的时间, 不是打到最高分的时间: 之后最高分变了日期也不变
 (2026-12-23 查 178 名玩家的 274 条记录, 没有一条低于玩家当前或近几天的 LP).
 
 OP.GG 的对局 id / puuid 都是它自己的, 与客户端的 gameId 对不上, 所以按
@@ -46,7 +46,11 @@ FIELDS = ["data.game_history[].average_tier_info.{division,tier}",
 PROFILE_TOOL = "lol_get_summoner_profile"
 PROFILE_FIELDS = [
     "data.summoner.current_season_high_tiers.rank_entries[].game_type",
-    "data.summoner.current_season_high_tiers.rank_entries[].high_rank_info.{division,lp,tier}"]
+    "data.summoner.current_season_high_tiers.rank_entries[].high_rank_info.{created_at,division,lp,tier}",
+    "data.summoner.current_season_high_tiers.season_id",
+    "data.summoner.previous_season_tiers[].season_id",
+    "data.summoner.previous_season_tiers[].rank_entries[].game_type",
+    "data.summoner.previous_season_tiers[].rank_entries[].rank_info.{created_at,division,lp,tier}"]
 # OP.GG 的队列名 -> LCU queueMap 的队列名; 5 人排位它不给赛季最高
 QUEUES = {'SOLORANKED': 'RANKED_SOLO_5x5', 'FLEXRANKED': 'RANKED_FLEX_SR'}
 LIMIT = 20
@@ -55,6 +59,12 @@ MATCH_WINDOW = 10 * 60
 # seconds the length of a row may differ from the length of its OP.GG game (matchEntry)
 DURATION_TOLERANCE = 120
 CACHE_TTL = 3 * 60
+# The rank of the newest earlier season is the "Last season" rank only when OP.GG recorded
+# it at most this many days ago. OP.GG records a season's final rank on the day the next
+# season starts, and a season lasts about a year. So last season's rank is at most about
+# 366 days old during the whole current season, and the rank of a player who had none last
+# season is at least about a year older than that
+LAST_SEASON_DAYS = 380
 
 # 客户端的 rso_platform_id -> OP.GG 的大区代码; 不在表里的 (国服, PBE ...) 不查
 REGIONS = {'KR': 'KR', 'NA1': 'NA', 'EUW1': 'EUW', 'EUN1': 'EUNE', 'BR1': 'BR',
@@ -72,7 +82,7 @@ _decoder = json.JSONDecoder()
 
 # (region, name, tag) -> (monotonic 时间, entries); 失败不缓存
 _cache = {}
-_highCache = {}
+_rankCache = {}
 
 
 def opggRegion(server):
@@ -241,30 +251,57 @@ async def fetchAverageTiers(gameName, tagLine, region, session=None):
                         {"limit": LIMIT, "desired_output_fields": FIELDS}, entriesFromText, session)
 
 
-def seasonHighsFromText(text):
+def _rankOf(info):
+    """OP.GG 的段位 -> (tier, division, lp): division 为罗马数字, 大师以上为 ''; 没有段位 / LP 时为 None"""
+    info = info or {}
+    tier, lp = str(info.get('tier') or '').upper(), info.get('lp')
+    division = '' if tier in APEX else DIVISIONS.get(info.get('division'))
+    if tier not in TIERS or division is None or type(lp) is not int:
+        return None
+    return tier, division, lp
+
+
+def seasonRanksFromText(text, now=None):
     """
-    文本响应 -> {queue: (tier, division, lp)}: 本赛季的最高段位. division 为罗马数字,
-    大师以上为 ''; 没有段位 / LP 的队列不要
+    文本响应 -> {queue: {'high': (tier, division, lp), 'since': 秒, 'last': (tier, division, lp)}}.
+    'high': the highest rank of this season; 'since': when OP.GG opened that record, a time within
+    this season (None when it gives none); 'last': the rank at the end of last season, left out when
+    the newest earlier season is an older one (LAST_SEASON_DAYS). A rank without LP is left out.
+    now: the current time in seconds (tests)
     """
     parsed = parseText(text)
     out = {}
     try:
-        highs = parsed['data']['summoner'].get('current_season_high_tiers') or {}
-        for entry in highs.get('rank_entries') or []:
-            queue, info = QUEUES.get(entry.get('game_type')), entry.get('high_rank_info') or {}
-            tier, lp = str(info.get('tier') or '').upper(), info.get('lp')
-            if queue and tier in TIERS and type(lp) is int:
-                division = '' if tier in APEX else DIVISIONS.get(info.get('division'), '')
-                out[queue] = (tier, division, lp)
+        summoner = parsed['data']['summoner']
+        current = summoner.get('current_season_high_tiers') or {}
+        for entry in current.get('rank_entries') or []:
+            queue, info = QUEUES.get(entry.get('game_type')), entry.get('high_rank_info')
+            rank = _rankOf(info)
+            if queue and rank:
+                out[queue] = {'high': rank, 'since': _timestamp(info.get('created_at'))}
+        seasonId = current.get('season_id')
+        # an entry that cannot be read is left out, so that it does not cost the season highs
+        earlier = [s for s in summoner.get('previous_season_tiers') or []
+                   if isinstance(s, dict) and type(s.get('season_id')) is int
+                   and (seasonId is None or s['season_id'] < seasonId)]
+        last = max(earlier, key=lambda s: s['season_id'], default={})
+        oldest = (time.time() if now is None else now) - LAST_SEASON_DAYS * 86400
+        for entry in last.get('rank_entries') or []:
+            if not isinstance(entry, dict):
+                continue
+            queue, info = QUEUES.get(entry.get('game_type')), entry.get('rank_info') or {}
+            rank, recorded = _rankOf(info), _timestamp(info.get('created_at'))
+            if queue and rank and recorded is not None and recorded >= oldest:
+                out.setdefault(queue, {})['last'] = rank
     except (TypeError, KeyError, AttributeError):
-        raise ValueError("no season highs") from None
+        raise ValueError("no season ranks") from None
     return out
 
 
-async def fetchSeasonHighs(gameName, tagLine, region, session=None):
-    """该玩家本赛季的最高段位 (见 seasonHighsFromText); 出错与缓存同 fetchAverageTiers"""
-    return await _fetch(_highCache, (region, gameName, tagLine), PROFILE_TOOL,
-                        {"desired_output_fields": PROFILE_FIELDS}, seasonHighsFromText, session)
+async def fetchSeasonRanks(gameName, tagLine, region, session=None):
+    """该玩家本赛季的最高段位与上赛季段位 (见 seasonRanksFromText); 出错与缓存同 fetchAverageTiers"""
+    return await _fetch(_rankCache, (region, gameName, tagLine), PROFILE_TOOL,
+                        {"desired_output_fields": PROFILE_FIELDS}, seasonRanksFromText, session)
 
 
 async def _fetch(cache, key, tool, arguments, parse, session):

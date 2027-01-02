@@ -821,7 +821,7 @@ class LoadOrderTest(OpggPageCase):
 
     def test_a_client_page_replaces_an_opgg_page(self):
         self.patch(rank_history, 'history', mock.Mock(return_value=[]))
-        self.patch(peak_rank, 'fetchHighs', mock.AsyncMock(return_value=None))
+        self.patch(peak_rank, 'fetchRanks', mock.AsyncMock(return_value=None))
         self.load()
         self.useClient()
         self.assertIs(self.load('client-puuid'), True)
@@ -1249,7 +1249,7 @@ class ClientPageTest(OpggPageCase):
         record = self.patch(rank_history, 'record', mock.Mock())
         self.patch(rank_history, 'history', mock.Mock(return_value=[]))
         refresh = self.patch(saved_players, 'refresh', mock.Mock(return_value=False))
-        highs = self.patch(peak_rank, 'fetchHighs', mock.AsyncMock(return_value=None))
+        highs = self.patch(peak_rank, 'fetchRanks', mock.AsyncMock(return_value=None))
         self.patch(career_interface, 'attachAverageRanks', mock.AsyncMock())
         self.patch(career_interface, 'attachLaningScores', mock.AsyncMock())
         shown = self.patch(career_interface.perf_log, 'shown', mock.Mock())

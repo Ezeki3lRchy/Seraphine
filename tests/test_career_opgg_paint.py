@@ -226,7 +226,7 @@ class ClientCase(OpggPageCase):
         self.patch(rank_history, 'record', mock.Mock())
         self.patch(rank_history, 'history', mock.Mock(return_value=[]))
         self.patch(saved_players, 'refresh', mock.Mock(return_value=False))
-        self.patch(peak_rank, 'fetchHighs', mock.AsyncMock(return_value=None))
+        self.patch(peak_rank, 'fetchRanks', mock.AsyncMock(return_value=None))
 
     def useClient(self):
         self.client.manager = static_source.manager

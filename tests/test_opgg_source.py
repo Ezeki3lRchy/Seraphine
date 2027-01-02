@@ -845,7 +845,7 @@ class PlayerTest(_Case):
                          ("Player One", "TEST"))
         self.assertEqual(data["region"], "na")
 
-    def test_both_ranked_queues_are_always_there_with_the_nine_keys(self):
+    def test_both_ranked_queues_are_always_there_with_the_same_keys(self):
         queues = self.player()["rank"]["queueMap"]
 
         self.assertEqual(queues, {
@@ -853,13 +853,13 @@ class PlayerTest(_Case):
                 "tier": "DIAMOND", "division": "I", "leaguePoints": 63, "wins": 571,
                 "losses": 561, "highestTier": "GRANDMASTER", "highestDivision": "",
                 "highestLp": 828, "previousSeasonEndTier": "DIAMOND",
-                "previousSeasonEndDivision": "I"},
+                "previousSeasonEndDivision": "I", "previousSeasonEndLp": 75},
             # unranked in Flex: empty tier and zeros; last season's Flex rank comes from
             # previous_season_tiers
             "RANKED_FLEX_SR": {
                 "tier": "", "division": "", "leaguePoints": 0, "wins": 0, "losses": 0,
                 "highestTier": "", "highestDivision": "", "previousSeasonEndTier": "EMERALD",
-                "previousSeasonEndDivision": "I"}})
+                "previousSeasonEndDivision": "I", "previousSeasonEndLp": 75}})
 
     def test_the_rank_block_of_the_page_reads_the_ranked_stats(self):
         self.assertEqual(payloads.parseDetailRankInfo(self.player()["rank"]), [

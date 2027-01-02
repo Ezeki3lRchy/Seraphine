@@ -165,7 +165,7 @@ class CareerInterface(SeraphineInterface):
         self.laningTask = None
         self.avgRankTask = None
         self.peakRankTask = None
-        self._seasonHighs = (None, {})  # (puuid, OP.GG season highs by queue), kept over a refresh
+        self._seasonRanks = (None, {})  # (puuid, OP.GG season ranks by queue), kept over a refresh
         self.teammatesTask = None
         self.detailsTask = None  # second stage: full game per row, then the tasks above
         # Bumped by every updateInterface call; only the newest load may paint
@@ -1077,7 +1077,7 @@ class CareerInterface(SeraphineInterface):
         self.__updateRankCards(queueMap)
 
         fives = queueMap.get('RANKED_PREMADE_5x5') or {}
-        self.fivesCard.updateRank(fives)
+        self.fivesCard.updateRank(peak_rank.withLp(fives))
         self.fivesCard.setVisible(bool(tierText(fives.get('tier'), fives.get('division'))
                                        or fives.get('wins') or fives.get('losses')))
 
@@ -1191,15 +1191,17 @@ class CareerInterface(SeraphineInterface):
         self.__loadChampionIconIds(champion_stats.championIds(self.championsView.profiles))
 
     def __updateRankCards(self, queueMap):
-        highs = self._seasonHighs[1] if self._seasonHighs[0] == self.puuid else {}
+        ranks = self._seasonRanks[1] if self._seasonRanks[0] == self.puuid else {}
         for card, queue in ((self.soloCard, 'RANKED_SOLO_5x5'), (self.flexCard, 'RANKED_FLEX_SR')):
-            card.updateRank(peak_rank.withLp(queueMap.get(queue), highs.get(queue)))
+            # an OP.GG page has the LP already, and its puuid is none of the store's
+            points = () if self._opgg else rank_history.history(self.puuid, queue)
+            card.updateRank(peak_rank.withLp(queueMap.get(queue), ranks.get(queue), points))
 
     async def __updatePeakRanks(self, puuid, queueMap, riotId):
-        """段位卡先画出来, OP.GG 的赛季最高到了再补上 LP"""
-        highs = await peak_rank.fetchHighs(riotId)
-        if highs and puuid == self.puuid:
-            self._seasonHighs = (puuid, highs)
+        """段位卡先画出来, OP.GG 的赛季段位到了再补上 LP"""
+        ranks = await peak_rank.fetchRanks(riotId)
+        if ranks and puuid == self.puuid:
+            self._seasonRanks = (puuid, ranks)
             self.__updateRankCards(queueMap)
 
     async def __updateGameDetails(self, puuid, rankInfo, games, riotId=None):

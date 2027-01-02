@@ -534,10 +534,15 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
   Checks pause during matchmaking, champion select and play.
   Each player's recent team rosters, names, IDs and match dates stay on this computer in `saved_players.teams` next to the list so you can reopen the graph offline.
   Removing a saved player deletes their own sample, although they can still appear in another saved player's matches.
-- **Peak LP**: the Solo/Duo and Flex rank cards in Career show LP beside this season's peak, such as "Grandmaster 812 LP".
-  The LP comes from OP.GG, because the League client gives only the name of the peak rank.
+- **LP beside every rank in Career**: the Solo/Duo and Flex rank cards show LP beside this season's peak and last season's rank, such as "Grandmaster 812 LP".
+  Open a match to see each player's current rank and LP under their name, such as "Diamond II 80 LP"; a narrow window shortens the rank name ("D2 80 LP").
+  The peak and last-season LP come from OP.GG, because the League client gives only the names of these two ranks.
   If the player is at that rank now with more LP than OP.GG's number, the card shows the current LP.
-  Only the rank name is shown where OP.GG has no data (such as CN servers and Ranked 5s) or its peak rank differs from the client's.
+  When OP.GG has not recorded the peak rank itself, the card shows the best LP on record: "Diamond I 45+ LP" means at least 45 LP at that rank, and "Diamond I (D2 80 LP)" means that the highest rank on record is Diamond II 80 LP.
+  The records are OP.GG's, the player's current rank and, once OP.GG has given the start of its season record, the ranks Seraphine stored on this computer since then.
+  Hover the peak to see which case applies.
+  Only the rank name is shown when there is no such record.
+  CN servers and Ranked 5s have no OP.GG data, so they show peak LP only while the player is at the peak rank, and no last-season LP.
 - **Average rank per game**: each row of the Career match list shows the game's average rank (emblem, tier and division) under its stats, as OP.GG does. It is the rank at the time of the game, from OP.GG; where OP.GG has none (e.g. CN servers), Seraphine uses the ranks it recorded when the game started, or an estimate from the players' current ranks, marked with "≈". Flex games use flex ranks, all other queues Solo/Duo ranks; unranked players are left out.
 - **Match timeline**: under the graphs on a game's *Graphs* view, a timeline card shows the game's kills and objectives against game time, lined up with the graph above: one row with the kills, deaths and assists of the player last picked in the graph (by default you), drawn as the other champion's icon; one row with every champion kill, blue side above the line and red below; and one row with dragons, barons, heralds, voidgrubs, Atakhan, towers and inhibitors. Hover a marker for the time, who was involved and the two teams' gold difference at that moment. It uses the match timeline the graphs already load, so it costs no extra requests.
 - **Game settings page**: change League's in-game settings before a game, lock them, and [keep, export and import several sets](#change-leagues-in-game-settings).

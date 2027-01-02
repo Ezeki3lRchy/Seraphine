@@ -19,7 +19,7 @@ from app.components.design_tokens import (palette, numberFont, textFont, resultC
                                           opScoreColor, deathsColor, kdaColor)
 from app.components.match_detail_widgets import TABLE_MIN_W
 from app.components.match_widgets import (rankEmblemPath, gameTags, itemTooltipHtml, TAG_COLORS,
-                                          tierText, rankMiniPixmap)
+                                          shortRankText, tierText, rankMiniPixmap)
 from app.components.paint import drawCard, drawText, drawRuns, drawRoundedPixmap, drawChampion
 from app.components.scoreboard import durationText
 from app.lol.activity import activityByHour, activityByWeekday, winRate
@@ -69,7 +69,7 @@ class RankCard(QFrame):
         Ranked Solo/Duo
         [徽章]  Diamond II               455W 462L
                 55 LP              ▬▬▬▬▬▬▭▭▭ 50%
-        Peak  Master 412 LP      Last season  Diamond I
+        Peak  Master 412 LP      Last season  Diamond I 62 LP
     """
 
     HEIGHT = 132
@@ -81,9 +81,34 @@ class RankCard(QFrame):
         self.title = title
         self.entry = {}
         self.emblem = QPixmap()
+        self.peakRect = QRect()
+
+    def event(self, e):
+        if e.type() == QEvent.ToolTip:
+            tip = self.peakTip() if self.peakRect.contains(e.pos()) else ""
+            if tip:
+                RichToolTip.showText(e.globalPos(), tip, self, self.peakRect)
+            else:
+                RichToolTip.hideText()
+                e.ignore()
+            return True
+        return super().event(e)
+
+    def peakTip(self):
+        """where the LP beside the peak come from, when they are not OP.GG's record of that rank"""
+        if 'highestRecorded' in self.entry:
+            tier, division, lp = self.entry['highestRecorded']
+            return self.tr("League does not give the LP of this peak. The highest rank on record is %1.").replace(
+                "%1", f"{tierText(tier, division)} {lp} LP")
+        if 'highestLp' not in self.entry:
+            return self.tr("League does not give the LP of this peak, and no LP is on record for it.")
+        if self.entry.get('highestLpAtLeast'):
+            return self.tr("League does not give the LP of this peak. This is the highest LP on record, "
+                           "so the peak was at least this high.")
+        return ""
 
     def updateRank(self, entry: dict):
-        """entry: LCU ranked-stats 的 queueMap 某一项 (可为空), LP 由 peak_rank.withLp 补上"""
+        """entry: LCU ranked-stats 的 queueMap 某一项 (可为空), 赛季最高 / 上赛季的 LP 由 peak_rank.withLp 补上"""
         self.entry = entry or {}
         tier = tierText(self.entry.get('tier'), self.entry.get('division'))
         self.emblem = QPixmap(rankEmblemPath(self.entry.get('tier') if tier else ''))
@@ -141,25 +166,32 @@ class RankCard(QFrame):
         x = 18
         peak = tierText(entry.get('highestTier'), entry.get('highestDivision'))
         if peak and 'highestLp' in entry:
-            peak += f" {entry['highestLp']} LP"
+            peak += f" {entry['highestLp']}{'+' if entry.get('highestLpAtLeast') else ''} LP"
+        elif peak and 'highestRecorded' in entry:
+            peak += f" ({shortRankText(*entry['highestRecorded'])})"
+        last = tierText(entry.get('previousSeasonEndTier'), entry.get('previousSeasonEndDivision'))
+        if last and 'previousSeasonEndLp' in entry:
+            last += f" {entry['previousSeasonEndLp']} LP"
         runs = [(label + "  ", value) for label, value in
-                ((self.tr("Peak"), peak),
-                 (self.tr("Last season"), tierText(entry.get('previousSeasonEndTier'),
-                                                   entry.get('previousSeasonEndDivision')))) if value]
+                ((self.tr("Peak"), peak), (self.tr("Last season"), last)) if value]
         labelFont, valueFont = textFont(14), textFont(14, True)
         labels, values = QFontMetrics(labelFont), QFontMetrics(valueFont)
         used = sum(labels.horizontalAdvance(label) + values.horizontalAdvance(value) for label, value in runs)
         gap = min(right - x - used, 28)
         # When both season records need their own line, start beside the emblem.
         stacked = len(runs) == 2 and gap < 8
+        self.peakRect = QRect()
         for index, (label, value) in enumerate(runs):
             if stacked:
                 x = 98
+            left = x
             y = 91 + index * 19 if stacked else 104
             room = right - x - labels.horizontalAdvance(label)
             value = values.elidedText(value, Qt.ElideRight, room + 1)
             x = drawRuns(p, x, y, 19, ((label, labelFont, pal['muted']),
                                         (value, valueFont, pal['ink']))) + gap
+            if peak and index == 0:
+                self.peakRect = QRect(int(left), y, int(x - gap - left), 19)
 
         p.end()
 
