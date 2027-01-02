@@ -6,6 +6,12 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.66
+- Open a match in **Career** to see each player's LP beside their current rank, such as "Diamond II 80 LP".
+- The **Peak** on the rank cards now shows LP in more cases. Before, the LP was hidden when OP.GG had recorded a different peak rank than League.
+  "Diamond I 45+ LP" means at least 45 LP at that rank. "Diamond I (D2 80 LP)" means the highest rank on record is Diamond II 80 LP. Hover the peak for the reason.
+- **Last season** on the rank cards shows LP too, when OP.GG has it.
+
 ### v1.4.65
 - **Quick messages** now checks the selected Windows panel shortcut while League is in front, including when a shortcut notification goes missing. It retries registration after a temporary conflict.
 - In a match, choose **Save and open in game** and switch back to League within 30 seconds to open the panel once, even when the shortcut is unavailable.
