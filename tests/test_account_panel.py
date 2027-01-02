@@ -102,12 +102,12 @@ class AccountPanelTests(unittest.IsolatedAsyncioTestCase):
     async def test_reused_row_updates_identity_rank_and_newly_cached_icon(self):
         row = self.row(self.one)
         self.store.identify(self.one, FIRST, "First", "AB")
-        self.store.refresh(FIRST, icon=42, rank=("GOLD", "II"))
+        self.store.refresh(FIRST, icon=42, rank=("GOLD", "II", 45))
         with patch.object(view, "profileIconPath", return_value=None):
             self.panel.rebuild()
         self.assertIs(row, self.row(self.one))
         self.assertEqual(row.nameText.fullText, "First#AB")
-        self.assertEqual(row.rankLabel.text(), view.rankText(row.entry))
+        self.assertEqual(row.rankLabel.text(), "Gold II 45 LP")
         with (patch.object(view, "profileIconPath", return_value="available.jpg"),
               patch.object(row.icon, "setIcon") as replace):
             self.panel.rebuild()
@@ -418,7 +418,7 @@ class AccountPanelLayoutTests(LayoutTestCase):
         for n in range(accounts.MAX_ACCOUNTS):
             entry = store.add(Login(f"user{n}", "x"))
             store.identify(entry, FIRST[:-2] + f"{n:02}", "夜雨 Borealis Aurora", "12345")
-            store.refresh(FIRST[:-2] + f"{n:02}", rank=("GRANDMASTER", "I"))
+            store.refresh(FIRST[:-2] + f"{n:02}", rank=("GRANDMASTER", "NA", 1234))
         for locale in LOCALES:
             with self.subTest(locale=locale), self.translated(locale):
                 page = QWidget()

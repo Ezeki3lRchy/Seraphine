@@ -65,8 +65,6 @@ DETAIL_FIELDS = [
 
 # requests to OP.GG running at the same time
 MAX_REQUESTS = 4
-# seconds without any request after OP.GG answered HTTP 403 or 429
-PAUSE = 10 * 60
 # full games kept for the session (oldest dropped first)
 DETAIL_CACHE_SIZE = 100
 
@@ -111,8 +109,6 @@ _puuids = {}
 _createdAt = {}
 # game id -> the raw full game
 _details = OrderedDict()
-# time.monotonic() until which no request is sent
-_pausedUntil = 0.0
 # (event loop, its semaphore of MAX_REQUESTS)
 _slots = None
 
@@ -261,18 +257,16 @@ def _failed(what, reason):
 
 
 async def _answer(tool, arguments):
-    global _pausedUntil
     payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
         "name": tool, "arguments": {**arguments, "client_app": "Seraphine"}}}
     async with _slot():
         # checked inside the slot: a request that waited here while another one was
         # answered 403 / 429 is not sent
-        if time.monotonic() < _pausedUntil:
+        if opgg_history.paused():
             raise OpggError('Paused')
         status, body = await _post(payload)
-        if status in (403, 429):
-            _pausedUntil = time.monotonic() + PAUSE
-            logger.warning(f"OP.GG answered HTTP {status}: no request for {PAUSE} s", TAG)
+        if opgg_history.notePause(status):
+            logger.warning(f"OP.GG answered HTTP {status}: no request for {opgg_history.PAUSE} s", TAG)
     if status != 200:
         raise _failed(tool, f"HTTP {status}")
 
@@ -378,6 +372,12 @@ async def fetchProfile(region, gameName, tagLine, force=False):
         _aliases.setdefault(own[1:], set()).add(key[1:])
         _puuids[playerId(region, profile['game_name'], profile['tagline'])] = profile['puuid']
     return profile
+
+
+async def fetchRank(region, gameName, tagLine):
+    """The ranked stats of a Riot ID in the client's shape ({'queueMap': ...}); errors as in fetchProfile"""
+    profile = await fetchProfile(region, gameName, tagLine)
+    return _converted(PROFILE_TOOL, _player, region.lower(), profile)[1]
 
 
 async def _fetchMatches(region, gameName, tagLine, limit, force):

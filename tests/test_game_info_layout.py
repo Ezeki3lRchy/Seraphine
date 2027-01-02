@@ -95,6 +95,27 @@ class GameInfoLayoutTest(LayoutTestCase):
                 for other, bounds in spans[:i]:
                     self.assertFalse(rect.intersects(bounds), (text, other, rect, bounds))
 
+    def test_every_rank_keeps_its_lp_in_the_narrowest_column(self):
+        rank = dict(tierKey="GRANDMASTER", division="", lp=1034, wins=321, losses=300, highestTier="GRANDMASTER",
+                    highestDivision="NA", previousTier="GRANDMASTER", previousDivision="NA")
+        for peak, points in (({"high": ("GRANDMASTER", "", 1234)}, "1234 LP"), ({}, "1034+ LP"),
+                             ({"high": ("DIAMOND", "I", 62)}, "1034+ LP")):
+            for locale in LOCALES:
+                with self.subTest(locale=locale, peak=peak), self.translated(locale):
+                    header = gi.PlayerHeader(dict(player(1), rankInfo={"solo": rank, "flex": dict(rank, lp=1111)}))
+                    self.addCleanup(header.deleteLater)
+                    header.setSeasonRanks({"RANKED_SOLO_5x5": {**peak, "since": None, "last": ("GRANDMASTER", "", 1222)}})
+                    for width in (gi.COLUMN_MIN_WIDTH - 17, 420):
+                        spans = self.capture(header, width)
+                        lps = [text.strip() for text, _ in spans if "LP" in text]
+                        self.assertEqual(len(lps), 4, spans)
+                        for text, end in zip(lps, ("1034 LP", points, "1222 LP", "1111 LP")):
+                            self.assertTrue(text.endswith(end), (text, end))
+                        self.assertTrue(all(r.right() <= width - header.PAD + 1 for t, r in spans if "LP" in t), spans)
+                        for i, (text, rect) in enumerate(spans):
+                            for other, bounds in spans[:i]:
+                                self.assertFalse(rect.intersects(bounds), (text, other, rect, bounds))
+
     def test_narrow_recent_game_reserves_space_for_items_and_scores(self):
         for locale in LOCALES:
             with self.subTest(locale=locale), self.translated(locale):

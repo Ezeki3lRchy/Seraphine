@@ -484,6 +484,17 @@ class OpggFetchTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+    def test_a_refusal_stops_every_request_for_ten_minutes(self):
+        self.enterContext(mock.patch.object(opgg_history, '_pausedUntil', 0.0))
+        for status in (403, 429):
+            opgg_history._pausedUntil = 0.0
+            session = FakeSession(status=status, body={})
+            for _ in range(3):
+                with self.assertRaises(ValueError):
+                    asyncio.run(opgg_history.fetchSeasonRanks("Some One", "TAG", "KR", session))
+            self.assertEqual(len(session.posts), 1)
+            self.assertTrue(opgg_history.paused())
+
     def test_request_and_cache(self):
         session = FakeSession(body=json.loads(FIXTURE.read_text(encoding="utf-8")))
         fetch = opgg_history.fetchAverageTiers

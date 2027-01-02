@@ -523,7 +523,7 @@ class StarAndGraphTest(OpggPageCase):
         star = self.page.saveButton
         self.assertTrue(star.isEnabled())
         self.assertEqual((star.puuid, star.name, star.iconId, star.rank),
-                         ('client-puuid-one', "Player One#TEST", 523, ('DIAMOND', 'I')))
+                         ('client-puuid-one', "Player One#TEST", 523, ('DIAMOND', 'I', 63)))
         self.assertEqual(star.toolTip(), "Save player")
         self.assertEqual(self.page.tierGraphCard.puuid, 'client-puuid-one')
         self.assertFalse(self.page.tierGraphCard.isHidden())
@@ -1270,7 +1270,7 @@ class ClientPageTest(OpggPageCase):
             ('getRankedStatsByPuuid', 'client-puuid'),
             ('getProfileIcon', 7)]))
         record.assert_called_once_with('client-puuid', queueMap)
-        refresh.assert_called_once_with('client-puuid', "Client Player#C1", 7, ('GOLD', 'II'))
+        refresh.assert_called_once_with('client-puuid', "Client Player#C1", 7, ('GOLD', 'II', 40))
         highs.assert_awaited_once_with(("Client Player", "C1"))
         self.assertEqual(shown.call_args_list[0], mock.call('CareerInterface', 'match-list', 0))
         # nothing of the OP.GG path ran

@@ -59,6 +59,8 @@ MATCH_WINDOW = 10 * 60
 # seconds the length of a row may differ from the length of its OP.GG game (matchEntry)
 DURATION_TOLERANCE = 120
 CACHE_TTL = 3 * 60
+# seconds without any request, from here or from opgg_source, after OP.GG answered HTTP 403 or 429
+PAUSE = 10 * 60
 # The rank of the newest earlier season is the "Last season" rank only when OP.GG recorded
 # it at most this many days ago. OP.GG records a season's final rank on the day the next
 # season starts, and a season lasts about a year. So last season's rank is at most about
@@ -83,6 +85,21 @@ _decoder = json.JSONDecoder()
 # (region, name, tag) -> (monotonic 时间, entries); 失败不缓存
 _cache = {}
 _rankCache = {}
+# time.monotonic() until which no request is sent
+_pausedUntil = 0.0
+
+
+def paused():
+    return time.monotonic() < _pausedUntil
+
+
+def notePause(status):
+    """Starts the pause when `status` is OP.GG's refusal; returns whether it is"""
+    global _pausedUntil
+    if status not in (403, 429):
+        return False
+    _pausedUntil = time.monotonic() + PAUSE
+    return True
 
 
 def opggRegion(server):
@@ -309,6 +326,9 @@ async def _fetch(cache, key, tool, arguments, parse, session):
     if cached and time.monotonic() - cached[0] < CACHE_TTL:
         return cached[1]
 
+    if paused():
+        raise ValueError("paused")
+
     region, gameName, tagLine = key
     payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
         "name": tool, "arguments": {
@@ -321,6 +341,7 @@ async def _fetch(cache, key, tool, arguments, parse, session):
         session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=TIMEOUT))
     try:
         async with session.post(URL, json=payload, headers=headers, proxy=None) as res:
+            notePause(res.status)
             if res.status != 200:
                 raise ValueError("bad status")
             body = await res.json(content_type=None)

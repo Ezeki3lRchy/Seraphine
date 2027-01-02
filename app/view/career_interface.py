@@ -32,7 +32,7 @@ from app.components.profile_level_icon_widget import RoundLevelAvatar
 from app.components.summoner_name_button import SummonerName
 from app.components.tier_graph_widget import TierGraphCard
 from app.components.save_star_button import SaveStarButton
-from app.lol import accounts, opgg_source, peak_rank, rank_history, saved_players, static_source
+from app.lol import accounts, opgg_source, peak_rank, rank_history, saved_players, saved_ranks, static_source
 from app.lol.laning import attachLaningScores
 from app.lol.avg_rank import attachAverageRanks
 from app.components.color_label import ColorLabel
@@ -166,6 +166,7 @@ class CareerInterface(SeraphineInterface):
         self.avgRankTask = None
         self.peakRankTask = None
         self._seasonRanks = (None, {})  # (puuid, OP.GG season ranks by queue), kept over a refresh
+        self._seasonRanksOf = None      # the arguments of the shown client page's __updatePeakRanks
         self.teammatesTask = None
         self.detailsTask = None  # second stage: full game per row, then the tasks above
         # Bumped by every updateInterface call; only the newest load may paint
@@ -723,6 +724,7 @@ class CareerInterface(SeraphineInterface):
             self.__onRecentTeammatesButtonClicked)
         self.championsView.opponentsWanted.connect(self.__onChampionExpanded)
         signalBus.lolClientEnded.connect(self.__onLolClientEnded)
+        signalBus.clientPlatformReady.connect(self.__loadPeakRanks)
 
     async def updateNameIconExp(self, info):
         if self.isOpggPage() or not self.isLoginSummoner():
@@ -1052,14 +1054,8 @@ class CareerInterface(SeraphineInterface):
             rank_history.record(puuid, queueMap)
 
         riotId = f"{info['name']}#{info['tagLine']}" if info['tagLine'] else info['name']
-        # [] = unranked; None = the rank request failed (keeps the saved rank)
-        solo = queueMap.get('RANKED_SOLO_5x5') or {}
-        if 'queueMap' not in rankInfo:
-            rank = None
-        elif tierText(solo.get('tier'), solo.get('division')):
-            rank = (solo['tier'], solo.get('division'))
-        else:
-            rank = ()
+        # None = the rank request failed (keeps the saved rank)
+        rank = saved_ranks.soloRank(queueMap) if 'queueMap' in rankInfo else None
         self.saveButton.setPlayer(clientPuuid, riotId, info['iconId'], rank, needsClient=bool(opgg),
                                   region=opgg_source.parsePlayerId(puuid)[0] if opgg else None)
         if not opgg and saved_players.refresh(puuid, riotId, info['iconId'], rank):
@@ -1132,9 +1128,8 @@ class CareerInterface(SeraphineInterface):
         # teammates here; this summoner's arrive with its own second stage
         self.recentTeammatesInfo = None
 
-        if queueMap and not opgg:
-            self.peakRankTask = asyncio.create_task(
-                self.__updatePeakRanks(puuid, queueMap, (info['name'], info['tagLine'])))
+        self._seasonRanksOf = (puuid, queueMap, (info['name'], info['tagLine'])) if queueMap and not opgg else None
+        self.__loadPeakRanks()
 
         recent = season_stats.aggregate((self.games or {}).get('games'))
         self.performancePanel.setRecent(recent)
@@ -1196,6 +1191,11 @@ class CareerInterface(SeraphineInterface):
             # an OP.GG page has the LP already, and its puuid is none of the store's
             points = () if self._opgg else rank_history.history(self.puuid, queue)
             card.updateRank(peak_rank.withLp(queueMap.get(queue), ranks.get(queue), points))
+
+    def __loadPeakRanks(self):
+        """Also called when a client found without a server name (macOS) gives its platform id after the page loaded"""
+        if self._seasonRanksOf and self._seasonRanksOf[0] == self.puuid:
+            self.peakRankTask = asyncio.create_task(self.__updatePeakRanks(*self._seasonRanksOf))
 
     async def __updatePeakRanks(self, puuid, queueMap, riotId):
         """段位卡先画出来, OP.GG 的赛季段位到了再补上 LP"""

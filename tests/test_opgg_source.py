@@ -126,7 +126,7 @@ def resetOpggSource():
     for store in (opgg_source._cache, opgg_source._aliases, opgg_source._links,
                   opgg_source._puuids, opgg_source._createdAt, opgg_source._details):
         store.clear()
-    opgg_source._pausedUntil = 0.0
+    opgg_history._pausedUntil = 0.0
     opgg_source._slots = None
 
 
@@ -768,7 +768,7 @@ class PauseTest(_Case):
                 with self.assertRaises(OpggError) as raised:
                     run(opgg_source.fetchProfile(REGION, "Nobody", "X"))
                 self.assertEqual(str(raised.exception), f"HTTP {status}")
-                self.assertAlmostEqual(opgg_source._pausedUntil - before, 600, delta=5)
+                self.assertAlmostEqual(opgg_history._pausedUntil - before, 600, delta=5)
                 self.assertIn(f"WARNING - [OpggSource] OP.GG answered HTTP {status}: "
                               "no request for 600 s", self.logLines())
 
@@ -787,7 +787,7 @@ class PauseTest(_Case):
                 self.assertEqual(len(self.opgg.calls), sent)
 
                 # ten minutes later requests go out again
-                opgg_source._pausedUntil = time.monotonic() - 1
+                opgg_history._pausedUntil = time.monotonic() - 1
                 run(opgg_source.fetchDetail(SOLO, PLAYER))
                 self.assertEqual(len(self.opgg.calls), sent + 1)
 
@@ -810,7 +810,7 @@ class PauseTest(_Case):
         self.opgg.failure = {"all": 500}
         with self.assertRaises(OpggError):
             self.player()
-        self.assertEqual(opgg_source._pausedUntil, 0.0)
+        self.assertEqual(opgg_history._pausedUntil, 0.0)
         self.opgg.failure = {}
         self.assertEqual(self.player()["summoner"]["puuid"], PLAYER)
 
@@ -2077,9 +2077,9 @@ class ImportTest(unittest.TestCase):
             "                  os.walk(os.environ['SERAPHINE_CONFIG_DIR']) for n in dirs + names)\n"
             "import app.common.logger, app.lol.opgg_history\n"
             "before = files()\n"
-            "from app.lol import opgg_source\n"
+            "from app.lol import opgg_history, opgg_source\n"
             "print(len(attempts), files() == before, len(opgg_source._cache),\n"
-            "      len(opgg_source._details), opgg_source._pausedUntil)\n")
+            "      len(opgg_source._details), opgg_history._pausedUntil)\n")
         env = dict(os.environ, SERAPHINE_CONFIG_DIR=config, QT_QPA_PLATFORM="offscreen")
         done = subprocess.run([sys.executable, "-B", "-c", code], cwd=ROOT, env=env,
                               capture_output=True, text=True, timeout=120)

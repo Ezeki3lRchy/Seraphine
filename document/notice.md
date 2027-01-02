@@ -6,6 +6,12 @@ Custom build with extra features. The source is public; source and compiled rele
 
 <!--NEW-->
 
+### v1.4.67
+- **Game Information** now shows LP beside each player's **Peak** and **Last season**, such as "Master 412 LP". Each has its own line, and a narrow column shortens the rank name ("GM 812 LP"), never the LP. The LP comes from OP.GG and appears a few seconds after the card.
+- **Saved players** shows LP beside each rank. When you open the list, Seraphine fills in the current rank and LP of your saved players on the connected server.
+- **My accounts** shows LP too, once the account's Career page has loaded in this version.
+- On macOS, **Career** now also gets the LP of the peak and last season from OP.GG.
+
 ### v1.4.66
 - Open a match in **Career** to see each player's LP beside their current rank, such as "Diamond II 80 LP".
 - The **Peak** on the rank cards now shows LP in more cases. Before, the LP was hidden when OP.GG had recorded a different peak rank than League.

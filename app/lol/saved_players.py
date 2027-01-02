@@ -3,14 +3,16 @@ Saved players: a short local list of players the user wants to open again with o
 
     saved_players.json (in the same folder as config.json):
     {"version": 1, "players": [{"puuid": ..., "name": "gameName#tagLine", "icon": 4567,
-                                "note": "duo", "added": 1730000000, "rank": ["GOLD", "II"],
+                                "note": "duo", "added": 1730000000, "rank": ["GOLD", "II", 45],
                                 "unreachable": false, "region": "na"}, ...]}
 
 - Keyed on the client's puuid (it survives renames), never on an OP.GG player id; list
   order is the display order, newest saved first.
 - `name`, `icon` and `rank` are a display cache, refreshed whenever the player's Career
-  page loads. `rank` is the Solo/Duo [tier, division], [] for unranked, or None while it is
-  not known (saved from Search, or the rank request failed); `unreachable` is set when the
+  page loads; `rank` also while the Saved players list is open (saved_ranks.py). `rank` is the
+  Solo/Duo [tier, division, lp] (without the LP in an entry stored before v1.4.67), [] for
+  unranked, or None while it is not known (saved from Search, or the rank request failed);
+  `unreachable` is set when the
   current client could not find the player (another server, or a deleted account).
 - `region` is the OP.GG region code of the client the player was last saved or refreshed
   with, or "" when that client's server is one OP.GG does not cover. An entry that no
@@ -227,6 +229,16 @@ def refresh(puuid, name, icon, rank, region=None):
     if all(entry.get(key) == value for key, value in new.items()):
         return False
     entry.update(new)
+    _save(_load())
+    return True
+
+
+def setRank(puuid, rank):
+    """Store the current Solo/Duo rank, () for unranked. Returns True when it changed."""
+    entry = _find(puuid)
+    if entry is None or entry.get('rank') == list(rank):
+        return False
+    entry['rank'] = list(rank)
     _save(_load())
     return True
 

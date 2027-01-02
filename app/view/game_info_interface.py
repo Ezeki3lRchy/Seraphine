@@ -18,7 +18,7 @@ from app.common.signals import signalBus
 from app.components.profile_level_icon_widget import RoundLevelAvatar
 from app.components.animation_frame import ColorAnimationFrame
 from app.components.match_widgets import (TagPill, gameTags, itemTooltipHtml, rankEmblemPath,
-                                          rankMiniPixmap, tierText)
+                                          rankMiniPixmap, tierText, shortRankText, seasonRankTexts, peakTip)
 from app.components.rich_tooltip import RichToolTip
 from app.components.design_tokens import (deathsColor, palette, numberFont, textFont,
                                          resultColor, pillColor, kdaColor)
@@ -29,7 +29,7 @@ from app.lol.tools import (parseSummonerOrder, summarizeGames, translatePosition
 from app.common.logger import logger
 from app.common import perf_log
 from app.lol.connector import connector
-from app.lol import saved_players
+from app.lol import peak_rank, rank_history, saved_players
 from app.lol.premade import premadeTeamMap
 from app.lol.aram import AramBuff
 from app.components.seraphine_interface import SeraphineInterface
@@ -100,6 +100,8 @@ class GameInfoInterface(SeraphineInterface):
         self.__initLayout()
 
         StyleSheet.GAME_INFO_INTERFACE.apply(self)
+        # a client found without a server name (macOS) gives its platform id later
+        signalBus.clientPlatformReady.connect(self.__onPlatformReady)
 
     def __initWidget(self):
         self.allyButton.setChecked(True)
@@ -194,6 +196,7 @@ class GameInfoInterface(SeraphineInterface):
         self.__refreshPlayerTags()
         perf_log.shown(type(self).__name__, 'ally-columns', len(self.allyView.items))
         self.__fillScoresLater(self.allyView, info['summoners'])
+        self.__fillSeasonRanksLater(self.allyView)
         self.__fillJungleLater(self.allyView)
 
         self.allyButton.setVisible(True)
@@ -209,6 +212,7 @@ class GameInfoInterface(SeraphineInterface):
         self.__refreshPlayerTags()
         perf_log.shown(type(self).__name__, 'enemy-columns', len(self.enemyView.items))
         self.__fillScoresLater(self.enemyView, info['summoners'])
+        self.__fillSeasonRanksLater(self.enemyView)
         self.__fillJungleLater(self.enemyView)
 
         self.allyButton.setVisible(True)
@@ -304,6 +308,22 @@ class GameInfoInterface(SeraphineInterface):
                            len(pending))
 
         asyncio.ensure_future(fill())
+
+    def __onPlatformReady(self):
+        for view in (self.allyView, self.enemyView):
+            self.__fillSeasonRanksLater(view)
+
+    def __fillSeasonRanksLater(self, view):
+        """The client names a player's peak and last-season rank; OP.GG has their LP. Once per column"""
+        for column in view.items.values():
+            riotId = column.info.get('name'), column.info.get('tagLine')
+            if column.seasonRanksTask is None and peak_rank.lookup(riotId):
+                column.seasonRanksTask = asyncio.ensure_future(self.__loadSeasonRanks(column, riotId))
+
+    async def __loadSeasonRanks(self, column, riotId):
+        ranks = await peak_rank.fetchRanks(riotId)
+        if ranks and shiboken6.isValid(column):
+            column.header.setSeasonRanks(ranks)
 
     def resetPlayerTags(self, ally=(), enemy=()):
         """Retained cards only count if they belong to the new session."""
@@ -621,6 +641,7 @@ class PlayerColumn(QFrame):
         self.jungleSamples = None
         # the samples this column waits for, see GameInfoInterface.__fillJungle
         self.jungleKey = None
+        self.seasonRanksTask = None     # see GameInfoInterface.__fillSeasonRanksLater
 
         self.gamesTitle = QLabel(self.tr("Recent games"))
         self.gamesTitle.setObjectName("sectionTitle")
@@ -862,14 +883,15 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
         [熟练度] 账号等级  #tag
         [徽章]  Diamond II  55 LP
                 455W ▬▬▬▬▬▭▭ 463L   50%
-                Peak Master   Last season Diamond I
+        Peak  Master 412 LP
+        Last season  Diamond I 62 LP
         Flex  Diamond I 75 LP  55%
         Recent  KDA 2.27  40%  4W 6L
         (★ Main champion) (↓ 3L streak)  1 remake  2 MVP  2 SVP   BOT 6
         Pick Ahri  M45 210k  2G 50% 3.4 KDA
     """
 
-    HEIGHT = 236
+    HEIGHT = 254
     PAD = 10
     AVATAR = 56
 
@@ -899,6 +921,7 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
 
         solo, flex = info['rankInfo']['solo'], info['rankInfo']['flex']
         self.solo, self.flex = solo, flex
+        self.setSeasonRanks({})
         self.soloEmblem = QPixmap(rankEmblemPath(solo.get('tierKey'))) \
             if tierText(solo.get('tierKey'), solo.get('division')) else QPixmap()
         self.flexEmblem = rankMiniPixmap(flex.get('tierKey')) \
@@ -959,6 +982,13 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
             self.premadeTeam, self.savedNote = team, note
             self._cacheKey = None
             self.update()
+
+    def setSeasonRanks(self, ranks):
+        """ranks: OP.GG's season ranks by queue (peak_rank.fetchRanks), {} while there are none"""
+        self.season = peak_rank.ofPlayer(self.solo, ranks.get('RANKED_SOLO_5x5'),
+                                         rank_history.history(self.info['puuid']))
+        self._cacheKey = None
+        self.update()
 
     def refreshScores(self):
         """MVP / SVP 次数等来自后补的评分"""
@@ -1034,8 +1064,12 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
         tips = []
         info, solo, flex, summary = self.info, self.solo, self.flex, self.summary
 
-        def line(x, y, h, runs, tip=None, *, elideFirst=False):
+        def line(x, y, h, runs, tip=None, *, short=None, elideFirst=False):
+            """short: the runs with a shorter rank name, drawn when `runs` do not all fit; what still
+            does not fit is cut from their first text, never from the LP"""
             fitted, dropped = fitRuns(runs, w - pad - x, elideFirst=elideFirst)
+            if dropped and short:
+                fitted, _ = fitRuns(short, w - pad - x, elideFirst=True)
             end = paintRuns(p, x, y, h, fitted)
             if dropped:
                 full = "".join(r[0] for r in runs).strip()
@@ -1107,9 +1141,9 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
         tier = tierText(solo.get('tierKey'), solo.get('division'))
         if tier:
             lp = solo.get('lp')
-            line(tx, y, 22, [(tier, numberFont(16), ink, False),
-                             (f"  {lp} LP" if lp not in ("", None) else "", numberFont(14, 400),
-                              muted, True)], self.tr("Ranked Solo / Duo"))
+            points = (f"  {lp} LP" if lp not in ("", None) else "", numberFont(14, 400), muted, False)
+            line(tx, y, 22, [(tier, numberFont(16), ink, False), points], self.tr("Ranked Solo / Duo"),
+                 short=[(shortRankText(solo['tierKey'], solo.get('division')), numberFont(16), ink, False), points])
         else:
             line(tx, y, 22, [(self.tr("Unranked"), textFont(14, True), muted, False)],
                  self.tr("Ranked Solo / Duo"))
@@ -1143,50 +1177,44 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
             line(tx, y, 20, [(f"{wins}W", numberFont(14), ink, False),
                              ("  " + self.tr("this season"), textFont(14), muted, True)])
 
-        # 赛季最高 / 上赛季
-        y = 119
-        runs = []
-        for label, value in ((self.tr("Peak"), tierText(solo.get('highestTier'),
-                                                          solo.get('highestDivision'))),
-                             (self.tr("Last season"), tierText(solo.get('previousTier'),
-                                                               solo.get('previousDivision')))):
+        # 赛季最高 / 上赛季: 各占一行, 放不下时缩写段位名 (胜点不省略)
+        peak, last = seasonRankTexts(self.season)
+        for y, label, (value, short), tip in ((119, self.tr("Peak"), peak, peakTip(self.season)),
+                                              (137, self.tr("Last season"), last, "")):
             if value:
-                # 第二对 (上赛季) 放不下时标签 + 数值一起省略
-                group = 2 if runs else 0
-                runs += [(("   " if runs else "") + label + " ", textFont(14), muted, group),
-                         (value, textFont(14, True), ink, group)]
-        if runs:
-            line(tx, y, 18, runs)
+                name = (label + "  ", textFont(14), muted, False)
+                line(pad, y, 18, [name, (value, textFont(14, True), ink, False)], tip,
+                     short=[name, (short, textFont(14, True), ink, False)])
 
         # 灵活组排
-        y = 144
+        y = 162
         fx = pad
         if not self.flexEmblem.isNull():
             p.drawPixmap(QRectF(pad, y + 1, 18, 18).toRect(), self.flexEmblem)
             fx += 22
         flexTier = tierText(flex.get('tierKey'), flex.get('division'))
-        runs = [(self.tr("Flex") + "  ", textFont(14), muted, False)]
+        label = (self.tr("Flex") + "  ", textFont(14), muted, False)
         if flexTier:
-            lp = flex.get('lp')
-            runs.append((flexTier, textFont(14, True), ink, False))
-            if lp not in ("", None):
-                runs.append((f" {lp} LP", textFont(14, True), ink, True))
-            fw, fl = flex.get('wins', 0), flex.get('losses', 0)
+            lp, fw, fl = flex.get('lp'), flex.get('wins', 0), flex.get('losses', 0)
+            points = f" {lp} LP" if lp not in ("", None) else ""
+            rate = []
             if fl:
                 fr = round(fw / (fw + fl) * 100)
-                runs.append((f"  {fr}%", numberFont(14), winRateColor(fr) or ink, True))
+                rate = [(f"  {fr}%", numberFont(14), winRateColor(fr) or ink, True)]
             elif fw:
-                runs.append((f"  {fw}W", numberFont(14, 400), muted, True))
+                rate = [(f"  {fw}W", numberFont(14, 400), muted, True)]
+            runs, short = ([label, (name + points, textFont(14, True), ink, False)] + rate
+                           for name in (flexTier, shortRankText(flex['tierKey'], flex.get('division'))))
         else:
-            runs.append((self.tr("Unranked"), textFont(14), muted, False))
-        line(fx, y, 20, runs, self.tr("Ranked Flex"))
+            runs, short = [label, (self.tr("Unranked"), textFont(14), muted, False)], None
+        line(fx, y, 20, runs, self.tr("Ranked Flex"), short=short)
 
         # 分隔线
         p.setPen(QPen(pal['hairline'], 1))
-        p.drawLine(QPointF(pad, 169.5), QPointF(w - pad, 169.5))
+        p.drawLine(QPointF(pad, 187.5), QPointF(w - pad, 187.5))
 
         # 近期: KDA + 胜率
-        y = 175
+        y = 193
         k, d, a = info['kda']
         kda = (k + a) / max(d, 1)
         rw, rl = info.get('wins', 0), info.get('losses', 0)
@@ -1201,7 +1229,7 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
 
         # 标记: Insights 胶囊 (绝活, 连胜 / 连败), 之后是重开 / MVP / SVP 次数, 常用分路的文字.
         # 放不下时从最不重要的一端丢 (先文字, 再胶囊), 悬浮整行列出被省略的内容
-        y = 195
+        y = 213
         pillH, pillFont, gap = 18, textFont(14, True), 4
         pills = []      # [[文字, 窄卡片上的短文字, 图标, 底色, 悬浮提示]]
         for insight in playerInsights(summary, self.mastery, self.championId):
@@ -1258,7 +1286,7 @@ class PlayerHeader(ComposedCardMixin, ColorAnimationFrame):
             tips.append((QRect(pad, y, w - 2 * pad, 18), "\n".join(hidden)))
 
         # 当前所选英雄: 熟练度 + 近期战绩
-        y = 215
+        y = 233
         if self.championId:
             champ = connector.manager.champs.get(self.championId, "") \
                 if getattr(connector, 'manager', None) else ""

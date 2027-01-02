@@ -2,12 +2,14 @@
 
 Click a row to open that player's Career page, drag rows to reorder, click the tag to edit
 the note, x to remove. The list itself is local and works without the client
-(app/lol/saved_players.py). A row only asks for its player (signalBus.toCareerInterface);
+(app/lol/saved_players.py), and the rows' ranks and LP are asked while it is open
+(app/lol/saved_ranks.py). A row only asks for its player (signalBus.toCareerInterface);
 the main window decides how the player is opened, also when no client is connected.
 Graph is built on first use and reads match history only while that view is open.
 """
 import asyncio
 import os
+import time
 
 from PySide6.QtCore import Qt, Signal, QSize, QCoreApplication
 from PySide6.QtGui import QPixmap
@@ -25,13 +27,15 @@ from app.components.draggable_widget import DraggableItem, ItemsDraggableWidget
 from app.components.elided_text import ElidedText
 from app.components.match_widgets import tierText
 from app.components.seraphine_interface import SeraphineInterface
-from app.lol import saved_players, static_source
+from app.lol import saved_players, saved_ranks, static_source
 from app.lol.connector import connector
 
 TAG = "SavedPlayersInterface"
 
 DEFAULT_ICON = 'app/resource/images/champion-0.png'
 ROW_HEIGHT = 64
+# seconds before an open list asks for a player's rank again
+RANK_TTL = 10 * 60
 
 
 def profileIconPath(iconId):
@@ -48,8 +52,10 @@ def rankText(entry):
     if entry.get('unreachable') or entry.get('rank') is None:
         return '--'
     rank = entry['rank']
-    return (tierText(rank[0], rank[1]) if rank else "") or \
-        QCoreApplication.translate("SavedPlayerRow", "Unranked")
+    tier = tierText(rank[0], rank[1]) if rank else ""
+    if not tier:
+        return QCoreApplication.translate("SavedPlayerRow", "Unranked")
+    return f"{tier} {rank[2]} LP" if len(rank) > 2 else tier
 
 
 class SavedPlayerRow(DraggableItem):
@@ -100,7 +106,7 @@ class SavedPlayerRow(DraggableItem):
         self.subLabel.setProperty("unreachable", unreachable)
         self.rankLabel.setObjectName("savedRankLabel")
         # a minimum, not a fixed width: macOS fonts are wider than Windows' (no clipping)
-        self.rankLabel.setMinimumWidth(120)
+        self.rankLabel.setMinimumWidth(160)
         self.rankLabel.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
 
         self.__showNote()
@@ -151,6 +157,10 @@ class SavedPlayerRow(DraggableItem):
         # leaving the page while typing keeps the note
         self.commitNote()
         super().hideEvent(e)
+
+    def setRank(self, rank):
+        self.entry['rank'] = rank
+        self.rankLabel.setText(rankText(self.entry))
 
     def setIcon(self, path):
         self.icon.image = QPixmap(path)
@@ -221,6 +231,10 @@ class SavedPlayersInterface(SeraphineInterface):
         super().__init__(parent)
         self.clientConnected = False
         self.iconTasks = []
+        self.rankTasks = set()
+        self.rankPending = set()    # the keys being asked, as in rankAsked
+        self.rankAsked = {}     # {(puuid, source, client server): monotonic time of the last answer}
+        self.rankClientLock = asyncio.Lock()
         self.graph = None
         # Unknown phase is distinct from the client's idle phase "None".
         self.graphBusy = True
@@ -304,6 +318,8 @@ class SavedPlayersInterface(SeraphineInterface):
             self.graph.setAvailability(connected, self.graphBusy)
         if connected and not self.scrollArea.isHidden():
             self.__loadMissingIcons()
+        self.__cancelRankTasks()
+        self.__loadRanks()
 
     def _phaseChanged(self, phase):
         self.graphBusy = phase not in ('None', 'Lobby', 'EndOfGame')
@@ -313,6 +329,7 @@ class SavedPlayersInterface(SeraphineInterface):
     def _platformReady(self):
         if self.clientConnected and self.graph and self.graph.isVisible():
             self.graph.reload()
+        self.__loadRanks()
 
     def _showView(self, key):
         graph = key == 'graph'
@@ -329,14 +346,21 @@ class SavedPlayersInterface(SeraphineInterface):
             self.graph.setVisible(graph)
         if graph:
             self.__cancelIconTasks()
+            self.__cancelRankTasks()
         elif self.isVisible():
             self.__loadMissingIcons()
+        self.__loadRanks()
+
+    def hideEvent(self, e):
+        super().hideEvent(e)
+        self.__cancelRankTasks()
 
     def showEvent(self, e):
         super().showEvent(e)
         # with a client the icons are loaded when it connects and on every rebuild
         if not self.clientConnected and not self.scrollArea.isHidden():
             self.__loadMissingIcons()
+        self.__loadRanks()
 
     def rebuild(self):
         for row in self.rows():
@@ -372,6 +396,7 @@ class SavedPlayersInterface(SeraphineInterface):
             self.graph.reload()
         elif self.clientConnected or self.isVisible():
             self.__loadMissingIcons()
+        self.__loadRanks()
 
     def rows(self):
         return list(self.list.items)
@@ -389,6 +414,58 @@ class SavedPlayersInterface(SeraphineInterface):
     def __onRemoveRequested(self, puuid):
         saved_players.remove(puuid)
         signalBus.savedPlayersChanged.emit()
+
+    def __cancelRankTasks(self):
+        for task in self.rankTasks:
+            task.cancel()
+        self.rankTasks, self.rankPending = set(), set()
+
+    def __loadRanks(self):
+        """Fill in the rank and LP of the shown rows, only while the list is open"""
+        if not self.isVisible() or self.scrollArea.isHidden():
+            return
+        now, server = time.monotonic(), saved_players.clientServer()
+        due = {'client': [], 'opgg': []}
+        for row in self.rows():
+            source = saved_ranks.source(row.entry)
+            key = row.puuid, source, server if source == 'client' else None
+            if (source and key not in self.rankPending
+                    and now - self.rankAsked.get(key, -RANK_TTL) >= RANK_TTL):
+                due[source].append((key, dict(row.entry)))
+        for source, asked in due.items():
+            if asked:
+                self.rankPending.update(key for key, _ in asked)
+                task = asyncio.ensure_future(self.__updateRanks(source, asked, self.rankPending))
+                self.rankTasks.add(task)
+                task.add_done_callback(self.rankTasks.discard)
+
+    async def __updateRanks(self, source, asked, pending):
+        if source == 'opgg':
+            await asyncio.gather(*(self.__updateRank(key, entry, pending) for key, entry in asked))
+            return
+        # one client request at a time: the other pages share the client's request slot
+        async with self.rankClientLock:
+            for key, entry in asked:
+                await self.__updateRank(key, entry, pending)
+
+    async def __updateRank(self, key, entry, pending):
+        puuid, source, _ = key
+        rank = await saved_ranks.fetch(entry)
+        pending.discard(key)
+        if rank is not None or source == 'opgg':
+            # a player OP.GG gives no LP for is not asked again at once either
+            self.rankAsked[key] = time.monotonic()
+        stored = saved_players.find(puuid)
+        if rank is None or stored is None or (source == 'opgg' and stored.get('rank') != entry.get('rank')):
+            return
+        try:
+            saved_players.setRank(puuid, rank)
+        except OSError as e:
+            # the file is in use: the row still shows the rank, and the next change saves it
+            logger.warning(f"saved player rank not written: {type(e).__name__}", TAG)
+        for row in self.rows():
+            if row.puuid == puuid:
+                row.setRank(list(rank))
 
     def __cancelIconTasks(self):
         for task in self.iconTasks:

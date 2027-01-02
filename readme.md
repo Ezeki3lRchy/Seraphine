@@ -522,8 +522,11 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
 - **Premade groups and saved notes**: on the game info page, players who were on the same team in at least 5 of their recent loaded games are marked as one premade group, and a party the client reports is always shown. Your note on a saved player shows on their card. Ported from League Akari (MIT).
 - **Match history filters**: on the Career page, filter by result, time range, champion, position and the players a game was played with; *Clean samples* keeps matched games of 10 minutes or more without remakes, aborted games or bot games. Ported from League Akari (MIT).
 - **Post-game and chat automation** (all off by default, on the *Automation* page): auto honor, auto play again, auto matchmaking, auto reply while Away, and an ARAM message that says which side your team is on. Ported from League Akari (MIT).
-- **Saved players**: click the star next to a player's name on the Career or Search page to save them; the **Saved players** page in the sidebar lists them (up to 100) with their last-seen rank and a short note of your own, and a click opens that player's Career page without typing their Riot ID.
+- **Saved players**: click the star next to a player's name on the Career or Search page to save them; the **Saved players** page in the sidebar lists them (up to 100) with their last-seen rank and LP and a short note of your own, and a click opens that player's Career page without typing their Riot ID.
   Drag rows to reorder, filter by name or note.
+  When you open the list, Seraphine asks the League client for the current rank and LP of the saved players on the connected server; reopening it within 10 minutes shows the ranks it already got.
+  For a saved player the client cannot answer for (the client is closed, or the player is on another server), Seraphine sends the Riot ID and region to OP.GG when the region is known and no LP is stored yet.
+  OP.GG's LP is used only when its rank is the stored rank, because its data can be older.
   The list is stored on this computer only (`saved_players.json` next to `config.json`) and stays readable with the client closed; a player whose region is known then opens from OP.GG, any other player needs the client, and a player the current client cannot load (another server, or a deleted account) keeps their last known name.
 - **Saved players → Graph** shows who played on the same team in at least two distinct matches, including teammates you have not saved.
   Open the graph with the League client connected to check the last 20 matches per saved player on that server.
@@ -534,8 +537,9 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
   Checks pause during matchmaking, champion select and play.
   Each player's recent team rosters, names, IDs and match dates stay on this computer in `saved_players.teams` next to the list so you can reopen the graph offline.
   Removing a saved player deletes their own sample, although they can still appear in another saved player's matches.
-- **LP beside every rank in Career**: the Solo/Duo and Flex rank cards show LP beside this season's peak and last season's rank, such as "Grandmaster 812 LP".
+- **LP beside every rank**: in **Career**, the Solo/Duo and Flex rank cards show LP beside this season's peak and last season's rank, such as "Grandmaster 812 LP".
   Open a match to see each player's current rank and LP under their name, such as "Diamond II 80 LP".
+  On the **Game Information** page, each player's card shows the LP beside their peak and last-season rank too.
   A narrow window shortens the rank names ("D2 80 LP"), never the LP.
   The peak and last-season LP come from OP.GG, because the League client gives only the names of these two ranks.
   If the player is at that rank now with more LP than OP.GG's number, the card shows the current LP.
@@ -543,6 +547,7 @@ For a complete local snapshot including pending rename jobs, close Seraphine and
   The records are OP.GG's, the player's current rank and, once OP.GG has given the start of its season record, the ranks Seraphine stored on this computer since then.
   Hover the peak to see which case applies.
   Only the rank name is shown when there is no such record.
+  For the peak and last-season LP, Seraphine sends OP.GG the Riot ID and region of the player you open in Career and of each player shown on the Game Information page.
   CN servers and Ranked 5s have no OP.GG data, so they show peak LP only while the player is at the peak rank, and no last-season LP.
 - **Average rank per game**: each row of the Career match list shows the game's average rank (emblem, tier and division) under its stats, as OP.GG does. It is the rank at the time of the game, from OP.GG; where OP.GG has none (e.g. CN servers), Seraphine uses the ranks it recorded when the game started, or an estimate from the players' current ranks, marked with "≈". Flex games use flex ranks, all other queues Solo/Duo ranks; unranked players are left out.
 - **Match timeline**: under the graphs on a game's *Graphs* view, a timeline card shows the game's kills and objectives against game time, lined up with the graph above: one row with the kills, deaths and assists of the player last picked in the graph (by default you), drawn as the other champion's icon; one row with every champion kill, blue side above the line and red below; and one row with dragons, barons, heralds, voidgrubs, Atakhan, towers and inhibitors. Hover a marker for the time, who was involved and the two teams' gold difference at that moment. It uses the match timeline the graphs already load, so it costs no extra requests.

@@ -19,7 +19,7 @@ from app.components.design_tokens import (palette, numberFont, textFont, resultC
                                           opScoreColor, deathsColor, kdaColor)
 from app.components.match_detail_widgets import TABLE_MIN_W
 from app.components.match_widgets import (rankEmblemPath, gameTags, itemTooltipHtml, TAG_COLORS,
-                                          shortRankText, tierText, rankMiniPixmap)
+                                          tierText, rankMiniPixmap, seasonRankTexts, peakTip)
 from app.components.paint import drawCard, drawText, drawRuns, drawRoundedPixmap, drawChampion
 from app.components.scoreboard import durationText
 from app.lol.activity import activityByHour, activityByWeekday, winRate
@@ -85,7 +85,7 @@ class RankCard(QFrame):
 
     def event(self, e):
         if e.type() == QEvent.ToolTip:
-            tip = self.peakTip() if self.peakRect.contains(e.pos()) else ""
+            tip = peakTip(self.entry) if self.peakRect.contains(e.pos()) else ""
             if tip:
                 RichToolTip.showText(e.globalPos(), tip, self, self.peakRect)
             else:
@@ -93,19 +93,6 @@ class RankCard(QFrame):
                 e.ignore()
             return True
         return super().event(e)
-
-    def peakTip(self):
-        """where the LP beside the peak come from, when they are not OP.GG's record of that rank"""
-        if 'highestRecorded' in self.entry:
-            tier, division, lp = self.entry['highestRecorded']
-            return self.tr("League does not give the LP of this peak. The highest rank on record is %1.").replace(
-                "%1", f"{tierText(tier, division)} {lp} LP")
-        if 'highestLp' not in self.entry:
-            return self.tr("League does not give the LP of this peak, and no LP is on record for it.")
-        if self.entry.get('highestLpAtLeast'):
-            return self.tr("League does not give the LP of this peak. This is the highest LP on record, "
-                           "so the peak was at least this high.")
-        return ""
 
     def updateRank(self, entry: dict):
         """entry: LCU ranked-stats 的 queueMap 某一项 (可为空), 赛季最高 / 上赛季的 LP 由 peak_rank.withLp 补上"""
@@ -164,21 +151,9 @@ class RankCard(QFrame):
 
         # 赛季最高 / 上赛季: 标签 + 数值 + 放不下时的短写 (胜点不省略), 不用点号串起来
         x = 18
-        highest = entry.get('highestTier'), entry.get('highestDivision')
-        peak = shortPeak = tierText(*highest)
-        if peak and 'highestLp' in entry:
-            lp = f"{entry['highestLp']}{'+' if entry.get('highestLpAtLeast') else ''}"
-            peak, shortPeak = f"{peak} {lp} LP", shortRankText(*highest, lp)
-        elif peak and 'highestRecorded' in entry:
-            recorded = f" ({shortRankText(*entry['highestRecorded'])})"
-            peak, shortPeak = peak + recorded, shortRankText(*highest) + recorded
-        ended = entry.get('previousSeasonEndTier'), entry.get('previousSeasonEndDivision')
-        last = shortLast = tierText(*ended)
-        if last and 'previousSeasonEndLp' in entry:
-            lp = entry['previousSeasonEndLp']
-            last, shortLast = f"{last} {lp} LP", shortRankText(*ended, lp)
-        runs = [(label + "  ", value, short) for label, value, short in
-                ((self.tr("Peak"), peak, shortPeak), (self.tr("Last season"), last, shortLast)) if value]
+        peak, last = seasonRankTexts(entry)
+        runs = [(label + "  ", value, short) for label, (value, short) in
+                ((self.tr("Peak"), peak), (self.tr("Last season"), last)) if value]
         labelFont, valueFont = textFont(14), textFont(14, True)
         labels, values = QFontMetrics(labelFont), QFontMetrics(valueFont)
         used = sum(labels.horizontalAdvance(label) + values.horizontalAdvance(value) for label, value, _ in runs)
@@ -196,7 +171,7 @@ class RankCard(QFrame):
                 value = values.elidedText(short, Qt.ElideRight, room + 1)
             x = drawRuns(p, x, y, 19, ((label, labelFont, pal['muted']),
                                         (value, valueFont, pal['ink']))) + gap
-            if peak and index == 0:
+            if peak[0] and index == 0:
                 self.peakRect = QRect(int(left), y, int(x - gap - left), 19)
 
         p.end()

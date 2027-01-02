@@ -1,13 +1,21 @@
 """
-生涯页段位卡上「赛季最高」和「上赛季」的 LP. 客户端 (LCU) 只给这两个段位的名字, LP 来自 OP.GG
+生涯页和对局信息页的段位卡上「赛季最高」和「上赛季」的 LP. 客户端 (LCU) 只给这两个段位的名字, LP 来自 OP.GG
 (opgg_history.fetchSeasonRanks), 本机记下的段位 (rank_history) 和玩家现在的段位.
 """
+import asyncio
+
 from app.common.logger import logger
 from app.lol import opgg_history
 from app.lol.connector import connector
 
 TAG = "PeakRank"
 
+# the Game Information page asks for both teams at once
+MAX_REQUESTS = 4
+# (event loop, its semaphore of MAX_REQUESTS)
+_slots = None
+# {(region, name, tagLine): the request on its way}
+_pending = {}
 
 DIVISIONS = ('IV', 'III', 'II', 'I')
 
@@ -77,14 +85,44 @@ def withLp(entry, ranks=None, points=()):
     return entry
 
 
+def ofPlayer(rank, ranks=None, points=()):
+    """withLp for one queue of payloads.parseRankInfo (a player of the Game Information page)"""
+    return withLp({'tier': rank.get('tierKey'), 'division': rank.get('division'), 'leaguePoints': rank.get('lp'),
+                   'highestTier': rank.get('highestTier'), 'highestDivision': rank.get('highestDivision'),
+                   'previousSeasonEndTier': rank.get('previousTier'),
+                   'previousSeasonEndDivision': rank.get('previousDivision')}, ranks, points)
+
+
+def lookup(riotId):
+    """(region, name, tagLine) to ask OP.GG for, None when it has no data for this player's server"""
+    name, tagLine = riotId
+    # a client found through its lockfile (macOS) gives a platform id in place of the server name
+    server = getattr(connector, 'server', None) or getattr(connector, 'clientPlatformId', None)
+    region = opgg_history.opggRegion(server)
+    return (region, name, tagLine) if name and tagLine and region else None
+
+
 async def fetchRanks(riotId):
     """OP.GG 上 (gameName, tagLine) 的赛季段位 {queue: ranks}; 没有这个大区或请求失败时为 {}"""
-    name, tagLine = riotId
-    region = opgg_history.opggRegion(getattr(connector, 'server', None))
-    if not name or not tagLine or not region:
+    key = lookup(riotId)
+    if key is None:
         return {}
+    request = _pending.get(key)
+    if request is None:
+        request = _pending[key] = asyncio.ensure_future(_request(*key))
+        request.add_done_callback(lambda _: _pending.pop(key, None))
+    # a caller that stops waiting does not stop the request for the others
+    return await asyncio.shield(request)
+
+
+async def _request(region, name, tagLine):
+    global _slots
+    loop = asyncio.get_running_loop()
+    if _slots is None or _slots[0] is not loop:
+        _slots = loop, asyncio.Semaphore(MAX_REQUESTS)
     try:
-        return await opgg_history.fetchSeasonRanks(name, tagLine, region)
+        async with _slots[1]:
+            return await opgg_history.fetchSeasonRanks(name, tagLine, region)
     except Exception as e:
         logger.warning(f"OP.GG season ranks failed: {type(e).__name__}", TAG)
         return {}

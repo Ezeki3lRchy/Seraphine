@@ -3,7 +3,7 @@ The League accounts the user saved in Seraphine, to switch between them with one
 
     accounts.json (in the same folder as config.json):
     {"version": 1, "accounts": [{"id": "<32 hex digits>", "puuid": ..., "name": "gameName",
-                                 "tag": "tagLine", "icon": 4567, "rank": ["GOLD", "II"],
+                                 "tag": "tagLine", "icon": 4567, "rank": ["GOLD", "II", 45],
                                  "lastUsed": 1730000000, "login": "<encrypted>"}, ...]}
     accounts/<id>.bin: the sign-in the Riot Client saved for that account, encrypted
 
@@ -253,7 +253,7 @@ class AccountStore:
 
     def refresh(self, puuid, name=None, tag=None, icon=None, rank=None):
         """Update what the list shows; a value of None is not known and keeps the old one.
-        `rank` is the Solo/Duo (tier, division), () for unranked. True when something changed."""
+        `rank` is the Solo/Duo (tier, division, lp), () for unranked. True when something changed."""
         with self._lock:
             account = self.findByPuuid(puuid)
             if account is None:

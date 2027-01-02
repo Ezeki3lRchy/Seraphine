@@ -10,10 +10,15 @@ from PySide6.QtCore import QEvent
 from PySide6.QtGui import QHelpEvent
 from PySide6.QtWidgets import QApplication
 
+from app.common.signals import signalBus
 from app.components import career_widgets
 from app.lol import opgg_history, peak_rank, rank_history
-from app.view import career_interface
+from app.components.match_widgets import seasonRankTexts
+from app.view import career_interface, game_info_interface
+from tests.test_career_details import settle
 from tests.test_career_load_seq import FakeConnector, info
+from tests.test_premade_cards import player, team
+from tests.test_saved_players_page import destroy
 
 TEXT = """class LolGetSummonerProfile: data
 class Data: summoner
@@ -158,7 +163,8 @@ class FetchTest(unittest.TestCase):
     def test_unavailable_servers_and_failures_leave_the_card_as_it_is(self):
         with mock.patch.object(opgg_history, 'fetchSeasonRanks') as fetch:
             for server, riotId in (('HN1', ('A', 'B')), (None, ('A', 'B')), ('NA1', ('A', ''))):
-                with mock.patch.object(peak_rank, 'connector', mock.Mock(server=server)):
+                client = mock.Mock(server=server, clientPlatformId=None)
+                with mock.patch.object(peak_rank, 'connector', client):
                     self.assertEqual(asyncio.run(peak_rank.fetchRanks(riotId)), {})
             fetch.assert_not_called()
             fetch.side_effect = ValueError("Some One")
@@ -166,6 +172,10 @@ class FetchTest(unittest.TestCase):
                     mock.patch.object(peak_rank.logger, 'warning') as warning:
                 self.assertEqual(asyncio.run(peak_rank.fetchRanks(('Some One', 'TAG'))), {})
             self.assertNotIn('Some One', warning.call_args.args[0])
+
+    def test_a_client_found_without_a_server_name_is_known_by_its_platform_id(self):
+        with mock.patch.object(peak_rank, 'connector', mock.Mock(server=None, clientPlatformId='EUW1')):
+            self.assertEqual(peak_rank.lookup(('A', 'B')), ('EUW', 'A', 'B'))
 
 
 class CareerCardTest(unittest.TestCase):
@@ -237,6 +247,42 @@ class CareerCardTest(unittest.TestCase):
         self.assertTrue(cancelled)
         self.assertEqual(last, before)
 
+    def test_a_platform_id_that_arrives_after_the_page_asks_opgg_then(self):
+        view = career_interface.CareerInterface()
+        self.addCleanup(view.deleteLater)
+        view.resize(3200, 900)
+        queueMap = {'RANKED_SOLO_5x5': entry('MASTER', 'NA', 300, 'GRANDMASTER', 'NA')}
+        client = FakeConnector()
+        client.server = client.clientPlatformId = None
+
+        async def parse(summoner, rankTask, gamesTask):
+            await rankTask
+            await gamesTask
+            return {**info(summoner['puuid'], summoner['puuid']), 'rankInfo': {'queueMap': queueMap}}
+
+        async def main():
+            signalBus.clientPlatformReady.emit()    # no page yet: nothing to ask
+            self.assertIsNone(view.peakRankTask)
+            await view.updateInterface(puuid='a')
+            await view.peakRankTask
+            before = self.drawn(view.soloCard)
+            client.clientPlatformId = 'NA1'
+            signalBus.clientPlatformReady.emit()
+            await view.peakRankTask
+            return before, self.drawn(view.soloCard)
+
+        high = {'RANKED_SOLO_5x5': {'high': ('GRANDMASTER', '', 812), 'since': None}}
+        with mock.patch.object(career_interface, 'connector', client), \
+                mock.patch.object(peak_rank, 'connector', client), \
+                mock.patch.object(career_interface, 'parseSummonerData', parse), \
+                mock.patch.object(career_interface, 'parseDetailRankInfo', return_value=[['', '', '', '', '']] * 2), \
+                mock.patch.object(rank_history, 'record'), \
+                mock.patch.object(rank_history, 'history', return_value=[]), \
+                mock.patch.object(opgg_history, 'fetchSeasonRanks', mock.AsyncMock(return_value=high)) as fetch:
+            before, after = asyncio.run(main())
+        self.assertEqual((before, after), (['Peak', 'Grandmaster'], ['Peak', 'Grandmaster 812 LP']))
+        self.assertEqual(len([call for call in fetch.await_args_list if call.args[0] == view.puuid]), 1)
+
     def test_the_card_names_the_rank_of_an_lp_from_another_rank_and_says_why(self):
         card = career_widgets.RankCard("Ranked Solo/Duo")
         self.addCleanup(card.deleteLater)
@@ -257,6 +303,114 @@ class CareerCardTest(unittest.TestCase):
                     self.assertIn(tip, toolTip.showText.call_args.args[1])
                 else:
                     toolTip.showText.assert_not_called()
+
+
+class GameInformationTest(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        self.enterContext(mock.patch.object(peak_rank, 'connector', mock.Mock(server='NA1')))
+        self.enterContext(mock.patch.object(rank_history, 'history', return_value=[]))
+        self.page = game_info_interface.GameInfoInterface()
+        self.addCleanup(destroy, self.page)
+
+    def player(self, number):
+        rank = {'tierKey': 'DIAMOND', 'division': 'III', 'lp': 10, 'highestTier': 'DIAMOND', 'highestDivision': 'I',
+                'previousTier': 'EMERALD', 'previousDivision': 'II'}
+        return dict(player(number), rankInfo={'solo': rank, 'flex': {}})
+
+    def texts(self, view):
+        return [seasonRankTexts(column.header.season) for column in view.items.values()]
+
+    def test_both_teams_get_their_lp_once_and_a_failure_keeps_the_rank_names(self):
+        asked, active = [], []
+
+        async def fetch(name, tagLine, region):
+            asked.append((name, tagLine, region))
+            active.append(len(active) + 1)
+            self.assertLessEqual(len(active), peak_rank.MAX_REQUESTS)
+            await asyncio.sleep(0)
+            active.pop()
+            if name == 'Player 7':
+                raise ValueError("bad status")
+            return {'RANKED_SOLO_5x5': {'high': ('DIAMOND', 'I', 62), 'since': None, 'last': ('EMERALD', 'II', 7)}}
+
+        async def main():
+            allies, enemies = (team(*(self.player(i) for i in numbers)) for numbers in (range(1, 6), range(6, 11)))
+            self.page.updateAllySummoners(allies)
+            self.page.updateEnemySummoners(enemies)
+            before = self.texts(self.page.allyView)
+            await settle()
+            # the same players again, as while a team is loading, ask nothing more
+            self.page.updateAllySummoners(allies)
+            await settle()
+            return before
+
+        with mock.patch.object(opgg_history, 'fetchSeasonRanks', fetch):
+            before = asyncio.run(main())
+        names = ('Diamond I',) * 2, ('Emerald II',) * 2
+        found = ('Diamond I 62 LP', 'D1 62 LP'), ('Emerald II 7 LP', 'E2 7 LP')
+        self.assertEqual(before, [names] * 5)
+        self.assertEqual(self.texts(self.page.allyView), [found] * 5)
+        self.assertEqual(self.texts(self.page.enemyView), [found, names] + [found] * 3)
+        self.assertEqual(sorted(asked), sorted((f'Player {i}', 'NA1', 'NA') for i in range(1, 11)))
+
+    def test_two_cards_of_a_player_share_one_request_and_a_cleared_card_is_left_alone(self):
+        gate, asked = asyncio.Event(), []
+
+        async def fetch(name, tagLine, region):
+            asked.append(name)
+            await gate.wait()
+            return {'RANKED_SOLO_5x5': {'high': ('DIAMOND', 'I', 62), 'since': None}}
+
+        async def main():
+            self.page.updateAllySummoners(team(self.player(1)))
+            await settle()
+            self.page.clearAlly()
+            self.app.sendPostedEvents(None, QEvent.DeferredDelete)
+            self.page.updateAllySummoners(team(self.player(1)))
+            await settle()
+            gate.set()
+            await settle()
+
+        with mock.patch.object(opgg_history, 'fetchSeasonRanks', fetch):
+            asyncio.run(main())
+        self.assertEqual(asked, ['Player 1'])
+        self.assertEqual(self.texts(self.page.allyView)[0][0], ('Diamond I 62 LP', 'D1 62 LP'))
+        self.assertEqual(peak_rank._pending, {})
+
+    def test_a_platform_id_that_arrives_after_the_cards_asks_opgg_then(self):
+        found = {'RANKED_SOLO_5x5': {'high': ('DIAMOND', 'I', 62), 'since': None}}
+
+        async def main():
+            self.page.updateAllySummoners(team(self.player(1)))
+            await settle()
+            fetch.assert_not_called()
+            peak_rank.connector.clientPlatformId = 'NA1'
+            for _ in range(2):
+                signalBus.clientPlatformReady.emit()
+            await settle()
+
+        client = mock.Mock(server=None, clientPlatformId=None)
+        with mock.patch.object(peak_rank, 'connector', client), \
+                mock.patch.object(opgg_history, 'fetchSeasonRanks', mock.AsyncMock(return_value=found)) as fetch:
+            asyncio.run(main())
+        # Career pages of other tests can still be alive and hear the signal too
+        self.assertEqual([call.args for call in fetch.await_args_list if call.args[0] == 'Player 1'],
+                         [('Player 1', 'NA1', 'NA')])
+        self.assertEqual(self.texts(self.page.allyView)[0][0], ('Diamond I 62 LP', 'D1 62 LP'))
+
+    def test_a_server_without_opgg_shows_the_lp_the_client_gives(self):
+        info = self.player(1)
+        info['rankInfo']['solo'].update(division='I', lp=45)
+        with mock.patch.object(peak_rank.connector, 'server', 'HN1'), \
+                mock.patch.object(peak_rank, 'fetchRanks') as fetch:
+            self.page.updateAllySummoners(team(info))
+        fetch.assert_not_called()
+        self.assertEqual(self.texts(self.page.allyView), [(('Diamond I 45+ LP', 'D1 45+ LP'), ('Emerald II',) * 2)])
 
 
 if __name__ == "__main__":

@@ -121,6 +121,45 @@ def shortRankText(tier, division, lp=None):
     return short if lp is None else f"{short} {lp} LP"
 
 
+def seasonRankTexts(entry):
+    """
+    ((full, short) of the season's peak, (full, short) of last season's rank) with their LP
+    (peak_rank.withLp), such as ("Diamond I 45+ LP", "D1 45+ LP"); ("", "") for a rank the player
+    does not have. The short text is for a narrow place: it shortens the rank name, never the LP
+    """
+    highest = entry.get('highestTier'), entry.get('highestDivision')
+    peak = shortPeak = tierText(*highest)
+    if peak and 'highestLp' in entry:
+        lp = f"{entry['highestLp']}{'+' if entry.get('highestLpAtLeast') else ''}"
+        peak, shortPeak = f"{peak} {lp} LP", shortRankText(*highest, lp)
+    elif peak and 'highestRecorded' in entry:
+        recorded = f" ({shortRankText(*entry['highestRecorded'])})"
+        peak, shortPeak = peak + recorded, shortRankText(*highest) + recorded
+    ended = entry.get('previousSeasonEndTier'), entry.get('previousSeasonEndDivision')
+    last = shortLast = tierText(*ended)
+    if last and 'previousSeasonEndLp' in entry:
+        lp = entry['previousSeasonEndLp']
+        last, shortLast = f"{last} {lp} LP", shortRankText(*ended, lp)
+    return (peak, shortPeak), (last, shortLast)
+
+
+def peakTip(entry):
+    """where the LP beside the peak comes from, when it is not OP.GG's record of that rank"""
+    if 'highestRecorded' in entry:
+        tier, division, lp = entry['highestRecorded']
+        return QCoreApplication.translate(
+            "RankCard", "League does not give the LP of this peak. The highest rank on record is %1.").replace(
+            "%1", f"{tierText(tier, division)} {lp} LP")
+    if 'highestLp' not in entry:
+        return QCoreApplication.translate(
+            "RankCard", "League does not give the LP of this peak, and no LP is on record for it.")
+    if entry.get('highestLpAtLeast'):
+        return QCoreApplication.translate(
+            "RankCard", "League does not give the LP of this peak. This is the highest LP on record, "
+            "so the peak was at least this high.")
+    return ""
+
+
 def ordinal(n: int) -> str:
     """'1st' / '2nd' / '3rd' / '4th' ...; one translatable pattern per English suffix"""
     if 10 <= n % 100 <= 20:
