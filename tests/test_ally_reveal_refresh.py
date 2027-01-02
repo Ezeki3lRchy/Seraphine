@@ -124,6 +124,17 @@ class AllyRevealRefreshTest(unittest.TestCase):
         self.assertEqual(waited, list(tools.CHAT_ROOM_WAITS[:2]))
         self.assertEqual(sorted(s["puuid"] for s in team), sorted([*players, ME]))
 
+    def test_hidden_slots_that_carry_their_puuid_wait_for_nothing(self):
+        players, session = self.encodedTeam()
+        for item, puuid in zip(session["myTeam"], players, strict=False):
+            item |= {"puuid": puuid, "obfuscatedPuuid": ""}
+        self.participants = [participant(p) for p in (*players, ME)]
+        sleep = mock.AsyncMock()
+        with mock.patch.object(connector, "rcSess", object()), mock.patch.object(tools.asyncio, "sleep", sleep):
+            team = self.parse(session, {})["summoners"]
+        sleep.assert_not_awaited()
+        self.assertEqual([s["puuid"] for s in team], [*players, ME])
+
     def test_an_empty_chat_room_ends_the_wait(self):
         sleep = mock.AsyncMock()
         with mock.patch.object(connector, "rcSess", object()), mock.patch.object(tools.asyncio, "sleep", sleep):

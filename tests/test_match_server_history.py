@@ -59,8 +59,17 @@ class MatchServerHistoryTest(unittest.IsolatedAsyncioTestCase):
         self.client.assert_not_awaited()
         self.server.assert_awaited_with('p', 0, 15, tools.HISTORY_WAIT_SECS)
 
+    async def test_a_last_game_without_player_ids_keeps_the_history(self):
+        game = serverGame(2, allies=[ME])
+        for seat in game['json']['participants']:
+            del seat['summonerId']
+        self.server.return_value = [game]
+        player = await self.load()
+        self.assertEqual(self.sources(player), [(2, 'sgp')])
+        self.assertEqual((player['fateFlag'], player['recentlyChampionName']), (None, ''))
+
     async def test_the_client_answers_what_the_match_server_cannot(self):
-        broken = [{'json': {'gameId': 2, 'queueId': 420, 'participants': []}}]
+        broken = [{'json': {'queueId': 420}}]
         for answer in (None, broken):
             with self.subTest(answer=answer):
                 self.server.return_value = answer

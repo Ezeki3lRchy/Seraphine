@@ -15,7 +15,7 @@ from .jungle import (SMITE_SPELL_ID, isAnalyzableGame, isJungleGame, jungleSampl
                      aggregateJungle)
 from .chat_reveal import (hiddenPlayers, isHiddenSlot, mergeHiddenTeammates, pairHiddenSlots,
                           revealSlots, revealStats)
-from .match_build import (parseGameBuilds, buildItemIds, hasBuildEvents,
+from .match_build import (parseGameBuilds, buildItemIds, hasBuildEvents, participantIdsByPuuid,
                           remapTimelineParticipants, statPerksFromSummary,
                           parseTimelineSeries, parseTimelineEvents, timelineCoversDetail,
                           mergeTimelineRecaps)
@@ -883,7 +883,7 @@ async def revealHiddenAllies(myTeam, currentPuuid, pairs=None):
         for wait in (*(CHAT_ROOM_WAITS if connector.rcSess else ()), None):
             participants = await connector.getChampSelectChatParticipants()
             pairs.update(pairHiddenSlots(myTeam, participants, currentPuuid))
-            if pairs or wait is None or len(hiddenPlayers(myTeam, participants, currentPuuid)) >= hidden:
+            if len(pairs) >= hidden or wait is None or len(hiddenPlayers(myTeam, participants, currentPuuid)) >= hidden:
                 break
             await asyncio.sleep(wait)
         merged = mergeHiddenTeammates(revealSlots(myTeam, pairs), participants, currentPuuid)
@@ -1184,9 +1184,10 @@ async def loadJungleSamples(games, puuid, onPartial=None):
     evidence is left out.
 
     The client answers one history request at a time, after every full game the score badges
-    wait for, so the timeline of a client row ('lcu') comes from Riot's match server when that
-    is reachable, with the participant id looked up by ``puuid``, and from the client otherwise.
-    Match server rows ('sgp') have no other source.
+    wait for, so outside China a timeline comes from Riot's match server when that is reachable,
+    and from the client otherwise. The two may number the participants differently, so the
+    player's id is looked up by ``puuid`` where the row comes from the other source. In China
+    match server rows ('sgp') have no other source.
 
     @param onPartial: called with the samples so far while more are on their way
     Returns ``[{'gameId', 'championId', 'shortTime', 'sample'}]``. ``jungleSummary`` aggregates them.
@@ -1194,8 +1195,8 @@ async def loadJungleSamples(games, puuid, onPartial=None):
     gate = asyncio.Semaphore(TIMELINES_AT_ONCE)
     samples = [None] * len(games)
     shown = 0
-    serverReady = any(isinstance(game, dict) and game.get('source') == 'lcu' for game in games) \
-        and await connector.probeReady()
+    inChina = connector.isInTencent()
+    serverReady = not inChina and bool(games) and await connector.probeReady()
 
     async def ask(fetch, gameId, wait=None):
         nonlocal serverReady
@@ -1234,7 +1235,7 @@ async def loadJungleSamples(games, puuid, onPartial=None):
         if (not gameId or source not in ('lcu', 'sgp') or game.get('championId') is None
                 or type(participantId) is not int or not 1 <= participantId <= 10):
             return
-        if source == 'sgp':
+        if source == 'sgp' and inChina:
             async with gate:
                 data = await ask(connector.getGameTimelineViaSgpQuietly, gameId)
             samples[index] = sampleOf(game, data, participantId)
@@ -1247,8 +1248,10 @@ async def loadJungleSamples(games, puuid, onPartial=None):
             if seat:
                 samples[index] = sampleOf(game, data, seat)
             if samples[index] is None:
-                samples[index] = sampleOf(
-                    game, await ask(connector.getGameTimelineQuietly, gameId), participantId)
+                seat = participantId if source == 'lcu' else participantIdsByPuuid(
+                    await ask(connector.getGameDetailByGameIdQuietly, gameId)).get(puuid)
+                if seat:
+                    samples[index] = sampleOf(game, await ask(connector.getGameTimelineQuietly, gameId), seat)
         done = [sample for sample in samples if sample is not None]
         if onPartial is not None and len(done) >= shown + PARTIAL_GAMES:
             shown = len(done)
@@ -1457,10 +1460,16 @@ async def _matchServerHistory(puuid, queueId, currentSummonerId):
 
     try:
         games = await _historyGames(page, queueId, sgp=True)
-        return await _historyRows(games, puuid, sgp=True), *_lastGameRelation(games, puuid, currentSummonerId)
+        rows = await _historyRows(games, puuid, sgp=True)
     except Exception as e:
         logger.warning(f"match server history: {type(e).__name__}, asking the client", TAG)
         return None
+
+    try:
+        return rows, *_lastGameRelation(games, puuid, currentSummonerId)
+    except KeyError as e:   # only the color of the name needs the ids, the history is complete
+        logger.warning(f"match server history: last game without player ids: {type(e).__name__}", TAG)
+        return rows, None, ""
 
 
 def _lastGameRelation(games, puuid, currentSummonerId):

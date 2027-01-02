@@ -41,7 +41,7 @@ class JungleDataTest(unittest.IsolatedAsyncioTestCase):
         inputs = [entry(1), entry(2), entry(3), None, entry(4), entry(5),
                   entry(6, 'sgp', 7, 0, shortTime=None), entry(7, 'opgg'),
                   entry(8, participantId=None)]
-        with (patch.object(tools.connector, 'probeReady', AsyncMock(return_value=False)),
+        with (patch.object(tools.connector, 'isInTencent', lambda: True),
               patch.object(tools.connector, 'getGameTimelineQuietly', lcu),
               patch.object(tools.connector, 'getGameTimelineViaSgpQuietly', sgp)):
             samples = await tools.loadJungleSamples(inputs, 'me')
@@ -91,7 +91,10 @@ class MatchServerTimelineTest(unittest.IsolatedAsyncioTestCase):
     def patched(self, server, client, ready=True):
         self.client = AsyncMock(side_effect=client)
         self.server = AsyncMock(side_effect=server)
+        self.detail = AsyncMock(return_value={'participantIdentities': [
+            {'participantId': 1, 'player': {'puuid': 'other'}}, {'participantId': 2, 'player': {'puuid': 'me'}}]})
         for name, value in (('probeReady', AsyncMock(return_value=ready)),
+                            ('getGameDetailByGameIdQuietly', self.detail),
                             ('getGameTimelineQuietly', self.client),
                             ('getGameTimelineViaSgpQuietly', self.server)):
             patcher = patch.object(tools.connector, name, value)
@@ -117,6 +120,19 @@ class MatchServerTimelineTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([s['gameId'] for s in samples], [1, 2, 3])
         self.assertEqual([call.args[0] for call in self.client.await_args_list], [1, 2])
 
+    async def test_match_server_rows_also_get_the_answer_of_the_client(self):
+        def server(gameId):
+            return serverTimeline(gameId) if gameId == 1 else None
+
+        self.patched(server, lambda gameId: {'frames': serverTimeline(gameId, 2)['frames']})
+        rows = [entry(i, 'sgp', participantId=7) for i in (1, 2, 3)]
+        samples = await tools.loadJungleSamples(rows, 'me')
+        self.assertEqual([s['sample']['jungle']['startCamp']['camp'] for s in samples], ['red', 'raptors', 'red'])
+        self.assertEqual([call.args[0] for call in self.detail.await_args_list], [2, 3])
+        # without the player's id in the client's game there is nothing to read
+        self.detail.return_value = None
+        self.assertEqual([s['gameId'] for s in await tools.loadJungleSamples(rows, 'me')], [1])
+
     async def test_an_unreachable_match_server_is_never_asked(self):
         self.patched(None, lambda gameId: {'frames': serverTimeline(gameId, 2)['frames']}, ready=False)
         self.assertEqual(len(await tools.loadJungleSamples([entry(1), entry(2)], 'me')), 2)
@@ -127,11 +143,13 @@ class MatchServerTimelineTest(unittest.IsolatedAsyncioTestCase):
             await asyncio.Future()
 
         self.patched(silent, lambda gameId: {'frames': serverTimeline(gameId, 2)['frames']})
-        with patch.object(tools, 'TIMELINE_WAIT_SECS', .01):
-            samples = await asyncio.wait_for(
-                tools.loadJungleSamples([entry(i) for i in range(1, 12)], 'me'), 20)
-        self.assertEqual(len(samples), 11)
-        self.assertEqual(self.server.await_count, tools.TIMELINES_AT_ONCE)
+        for source in ('lcu', 'sgp'):
+            with self.subTest(source=source), patch.object(tools, 'TIMELINE_WAIT_SECS', .01):
+                self.server.reset_mock()
+                samples = await asyncio.wait_for(
+                    tools.loadJungleSamples([entry(i, source) for i in range(1, 12)], 'me'), 20)
+                self.assertEqual(len(samples), 11)
+                self.assertEqual(self.server.await_count, tools.TIMELINES_AT_ONCE)
 
     async def test_games_are_shown_while_others_still_load(self):
         gate = asyncio.Event()

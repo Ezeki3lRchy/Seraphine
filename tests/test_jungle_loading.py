@@ -89,6 +89,7 @@ class LoadJungleSamplesTest(unittest.TestCase):
                  pastGame(9, endOfGameResult=None)]                 # local client: no field
         self.assertEqual([game['gameId'] for game in tools.jungleGames(games)], [1, 2, 9])
 
+    @mock.patch.object(connector, 'isInTencent', lambda: True)
     def test_each_timeline_from_its_own_source(self):
         games = [pastGame(1), pastGame(2, championId=5),
                  pastGame(5, source='sgp', participantId=7, teamId=200),

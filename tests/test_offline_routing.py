@@ -781,6 +781,7 @@ class SequenceTest(RoutingCase):
         window.isGaming = True
         window._gameStatus = 'Lobby'
         window._gameStatusSeq = window._champSelectEpoch = window._lobbyRefreshSeq = 0
+        window._allyIconTasks = set()
         window.championSelection = mock.Mock()
         window._lobbyRefreshTimer = mock.Mock()
         window.clientFocus = mock.Mock()

@@ -125,7 +125,7 @@ def hasBuildEvents(timeline):
     return any(event.get('type') in BUILD_EVENT_TYPES for event in timelineEvents(timeline))
 
 
-def _participantIdsByPuuid(detail):
+def participantIdsByPuuid(detail):
     """LCU 对局详情 participantIdentities: {puuid: participantId}"""
     ids = {}
     for identity in (detail or {}).get('participantIdentities') or []:
@@ -150,7 +150,7 @@ def remapTimelineParticipants(timeline, detail):
     sgpByPuuid = {p.get('puuid'): p.get('participantId')
                   for p in timeline.get('participants') or [] if isinstance(p, dict)}
     mapping = {}
-    for puuid, lcuId in _participantIdsByPuuid(detail).items():
+    for puuid, lcuId in participantIdsByPuuid(detail).items():
         sgpId = sgpByPuuid.get(puuid)
         if sgpId:
             mapping[sgpId] = lcuId
@@ -206,7 +206,7 @@ def timelineCoversDetail(timeline, detail):
         return False
 
     identities = detail.get('participantIdentities') or []
-    local = _participantIdsByPuuid(detail)
+    local = participantIdsByPuuid(detail)
     if (not local or len(local) != len(identities) or len(set(local.values())) != len(local)
             or not all(_positiveId(pid) for pid in local.values())):
         return False
@@ -235,7 +235,7 @@ def statPerksFromSummary(summary, detail):
     if not isinstance(summary, dict):
         return {}
 
-    ids = _participantIdsByPuuid(detail)
+    ids = participantIdsByPuuid(detail)
     result = {}
     for participant in summary.get('participants') or []:
         if not isinstance(participant, dict):

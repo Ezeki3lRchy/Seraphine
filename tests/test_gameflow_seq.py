@@ -168,6 +168,32 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
         await self.settle()
         page.updateAllyIcon.assert_awaited_once_with(session['gameData']['teamOne'])
 
+    async def test_a_dodge_stops_the_champion_drawing_and_a_loading_game_does_not(self):
+        never = asyncio.Event()
+
+        async def draw(team):
+            await never.wait()
+
+        self.fake.gameInfoInterface.updateAllyIcon = draw
+        await self.event('ChampSelect')
+        await self.settle()
+        self.assertEqual(len(self.fake._allyIconTasks), 1)
+        await self.event('Lobby')
+        await self.settle()
+        self.assertFalse(self.fake._allyIconTasks)
+
+        self.conn.getGameflowSession = mock.AsyncMock(return_value=self.fullSession())
+        self.fake.gameInfoInterface.allyChampions = dict.fromkeys(range(5))
+        await self.event('ChampSelect')
+        await self.event('GameStart')
+        await self.settle()
+        self.assertEqual(len(self.fake._allyIconTasks), 1)
+        await self.event('InProgress')
+        await self.settle()
+        self.assertEqual(len(self.fake._allyIconTasks), 1)
+        for task in self.fake._allyIconTasks:
+            task.cancel()
+
     async def test_slow_or_failing_ally_icons_do_not_hold_back_the_enemies(self):
         never = asyncio.Event()
 
@@ -578,7 +604,7 @@ class ClientStartTest(unittest.IsolatedAsyncioTestCase):
             _gameStatusSeq=0, _clientStartFailures={},
             # read by the real __onGameStatusChanged (test_failing_status_replay_...)
             tr=lambda text: text, _gameStatus=None, _gameEntry=mw._GameEntry(),
-            _champSelectReady=False, _champSelectEpoch=0, championSelection=mock.Mock(),
+            _champSelectReady=False, _champSelectEpoch=0, _allyIconTasks=set(), championSelection=mock.Mock(),
             CLIENT_START_RETRIES=MW.CLIENT_START_RETRIES, CLIENT_START_RETRY_DELAY=0,
             backgroundUpdater=mock.Mock(),
             processListener=SimpleNamespace(runningPid=77),

@@ -49,22 +49,24 @@ def isHiddenSlot(item):
 
 
 def _number(puuid):
+    """The id as a number, 0 for a slot without the id or with one in another form."""
     try:
         return UUID(puuid).int
     except (TypeError, ValueError, AttributeError):
-        return None     # a slot without the id, or not in this form
+        return 0
 
 
 def hiddenPlayers(myTeam, participants, currentPuuid):
-    """The puuids in the chat room that the session does not name, without the local player."""
-    named = {slot.get('puuid') for slot in myTeam if isinstance(slot, dict)}
+    """The puuids in the chat room that no visible slot names, without the local player."""
+    named = {slot.get('puuid') for slot in myTeam if isinstance(slot, dict) and not isHiddenSlot(slot)}
     return {p['puuid'] for p in participants
             if isinstance(p, dict) and p.get('puuid')} - named - {currentPuuid}
 
 
 def pairHiddenSlots(myTeam, participants, currentPuuid):
     """
-    ``{obfuscatedPuuid: puuid}`` of the hidden slots, empty while it cannot be told.
+    ``{obfuscatedPuuid: puuid}`` of the hidden slots, empty while it cannot be told. A hidden
+    slot that carries its puuid is ``{puuid: puuid}`` once that player is in the room.
 
     The client encodes the puuid of every slot with the same number (XOR). A number counts
     only when it turns hidden slots into people who are in the chat room. One of them proves
@@ -73,22 +75,22 @@ def pairHiddenSlots(myTeam, participants, currentPuuid):
     people: two slots can always be swapped as well, with another number that fits both.
     """
     slots = [slot for slot in myTeam or [] if isinstance(slot, dict)]
+    players = hiddenPlayers(slots, participants, currentPuuid)
+    pairs = {slot['puuid']: slot['puuid'] for slot in slots if isHiddenSlot(slot) and slot.get('puuid') in players}
     hidden = {slot['obfuscatedPuuid']: code for slot in slots if isHiddenSlot(slot) and not slot.get('puuid')
-              and (code := _number(slot.get('obfuscatedPuuid'))) is not None}
-    room = {code for puuid in hiddenPlayers(slots, participants, currentPuuid)
-            if (code := _number(puuid)) is not None}
+              and (code := _number(slot.get('obfuscatedPuuid')))}
+    room = {code for puuid in players if (code := _number(puuid))}
     if not hidden or not room:
-        return {}
+        return pairs
 
-    shown = {real ^ code for slot in slots
-             if (real := _number(slot.get('puuid'))) is not None
-             and (code := _number(slot.get('obfuscatedPuuid'))) is not None}
+    shown = {real ^ code for slot in slots if (real := _number(slot.get('puuid')))
+             and (code := _number(slot.get('obfuscatedPuuid')))}
     first = next(iter(hidden.values()))
     for keys, needed in ((shown | {SEEN_KEY}, 1), ({first ^ player for player in room}, 3)):
         for key in keys:
             if sum(code ^ key in room for code in hidden.values()) >= needed:
-                return {encoded: str(UUID(int=code ^ key)) for encoded, code in hidden.items()}
-    return {}
+                return pairs | {encoded: str(UUID(int=code ^ key)) for encoded, code in hidden.items()}
+    return pairs
 
 
 def revealSlots(myTeam, pairs, players=None):
@@ -99,7 +101,7 @@ def revealSlots(myTeam, pairs, players=None):
     """
     team = []
     for slot in myTeam or []:
-        puuid = pairs.get(slot.get('obfuscatedPuuid')) if isHiddenSlot(slot) else None
+        puuid = pairs.get(slot.get('puuid') or slot.get('obfuscatedPuuid')) if isHiddenSlot(slot) else None
         if puuid:
             slot = _revealSlot(slot, {'puuid': puuid})
             slot['summonerId'] = slot['summonerId'] or ((players or {}).get(puuid) or {}).get('summonerId') or 0

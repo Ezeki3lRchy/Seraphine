@@ -210,7 +210,7 @@ class RecordingFixture(unittest.IsolatedAsyncioTestCase):
 
     def _window(self):
         window = Mock(currentSummoner=self.player, recordings=self.service, isGaming=True,
-                      _gameStatusSeq=15, _champSelectEpoch=4, _lobbyRefreshSeq=7, _gameStatus='InProgress')
+                      _gameStatusSeq=15, _champSelectEpoch=4, _allyIconTasks=set(), _lobbyRefreshSeq=7, _gameStatus='InProgress')
         window.tr.side_effect = lambda text: text
         window._MainWindow__updateAvatarIconName = AsyncMock()
         window._MainWindow__cancelLedgerRefresh = AsyncMock()

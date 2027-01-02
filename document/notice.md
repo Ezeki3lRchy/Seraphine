@@ -7,7 +7,7 @@ Custom build with extra features. The source is public; source and compiled rele
 <!--NEW-->
 
 ### v1.4.69
-- In ranked champion select, each teammate's card now shows that teammate's own champion, and **Jungle routes** goes to the real jungler. Seraphine reads from the client and its chat room who has which role and champion. When that is not enough to tell, it guesses as before and the card says **Likely jungler** or **Possible jungler**. The guess now also looks at which key each player keeps Flash on.
+- In ranked champion select, Seraphine now reads from the client and its chat room who has which role and champion. Each teammate's card then shows that teammate's own champion, and **Jungle routes** goes to the jungler without a guess. When the client does not give enough to tell, Seraphine guesses as before and the card says **Likely jungler** or **Possible jungler**. The guess now also looks at which key each player keeps Flash on.
 - Fixed a card that kept showing an old champion when a teammate picked while the cards were still loading.
 - **Game Information** loads faster outside China. Match histories now come from Riot's match server, several players at once, and the jungler is loaded first.
 

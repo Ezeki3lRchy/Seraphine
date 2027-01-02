@@ -1544,6 +1544,8 @@ class MainWindow(FluentWindow):
         self._gameStatusSeq += 1
         self._gameEntry.reset()
         self._champSelectEpoch += 1
+        for task in self._allyIconTasks:
+            task.cancel()
         self.championSelection.reset()
         self._lobbyRefreshSeq += 1
         self._gameStatus = None
@@ -1877,6 +1879,9 @@ class MainWindow(FluentWindow):
         if status != 'ChampSelect':
             self._champSelectReady = False
             self._champSelectEpoch += 1
+            if previous == 'ChampSelect':   # a game that starts draws its champions itself
+                for task in self._allyIconTasks:
+                    task.cancel()
             # When a champ select ends, not when one begins: its first session events can come
             # before this event (Seraphine started in the middle of one), and a reset then
             # would drop the automatic ban or lock-in they started. An unreadable phase

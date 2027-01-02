@@ -90,6 +90,22 @@ class PairHiddenSlotsTest(unittest.TestCase):
         self.assertEqual(self.pair([hidden(i) for i in range(5)], self.NAMES), {})
         self.assertEqual(self.pair([], self.NAMES), {})
 
+    def test_a_hidden_slot_that_carries_its_puuid_needs_no_number(self):
+        team = [hidden(i, player(name)) for i, name in enumerate("ab")] + self.team(SEEN_KEY)[2:]
+        room = ["me", "a"]
+        self.assertEqual(self.pair(team, room), {player("a"): player("a")})
+        pairs = self.pair(team, ["me", "a", "b", "c"])
+        self.assertEqual(sorted(pairs.values()), sorted(player(name) for name in self.NAMES))
+        named = revealSlots(team, pairs, {player("a"): {"summonerId": 7}})
+        self.assertEqual([slot["puuid"] for slot in named], [player(name) for name in (*self.NAMES, "me")])
+        self.assertEqual({slot["nameVisibilityType"] for slot in named}, {"VISIBLE"})
+        self.assertEqual(named[0]["summonerId"], 7)
+
+    def test_an_empty_id_beside_real_ones_is_left_out(self):
+        team = self.team(SEEN_KEY)
+        team[0]["obfuscatedPuuid"] = str(UUID(int=0))
+        self.assertEqual(sorted(self.pair(team, ["me", "b"]).values()), sorted(player(name) for name in "bcd"))
+
     def test_a_named_slot_keeps_its_role_and_champion(self):
         team = [encodedSlot(3, "a", SEEN_KEY, championId=64), hidden(1), bot(2), visible(4, player("me"), 5)]
         before = copy.deepcopy(team)
