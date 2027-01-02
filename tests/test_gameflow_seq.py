@@ -73,6 +73,7 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
             championSelection=mock.Mock(),
             opggWindow=mock.Mock(),
             gameInfoInterface=mock.Mock(allyChampions=[], allyOrder=[], updateAllyIcon=mock.AsyncMock()),
+            mediaInterface=object(), stackedWidget=mock.Mock(),
             careerInterface=SimpleNamespace(refresh=careerRefresh),
             _lobbyRefreshTimer=mock.Mock(),
             setWindowTitle=mock.Mock(),
@@ -89,7 +90,7 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
             lambda session: MW._MainWindow__champSelectQueueId(fake, session)
         fake._MainWindow__onGameStart = \
             lambda *args: MW._MainWindow__onGameStart(fake, *args)
-        for name in ('namedAllies', 'showAllies', 'drawAllyChampions'):
+        for name in ('namedAllies', 'showAllies', 'drawAllyChampions', 'autoShowGameInfo'):
             name = '_MainWindow__' + name
             setattr(fake, name, MethodType(getattr(MW, name), fake))
         self.fake = fake
@@ -130,6 +131,50 @@ class GameflowSeqTest(unittest.IsolatedAsyncioTestCase):
         await self.event('ChampSelect')
         self.fake.gameInfoInterface.setJungleSide.assert_called_once_with('blue')
         self.assertEqual(self.conn.calls.count('getMapSide'), 1)
+
+    async def test_partial_and_final_champ_select_results_leave_media_open(self):
+        self.fake.stackedWidget.currentWidget.return_value = self.fake.mediaInterface
+        partial = {'summoners': [{'puuid': 'p2'}]}
+        final = {'summoners': [{'puuid': 'p2'}, {'puuid': 'p3'}]}
+
+        async def parse(*args, onPartial, **kwargs):
+            onPartial(partial)
+            return final
+
+        with mock.patch.object(self.mw, 'parseAllyGameInfo', parse):
+            await self.event('Matchmaking')
+            await self.event('ReadyCheck')
+            await self.event('ChampSelect')
+        self.assertEqual(self.fake.gameInfoInterface.updateAllySummoners.call_args_list,
+                         [mock.call(partial), mock.call(final)])
+        self.assertTrue(self.fake._champSelectReady)
+        self.fake.checkAndSwitchTo.assert_not_called()
+
+    async def test_game_entry_respects_media_opened_while_rosters_load(self):
+        session = self.fullSession()
+        self.conn.getGameflowSession = mock.AsyncMock(return_value=session)
+        self.fake.stackedWidget.currentWidget.return_value = self.fake.careerInterface
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        async def parse(session, summonerId, side, **kwargs):
+            if side == 'enemy':
+                entered.set()
+                await release.wait()
+            return {'summoners': [side]}
+
+        with (mock.patch.object(self.mw, 'parseGameInfoByGameflowSession', parse),
+              mock.patch.object(self.mw, 'snapshotGame', new_callable=mock.AsyncMock)):
+            start = self.event('GameStart')
+            await asyncio.wait_for(entered.wait(), 10)
+            self.fake.stackedWidget.currentWidget.return_value = self.fake.mediaInterface
+            release.set()
+            await start
+            await self.event('InProgress')
+        self.fake.gameInfoInterface.updateAllySummoners.assert_called_once_with({'summoners': ['ally']})
+        self.fake.gameInfoInterface.updateEnemySummoners.assert_called_once_with({'summoners': ['enemy']})
+        self.poller.start.assert_called_once()
+        self.assertTrue(self.fake.isGaming)
+        self.fake.checkAndSwitchTo.assert_not_called()
 
     async def test_champion_select_hands_its_first_team_to_the_route_cards(self):
         page = self.fake.gameInfoInterface

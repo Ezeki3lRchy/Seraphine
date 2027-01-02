@@ -1674,6 +1674,12 @@ class MainWindow(FluentWindow):
         if not self.stackedWidget.currentIndex() == index:
             self.navigationInterface.widget(interface.objectName()).click()
 
+    def __autoShowGameInfo(self):
+        # The user may have opened a recording while a roster was loading.
+        # Check the selected page at each update, including partial results.
+        if self.stackedWidget.currentWidget() is not self.mediaInterface:
+            self.checkAndSwitchTo(self.gameInfoInterface)
+
     def __unlockInterface(self):
         self.searchInterface.setClientConnected(True)
         self.automationInterface.setClientConnected(True)
@@ -2073,7 +2079,7 @@ class MainWindow(FluentWindow):
         self.gameInfoInterface.updateAllySummoners(info)
         perf_log.shown(type(self.gameInfoInterface).__name__, 'lobby-members',
                        len(info['summoners']))
-        self.checkAndSwitchTo(self.gameInfoInterface)
+        self.__autoShowGameInfo()
 
     def __dropLobbyEnemies(self):
         """Clear the enemy side if (and only if) it shows a custom lobby's other team"""
@@ -2124,7 +2130,7 @@ class MainWindow(FluentWindow):
         perf_log.shown(type(self.gameInfoInterface).__name__, 'lobby-members',
                        len(allyInfo['summoners']) + len(enemyInfo['summoners']))
 
-        self.checkAndSwitchTo(self.gameInfoInterface)
+        self.__autoShowGameInfo()
 
     # 进入英雄选择界面时触发
     async def __onChampionSelectBegin(self):
@@ -2171,7 +2177,7 @@ class MainWindow(FluentWindow):
             # 每到一个队友先显示 (冷启动时一个人要两秒多); 已离开这次选人则不再刷新
             if epoch == self._champSelectEpoch:
                 self.__showAllies(info)
-                self.checkAndSwitchTo(self.gameInfoInterface)
+                self.__autoShowGameInfo()
 
         info = await parseAllyGameInfo(session, currentSummonerId, useSGP=True,
                                        pairs=self._allyPairs,
@@ -2185,7 +2191,7 @@ class MainWindow(FluentWindow):
         self.__showAllies(info)
         self._champSelectReady = True
 
-        self.checkAndSwitchTo(self.gameInfoInterface)
+        self.__autoShowGameInfo()
         perf_log.probeAllies(connector, info, self.currentSummoner)
 
     def __namedAllies(self):
@@ -2469,7 +2475,7 @@ class MainWindow(FluentWindow):
             return
         await paintTeamColor()
 
-        self.checkAndSwitchTo(self.gameInfoInterface)
+        self.__autoShowGameInfo()
         return incomplete
 
     async def __onGameEnd(self):

@@ -259,8 +259,9 @@ class MainWindowLobbyRefreshTest(unittest.TestCase):
             isGaming=False, _lobbyRefreshSeq=0, _champSelectEpoch=0, _allyIconTasks=set(), _gameStatus="Lobby",
             _lobbyEnemyShown=False, _lobbyQueueFilter=None, _lobbyGameInfoCache={},
             currentSummoner={"summonerId": ME, "puuid": "me"},
-            gameInfoInterface=mock.Mock(), stackedWidget=mock.Mock(),
+            gameInfoInterface=mock.Mock(), mediaInterface=object(), stackedWidget=mock.Mock(),
             careerInterface=mock.Mock(), switchTo=mock.Mock(), checkAndSwitchTo=mock.Mock())
+        fake._MainWindow__autoShowGameInfo = lambda: MW._MainWindow__autoShowGameInfo(fake)
         fake._MainWindow__dropLobbyEnemies = lambda: MW._MainWindow__dropLobbyEnemies(fake)
         fake._MainWindow__refreshCustomLobby = \
             lambda *a, **k: MW._MainWindow__refreshCustomLobby(fake, *a, **k)
@@ -346,6 +347,18 @@ class MainWindowLobbyRefreshTest(unittest.TestCase):
         data["tag"] = "only"
         self.lobbies = [data]
         asyncio.run(self.refreshFn(self.fake))
+
+    def test_lobby_refresh_preserves_media_without_disabling_other_auto_switches(self):
+        self.fake._gameStatus = 'Matchmaking'
+        self.fake.stackedWidget.currentWidget.return_value = self.fake.mediaInterface
+        self.refresh(lobby([member('me', ME)], custom=False, queueId=420))
+        self.ui.updateAllySummoners.assert_called()
+        self.refresh(lobby([member('me', ME)], [member('x', 3)]))
+        self.ui.updateEnemySummoners.assert_called()
+        self.fake.checkAndSwitchTo.assert_not_called()
+        self.fake.stackedWidget.currentWidget.return_value = self.fake.careerInterface
+        self.refresh(lobby([member('me', ME)], custom=False, queueId=420))
+        self.fake.checkAndSwitchTo.assert_called_once_with(self.ui)
 
     def test_empty_enemy_team_keeps_reserved_enemies(self):
         self.refresh(lobby([member("me", ME)], []))

@@ -360,6 +360,8 @@ Before playback, Seraphine checks the folder, file identity, size and modificati
 ## Review a recording
 
 Open **Media library** in the sidebar and choose a recording, or select **Add video** to index a local file without renaming it.
+If you keep **Media library** open while queuing, you can keep watching through champion select.
+Teammate and opponent histories load in the background. Open **Game Information** whenever you want to see them.
 **Choose a library folder** changes the view without changing where OBS saves recordings.
 Local profiles share the current operating system user's configuration.
 
@@ -399,7 +401,7 @@ The marks above the bar are game events, the ones below it are your notes and cl
 On macOS, press **Command** in place of **Ctrl** and **Option** in place of **Alt**.
 On a Mac keyboard, Backspace is the **Delete** key, and **Fn+Up** / **Fn+Down** are Page Up / Page Down.
 While you edit a note, these keys type text.
-Seraphine leaves full screen when a game starts.
+When the game starts loading, playback pauses and exits full screen. The recording stays open at the same position.
 Choose **System player** if the built-in player cannot play or seek through the recording.
 
 ### Events, notes and clips

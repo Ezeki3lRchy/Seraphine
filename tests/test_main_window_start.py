@@ -145,6 +145,8 @@ async def check_media():
         await asyncio.sleep(0)
     await visit(media)
     media.catalog.obs.click()
+    window._MainWindow__autoShowGameInfo()
+    assert window.stackedWidget.currentWidget() is media and media.obs.isVisible()
     window.hide()
     window.show()
     await asyncio.sleep(0)
@@ -152,6 +154,13 @@ async def check_media():
     await visit(window.overlaysInterface)
     await visit(media)
     assert media.catalog.isVisible()
+    window._MainWindow__autoShowGameInfo()
+    assert window.stackedWidget.currentWidget() is media and media.catalog.isVisible()
+    # A direct selection (including the tray action) can still leave the library.
+    window.checkAndSwitchTo(window.gameInfoInterface)
+    await asyncio.sleep(0)
+    assert window.stackedWidget.currentWidget() is window.gameInfoInterface
+    await visit(media)
 
     window.setFixedSize(1280, 672)  # a 1280 x 720 screen with a taskbar
     for _ in range(3):
